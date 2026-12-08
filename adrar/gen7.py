@@ -214,9 +214,6 @@ gf.append(text(X(9.55), Y(4.27) + 3, "+2,00", 8))
 gf.append(text(X(9.55), Y(7.95), "+4,00", 8, "#c0392b"))
 for (x0, y0, x1, y1, t) in [(0, 10.3, 1.4, 12, "WC"), (7.30, 10.0, 8.85, 12, "WC/rés.")]:
     gf.append(rect(x0, y0, x1, y1, "#d6eaf8", "#222", 1) + text(X((x0 + x1) / 2), (Y(y0) + Y(y1)) / 2 + 3, t, 8))
-gf.append(rect(1.6, 9.85, 3.95, 11.8, "#fef9e7", "#b7950b", 1.2, ' stroke-dasharray="6 3" fill-opacity="0.6"'))
-gf.append(text(X(2.78), Y(10.95), "pavés de verre", 8, "#7d6608"))
-gf.append(text(X(2.78), Y(10.6), "(sol du patio)", 8, "#7d6608"))
 gf.append(rect(8.88, 0.35, 9.08, 0.78, "#f9e79f", "#7d6608", 1))
 gf.append(text(X(9.10) + 4, Y(0.62), "compteurs", 7.5, "#7d6608", "start"))
 for (x0, x1) in [(0.35, 3.85), (4.55, 8.50)]:
