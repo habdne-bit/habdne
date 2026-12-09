@@ -68,8 +68,8 @@ units = [(0.25, 2.0 + k * 0.86) for k in range(8)]
 for (x0, y0) in units: r.append(RR(x0, y0, x0 + 0.32, y0 + 0.78, "#fdfefe", "#555", 0.9))
 for k in range(4): r.append(RR(1.15 + k * 0.86, 9.05, 1.93 + k * 0.86, 9.37, "#fdfefe", "#555", 0.9))
 r.append(T(X(0.95) + 6, Y(5.6), "Groupes extérieurs clim. (12)", 8, "#555", rot=-90, halo=True))
-r.append(L(X(1.0), Y(8.92), X(7.50), Y(8.92), "#8e44ad", 1.2, "6 3") + C(X(7.75), Y(8.0), 5, "#8e44ad", "white"))
-r.append(T(X(7.85), Y(7.25), "GT palière (clim., télécom)", 7.5, "#8e44ad", "start", halo=True))
+r.append(L(X(1.0), Y(8.92), X(10.0), Y(8.92), "#8e44ad", 1.2, "6 3") + L(X(10.0), Y(8.92), X(10.0), Y(8.15), "#8e44ad", 1.2, "6 3") + C(X(10.0), Y(8.15), 5, "#8e44ad", "white"))
+r.append(T(X(9.85), Y(8.50), "GT (clim., télécom)", 7, "#8e44ad", "start", halo=True))
 for yy in (3.7, 4.4, 5.1, 5.8, 6.5, 7.2): r.append(L(X(1.5), Y(yy), X(7.30), Y(yy), "#999", 0.8, "2 2"))
 r.append(T(X(4.4), Y(5.45), "Étendage (fils sur potelets, abri toile)", 8.5, "#555", halo=True))
 for (x, y, n) in [(6.15, 7.60, "EP1"), (8.55, 2.85, "EP2"), (3.15, 2.85, "EP3")]:
