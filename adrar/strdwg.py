@@ -1,0 +1,334 @@
+# Dossier d'exécution — structure (planches STR-01 à STR-05), à partir de strcalc.py.
+# Repère et miroir identiques aux planches APD (Est à gauche, rue en bas).
+exec(open("/home/user/habdne/adrar/apd.py").read().split("# ====")[0])
+_src = open("/home/user/habdne/adrar/apd.py").read()
+exec(_src[_src.index("CSS = "):_src.index('page("apd1"')])
+CSS += " .row{flex-wrap:wrap} svg{flex-shrink:0} table{border-collapse:collapse;font-size:11px} td,th{border:1px solid #999;padding:3px 6px;text-align:center} th{background:#eef}"
+import strcalc as K
+
+COLS_GF = [(x, y) for y in (0, 3.0, 7.74, 12.0) for x in XS] + [(8.70, 4.77), (10.25, 4.77), (7.60, 12.0)]
+COLS_UP = [(x, y) for y in (-1.2, 3.0, 7.74, 12.0) for x in XS if not (y == 7.74 and x == 3.00)] + [(8.70, 4.77), (10.25, 4.77), (7.60, 12.0)]
+CART = ("Projet : immeuble mixte R+3 — Adrar · Structure béton armé · Béton fc28 = 25 MPa (dosage 350 kg/m³) · Acier HA FeE400 · "
+        "Enrobage : 5 cm fondations, 3 cm poutres et poteaux, 2 cm dalles")
+SIGN = ("<p style='color:#922b21'><b>Document à faire vérifier et signer par l'ingénieur structure agréé et viser par le CTC avant exécution.</b> "
+        "Les fondations sont calculées pour σ sol = 0,15 MPa (hypothèse) : à reprendre selon le rapport géotechnique (DTR BC 2.33.1).</p>")
+
+def frame(S, OX, OY, ymin):
+    X = lambda x: OX + (10.25 - x) * S
+    Y = lambda y: OY + (12.0 - y) * S
+    RR = lambda x0, y0, x1, y1, fill, stroke="#222", sw=1, extra="": R(X(x0), Y(y0), X(x1), Y(y1), fill, stroke, sw, extra)
+    return X, Y, RR
+
+def axes(o, X, Y, ymin, AXY):
+    for nme, x in [("1", 0.0), ("2", 3.00), ("3", 5.85), ("4", 8.70), ("5", 10.25)]:
+        o.append(L(X(x), Y(12) - 20, X(x), Y(12) - 40, "#777", 0.6, "4 2") + C(X(x), Y(12) - 52, 12, "white", "#333") + T(X(x), Y(12) - 48, nme, 10.5, b=True))
+    for nme, y in AXY:
+        o.append(L(X(0) + 20, Y(y), X(0) + 40, Y(y), "#777", 0.6, "4 2") + C(X(0) + 52, Y(y), 12, "white", "#333") + T(X(0) + 52, Y(y) + 4, nme, 10.5, b=True))
+    py_ = Y(ymin) + 40
+    o.append(L(X(0), py_, X(10.25), py_, "#1f4e79", 0.8))
+    for (u, v) in zip(XS, XS[1:]): o.append(tick(X(u), py_) + T((X(u) + X(v)) / 2, py_ - 5, f(v - u), 10, "#1f4e79"))
+    o.append(tick(X(10.25), py_) + T(X(5.125), py_ + 24, "RUE — NORD ↓", 11, "#555", b=True))
+    ys = [y for _, y in AXY]
+    cx_ = X(0) + 82
+    for (u, v) in zip(ys, ys[1:]): o.append(tick(cx_, Y(u)) + T(cx_ + 6, (Y(u) + Y(v)) / 2 + 4, f(v - u), 10, "#1f4e79", "start"))
+    o.append(L(cx_, Y(ys[0]), cx_, Y(ys[-1]), "#1f4e79", 0.8) + tick(cx_, Y(ys[-1])))
+
+def col_sq(o, RR, x, y, fill="#111", ymin=-1.2):
+    cx = min(max(x, 0.15), 10.10); cy = min(max(y, ymin + 0.15), 11.85)
+    w, h = (0.25, 0.45) if (x in (8.70, 10.25) and 3.0 <= y <= 12) else ((0.35, 0.35) if fill == "#111" else (0.30, 0.30))
+    o.append(RR(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, fill, "#111", 1.2))
+
+def beam_x(o, X, Y, RR, y, x0, x1, w, label, col="#c0392b", lx=None, ymin=-1.2):
+    yc = min(max(y, ymin + w / 2), 12 - w / 2)
+    o.append(RR(x0, yc - w / 2, x1, yc + w / 2, col, "#333", 0.8, ' fill-opacity="0.55"'))
+    if label: o.append(T(X(lx if lx is not None else (x0 + x1) / 2), Y(yc) - w * 25 - 4, label, 8.5, "#7b241c", b=True, halo=True))
+def beam_y(o, X, Y, RR, x, y0, y1, w, label=None, col="#2874a6", ly=None, rot=-90):
+    xc = min(max(x, w / 2), 10.25 - w / 2)
+    o.append(RR(xc - w / 2, y0, xc + w / 2, y1, col, "#333", 0.8, ' fill-opacity="0.5"'))
+    if label: o.append(T(X(xc) + 12, Y(ly if ly is not None else (y0 + y1) / 2), label, 8, "#1b4f72", b=True, rot=rot, halo=True))
+def tremie(o, X, Y, RR, x0, y0, x1, y1, t1, t2=""):
+    o.append(RR(x0, y0, x1, y1, "white", "#333", 1.2) + L(X(x0), Y(y0), X(x1), Y(y1), "#555", 0.8) + L(X(x0), Y(y1), X(x1), Y(y0), "#555", 0.8))
+    o.append(T(X((x0 + x1) / 2), Y((y0 + y1) / 2) - 4, t1, 8.5, "#333", b=True, halo=True) + (T(X((x0 + x1) / 2), Y((y0 + y1) / 2) + 9, t2, 7.5, "#555", halo=True) if t2 else ""))
+def portee(o, X, Y, x, y0, y1, lab):
+    o.append(L(X(x), Y(y0 + 0.30), X(x), Y(y1 - 0.30), "#444", 1, None, ' marker-end="url(#ar)"') + L(X(x), Y(y1 - 0.30), X(x), Y(y0 + 0.30), "#444", 1, None, ' marker-end="url(#ar)"'))
+    o.append(T(X(x) - 6, (Y(y0) + Y(y1)) / 2 + 4, lab, 8.5, "#222", "end", b=True, halo=True))
+
+# =====================================================================================
+# STR-02 — COFFRAGE PLANCHER HAUT RDC (+4,00)
+# =====================================================================================
+S = 52; OX, OY = 120, 110
+X, Y, RR = frame(S, OX, OY, -1.2)
+W = int(OX + 10.25 * S + 420); H = int(OY + 13.2 * S + 110)
+o = svg_open(W, H) + [T(OX + 10.25 * S / 2, 36, "COFFRAGE PLANCHER HAUT RDC — niveau fini +4,00 (arase brute +3,94)", 14, b=True)]
+o.append(RR(0, -1.2, 10.25, 12, "#fbfbf7", "#222", 2))
+o.append(RR(0, 9.6, 4.20, 12, "#fdebd0", "#333", 1) + T(X(2.1), Y(10.95), "DP 15 cm (sol du patio)", 8.5, "#7e5109", b=True, halo=True) + T(X(2.1), Y(10.6), "HA10 e=20 deux sens, 2 nappes", 7.5, "#7e5109", halo=True))
+tremie(o, X, Y, RR, 8.70, 3.0, 10.25, 7.74, "TRÉMIE", "escalier RDC / puits")
+for (y, lab, lx) in [(-1.2, "NA 30×40", 4.4), (0.0, "NB 30×40 (linteau devantures)", 4.4), (3.0, "NC 30×40", 1.5), (7.74, "ND 30×40", 1.5), (12.0, "NE 30×40", 6.4)]:
+    beam_x(o, X, Y, RR, y, 0, 10.25, 0.30, lab, lx=lx)
+o.append(T(X(9.47), Y(3.45), "NC retournée (4-5)", 7.5, "#7b241c", b=True, halo=True))
+beam_x(o, X, Y, RR, 9.6, 0, 4.20, 0.30, "CV 30×35", "#d35400", lx=2.1)
+for x in XS:
+    beam_y(o, X, Y, RR, x, -1.2, 3.0, 0.40, None, "#8e44ad")
+for x in XS:
+    beam_y(o, X, Y, RR, x, 3.0, 12.0, 0.30, None)
+beam_y(o, X, Y, RR, 4.20, 9.6, 12.0, 0.30, None)
+o.append(T(X(0.15) - 12, Y(9.6), "CH 30×30", 8, "#1b4f72", b=True, rot=-90, halo=True))
+for (x, y) in COLS_GF: col_sq(o, RR, x, y)
+for x in XS:
+    cx = min(max(x, 0.15), 10.10)
+    o.append(RR(cx - 0.15, -1.2, cx + 0.15, -0.9, "white", "#111", 1.6))
+for (x, y0, y1, lab) in [(1.6, -1.2, 0, "1,20"), (1.6, 0, 3.0, "3,00"), (4.4, 3.0, 7.74, "4,74"), (6.4, 7.74, 12, "4,26")]:
+    portee(o, X, Y, x, y0, y1, lab)
+for (x, y, t) in [(7.3, -0.6, "16+4"), (7.3, 1.5, "16+4"), (2.3, 5.4, "20+5"), (7.3, 5.4, "20+5"), (8.0, 10.7, "16+4"), (3.2, 8.7, "16+4")]:
+    o.append(R(X(x) - 22, Y(y) - 10, X(x) + 22, Y(y) + 6, "white", "#555", 0.8, ' rx="3"') + T(X(x), Y(y) + 2, t, 8.5, "#222", b=True))
+axes(o, X, Y, -1.2, [("A", -1.2), ("B", 0.0), ("C", 3.0), ("C′", 4.77), ("D", 7.74), ("E", 12.0)])
+lx_ = X(0) + 140; ly_ = OY + 10
+leg = [("#c0392b", "poutre sens x (N…)"), ("#8e44ad", "console 40×80 → 40 (C1…C5)"), ("#2874a6", "chaînage 30×30 (CH)"), ("#d35400", "chevêtre CV 30×35"), ("#fdebd0", "dalle pleine 15 cm")]
+for i, (c, t) in enumerate(leg):
+    o.append(R(lx_, ly_ + i * 22, lx_ + 26, ly_ + i * 22 + 13, c, "#333", 0.8, ' fill-opacity="0.6"') + T(lx_ + 34, ly_ + i * 22 + 11, t, 9, "#333", "start"))
+o.append(R(lx_ + 6, ly_ + 114, lx_ + 19, ly_ + 127, "#111", "#111") + T(lx_ + 34, ly_ + 125, "poteau RDC arrêté à +4,00 (35×35 / 25×45)", 9, "#333", "start"))
+o.append(R(lx_ + 6, ly_ + 136, lx_ + 19, ly_ + 149, "white", "#111", 1.6) + T(lx_ + 34, ly_ + 147, "poteau naissant 30×30 (en about de console)", 9, "#333", "start"))
+o.append(T(lx_, ly_ + 180, "Planchers à corps creux", 10, "#222", "start", b=True))
+o.append(T(lx_, ly_ + 198, "16+4 : portées ≤ 4,26 m · 20+5 : portée 4,74 m", 9, "#333", "start"))
+o.append(T(lx_, ly_ + 214, "poutrelles b0 = 12 cm, entraxe 65 cm, sens y (flèches)", 9, "#333", "start"))
+o.append(T(lx_, ly_ + 230, "dalle de compression : TS Ø5 maille 150 × 150", 9, "#333", "start"))
+o.append(T(lx_, ly_ + 262, "Points particuliers", 10, "#222", "start", b=True))
+for i, t in enumerate(["NC retournée entre axes 4 et 5 (échappée de la volée RDC)", "poteau axe 2 / file D : arrêté à +4,00 (ND seule en appui)",
+                       "consoles : armatures en STR-04 ; ne pas décoffrer avant 28 j", "réservations Ø160 pour dévoiements EU/EP (voir planche 4)",
+                       "porte-à-faux 1,20 m sur rue : étaiement jusqu'au", "coulage du plancher +7,06"]):
+    o.append(T(lx_, ly_ + 280 + i * 16, ("• " if i != 5 else "  ") + t, 8.5, "#333", "start"))
+o.append('</svg>')
+svg_c1 = "".join(o)
+
+# =====================================================================================
+# STR-03 — COFFRAGE PLANCHERS ÉTAGES (+7,06 / +10,12) ET TERRASSE (+13,18)
+# =====================================================================================
+o = svg_open(W, H) + [T(OX + 10.25 * S / 2, 36, "COFFRAGE PLANCHERS ÉTAGES +7,06 / +10,12 et TERRASSE +13,18", 14, b=True)]
+o.append(RR(0, -1.2, 10.25, 12, "#fbfbf7", "#222", 2))
+tremie(o, X, Y, RR, 8.70, 3.0, 10.25, 7.74, "TRÉMIE PUITS", "lanterneau en terrasse")
+tremie(o, X, Y, RR, 7.60, 7.74, 10.25, 12.0, "TRÉMIE ESCALIER", "paillasse + paliers 18 cm")
+tremie(o, X, Y, RR, 0, 9.6, 4.20, 12, "TRÉMIE PATIO")
+for (y, lab, lx, w) in [(-1.2, "P1 30×40 · T1 en terrasse", 4.4, 0.30), (3.0, "P2 30×40 · T2", 1.5, 0.30), (7.74, "P3 30×55 · T3 35×60 en terrasse", 3.0, 0.30), (12.0, "P4 30×40 · T4", 5.9, 0.30)]:
+    beam_x(o, X, Y, RR, y, 0, 10.25, w, lab, lx=lx)
+beam_x(o, X, Y, RR, 9.6, 0, 4.20, 0.30, "CV 30×35", "#d35400", lx=2.1)
+for (x, y0, y1) in [(0, -1.2, 12), (10.25, -1.2, 12), (3.00, -1.2, 3.0), (5.85, 3.0, 12), (8.70, -1.2, 12), (7.60, 7.74, 12), (4.20, 9.6, 12)]:
+    beam_y(o, X, Y, RR, x, y0, y1, 0.30, None)
+o.append(RR(5.55, -1.2, 6.15, 3.0, "#17a589", "#333", 0.8, ' fill-opacity="0.45"') + T(X(5.85) + 4, Y(0.9), "PP 60×20 (poutre plate noyée)", 7.5, "#0e6655", b=True, rot=-90, halo=True))
+o.append(T(X(0.15) - 12, Y(5.4), "CH 30×30", 8, "#1b4f72", b=True, rot=-90, halo=True))
+for (x, y) in COLS_UP: col_sq(o, RR, x, y, "#444")
+for (x, y0, y1, lab) in [(1.6, -1.2, 3.0, "4,20"), (4.4, 3.0, 7.74, "4,74"), (6.6, 7.74, 12, "4,26")]:
+    portee(o, X, Y, x, y0, y1, lab)
+for (x, y, t) in [(7.3, 1.0, "16+4"), (2.4, 5.4, "20+5"), (7.0, 5.4, "20+5"), (7.05, 11.3, "16+4"), (5.0, 8.7, "16+4")]:
+    o.append(R(X(x) - 22, Y(y) - 10, X(x) + 22, Y(y) + 6, "white", "#555", 0.8, ' rx="3"') + T(X(x), Y(y) + 2, t, 8.5, "#222", b=True))
+o.append(RR(4.40, 8.05, 7.45, 10.35, "none", "#7d6608", 1.6, ' stroke-dasharray="6 3"') + T(X(5.92), Y(8.30), "terrasse : socle BA réservoirs (sur T3 / T4)", 7.5, "#7d6608", b=True, halo=True))
+axes(o, X, Y, -1.2, [("A", -1.2), ("C", 3.0), ("C′", 4.77), ("D", 7.74), ("E", 12.0)])
+leg = [("#c0392b", "poutre sens x (P étages / T terrasse)"), ("#17a589", "poutre plate 60×20 noyée"), ("#2874a6", "chaînage 30×30 (CH)"), ("#d35400", "chevêtre CV 30×35")]
+for i, (c, t) in enumerate(leg):
+    o.append(R(lx_, ly_ + i * 22, lx_ + 26, ly_ + i * 22 + 13, c, "#333", 0.8, ' fill-opacity="0.6"') + T(lx_ + 34, ly_ + i * 22 + 11, t, 9, "#333", "start"))
+o.append(R(lx_ + 7, ly_ + 94, lx_ + 19, ly_ + 106, "#444", "#111") + T(lx_ + 34, ly_ + 104, "poteau 30×30 (25×45 files 4-5)", 9, "#333", "start"))
+o.append(T(lx_, ly_ + 140, "Différences en terrasse (+13,18)", 10, "#222", "start", b=True))
+for i, t in enumerate(["poutres T1…T4 ; T3 portée à 35×60 (réservoirs)", "acrotère BA 1,20 (rue) / 1,00 : 12 cm, HA10 e=20",
+                       "édicule : poteaux 30×30 aux 4 angles (4′, 5 / D, E),", "  dalle 16+4 à +15,90 sur chaînages 30×30",
+                       "lanterneau : costière BA 15 cm sur le pourtour du puits", "forme de pente 1,5 % + étanchéité (voir APD planche 1)"]):
+    o.append(T(lx_, ly_ + 158 + i * 16, ("• " if not t.startswith("  ") else "") + t, 8.5, "#333", "start"))
+o.append(T(lx_, ly_ + 270, "Poteaux d'étage", 10, "#222", "start", b=True))
+o.append(T(lx_, ly_ + 288, "file A : naissent en about des consoles C1…C5 à +4,00", 8.5, "#333", "start"))
+o.append(T(lx_, ly_ + 304, "axe 2 / file D : pas de poteau (P3 franchit 5,85 m)", 8.5, "#333", "start"))
+o.append('</svg>')
+svg_c2 = "".join(o)
+
+# =====================================================================================
+# STR-01 — FONDATIONS (coffrage + ferraillage)
+# =====================================================================================
+S5 = 54; OX5, OY5 = 120, 120
+X5, Y5, Q = frame(S5, OX5, OY5, 0)
+W5 = int(OX5 + 10.25 * S5 + 130); H5 = int(OY5 + 12.4 * S5 + 100)
+b = svg_open(W5, H5) + [T(OX5 + 10.25 * S5 / 2, 36, "PLAN DE FONDATIONS — implantation, semelles, longrines", 14, b=True),
+                        T(OX5 + 10.25 * S5 / 2, 56, "fond de fouille −1,50 (hyp.) · béton de propreté 10 cm · arase longrines −0,20", 9.5, "#555")]
+b += [Q(-0.35, 0, 0, 12.3, "url(#h)", "none", 0), Q(10.25, 0, 10.6, 12.3, "url(#h)", "none", 0), Q(-0.35, 12, 10.6, 12.3, "url(#h)", "none", 0)]
+b.append(Q(0, 0, 10.25, 12, "#fbfbf9", "#222", 2.2) + L(X5(-0.35), Y5(0), X5(10.6), Y5(0), "#c0392b", 1.4, "10 4"))
+LG, LGR = "#d7bde2", "#a569bd"
+for y in (0.15, 3.0, 7.74, 11.85): b.append(Q(0.15, y - 0.15, 10.10, y + 0.15, LG, "#8e44ad", 0.8))
+for x in (0.15, 3.0, 5.85, 8.70, 10.10): b.append(Q(x - 0.15, 0.15, x + 0.15, 11.85, LG, "#8e44ad", 0.8))
+REDB = [(2.825, 0.15, 3.175, 3.0), (5.675, 0.15, 6.025, 3.0), (2.825, 7.74, 3.175, 11.85), (5.675, 7.74, 6.025, 11.85),
+        (0.15, 2.825, 3.0, 3.175), (0.15, 7.565, 3.0, 7.915), (0.15, -0.025, 3.0, 0.325), (-0.025 + 0.15, 0.15, 0.325, 3.0),
+        (0.15, 11.675, 3.0, 12.025 - 0.15), (-0.025 + 0.15, 7.74, 0.325, 11.85)]
+for r_ in REDB: b.append(Q(*r_, LGR, "#5b2c6f", 1))
+def rect_of(x, y, t, B, Lg):
+    x0, x1, y0, y1 = x - B / 2, x + B / 2, y - Lg / 2, y + Lg / 2
+    if x == 0: x0, x1 = 0, B
+    if y == 0: y0, y1 = 0, Lg
+    if y == 12: y0, y1 = 12 - Lg, 12
+    return x0, y0, x1, y1
+COLF = {"I": "#d5dbdb", "Ex": "#f5cba7", "Ey": "#f5cba7", "A": "#f1948a"}
+area = 0
+for fr in K.FOOTR:
+    x0, y0, x1, y1 = rect_of(fr["x"], fr["y"], fr["t"], fr["B"], fr["L"])
+    b.append(Q(x0, y0, x1, y1, COLF[fr["t"]], "#333", 1.4, ' fill-opacity="0.92"')); area += fr["B"] * fr["L"]
+for j in K.JUMR:
+    y0 = 0 if j["y"] == 0 else j["y"] - j["B"] / 2
+    b.append(Q(8.15, y0, 10.25, y0 + j["B"], "#a9cce3", "#333", 1.4, ' fill-opacity="0.92"')); area += 2.10 * j["B"]
+b.append(Q(7.10, 11.0, 10.25, 12.0, "#a9dfbf", "#333", 1.4, ' fill-opacity="0.92"')); area += 3.15
+for (x, y) in COLS_GF: col_sq(b, Q, x, y, ymin=0)
+def tag(px, py, n, dims):
+    return R(px - 34, py - 13, px + 34, py + 15, "white", "#333", 0.8, ' rx="3"') + T(px, py - 1, n, 9.5, "#111", b=True) + T(px, py + 11, dims, 8, "#333")
+OFF = {"S1": (0, -0.55), "S2": (0, -0.55), "S3": (0, -0.75), "S4": (0, -0.75), "E1": (0.62, -0.95), "E2": (0.95, 1.55),
+       "E3": (0.0, 1.30), "E4": (0.0, 1.30), "E5": (0.0, -1.35), "E6": (0.0, -1.35), "A1": (0.70, 1.30), "A2": (0.75, -1.30)}
+for fr in K.FOOTR:
+    dx, dy = OFF[fr["n"]]
+    b.append(tag(X5(fr["x"] + dx), Y5(fr["y"] + dy), fr["n"], f"{f(fr['B'])} × {f(fr['L'])}"))
+for j in K.JUMR:
+    yc = (0 if j["y"] == 0 else j["y"] - j["B"] / 2) + j["B"] / 2
+    b.append(tag(X5(7.50), Y5(yc), j["n"], f"2,10 × {f(j['B'])}"))
+b.append(tag(X5(8.67), Y5(10.35), "F1", "3,15 × 1,00"))
+axes(b, X5, Y5, 0, [("B", 0.0), ("C", 3.0), ("C′", 4.77), ("D", 7.74), ("E", 12.0)])
+b.append('</svg>')
+svg_f = "".join(b)
+
+def table(head, rows):
+    return "<table><tr>" + "".join(f"<th>{h}</th>" for h in head) + "</tr>" + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + "</table>"
+TYPN = {"I": "isolée centrée", "Ex": "excentrée (mitoyen E/O)", "Ey": "excentrée (rue / mitoyen S)", "A": "d'angle"}
+rows = []
+for fr in K.FOOTR:
+    rows.append([fr["n"], TYPN[fr["t"]], f(fr["N"]), f"{f(fr['B'])} × {f(fr['L'])}", f(fr["h"]), f(fr["sig"], 3), fr["nx"].replace(" e=", " e = "), fr["ny"].replace(" e=", " e = ")])
+for j in K.JUMR: rows.append([j["n"], "jumelée files 4-5", f(j["N"]), f"2,10 × {f(j['B'])}", f(j["h"]), f(j["N"] / (2.10 * j["B"]), 3), j["nl"], j["nt"]])
+rows.append(["F1", "filante arrière", f(K.F1["N"]), "3,15 × 1,00", "0,40", f(K.F1["N"] / 3.15, 3), "HA12 e = 20 (répartition)", f"HA12 e = 20 ({f(K.F1['At_ml'])} cm²/ml requis)"])
+TAB_F = table(["Rep.", "Type", "N ser (MN)", "B (x) × L (y) m", "h (m)", "σ sol (MPa)", "nappe // x", "nappe // y"], rows)
+rrows = [[r["n"], "35 × 60", f(r["Mser"] * 1000, 1), f(r["As"]), K.bstr(r["sup"]) + " (sup.)", "3HA14 (inf.)", "cadre HA8 e = 15"] for r in K.RED]
+TAB_R = table(["Longrine de redressement (semelle)", "b × h (cm)", "M ser = N·e (kN·m)", "As calc. (cm²)", "Armatures haut", "Armatures bas", "Transversal"], rrows)
+TAB_L = table(["Longrine", "b × h (cm)", "Haut", "Bas", "Cadres", "Rôle"],
+              [["LC", "30 × 40", "3HA12", "3HA12", "HA8 e = 20", "chaînage, appui des murs du RDC"], ["LR", "35 × 60", "voir tableau", "3HA14", "HA8 e = 15", "redressement des semelles E / A"]])
+
+# =====================================================================================
+# STR-04 — FERRAILLAGE POUTRES ET CONSOLES
+# =====================================================================================
+def section(o, x0, y0, b, h, inf, sup, title, sc=260, ext=""):
+    w, hh = b * sc, h * sc
+    o.append(R(x0, y0, x0 + w, y0 + hh, "#ecf0f1", "#222", 1.4))
+    c = 0.03 * sc + 3
+    o.append(R(x0 + c - 3, y0 + c - 3, x0 + w - c + 3, y0 + hh - c + 3, "none", "#555", 1.2, ' rx="3"'))
+    def row(n, d, yy):
+        r_ = max(d / 20 * 0.01 * sc / 2 * 2, 3)
+        xs = [x0 + c + r_ + i * (w - 2 * c - 2 * r_) / max(n - 1, 1) for i in range(n)]
+        for xx in xs: o.append(C(xx, yy, r_, "#922b21", "#511", 0.8))
+    rb = max(inf[1] / 20 * 0.01 * sc, 3); rt = max(sup[1] / 20 * 0.01 * sc, 3)
+    row(inf[0], inf[1], y0 + hh - c - rb); row(sup[0], sup[1], y0 + c + rt)
+    o.append(T(x0 + w / 2, y0 - 10, title, 9.5, "#222", b=True))
+    o.append(T(x0 + w / 2, y0 + hh + 16, f"{int(round(b*100))} × {int(round(h*100))}", 9, "#1f4e79"))
+    o.append(T(x0 + w + 8, y0 + c + rt + 4, f"{K.bstr(sup)}", 8.5, "#922b21", "start", b=True))
+    o.append(T(x0 + w + 8, y0 + hh - c - rb + 4, f"{K.bstr(inf)}", 8.5, "#922b21", "start", b=True))
+    if ext: o.append(T(x0 + w / 2, y0 + hh + 30, ext, 8, "#555"))
+o = svg_open(1340, 700) + [T(670, 30, "FERRAILLAGE — sections types des poutres (sur appui / en travée) et console", 13, b=True)]
+BD = {bb["name"]: bb for bb in K.BEAMS}
+xs_ = 40
+for nm in ("ND", "P2", "P3", "T3"):
+    bb = BD[nm]
+    section(o, xs_, 90, bb["b"], bb["h"], bb["inf"], bb["sup"], f"{nm} — {bb['lvl']}", ext=f"{bb['trans']} e = {bb['st']}")
+    xs_ += bb["b"] * 260 + 120
+c_ = K.CONS
+section(o, xs_, 90, 0.40, 0.80, (3, 16), c_["sup"], "Console (encastrement)", ext="2 cadres HA8 e = 15")
+# élévation console
+ex0, ey0, sc = 60, 420, 120
+def EX(y): return ex0 + (3.0 - y) * sc          # y : de C (3,00) à A (−1,20)
+def EZ(z): return ey0 + (0.0 - z) * sc
+o.append(T(ex0, ey0 - 40, "Élévation console C (axes 1 à 5) — de la file C à l'about (file A)", 10.5, "#222", "start", b=True))
+o.append(P([(EX(3.0), EZ(0)), (EX(-1.2), EZ(0)), (EX(-1.2), EZ(-0.40)), (EX(0.0), EZ(-0.80)), (EX(3.0), EZ(-0.80))], "#ecf0f1", "#222", 1.4))
+o.append(R(EX(0.0) - 0.175 * sc, EZ(-0.80), EX(0.0) + 0.175 * sc, EZ(-1.6), "#bdc3c7", "#222", 1) + T(EX(0.0), EZ(-1.3), "poteau B", 8, "#333"))
+o.append(R(EX(3.0) - 0.175 * sc, EZ(-0.80), EX(3.0) + 0.175 * sc, EZ(-1.6), "#bdc3c7", "#222", 1) + T(EX(3.0), EZ(-1.3), "poteau C", 8, "#333"))
+o.append(R(EX(-1.2) - 0.30 * sc, EZ(0.9), EX(-1.2), EZ(0), "#d5dbdb", "#222", 1) + T(EX(-1.2) - 0.15 * sc, EZ(0.45), "poteau A", 7.5, "#333", rot=-90))
+o.append(L(EX(3.0) + 0.1 * sc, EZ(-0.05), EX(-1.2) - 0.03 * sc, EZ(-0.05), "#922b21", 3) + L(EX(-1.2) - 0.03 * sc, EZ(-0.05), EX(-1.2) - 0.03 * sc, EZ(-0.33), "#922b21", 3))
+o.append(L(EX(3.0) + 0.1 * sc, EZ(-0.05), EX(3.0) + 0.1 * sc, EZ(-0.70), "#922b21", 3))
+o.append(L(EX(3.0) + 0.1 * sc, EZ(-0.75), EX(0.0), EZ(-0.75), "#922b21", 2) + L(EX(0.0), EZ(-0.75), EX(-1.2) - 0.03 * sc, EZ(-0.36), "#922b21", 2))
+for k in range(0, 21):
+    yy = 3.0 - k * 0.20
+    if yy < -1.15: break
+    hz = 0.80 if yy >= 0 else 0.40 + 0.40 * (yy + 1.2) / 1.2
+    o.append(L(EX(yy), EZ(-0.03), EX(yy), EZ(-hz + 0.03), "#555", 0.8))
+o.append(T(EX(1.5), EZ(0) - 8, f"{K.bstr(c_['sup'])} filants, ancrés au-delà du poteau C (ls = 40Φ = 1,00 m)", 8.5, "#922b21", b=True))
+o.append(T(EX(1.5), EZ(-0.80) + 16, "3HA16 inf. · cadres HA8 e = 15 (×2 sur 1,20 m de part et d'autre de B)", 8.5, "#922b21"))
+o.append(L(EX(0.0), EZ(-1.75), EX(-1.2), EZ(-1.75), "#1f4e79", 0.8) + tick(EX(0.0), EZ(-1.75)) + tick(EX(-1.2), EZ(-1.75)) + T(EX(-0.6), EZ(-1.75) + 14, "1,20 (porte-à-faux)", 8.5, "#1f4e79"))
+o.append(L(EX(3.0), EZ(-1.75), EX(0.0), EZ(-1.75), "#1f4e79", 0.8) + tick(EX(3.0), EZ(-1.75)) + T(EX(1.5), EZ(-1.75) + 14, "3,00 (contrepoids)", 8.5, "#1f4e79"))
+o.append(T(EX(-1.2) + 20, EZ(-0.6), "h 0,40 en about", 8, "#333", "start"))
+o.append(T(EX(3.0) - 20, EZ(-0.4) + 3, "h 0,80", 8, "#333", "end"))
+cx0 = 760
+o.append(T(cx0, ey0 - 40, "Console — vérification ELU", 10.5, "#222", "start", b=True))
+for i, t in enumerate([f"P ser en about ≈ {f(c_['Pser'] * 1000, 0)} kN · Pu ≈ {f(c_['Pu'] * 1000, 0)} kN",
+                       f"Mu (encastrement B) ≈ {f(c_['Mu'] * 1000, 0)} kN·m · μ = {f(c_['mu'], 3)} < 0,392",
+                       f"As calc. = {f(c_['As'])} cm² → {K.bstr(c_['sup'])} ({f(c_['sup'][2])} cm²)",
+                       f"Vu ≈ {f(c_['Vu'] * 1000, 0)} kN · τu = {f(c_['tau'])} MPa < 3,33 MPa",
+                       "le moment d'encastrement est équilibré par le contrepoids B→C", "et par le poteau B (35×35) : aucun ancrage dans le voisin"]):
+    o.append(T(cx0, ey0 - 14 + i * 18, t, 9, "#333", "start"))
+o.append('</svg>')
+svg_b = "".join(o)
+brows = []
+for bb in K.BEAMS:
+    brows.append([bb["name"], bb["lvl"], f"{int(round(bb['b']*100))} × {int(round(bb['h']*100))}", " / ".join(f(l) for l in bb["spans"]), f(bb["qu"], 1),
+                  f(bb["Mt"] * 1000, 1), K.bstr(bb["inf"]), f(bb["Ma"] * 1000, 1), K.bstr(bb["sup"]) + " (chapeaux)", f"{bb['trans']} e = {bb['st']}", bb["note"]])
+TAB_B = table(["Rep.", "Niveau", "b × h (cm)", "Travées (m)", "qu (kN/m)", "Mt (kN·m)", "Inférieur (filant)", "Ma (kN·m)", "Supérieur", "Transversal (cm)", "Observation"], brows)
+
+# =====================================================================================
+# STR-05 — POTEAUX, PLANCHERS, ESCALIERS
+# =====================================================================================
+o = svg_open(1340, 420) + [T(670, 30, "FERRAILLAGE — poteaux, poutrelles, escaliers (sections types)", 13, b=True)]
+def col_sec(o, x0, y0, a, b_, nb, d, title, sc=300):
+    w, hh = a * sc, b_ * sc
+    o.append(R(x0, y0, x0 + w, y0 + hh, "#ecf0f1", "#222", 1.4) + R(x0 + 10, y0 + 10, x0 + w - 10, y0 + hh - 10, "none", "#555", 1.2, ' rx="3"'))
+    r_ = max(d / 10 * 0.01 * sc / 2 + 1.5, 4)
+    pts = [(x0 + 10 + r_, y0 + 10 + r_), (x0 + w - 10 - r_, y0 + 10 + r_), (x0 + 10 + r_, y0 + hh - 10 - r_), (x0 + w - 10 - r_, y0 + hh - 10 - r_)]
+    if nb == 6: pts += [(x0 + 10 + r_, y0 + hh / 2), (x0 + w - 10 - r_, y0 + hh / 2)]; o.append(L(x0 + 10, y0 + hh / 2, x0 + w - 10, y0 + hh / 2, "#555", 1))
+    for (px, py) in pts: o.append(C(px, py, r_, "#922b21", "#511", 0.8))
+    o.append(T(x0 + w / 2, y0 - 10, title, 9.5, "#222", b=True) + T(x0 + w / 2, y0 + hh + 16, f"{int(round(a*100))} × {int(round(b_*100))} · {nb}HA{d}", 9, "#922b21", b=True))
+    o.append(T(x0 + w / 2, y0 + hh + 30, "cadres HA8 e = 15 (e = 10 en recouvrement)", 8, "#555"))
+col_sec(o, 50, 80, .35, .35, 4, 14, "Poteau RDC 35×35")
+col_sec(o, 270, 80, .30, .30, 4, 14, "Poteau étage 30×30")
+col_sec(o, 470, 80, .25, .45, 6, 12, "Poteau aplati 25×45")
+# poutrelle
+px0, py0, sc = 700, 110, 300
+o.append(P([(px0, py0), (px0 + 0.65 * sc, py0), (px0 + 0.65 * sc, py0 + 0.04 * sc), (px0 + 0.385 * sc, py0 + 0.04 * sc), (px0 + 0.385 * sc, py0 + 0.20 * sc),
+            (px0 + 0.265 * sc, py0 + 0.20 * sc), (px0 + 0.265 * sc, py0 + 0.04 * sc), (px0, py0 + 0.04 * sc)], "#ecf0f1", "#222", 1.4))
+o.append(R(px0 + 0.02 * sc, py0 + 0.04 * sc, px0 + 0.245 * sc, py0 + 0.19 * sc, "#fdebd0", "#999", 0.8) + R(px0 + 0.405 * sc, py0 + 0.04 * sc, px0 + 0.63 * sc, py0 + 0.19 * sc, "#fdebd0", "#999", 0.8))
+o.append(L(px0 + 5, py0 + 0.02 * sc, px0 + 0.65 * sc - 5, py0 + 0.02 * sc, "#1f618d", 1.5, "6 2"))
+for dx in (0.295, 0.355): o.append(C(px0 + dx * sc, py0 + 0.17 * sc, 4, "#922b21", "#511"))
+o.append(C(px0 + 0.325 * sc, py0 + 0.03 * sc, 3.5, "#c0392b", "#511"))
+o.append(T(px0 + 0.325 * sc, py0 - 12, "Poutrelle 16+4 (entraxe 65 cm, b0 = 12)", 9.5, "#222", b=True))
+o.append(T(px0 + 0.325 * sc, py0 + 0.20 * sc + 16, "inf. 2HA12 · chapeau 1HA14 · étriers Ø6 e = 15", 8.5, "#922b21", b=True))
+o.append(T(px0 + 0.325 * sc, py0 + 0.20 * sc + 30, "dalle de compression : TS Ø5 maille 150 × 150", 8.5, "#1f618d"))
+o.append(T(px0 + 0.325 * sc, py0 + 0.20 * sc + 44, "corps creux 16 (20 pour le 20+5)", 8.5, "#555"))
+# escalier
+sx0, sy0 = 1020, 90
+o.append(T(sx0 + 140, sy0 - 4, "Paillasses (coupe longitudinale)", 9.5, "#222", b=True))
+o.append(P([(sx0, sy0 + 230), (sx0 + 230, sy0 + 70), (sx0 + 290, sy0 + 70), (sx0 + 290, sy0 + 92), (sx0 + 238, sy0 + 92), (sx0 + 20, sy0 + 245), (sx0, sy0 + 245)], "#ecf0f1", "#222", 1.3))
+o.append(L(sx0 + 4, sy0 + 240, sx0 + 236, sy0 + 87, "#922b21", 2.2) + L(sx0 + 236, sy0 + 87, sx0 + 286, sy0 + 87, "#922b21", 2.2))
+o.append(L(sx0 + 230, sy0 + 76, sx0 + 286, sy0 + 76, "#c0392b", 2.2, "5 2") + L(sx0 + 4, sy0 + 234, sx0 + 40, sy0 + 210, "#c0392b", 2.2, "5 2"))
+o.append(T(sx0 + 20, sy0 + 268, "inf. : HA12 e=20 (RDC) / HA14 e=20 (étages)", 8.5, "#922b21", "start"))
+o.append(T(sx0 + 20, sy0 + 284, "chapeaux : HA10 e=20 / HA12 e=20", 8.5, "#c0392b", "start"))
+o.append(T(sx0 + 20, sy0 + 300, "répartition HA8 e = 20", 8.5, "#555", "start"))
+o.append('</svg>')
+svg_p = "".join(o)
+crow = [[c["nm"], f"{int(round(c['a']*100))} × {int(round(c['b']*100))}", f(c["Nu"]), f(c["lam"], 1), f(c["alpha"], 3), f(max(c["Areq"], 0)), f(c["A"]), f"{c['ch']} ({f(c['Ach'])} cm²)", "HA8 e = 15 · e = 10 en zone de recouvrement"] for c in K.COLS]
+TAB_C = table(["Poteau", "a × b (cm)", "Nu (MN)", "λ", "α", "A calc. (cm²)", "A min (cm²)", "Choix", "Transversal"], crow)
+prow = [[k, f(v["Mt"] * 1000, 2), f(v["At"]), K.bstr(v["inf"]), f(v["Aa"]), K.bstr(v["sup"])] for k, v in K.POUT.items()]
+TAB_P = table(["Poutrelle", "Mt (kN·m)", "At (cm²)", "Inférieur", "Aa (cm²)", "Chapeau"], prow)
+TAB_E = table(["Escalier", "e (cm)", "L calcul (m)", "M0 (kN·m/ml)", "At (cm²/ml)", "Inférieur", "Aa (cm²/ml)", "Chapeaux", "Répartition"],
+              [["RDC — volée 2 (palier +2,00 → +4,00)", "15", f(K.ESC_RDC["L"]), f(K.ESC_RDC["M0"] * 1000, 1), f(K.ESC_RDC["At"]), "HA12 e = 20 (5,65)", f(K.ESC_RDC["Aa"]), "HA10 e = 20 (3,93)", "HA8 e = 20"],
+               ["Étages — volée + paliers (P3 → P4)", "18", f(K.ESC_ET["L"]), f(K.ESC_ET["M0"] * 1000, 1), f(K.ESC_ET["At"]), "HA14 e = 20 (7,70)", f(K.ESC_ET["Aa"]), "HA12 e = 20 (5,65)", "HA8 e = 20"],
+               ["RDC — volée 1", "15", "—", "—", "—", "sur terre-plein : HA10 e = 20", "—", "—", "HA8 e = 20"]])
+
+HYP = (f"<p><b>Charges (DTR B.C 2.2, valeurs usuelles à confirmer) :</b> G plancher 16+4 = {f(K.G_ET16)} kN/m² ; 20+5 = {f(K.G_ET20)} ; terrasse 16+4 = {f(K.G_TER16)} ; dalle patio = {f(K.G_DP)} ; "
+       f"Q habitation = terrasse accessible = 1,5 kN/m² ; Q escalier = 2,5 kN/m² ; murs extérieurs ≈ 6,0 kN/ml. ELU : 1,35 G + 1,5 Q. "
+       f"Poutres continues : méthode forfaitaire (Mt = 0,85 M0, Ma = 0,5 M0, majoration 1,10 sur appuis intermédiaires). σs (FP, fondations) = {f(K.sig_s_FP, 1)} MPa.</p>")
+page("str1", "STR-01 — Fondations : plan d'implantation, semelles et longrines", svg_f,
+     f"<p>{CART}</p><h2>Tableau des semelles (méthode des bielles, ELS, fissuration préjudiciable)</h2>{TAB_F}<h2>Longrines</h2>{TAB_L}<br>{TAB_R}"
+     "<ul><li><b>Optimisation par rapport à l'APD :</b> les semelles excentrées sont allongées le long des limites. La dimension perpendiculaire à la limite est réduite, donc l'excentricité aussi, ce qui allège les longrines de redressement.</li>"
+     "<li><b>Amorces de poteaux :</b> 35×35, avec le même ferraillage que les poteaux RDC (4HA14). Attentes de 0,60 m (40Φ) au-dessus de l'arase.</li>"
+     "<li><b>Ciment :</b> CRS si le rapport de sol signale des sulfates. Protection bitumineuse des faces enterrées.</li></ul>" + SIGN)
+page("str2", "STR-02 — Coffrage du plancher haut RDC (+4,00)", svg_c1, f"<p>{CART}</p>{HYP}" + SIGN)
+page("str3", "STR-03 — Coffrage des planchers d'étage (+7,06 / +10,12) et de la terrasse (+13,18)", svg_c2, f"<p>{CART}</p>" + SIGN)
+page("str4", "STR-04 — Ferraillage des poutres, chaînages et consoles", svg_b,
+     f"<h2>Tableau des poutres</h2>{TAB_B}{HYP}<ul><li>Recouvrements : 40Φ ; chapeaux sur appuis intermédiaires sur 0,25 l de part et d'autre ; aciers inférieurs filants ancrés dans les poteaux de rive par crochets.</li>"
+     "<li>Cadres resserrés à 10 cm sur 0,50 m depuis chaque nu d'appui (disposition constructive).</li></ul>" + SIGN)
+page("str5", "STR-05 — Ferraillage des poteaux, planchers et escaliers", svg_p,
+     f"<h2>Poteaux (BAEL 91, compression centrée, lf = 0,7 l0)</h2>{TAB_C}<h2>Poutrelles (section en T, table comprimée)</h2>{TAB_P}"
+     f"<h2>Escaliers</h2>{TAB_E}<p>Dalle pleine du patio (15 cm) : HA10 e = 20 dans les deux sens, en nappe inférieure, et chapeaux HA10 e = 20 sur 0,60 m (As calculé {f(K.DP_As)} cm²/ml). "
+     "Acrotère : 12 cm, HA10 e = 20 vertical + HA8 e = 20 horizontal.</p>" + SIGN)
+print("ok", round(area, 1))

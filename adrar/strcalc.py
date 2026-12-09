@@ -1,0 +1,230 @@
+# Note de calcul simplifiée — pré-dimensionnement d'exécution (BAEL 91 mod. 99 / CBA 93).
+# Béton fc28 = 25 MPa ; acier HA FeE400 ; FPN en superstructure, FP en fondations.
+import math
+fc28, fe = 25.0, 400.0
+ft28 = 0.6 + 0.06 * fc28                     # 2,1 MPa
+fbu = 0.85 * fc28 / 1.5                      # 14,17 MPa
+fsu = fe / 1.15                              # 348 MPa
+sig_s_FP = min(2 / 3 * fe, 110 * math.sqrt(1.6 * ft28))   # 201,6 MPa (fissuration préjudiciable)
+HA = {8: 0.503, 10: 0.785, 12: 1.131, 14: 1.539, 16: 2.011, 20: 3.142, 25: 4.909}
+
+# ---------------- charges (kN/m²) — valeurs usuelles DTR B.C 2.2, à confirmer
+G_CC16 = 2.85; G_CC20 = 3.30
+REV = 0.44 + 0.40 + 0.36          # carrelage + mortier de pose + lit de sable
+ENDUIT = 0.20; CLOIS = 1.00
+G_ET16 = G_CC16 + REV + ENDUIT + CLOIS          # 5,25
+G_ET20 = G_CC20 + REV + ENDUIT + CLOIS          # 5,70
+G_TER16 = G_CC16 + 2.20 + 0.12 + 0.16 + 0.84 + ENDUIT   # forme de pente, étanchéité, isolant, protection : 6,37
+G_TER20 = G_TER16 - G_CC16 + G_CC20
+G_DP = 0.15 * 25 + 2.20 + 0.28 + 0.84          # dalle pleine patio 15 cm (terrasse) : 7,07
+Q_HAB, Q_TER, Q_ESC = 1.5, 1.5, 2.5
+W_FAC = 6.0                                    # mur extérieur double paroi (kN/ml, ouvertures déduites)
+def qu(G, Q): return 1.35 * G + 1.5 * Q
+def qs(G, Q): return G + Q
+
+def bars(As, nmin=2, nmax=5, dias=(12, 14, 16, 20, 25)):
+    """plus petite section n×HAΦ ≥ As (cm²)"""
+    best = None
+    for d in dias:
+        for n in range(nmin, nmax + 1):
+            a = n * HA[d]
+            if a >= As and (best is None or a < best[2] - 1e-9):
+                best = (n, d, a)
+    return best
+def bstr(b): return f"{b[0]}HA{b[1]}"
+
+def flexion(Mu, b, h, d=None):
+    """Mu (MN·m) → As (cm²), section rectangulaire, ELU, FeE400 (μl = 0,392)."""
+    d = d or 0.9 * h
+    mu = Mu / (b * d * d * fbu)
+    assert mu < 0.392, f"μ = {mu:.3f} > μl : section à augmenter"
+    al = 1.25 * (1 - math.sqrt(1 - 2 * mu)); z = d * (1 - 0.4 * al)
+    As = Mu / (z * fsu) * 1e4
+    Amin = 0.23 * b * d * ft28 / fe * 1e4
+    return max(As, Amin), mu
+
+def etriers(Vu, b, h, At=1.005):
+    """Vu (MN) → espacement des cadres HA8 (2 brins, At cm²)."""
+    d = 0.9 * h; tau = Vu / (b * d)
+    assert tau <= min(0.2 * fc28 / 1.5, 5.0), "τu trop élevé"
+    st_calc = At * 1e-4 * 0.9 * fe / 1.15 / (b * max(tau - 0.3 * ft28, 1e-6))
+    st_min = At * 1e-4 * fe / (0.4 * b)
+    st = min(st_calc, st_min, 0.9 * d, 0.20)          # plafonné à 20 cm (disposition constructive)
+    return int(math.floor(st * 100 / 5) * 5), tau
+
+# ---------------- poutres (sens x) : (nom, niveau, b, h, travées, q_G, q_Q)
+SPANS = [3.00, 2.85, 2.85, 1.55]
+def row_load(l1, l2, Gs, Q, wall=0.0, b=0.30, h=0.40, k=1.10):
+    trib = (l1 + l2) / 2
+    G = Gs * trib * (k if l1 and l2 else 1.0) + wall + 25 * b * h
+    return G, Q * trib * (k if l1 and l2 else 1.0)
+BEAMS = []
+def beam(name, lvl, b, h, spans, G, Q, note=""):
+    q_u = qu(G, Q)
+    M0 = [q_u * l * l / 8 / 1000 for l in spans]
+    Mt = max(0.85 * m for m in M0)
+    Ma = max([0.5 * max(M0[i], M0[i + 1]) for i in range(len(M0) - 1)] or [0.3 * M0[0]])
+    if len(M0) == 2: Ma = 0.6 * max(M0)
+    At_, mt = flexion(Mt, b, h); Aa, ma = flexion(Ma, b, h)
+    Vu = 1.15 * q_u * max(spans) / 2 / 1000
+    st, tau = etriers(Vu, b, h); trans = "cadre HA8"
+    if st < 10: st, tau = etriers(Vu, b, h, At=2.01); trans = "cadre + étrier HA8"
+    BEAMS.append(dict(name=name, lvl=lvl, b=b, h=h, spans=spans, G=G, Q=Q, qu=q_u, Mt=Mt, Ma=Ma, At=At_, Aa=Aa,
+                      inf=bars(At_, 3), sup=bars(Aa, 2), st=st, tau=tau, note=note, trans=trans))
+
+# +4,00 (plancher haut RDC) — portées des poutrelles (sens y) : A-B 1,20 ; B-C 3,00 ; C-D 4,74 ; D-E 4,26
+G, Q = row_load(1.20, 0, G_ET16, Q_HAB, W_FAC); beam("NA", "+4,00", .30, .40, SPANS, G, Q, "about des consoles")
+G, Q = row_load(1.20, 3.00, G_ET16, Q_HAB);      beam("NB", "+4,00", .30, .40, SPANS, G, Q, "linteau des devantures")
+G, Q = row_load(3.00, 4.74, G_ET20, Q_HAB);      beam("NC", "+4,00", .30, .40, SPANS, G, Q, "retournée entre 4 et 5")
+G, Q = row_load(4.74, 4.26, G_ET20, Q_HAB);      beam("ND", "+4,00", .30, .40, SPANS, G, Q, "appui intermédiaire axe 2")
+G, Q = row_load(4.26, 0, G_ET16, Q_HAB, W_FAC);  beam("NE", "+4,00", .30, .40, SPANS, G, Q, "mitoyen Sud")
+# étages courants (+7,06 / +10,12) — A-C 4,20 (pas de file B)
+G, Q = row_load(4.20, 0, G_ET16, Q_HAB, W_FAC);  beam("P1", "étages", .30, .40, SPANS, G, Q, "façade (file A)")
+G, Q = row_load(4.20, 4.74, G_ET20, Q_HAB);      beam("P2", "étages", .30, .40, SPANS, G, Q, "file C")
+G, Q = row_load(4.74, 4.26, G_ET20, Q_HAB, 0, .30, .55); beam("P3", "étages", .30, .55, [5.85, 2.85, 1.55], G, Q, "file D, portée 5,85")
+G, Q = row_load(4.26, 0, G_ET16, Q_HAB, W_FAC);  beam("P4", "étages", .30, .40, SPANS, G, Q, "file E (mitoyen Sud)")
+# terrasse (+13,18)
+G, Q = row_load(4.20, 0, G_TER16, Q_TER, 1.2 * 2.8); beam("T1", "+13,18", .30, .40, SPANS, G, Q, "acrotère 1,20")
+G, Q = row_load(4.20, 4.74, G_TER20, Q_TER);     beam("T2", "+13,18", .30, .40, SPANS, G, Q, "file C")
+G, Q = row_load(4.74, 4.26, G_TER20, Q_TER, 0, .35, .60); G += 60 / 5.85; beam("T3", "+13,18", .35, .60, [5.85, 2.85, 1.55], G, Q, "file D + réservoirs")
+G, Q = row_load(4.26, 0, G_TER16, Q_TER, 1.0 * 2.8); beam("T4", "+13,18", .30, .40, SPANS, G, Q, "file E")
+# chaînages (sens y) portant les murs mitoyens
+beam("CH", "tous", .30, .30, [4.74, 4.26, 3.00], W_FAC + 25 * .09, 0.0, "chaînages 30×30 sous murs")
+# chevêtre patio
+beam("CV", "étages", .30, .35, [4.20], 25 * .105 + W_FAC + G_ET16 * 1.0, Q_HAB * 1.0, "chevêtre patio")
+
+# ---------------- consoles (+4,00) : charge en about = poteau de façade (3 niveaux + terrasse)
+def console():
+    trib = 2.925 * 2.10                       # largeur max d'influence × demi-portée A-C
+    Pg = trib * (2 * G_ET16 + G_TER16) + 3 * W_FAC * 2.925 + 1.2 * 2.8 * 2.925 + 25 * .3 * .3 * 9.2
+    Pq = trib * (2 * Q_HAB + Q_TER)
+    # plancher +4,00 : réaction de PA (bande A-B) sur la console
+    Pg += (G_ET16 * 0.60 + W_FAC + 3.0) * 2.925; Pq += Q_HAB * 0.60 * 2.925
+    Pu = qu(Pg, Pq) / 1000
+    gu = 1.35 * 25 * 0.40 * 0.60 / 1000      # poids propre moyen
+    Mu = Pu * 1.20 + gu * 1.20 ** 2 / 2
+    As, mu = flexion(Mu, 0.40, 0.80, 0.75)
+    Vu = Pu + gu * 1.2
+    st, tau = etriers(Vu, 0.40, 0.80, At=2 * 1.005)
+    return dict(Pser=(Pg + Pq) / 1000, Pu=Pu, Mu=Mu, As=As, mu=mu, sup=bars(As, 3, 5, (16, 20, 25)), Vu=Vu, st=st, tau=tau)
+CONS = console()
+
+# ---------------- poteaux
+def poteau(a, b, l0, Nu):
+    lf = 0.7 * l0; i = min(a, b) / math.sqrt(12); lam = lf / i
+    alpha = 0.85 / (1 + 0.2 * (lam / 35) ** 2)
+    Br = (a - 0.02) * (b - 0.02)
+    Amin = max(4 * 2 * (a + b), 0.2e-2 * a * b * 1e4)          # cm²
+    Areq = (Nu / alpha - Br * fc28 / (0.9 * 1.5)) * 1.15 / fe * 1e4
+    return lam, alpha, max(Amin, Areq), Areq
+COLS = []
+for (nm, a, b, l0, Nser) in [("GF 35×35 (D3)", .35, .35, 4.00, 0.69), ("GF 35×35 courant", .35, .35, 4.00, 0.42),
+                             ("ét. 30×30 (+4,00→+7,06)", .30, .30, 3.06, 0.52), ("ét. 30×30 (+10,12→+13,18)", .30, .30, 3.06, 0.18),
+                             ("aplati 25×45 (files 4-5)", .25, .45, 3.06, 0.30)]:
+    Nu = Nser * 1.38
+    lam, al, A, Areq = poteau(a, b, l0, Nu)
+    nb = 6 if b > 0.40 else 4
+    d = next(d for d in (12, 14, 16, 20) if nb * HA[d] >= A)
+    COLS.append(dict(nm=nm, a=a, b=b, Nu=Nu, lam=lam, alpha=al, A=A, Areq=Areq, ch=f"{nb}HA{d}", Ach=nb * HA[d], dl=d))
+
+# ---------------- semelles (ELS, méthode des bielles, FP)
+def sem_centree(N, B, L, h, b0=0.35):
+    d = h - 0.05
+    Ax = N * (B - b0) / (8 * d * sig_s_FP) * 1e4; Ay = N * (L - b0) / (8 * d * sig_s_FP) * 1e4
+    return Ax, Ay
+def nappe(As, larg):
+    """barres HA, espacement 15 à 25 cm, sur une largeur 'larg'"""
+    for dmt in (12, 14, 16):
+        for st in (0.25, 0.20, 0.15):
+            n = int(larg / st) + 1
+            if n * HA[dmt] >= As: return f"{n}HA{dmt} e={int(st*100)}", n * HA[dmt]
+    return "à revoir", 0
+FOOT = [  # rep, x, y, type, B(sens x), L(sens y), N_ser — E : dimension ⊥ à la limite réduite (redressement)
+    ("S1", 3.00, 3.00, "I", 1.70, 1.70, 0.42), ("S2", 5.85, 3.00, "I", 1.70, 1.70, 0.41),
+    ("S3", 5.85, 7.74, "I", 2.20, 2.20, 0.69), ("S4", 3.00, 7.74, "I", 1.00, 1.00, 0.12),
+    ("E1", 0.00, 3.00, "Ex", 1.00, 1.40, 0.21), ("E2", 0.00, 7.74, "Ex", 1.20, 2.40, 0.42),
+    ("E3", 3.00, 0.00, "Ey", 2.00, 1.00, 0.29), ("E4", 5.85, 0.00, "Ey", 2.00, 1.00, 0.28),
+    ("E5", 3.00, 12.0, "Ey", 1.60, 1.00, 0.23), ("E6", 5.85, 12.0, "Ey", 1.40, 1.00, 0.21),
+    ("A1", 0.00, 0.00, "A", 1.00, 1.00, 0.15), ("A2", 0.00, 12.0, "A", 1.00, 1.00, 0.12),
+]
+FOOTR = []
+for (n, x, y, t, B, L, N) in FOOT:
+    sig = N / (B * L)
+    h = max(0.35, math.ceil(((max(B, L) if t == "I" else 2 * max(B, L) - 0.35) * 0 + ((max(B, L) - 0.35) / 4 + 0.05)) * 20) / 20)
+    if t in ("Ex", "Ey", "A"):
+        Bp = B if t == "Ex" else L                     # dimension ⊥ à la limite
+        Ba = L if t == "Ex" else B                     # dimension // à la limite
+        h = max(0.35, math.ceil(((Bp - 0.35) / 2 + 0.05) * 20) / 20) if t != "A" else max(0.35, math.ceil(((B - 0.35) / 2 + 0.05) * 20) / 20)
+        d = h - 0.05
+        A_perp = N * (Bp - 0.35) / (4 * d * sig_s_FP) * 1e4          # console de longueur (B−b)
+        A_par = N * (Ba - 0.35) / (8 * d * sig_s_FP) * 1e4
+        Ax, Ay = (A_perp, A_par) if t == "Ex" else (A_par, A_perp)
+        if t == "A": Ax = Ay = N * (B - 0.35) / (4 * d * sig_s_FP) * 1e4
+        e = (Bp - 0.35) / 2
+        M_red = N * e                                                   # MN·m (ELS) repris par la longrine de redressement
+    else:
+        Ax, Ay = sem_centree(N, B, L, h); M_red = 0.0
+    nx, ax = nappe(Ax, L - 0.10); ny, ay = nappe(Ay, B - 0.10)
+    FOOTR.append(dict(n=n, x=x, y=y, t=t, B=B, L=L, N=N, sig=sig, h=h, Ax=Ax, Ay=Ay, nx=nx, ny=ny, Mred=M_red))
+JUM = [("J1", 0.00, 1.00, 0.30), ("J2", 3.00, 1.00, 0.26), ("J3", 4.77, 1.00, 0.26), ("J4", 7.74, 1.30, 0.40)]
+JUMR = []
+for (n, y, B, N) in JUM:
+    h = 0.40; d = 0.35
+    p = N / 2.10                                    # MN/m (ELS) le long de x
+    M_long = p * 2.10 ** 2 / 8 - N / 2 * 1.55 / 4   # ordre de grandeur (deux charges à 1,55 m)
+    M_long = max(M_long, p * 0.275 ** 2 / 2)
+    A_long = max(M_long / (0.9 * d * sig_s_FP) * 1e4, 0.0015 * B * h * 1e4)
+    A_tr = N * (B - 0.35) / (8 * d * sig_s_FP) * 1e4 if y > 0 else N * (B - 0.35) / (4 * d * sig_s_FP) * 1e4
+    JUMR.append(dict(n=n, y=y, B=B, N=N, h=h, Al=A_long, At=A_tr, nl=nappe(A_long, B - 0.10)[0], nt=nappe(A_tr, 2.00)[0]))
+F1 = dict(n="F1", B=1.00, N=0.39, L=3.15)
+F1["At_ml"] = (F1["N"] / F1["L"]) * (1.00 - 0.35) / (4 * 0.35 * sig_s_FP) * 1e4    # cm²/ml (excentrée côté mitoyen)
+# longrines de redressement : M = N·e (ELS) → ×1,38 ELU
+RED = []
+for f in FOOTR:
+    if f["Mred"] > 0:
+        Mu = f["Mred"] * 1.38
+        As, mu = flexion(Mu, 0.35, 0.60, 0.55)
+        RED.append(dict(n=f["n"], Mser=f["Mred"], Mu=Mu, As=As, mu=mu, sup=bars(As, 3, 5, (14, 16, 20))))
+
+# ---------------- planchers : poutrelles (b0 = 12, b = 65, table h0)
+def poutrelle(G, Q, l, h, h0):
+    q = qu(G, Q) * 0.65 / 1000; M0 = q * l * l / 8
+    Mt, Ma = 0.85 * M0, 0.5 * M0
+    d = 0.9 * h
+    # table comprimée si Mt ≤ Mtable
+    Mtab = 0.65 * h0 * fbu * (d - h0 / 2)
+    assert Mt <= Mtab
+    At_, _ = flexion(Mt, 0.65, h, d); Aa, _ = flexion(Ma, 0.12, h, d)
+    At_ = max(At_, 0.23 * 0.12 * d * ft28 / fe * 1e4)
+    return dict(l=l, h=h, q=q, M0=M0, Mt=Mt, Ma=Ma, At=At_, Aa=Aa, inf=bars(At_, 2, 3, (10, 12, 14)), sup=bars(Aa, 1, 2, (10, 12, 14)))
+POUT = {"16+4 (l = 4,26)": poutrelle(G_ET16, Q_HAB, 4.26, 0.20, 0.04),
+        "20+5 (l = 4,74)": poutrelle(G_ET20, Q_HAB, 4.74, 0.25, 0.05),
+        "16+4 terrasse (l = 4,26)": poutrelle(G_TER16, Q_TER, 4.26, 0.20, 0.04),
+        "20+5 terrasse (l = 4,74)": poutrelle(G_TER20, Q_TER, 4.74, 0.25, 0.05)}
+# dalle pleine patio 15 cm (4,20 × 2,40, appuyée sur 4 côtés → calcul en bande de 2,40)
+lx, ly = 2.40, 4.20
+q = qu(G_DP, Q_TER) / 1000; mux = 1 / (8 * (1 + 2.4 * (lx / ly) ** 3))
+Mx = mux * q * lx * lx; DP_As, _ = flexion(0.85 * Mx, 1.0, 0.15, 0.12)
+# escaliers : paillasse e = 15 cm
+def paillasse(lh, H, Gv=7.5, l_horiz_palier=0.0, e=0.15):
+    L = math.hypot(lh, H) + l_horiz_palier
+    q = qu(Gv, Q_ESC) / 1000; M0 = q * L * L / 8
+    At_, _ = flexion(0.85 * M0, 1.0, e, e - 0.025)
+    Aa, _ = flexion(0.5 * M0, 1.0, e, e - 0.025)
+    return dict(L=L, M0=M0, At=At_, Aa=Aa, e=e)
+ESC_RDC = paillasse(2.97, 2.00)
+ESC_ET = paillasse(2.08, 1.53, Gv=8.2, l_horiz_palier=1.10 + 1.08, e=0.18)
+
+if __name__ == "__main__":
+    print(f"G16={G_ET16:.2f} G20={G_ET20:.2f} Gter16={G_TER16:.2f} Gdp={G_DP:.2f} σs(FP)={sig_s_FP:.1f}")
+    for b_ in BEAMS:
+        print(f"{b_['name']:3} {b_['lvl']:7} {int(b_['b']*100)}×{int(b_['h']*100)} qu={b_['qu']:.1f} Mt={b_['Mt']*1000:.1f} Ma={b_['Ma']*1000:.1f} "
+              f"At={b_['At']:.2f}→{bstr(b_['inf'])} Aa={b_['Aa']:.2f}→{bstr(b_['sup'])} st={b_['st']} τ={b_['tau']:.2f}")
+    print("console", {k: (round(v, 3) if isinstance(v, float) else v) for k, v in CONS.items()})
+    for c in COLS: print(c["nm"], f"Nu={c['Nu']:.2f} λ={c['lam']:.1f} α={c['alpha']:.3f} Areq={c['Areq']:.2f} A={c['A']:.2f} → {c['ch']}")
+    for f_ in FOOTR: print(f_["n"], f_["t"], f_["B"], f_["L"], f"h={f_['h']} σ={f_['sig']:.3f} Ax={f_['Ax']:.2f} {f_['nx']} | Ay={f_['Ay']:.2f} {f_['ny']} Mred={f_['Mred']:.3f}")
+    for j in JUMR: print(j)
+    print("F1", F1)
+    for r in RED: print(r["n"], f"Mu={r['Mu']:.3f} As={r['As']:.2f} μ={r['mu']:.3f} → {bstr(r['sup'])}")
+    for k, v in POUT.items(): print(k, f"Mt={v['Mt']*1000:.2f} At={v['At']:.2f}→{bstr(v['inf'])} Aa={v['Aa']:.2f}→{bstr(v['sup'])}")
+    print("dalle patio As/ml", round(DP_As, 2), "esc RDC", {k: round(v, 3) for k, v in ESC_RDC.items()}, "esc étage", {k: round(v, 3) for k, v in ESC_ET.items()})
