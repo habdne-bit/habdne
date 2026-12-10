@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>استشارة واجهة عمارة أدرار</title>
+<meta name="claude:search" content="لوحة تحكيم معمارية تقارن أربعة بدائل لواجهة عمارة سكنية تجارية: قصر معاصر، مينيماليست، سلماني نجدي، سلماني حديث. يعدّل القارئ أوزان المعايير فيتغير الترتيب مباشرة، ويقرأ قراءات من منظور تخصصات مختلفة، ثم يملأ استمارة تقييم وينسخها لإرسالها. تشبه ملف لجنة تحكيم أو مصفوفة قرار متعددة المعايير.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ملف لجنة تحكيم معمارية، رصين ودقيق
+   IDEA: لوحة عرض تُعلَّق أمام اللجنة: أربع واجهات جنبًا إلى جنب وتحتها مصفوفة القرار
+   PICTURE: الواجهات الأربع نفسها، كبيرة، مع شارة الترتيب الحي فوق كل واحدة
+   COLOUR and TYPE: أبيض، حبر بني داكن، مغرة أدرار #b4552f لمسة واحدة؛ IBM Plex Sans Arabic
+   LAYOUT: عنوان، صف الواجهات، الأوزان والمصفوفة، قراءات التخصصات، الاستمارة */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16130f);--ink:light-dark(#1d1a17,#efe7da);--mut:light-dark(#6b6157,#b3a796);--line:light-dark(#e4dccf,#3a332b);--band:light-dark(#f4efe6,#201b16);--ac:#b4552f;--ac2:light-dark(#8e3f22,#e08a62)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.alt{background:var(--band)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.15;margin:0 0 10px;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;margin:0 0 6px}
+p{max-width:70ch;margin:.4em 0}.mut{color:var(--mut);font-size:14px}
+.nav{display:flex;gap:18px;overflow-x:auto;padding:10px 0 0;font-size:15px}.nav a{flex:none;color:var(--ac2);text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:9/11;object-fit:cover;object-position:top;display:block;background:#e9eef2;cursor:zoom-in}
+.cap{padding:12px 14px 14px}.cap b{font-size:18px}.cap .sc{float:left;font-size:28px;font-weight:700;color:var(--ac2);line-height:1}
+.rk{display:inline-block;font-size:13px;padding:1px 9px;border-radius:20px;background:var(--band);margin-inline-start:6px}
+.rk.top{background:var(--ac);color:#fff}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:10px}.bar i{display:block;height:100%;background:var(--ac);border-radius:3px;transition:width .35s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.two{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;margin-top:18px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.w{display:grid;grid-template-columns:minmax(0,1fr) 120px 3.2em;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.w input{width:100%;accent-color:var(--ac);height:44px}.w output{text-align:left;font-variant-numeric:tabular-nums}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ac);background:var(--ac);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ac2)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{font-weight:500;color:var(--mut);font-size:14px}td.n{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n span{display:inline-block;width:30px;height:26px;line-height:26px;border-radius:5px;background:light-dark(rgba(180,85,47,var(--a)),rgba(224,138,98,var(--a)))}
+.lens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+@media(max-width:900px){.lens{grid-template-columns:minmax(0,1fr)}}
+.lens article{border-top:3px solid var(--ac);padding:12px 2px 0}.lens h3{margin:0;font-size:17px}.lens .pick{font-size:14px;color:var(--ac2);font-weight:500;margin:2px 0 6px}
+.lens p{font-size:15px}
+.note{border-inline-start:3px solid var(--ac);padding:4px 14px;margin:18px 0 0;max-width:80ch}
+form{margin-top:16px}.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:760px}
+@media(max-width:600px){.f{grid-template-columns:minmax(0,1fr)}}
+label{font-size:14px;color:var(--mut);display:block}
+input[type=text],select,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:110px}
+.ev select{min-height:38px;padding:4px;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+#msg{font-size:14px;color:var(--ac2)}
+pre{background:var(--band);padding:12px;border-radius:8px;white-space:pre-wrap;font:14px/1.6 "IBM Plex Sans Arabic",sans-serif;max-width:760px}
+dialog{border:0;padding:0;max-width:96vw;max-height:94vh;background:transparent}dialog img{max-width:96vw;max-height:90vh;display:block}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+.scroll{overflow-x:auto}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band"><div class="in">
+<h1>أي واجهة نختار لعمارة أدرار؟ أربعة بدائل أمام لجنة التقييم</h1>
+<p>عمارة مختلطة في أدرار: واجهة شمالية بعرض 10.25 م على شارع عرضه 18 م. في الطابق الأرضي ثلاثة محلات، وفوقها ثلاثة طوابق سكنية وسطح مستغل. المخطط واحد في البدائل الأربعة، والاختلاف في لغة الواجهة فقط.</p>
+<p class="mut">رتّب البدائل بتعديل أوزان المعايير، واقرأ الملاحظات من منظور كل تخصص، ثم املأ الاستمارة في آخر الصفحة وانسخها وأرسلها إلى صاحب المشروع. اضغط على أي صورة لتكبيرها.</p>
+<nav class="nav"><a href="#bdail">البدائل</a><a href="#masfufa">مصفوفة القرار</a><a href="#qiraat">قراءات التخصصات</a><a href="#istimara">استمارة التقييم</a></nav>
+<div class="grid" id="bdail"></div>
+</div></section>
+
+<section class="band alt" id="masfufa"><div class="in">
+<h2>مصفوفة القرار متعددة المعايير</h2>
+<p>كل بديل يُقيَّم من 1 إلى 5 على سبعة معايير. النتيجة متوسط مرجّح بالأوزان. الأوزان والدرجات اقتراح أولي من المصمم، وكل عضو في اللجنة مدعو إلى تعديلها. المنهج: الجمع المرجّح (Belton &amp; Stewart، 2002).</p>
+<div class="two">
+<div><div id="weights"></div><div class="row"><button type="button" class="ghost" id="reset">إعادة الأوزان الأصلية</button></div><p class="mut" id="sum"></p></div>
+<div class="scroll"><table class="stack" id="mat"></table></div>
+</div>
+</div></section>
+
+<section class="band" id="qiraat"><div class="in">
+<h2>قراءات من منظور كل تخصص</h2>
+<p class="note">هذه قراءات تحليلية كتبها المصمم من زاوية كل تخصص لتمهيد النقاش. <b>ليست آراء أشخاص حقيقيين ولا تغني عنها</b>. آراء الخبراء الحقيقيين تُجمع من الاستمارة أدناه.</p>
+<div class="lens" id="lens"></div>
+</div></section>
+
+<section class="band alt" id="istimara"><div class="in">
+<h2>استمارة التقييم</h2>
+<p>املأ الاستمارة، ثم اضغط «نسخ التقييم» وأرسل النص إلى صاحب المشروع عبر البريد أو واتساب. الصفحة لا ترسل البيانات بنفسها. تُحفظ مسودتك في متصفحك فقط.</p>
+<form id="frm">
+<div class="f">
+<div><label for="nm">الاسم (اختياري)</label><input type="text" id="nm" autocomplete="name"></div>
+<div><label for="sp">التخصص</label><select id="sp"><option>معماري</option><option>مهندس مدني / إنشائي</option><option>خبير مناخ وطاقة</option><option>مخطط عمراني</option><option>فنان / مصمم</option><option>مقاول / مقدّر كميات</option><option>مالك / مستثمر</option><option>آخر</option></select></div>
+</div>
+<div class="scroll" style="margin-top:14px"><table class="ev" id="ev"></table></div>
+<div class="f" style="margin-top:14px">
+<div><label for="pk">البديل الذي تختاره</label><select id="pk"></select></div>
+<div><label for="cd">تعديل تقترحه على البديل المختار</label><input type="text" id="cd"></div>
+</div>
+<div style="margin-top:12px;max-width:760px"><label for="cm">ملاحظات عامة</label><textarea id="cm"></textarea></div>
+<div class="row"><button type="submit">نسخ التقييم</button><button type="button" class="ghost" id="clr">مسح الاستمارة</button><span id="msg" role="status"></span></div>
+<pre id="out" hidden></pre>
+</form>
+<p class="mut" style="margin-top:22px">المراجع: هيئة فنون العمارة والتصميم، <i>ميثاق الملك سلمان العمراني</i>، 2021 · A. Moussaoui, <i>Espace et sacré au Sahara</i>, CNRS, 2002 · A. Ravéreau, <i>Le M'Zab, une leçon d'architecture</i>, 1981 · H. Fathy, <i>Architecture for the Poor</i>, 1973 · V. Belton &amp; T. Stewart, <i>Multiple Criteria Decision Analysis</i>, Springer, 2002 · القانون 90-29 المتعلق بالتهيئة والتعمير والقانون 08-15 المتعلق بمطابقة البنايات وإتمام إنجازها (الجزائر).</p>
+</div></section>
+<dialog id="dlg"><img id="dimg" alt=""></dialog>
+
+<script>
+{
+const V=[
+ {id:1,n:"قصر معاصر",d:"القاعدة والجسم والتتويج على طريقة قصور توات. مغرة حمراء، وبرجان في الزاويتين، ومثلثات في سترة السطح، ومشربيات منزلقة.",img:"v1.jpg"},
+ {id:2,n:"مينيماليست",d:"كتلة واحدة بلون الرمل. المغرة داخل الفتحات الغائرة فقط، وألواح منزلقة من جريد النخل، وصف واحد من المثلثات.",img:"v2.jpg"},
+ {id:3,n:"سلماني نجدي",d:"حجر بيج، وشُرفات نجدية متدرجة، وفتحات تهوية مثلثة، وأشرطة عمودية غائرة بلون الطين، وباب نجدي مدهون.",img:"v3.jpg"},
+ {id:4,n:"سلماني حديث",d:"ثلاث كتل متداخلة من حجر فاتح، ومشربية خشبية كبيرة على طابقين، وبرج بشريط مفرّغ، ومدخل حجري عميق.",img:"v4.jpg"}];
+const K=[
+ {n:"الانتماء لمكان أدرار وتوات",w:20,s:[5,3,3,2],why:"البديل 1 يستند إلى قصور توات مباشرة. البديلان 3 و4 يستعيران لغة نجد والرياض."},
+ {n:"القيمة الجمالية والمعاصرة",w:15,s:[4,4,3,5],why:"البديل 4 الأقوى حضورًا وتكوينًا. البديل 3 أكثر حرفية في الزخرفة."},
+ {n:"جودة السكن: الإنارة والتهوية والخصوصية",w:20,s:[4,4,4,3],why:"في البديل 4 مشربية ثابتة على طابقين وشريط مفرّغ أمام النوافذ الصغيرة، فيلزم التحقق من الإنارة."},
+ {n:"الأداء المناخي",w:15,s:[4,5,4,3],why:"الواجهة شمالية، فالتحدي هو الرمل والغبار لا الشمس المباشرة. الفتحات الغائرة واللون الفاتح في البديل 2 أنجع."},
+ {n:"الكلفة وسهولة التنفيذ محليًا",w:15,s:[3,5,3,2],why:"البديل 2 لياسة وألواح بسيطة. البديل 4 يحتاج حجرًا جيريًا يُجلب إلى أدرار، وخشبًا وخرسانة GRC."},
+ {n:"الصيانة والديمومة في الصحراء",w:10,s:[3,4,4,2],why:"الخشب المكشوف يتلف بالأشعة فوق البنفسجية والرمل، والتكسية الحجرية تحتاج تثبيتًا ميكانيكيًا مراقبًا."},
+ {n:"المخاطر التنظيمية: الارتفاع والبروزات",w:5,s:[3,5,3,3],why:"البرجان في 1 (‎+15.45)، والشُّرفات في 3 (‎+14.92)، والبرج في 4 (‎+15.30) تحتاج موافقة البلدية."}];
+const W0=K.map(k=>k.w);
+const L=[
+ {t:"معماري مختص بالعمارة الصحراوية",p:"يفضّل 1 ثم 2",x:"البديل 1 يقرأ القصر قراءة معاصرة دون نسخه، والبديل 2 يختزل ذلك في المادة واللون. البديلان 3 و4 جميلان، لكن لغتهما نجدية، وقد تُقرأ في أدرار نقلًا لهوية من منطقة أخرى، مع أن العمارتين تلتقيان في الطين والمثلث."},
+ {t:"مهندس إنشائي",p:"يفضّل 2",x:"التكسية الحجرية في البديل 4، بسماكة 3 سم والكثافة نحو 25 kN/m³، تضيف قرابة 0.75 kN/m² دون المثبتات، وفوق بروز طوله 1.20 م. هذا يستلزم تثبيتًا ميكانيكيًا ومراجعة حساب البروز. كما أن ارتفاع الأبراج والسترة يستلزم التحقق من أحمال الرياح (RNV 2013)."},
+ {t:"خبير مناخ وطاقة",p:"يفضّل 2 ثم 1",x:"الواجهة شمالية، فالإشعاع المباشر عليها محدود صيفًا. الأولوية لحجز الرمل وضمان الخصوصية مع بقاء التهوية ممكنة. الفتحات الغائرة والألواح المنزلقة تحقق ذلك. المشربية الثابتة الكبيرة تقلل الإنارة، ويفضَّل أن تكون قابلة للطي وأن يكون الفراغ فيها 40% على الأقل."},
+ {t:"مقدّر كميات واقتصادي",p:"يفضّل 2 من حيث الكلفة",x:"ترتيب الكلفة التقديري من الأقل إلى الأعلى: 2 ثم 1 ثم 3 ثم 4. الحجر والخشب والخرسانة GRC في البديل 4 مواد تُجلب من خارج أدرار، ومعها كلفة نقل ويد عاملة متخصصة. يمكن خفضها باستعمال لياسة بلون الحجر وألومنيوم بلون الخشب."},
+ {t:"فنان تشكيلي ومصمم بصري",p:"يفضّل 4 ثم 1",x:"البديل 4 هو الأقوى حضورًا في الشارع: كتل متداخلة، وتباين بين الخشب الدافئ والحجر الفاتح، ونقطة جذب واحدة واضحة. البديل 1 غني الإيقاع لكنه مزدحم قليلًا. البديل 2 أنيق ويصمد مع الزمن، لكنه هادئ تجاريًا."},
+ {t:"مخطط عمراني",p:"يفضّل 1 أو 2",x:"في الإطار الجزائري (القانون 90-29، والقانون 08-15 الذي يُلزم بإتمام الواجهات)، يُستحسن الانسجام مع النسيج المحلي والحد من البروزات فوق الملك العمومي. البديل 4 يزيد البروزات (الإطارات والمدخل)، ويجب التحقق منها مع البلدية قبل الإيداع."}];
+const $=s=>document.querySelector(s);
+let w=W0.slice();
+try{const s=JSON.parse(localStorage.getItem("adrar-w")||"null");if(Array.isArray(s)&&s.length===K.length)w=s.map(Number)}catch(e){}
+function scores(){const t=w.reduce((a,b)=>a+b,0)||1;return V.map((v,i)=>K.reduce((a,k,j)=>a+k.s[i]*w[j],0)/t)}
+function render(){
+ const sc=scores(),order=sc.map((s,i)=>[s,i]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+ $("#bdail").innerHTML=V.map((v,i)=>{const r=order.indexOf(i)+1;return `<article class="card"><img src="${v.img}" alt="واجهة البديل ${v.id}: ${v.n}" data-i="${i}" loading="lazy"><div class="cap"><span class="sc">${sc[i].toFixed(2)}</span><b>${v.id} · ${v.n}</b><span class="rk${r===1?" top":""}">الترتيب ${r}</span><p class="mut">${v.d}</p><div class="bar"><i style="width:${(sc[i]/5*100).toFixed(0)}%"></i></div></div></article>`}).join("");
+ $("#weights").innerHTML=K.map((k,j)=>`<div class="w"><label for="w${j}" style="color:inherit;font-size:15px">${k.n}</label><input type="range" id="w${j}" min="0" max="40" step="5" value="${w[j]}"><output>${w[j]}</output></div>`).join("");
+ const t=w.reduce((a,b)=>a+b,0);$("#sum").textContent=t?`مجموع الأوزان ${t}، وتُطبَّع النتائج تلقائيًا.`:"كل الأوزان صفر، فلا يمكن الترتيب.";
+ $("#mat").innerHTML=`<thead><tr><th>المعيار</th><th>الوزن</th>${V.map(v=>`<th>${v.id} · ${v.n}</th>`).join("")}<th>التعليل</th></tr></thead><tbody>`+
+  K.map((k,j)=>`<tr><td>${k.n}</td><td class="n">${t?Math.round(w[j]/t*100):0}%</td>${k.s.map(s=>`<td class="n"><span style="--a:${(s/5*.45).toFixed(2)}">${s}</span></td>`).join("")}<td class="mut">${k.why}</td></tr>`).join("")+
+  `<tr><td><b>النتيجة المرجّحة</b></td><td></td>${sc.map(s=>`<td class="n"><b>${s.toFixed(2)}</b></td>`).join("")}<td></td></tr></tbody>`;
+ K.forEach((k,j)=>$("#w"+j).addEventListener("input",e=>{w[j]=+e.target.value;try{localStorage.setItem("adrar-w",JSON.stringify(w))}catch(_){}render();$("#w"+j).focus()}));
+}
+render();
+$("#reset").addEventListener("click",()=>{w=W0.slice();try{localStorage.removeItem("adrar-w")}catch(_){}render()});
+$("#lens").innerHTML=L.map(l=>`<article><h3>${l.t}</h3><div class="pick">${l.p}</div><p>${l.x}</p></article>`).join("");
+$("#bdail").addEventListener("click",e=>{const i=e.target.dataset&&e.target.dataset.i;if(i===undefined)return;$("#dimg").src=V[i].img;$("#dimg").alt=V[i].n;$("#dlg").showModal()});
+$("#dlg").addEventListener("click",()=>$("#dlg").close());
+// استمارة
+$("#ev").innerHTML=`<thead><tr><th>المعيار</th>${V.map(v=>`<th>${v.id} · ${v.n}</th>`).join("")}</tr></thead><tbody>`+
+ K.map((k,j)=>`<tr><td>${k.n}</td>${V.map((v,i)=>`<td><select id="e${j}_${i}" aria-label="${k.n}، البديل ${v.id}"><option value="">—</option>${[1,2,3,4,5].map(n=>`<option>${n}</option>`).join("")}</select></td>`).join("")}</tr>`).join("")+"</tbody>";
+$("#pk").innerHTML=V.map(v=>`<option value="${v.id}">${v.id} · ${v.n}</option>`).join("")+`<option value="0">مزيج من أكثر من بديل</option>`;
+const FIELDS=["nm","sp","pk","cd","cm"].concat(K.flatMap((k,j)=>V.map((v,i)=>`e${j}_${i}`)));
+try{const d=JSON.parse(localStorage.getItem("adrar-f")||"{}");FIELDS.forEach(f=>{if(d[f]!=null&&$("#"+f))$("#"+f).value=d[f]})}catch(e){}
+$("#frm").addEventListener("input",()=>{const d={};FIELDS.forEach(f=>d[f]=$("#"+f).value);try{localStorage.setItem("adrar-f",JSON.stringify(d))}catch(_){}});
+$("#frm").addEventListener("submit",async e=>{e.preventDefault();
+ const g=id=>$("#"+id).value.trim();
+ const lines=["تقييم واجهة عمارة أدرار",`الاسم: ${g("nm")||"—"} | التخصص: ${g("sp")}`,""];
+ K.forEach((k,j)=>lines.push(`${k.n}: `+V.map((v,i)=>`ب${v.id}=${$("#e"+j+"_"+i).value||"—"}`).join("، ")));
+ lines.push("",`الاختيار: ${$("#pk").selectedOptions[0].textContent}`,`التعديل المقترح: ${g("cd")||"—"}`,`ملاحظات: ${g("cm")||"—"}`);
+ const txt=lines.join("\n");$("#out").textContent=txt;$("#out").hidden=false;
+ try{await navigator.clipboard.writeText(txt);$("#msg").textContent="نُسخ التقييم. الصقه في رسالة إلى صاحب المشروع."}catch(_){$("#msg").textContent="تعذّر النسخ التلقائي. حدّد النص الظاهر أدناه وانسخه يدويًا."}});
+$("#clr").addEventListener("click",()=>{$("#frm").reset();try{localStorage.removeItem("adrar-f")}catch(_){}$("#out").hidden=true;$("#msg").textContent=""});
+}
+</script>
+</body>
+</html>
