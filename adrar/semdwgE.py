@@ -9,19 +9,23 @@ with contextlib.redirect_stdout(io.StringIO()):
     import expert_semelles as EX
     res, NsD, NuD, F, RELIEF = EX.optimise()
 K = SM.K
+import json
+_ARC = json.load(open("/home/user/habdne/adrar/revD_archive.json"))      # rév. D telle que publiée (planche str1d)
+import strcalc as K_
 def kp(p): return (round(float(p[0]), 2), round(float(p[1]), 2))
 FT = {}
 for p0 in SM.FT:
     p = kp(p0); r = res[p]; c0 = SM.FT[p0]
     dx, dy = r["dirs"]["x"], r["dirs"]["y"]
     FT[p0] = dict(c0, bx=r["bx"], by=r["by"], h=r["h"], fx=r["fx"], fy=r["fy"], sig=r["sig"], Ns=r["Ns"], R=r["R"], fac=r["fac"],
-                  Asx=dx["As"], Asy=dy["As"], bxb=dx["bars"], byb=dy["bars"], tau=max(dx["tau"], dy["tau"]), punch=r["punch"], h0=r["h0"],
+                  Asx=dx["As"], Asy=dy["As"], bxb=dx["bars"], byb=dy["bars"], tau=max(dx["tau"], dy["tau"]), punch=r["punch"], h0=_ARC["h"][f"{p[0]:.2f};{p[1]:.2f}"],
                   src=r["src"], rep=dx.get("rep", False))
 LR = []
 for r in SM.LR:
     r = dict(r); p = kp(r["p"])
     if p == (0.0, 7.74): r.update(h=0.80)               # 1D : 40×70 insuffisant (34,4 > 32,2 cm²) → 40×80, 4HA25 + 4HA20 (29,1 ≤ 32,2)
-    if p == (10.25, 0.0): r.update(sup=[(3, 20)])       # 5B : 6,3 > 6,0 cm² → 3HA20 (9,4)
+    if p == (10.25, 0.0): r.update(sup=[(3, 20)])       # 5B : 6,0 cm² requis pour 6,0 fournis (sans marge) → 3HA20 (9,4)
+    if p == (10.25, 12.0): r.update(sup=[(3, 16)])      # 5E : 4,64 > 4,62 cm² → 3HA16 (6,0)
     e = F[p]["e"]; Ms, Mu = NsD[p] * e, NuD[p] * e; d = r["h"] - 0.08
     r.update(e=e, Mser=Ms * 1000, Mu=Mu * 1000, Vu=Mu * 1000 / (r["l"] - e),
              As=max(EX.els_As(Ms, r["b"], d)[0], EX.elu_As(Mu, r["b"], d)[0]))
@@ -30,7 +34,7 @@ for r in SM.LR:
 def box(c): return (c["fx"] - c["bx"] / 2, c["fx"] + c["bx"] / 2, c["fy"] - c["by"] / 2, c["fy"] + c["by"] / 2)
 M = types.SimpleNamespace(FT=FT, LR=LR, K=K, O=SM.O, N=SM.N, Ns=lambda p: NsD[kp(p)], cpos=SM.cpos, box=box, bars_n=SM.bars_n,
                           VOL=sum(c["bx"] * c["by"] * c["h"] for c in FT.values()), VOL_LR=sum(r["b"] * r["h"] * (r["l"] - 0.30) for r in LR))
-V_D = sum(c["bx"] * c["by"] * c["h"] for c in SM.FT.values())
+V_D = _ARC["VOL"]
 
 src = open("/home/user/habdne/adrar/semdwg.py").read()
 src = src.replace("with contextlib.redirect_stdout(io.StringIO()):\n    import semelles as M\n", "")
@@ -45,7 +49,9 @@ R_ = [
      'f"{f(c[\'bx\'])} × {f(c[\'by\'])}", f"{f(c[\'h0\'])} → <b>{f(c[\'h\'])}</b>", f(c["sig"] / 1000, 3), bstr(c["bxb"]) + (" (répart.)" if c["rep"] else f" ({f(c[\'Asx\'], 1)} cm²)"), f"{bstr(c[\'byb\'])} ({f(c[\'Asy\'], 1)} cm²)", f(c["tau"]), f(c["punch"])])'),
     ('"Bx × By (m)", "h (m)", "σ sol (MPa)", "Aciers ∥ x", "Aciers ∥ y"]', '"Bx × By (m)", "h rév. D → rév. E (m)", "σ sol (MPa)", "Aciers ∥ x", "Aciers ∥ y", "τu (MPa) ≤ 1,17", "Qu / Qlim"]'),
     ('"Semelles centrées : méthode des bielles, hauteur utile d ≥ (B − b)/4 (semelle rigide). ',
-     '"<b>Rév. E (après contre-expertise) :</b> charges de calcul = enveloppe de la descente et d\'un modèle 3D du portique (PyNiteFEA) ; '
+     '"<b>Charges (données du maître d\'ouvrage, DTR B.C 2.2) :</b> planchers à entrevous polystyrène 16+5 / 20+5 (2,00 / 2,10 kN/m²) ; murs et cloisons en brique creuse 10 et 15 cm, '
+     'cloisons mesurées sur plan = ' + f"{K_.CLOIS:.2f}".replace(".", ",") + ' kN/m² ; façade brique 15 enduite. '
+     '<b>Rév. E (après contre-expertise) :</b> charges de calcul = enveloppe de la descente et d\'un modèle 3D du portique (PyNiteFEA) ; '
      'semelles calculées en flexion (méthode des consoles, section à 0,35 b de l\'axe), sans armature d\'effort tranchant (τu ≤ 0,07 fc28/γb = 1,17 MPa, BAEL A.5.2,2), '
      'poinçonnement vérifié (BAEL A.5.2,42), σbc ≤ 15 MPa et σs ≤ 201,6 MPa à l\'ELS ; la condition d ≥ (B − b)/4 n\'est que la condition d\'emploi de la méthode des bielles, non une exigence générale ; '
      'raideur contrôlée par un calcul de plaque sur sol de Winkler (K = 40 MN/m³, hypothèse) : p max ≤ 1,20 p moy. '),

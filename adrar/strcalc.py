@@ -8,17 +8,19 @@ fsu = fe / 1.15                              # 348 MPa
 sig_s_FP = min(2 / 3 * fe, 110 * math.sqrt(1.6 * ft28))   # 201,6 MPa (fissuration préjudiciable)
 HA = {8: 0.503, 10: 0.785, 12: 1.131, 14: 1.539, 16: 2.011, 20: 3.142, 25: 4.909}
 
-# ---------------- charges (kN/m²) — valeurs usuelles DTR B.C 2.2, à confirmer
-G_CC16 = 2.85; G_CC20 = 3.30
+# ---------------- charges (kN/m²) — DTR B.C 2.2 ; données du maître d'ouvrage : planchers à entrevous polystyrène, murs en brique creuse 10 / 15 cm
+import charges_murs as CM
+G_CC16 = CM.G_PSE16; G_CC20 = CM.G_PSE20           # planchers 16 + 5 et 20 + 5 à entrevous PSE (DTR C.3 D, bornes hautes)
 REV = 0.44 + 0.40 + 0.36          # carrelage + mortier de pose + lit de sable
-ENDUIT = 0.20; CLOIS = 1.00
-G_ET16 = G_CC16 + REV + ENDUIT + CLOIS          # 5,25
-G_ET20 = G_CC20 + REV + ENDUIT + CLOIS          # 5,70
-G_TER16 = G_CC16 + 2.20 + 0.12 + 0.16 + 0.84 + ENDUIT   # forme de pente, étanchéité, isolant, protection : 6,37
+ENDUIT = 0.20                     # plafond : enduit plâtre 2 cm sur grillage (protection du PSE)
+CLOIS = round(CM.CLOIS_EQ, 2)     # cloisons brique 10 / 15 cm mesurées sur plan (> 2,5 kN/ml : poids réel, DTR § III.2)
+G_ET16 = G_CC16 + REV + ENDUIT + CLOIS
+G_ET20 = G_CC20 + REV + ENDUIT + CLOIS
+G_TER16 = G_CC16 + 2.20 + 0.12 + 0.16 + 0.84 + ENDUIT   # forme de pente, étanchéité, isolant, protection
 G_TER20 = G_TER16 - G_CC16 + G_CC20
 G_DP = 0.15 * 25 + 2.20 + 0.28 + 0.84          # dalle pleine patio 15 cm (terrasse) : 7,07
 Q_HAB, Q_TER, Q_ESC = 1.5, 1.5, 2.5
-W_FAC = 6.0                                    # mur extérieur double paroi (kN/ml, ouvertures déduites)
+W_FAC = round(CM.W_FAC, 2)                     # mur extérieur brique 15 enduit (kN/ml, ouvertures déduites)
 def qu(G, Q): return 1.35 * G + 1.5 * Q
 def qs(G, Q): return G + Q
 
@@ -84,10 +86,10 @@ G, Q = row_load(4.20, 4.74, G_ET20, Q_HAB);      beam("P2", "étages", .30, .40,
 G, Q = row_load(4.74, 4.26, G_ET20, Q_HAB, 0, .30, .55); beam("P3", "étages", .30, .55, [5.85, 2.85, 1.55], G, Q, "file D, portée 5,85")
 G, Q = row_load(4.26, 0, G_ET16, Q_HAB, W_FAC);  beam("P4", "étages", .30, .40, SPANS, G, Q, "file E (mitoyen Sud)")
 # terrasse (+13,18)
-G, Q = row_load(4.20, 0, G_TER16, Q_TER, 1.2 * 2.8); beam("T1", "+13,18", .30, .40, SPANS, G, Q, "acrotère 1,20")
+G, Q = row_load(4.20, 0, G_TER16, Q_TER, CM.ACRO); beam("T1", "+13,18", .30, .40, SPANS, G, Q, "acrotère 1,20")
 G, Q = row_load(4.20, 4.74, G_TER20, Q_TER);     beam("T2", "+13,18", .30, .40, SPANS, G, Q, "file C")
 G, Q = row_load(4.74, 4.26, G_TER20, Q_TER, 0, .35, .60); G += 60 / 5.85; beam("T3", "+13,18", .35, .60, [5.85, 2.85, 1.55], G, Q, "file D + réservoirs")
-G, Q = row_load(4.26, 0, G_TER16, Q_TER, 1.0 * 2.8); beam("T4", "+13,18", .30, .40, SPANS, G, Q, "file E")
+G, Q = row_load(4.26, 0, G_TER16, Q_TER, CM.ACRO / 1.2); beam("T4", "+13,18", .30, .40, SPANS, G, Q, "file E")
 # chaînages (sens y) portant les murs mitoyens
 beam("CH", "tous", .30, .30, [4.74, 4.26, 3.00], W_FAC + 25 * .09, 0.0, "chaînages 30×30 sous murs")
 # chevêtre patio
@@ -96,7 +98,7 @@ beam("CV", "étages", .30, .35, [4.20], 25 * .105 + W_FAC + G_ET16 * 1.0, Q_HAB 
 # ---------------- consoles (+4,00) : charge en about = poteau de façade (3 niveaux + terrasse)
 def console():
     trib = 2.925 * 2.10                       # largeur max d'influence × demi-portée A-C
-    Pg = trib * (2 * G_ET16 + G_TER16) + 3 * W_FAC * 2.925 + 1.2 * 2.8 * 2.925 + 25 * .3 * .3 * 9.2
+    Pg = trib * (2 * G_ET16 + G_TER16) + 3 * W_FAC * 2.925 + CM.ACRO * 2.925 + 25 * .3 * .3 * 9.2
     Pq = trib * (2 * Q_HAB + Q_TER)
     # plancher +4,00 : réaction de PA (bande A-B) sur la console
     Pg += (G_ET16 * 0.60 + W_FAC + 3.0) * 2.925; Pq += Q_HAB * 0.60 * 2.925
@@ -197,9 +199,9 @@ def poutrelle(G, Q, l, h, h0):
     At_, _ = flexion(Mt, 0.65, h, d); Aa, _ = flexion(Ma, 0.12, h, d)
     At_ = max(At_, 0.23 * 0.12 * d * ft28 / fe * 1e4)
     return dict(l=l, h=h, q=q, M0=M0, Mt=Mt, Ma=Ma, At=At_, Aa=Aa, inf=bars(At_, 2, 3, (10, 12, 14)), sup=bars(Aa, 1, 2, (10, 12, 14)))
-POUT = {"16+4 (l = 4,26)": poutrelle(G_ET16, Q_HAB, 4.26, 0.20, 0.04),
+POUT = {"16+5 (l = 4,26)": poutrelle(G_ET16, Q_HAB, 4.26, 0.21, 0.05),
         "20+5 (l = 4,74)": poutrelle(G_ET20, Q_HAB, 4.74, 0.25, 0.05),
-        "16+4 terrasse (l = 4,26)": poutrelle(G_TER16, Q_TER, 4.26, 0.20, 0.04),
+        "16+5 terrasse (l = 4,26)": poutrelle(G_TER16, Q_TER, 4.26, 0.21, 0.05),
         "20+5 terrasse (l = 4,74)": poutrelle(G_TER20, Q_TER, 4.74, 0.25, 0.05)}
 # dalle pleine patio 15 cm (4,20 × 2,40, appuyée sur 4 côtés → calcul en bande de 2,40)
 lx, ly = 2.40, 4.20

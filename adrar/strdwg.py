@@ -79,7 +79,7 @@ for x in XS:
     o.append(RR(cx - 0.15, -1.2, cx + 0.15, -0.9, "white", "#111", 1.6))
 for (x, y0, y1, lab) in [(1.6, -1.2, 0, "1,20"), (1.6, 0, 3.0, "3,00"), (4.4, 3.0, 7.74, "4,74"), (6.4, 7.74, 12, "4,26")]:
     portee(o, X, Y, x, y0, y1, lab)
-for (x, y, t) in [(7.3, -0.6, "16+4"), (7.3, 1.5, "16+4"), (2.3, 5.4, "20+5"), (7.3, 5.4, "20+5"), (8.0, 10.7, "16+4"), (3.2, 8.7, "16+4")]:
+for (x, y, t) in [(7.3, -0.6, "16+5"), (7.3, 1.5, "16+5"), (2.3, 5.4, "20+5"), (7.3, 5.4, "20+5"), (8.0, 10.7, "16+5"), (3.2, 8.7, "16+5")]:
     o.append(R(X(x) - 22, Y(y) - 10, X(x) + 22, Y(y) + 6, "white", "#555", 0.8, ' rx="3"') + T(X(x), Y(y) + 2, t, 8.5, "#222", b=True))
 axes(o, X, Y, -1.2, [("A", -1.2), ("B", 0.0), ("C", 3.0), ("C′", 4.77), ("D", 7.74), ("E", 12.0)])
 lx_ = X(0) + 140; ly_ = OY + 10
@@ -89,7 +89,7 @@ for i, (c, t) in enumerate(leg):
 o.append(R(lx_ + 6, ly_ + 114, lx_ + 19, ly_ + 127, "#111", "#111") + T(lx_ + 34, ly_ + 125, "poteau RDC arrêté à +4,00 (35×35 / 25×45)", 9, "#333", "start"))
 o.append(R(lx_ + 6, ly_ + 136, lx_ + 19, ly_ + 149, "white", "#111", 1.6) + T(lx_ + 34, ly_ + 147, "poteau naissant 30×30 (en about de console)", 9, "#333", "start"))
 o.append(T(lx_, ly_ + 180, "Planchers à corps creux", 10, "#222", "start", b=True))
-o.append(T(lx_, ly_ + 198, "16+4 : portées ≤ 4,26 m · 20+5 : portée 4,74 m", 9, "#333", "start"))
+o.append(T(lx_, ly_ + 198, "16+5 : portées ≤ 4,26 m · 20+5 : portée 4,74 m", 9, "#333", "start"))
 o.append(T(lx_, ly_ + 214, "poutrelles b0 = 12 cm, entraxe 65 cm, sens y (flèches)", 9, "#333", "start"))
 o.append(T(lx_, ly_ + 230, "dalle de compression : TS Ø5 maille 150 × 150", 9, "#333", "start"))
 o.append(T(lx_, ly_ + 262, "Points particuliers", 10, "#222", "start", b=True))
@@ -118,7 +118,7 @@ o.append(T(X(0.15) - 12, Y(5.4), "CH 30×30", 8, "#1b4f72", b=True, rot=-90, hal
 for (x, y) in COLS_UP: col_sq(o, RR, x, y, "#444")
 for (x, y0, y1, lab) in [(1.6, -1.2, 3.0, "4,20"), (4.4, 3.0, 7.74, "4,74"), (6.6, 7.74, 12, "4,26")]:
     portee(o, X, Y, x, y0, y1, lab)
-for (x, y, t) in [(7.3, 1.0, "16+4"), (2.4, 5.4, "20+5"), (7.0, 5.4, "20+5"), (7.05, 11.3, "16+4"), (5.0, 8.7, "16+4")]:
+for (x, y, t) in [(7.3, 1.0, "16+5"), (2.4, 5.4, "20+5"), (7.0, 5.4, "20+5"), (7.05, 11.3, "16+5"), (5.0, 8.7, "16+5")]:
     o.append(R(X(x) - 22, Y(y) - 10, X(x) + 22, Y(y) + 6, "white", "#555", 0.8, ' rx="3"') + T(X(x), Y(y) + 2, t, 8.5, "#222", b=True))
 o.append(RR(4.40, 8.05, 7.45, 10.35, "none", "#7d6608", 1.6, ' stroke-dasharray="6 3"') + T(X(5.92), Y(8.30), "terrasse : socle BA réservoirs (sur T3 / T4)", 7.5, "#7d6608", b=True, halo=True))
 axes(o, X, Y, -1.2, [("A", -1.2), ("C", 3.0), ("C′", 4.77), ("D", 7.74), ("E", 12.0)])
@@ -128,7 +128,7 @@ for i, (c, t) in enumerate(leg):
 o.append(R(lx_ + 7, ly_ + 94, lx_ + 19, ly_ + 106, "#444", "#111") + T(lx_ + 34, ly_ + 104, "poteau 30×30 (25×45 files 4-5)", 9, "#333", "start"))
 o.append(T(lx_, ly_ + 140, "Différences en terrasse (+13,18)", 10, "#222", "start", b=True))
 for i, t in enumerate(["poutres T1…T4 ; T3 portée à 35×60 (réservoirs)", "acrotère BA 1,20 (rue) / 1,00 : 12 cm, HA10 e=20",
-                       "édicule : poteaux 30×30 aux 4 angles (4′, 5 / D, E),", "  dalle 16+4 à +15,90 sur chaînages 30×30",
+                       "édicule : poteaux 30×30 aux 4 angles (4′, 5 / D, E),", "  dalle 16+5 à +15,90 sur chaînages 30×30",
                        "lanterneau : costière BA 15 cm sur le pourtour du puits", "forme de pente 1,5 % + étanchéité (voir APD planche 1)"]):
     o.append(T(lx_, ly_ + 158 + i * 16, ("• " if not t.startswith("  ") else "") + t, 8.5, "#333", "start"))
 o.append(T(lx_, ly_ + 270, "Poteaux d'étage", 10, "#222", "start", b=True))
@@ -284,16 +284,16 @@ col_sec(o, 270, 80, .30, .30, 4, 14, "Poteau étage 30×30")
 col_sec(o, 470, 80, .25, .45, 6, 12, "Poteau aplati 25×45")
 # poutrelle
 px0, py0, sc = 700, 110, 300
-o.append(P([(px0, py0), (px0 + 0.65 * sc, py0), (px0 + 0.65 * sc, py0 + 0.04 * sc), (px0 + 0.385 * sc, py0 + 0.04 * sc), (px0 + 0.385 * sc, py0 + 0.20 * sc),
-            (px0 + 0.265 * sc, py0 + 0.20 * sc), (px0 + 0.265 * sc, py0 + 0.04 * sc), (px0, py0 + 0.04 * sc)], "#ecf0f1", "#222", 1.4))
-o.append(R(px0 + 0.02 * sc, py0 + 0.04 * sc, px0 + 0.245 * sc, py0 + 0.19 * sc, "#fdebd0", "#999", 0.8) + R(px0 + 0.405 * sc, py0 + 0.04 * sc, px0 + 0.63 * sc, py0 + 0.19 * sc, "#fdebd0", "#999", 0.8))
-o.append(L(px0 + 5, py0 + 0.02 * sc, px0 + 0.65 * sc - 5, py0 + 0.02 * sc, "#1f618d", 1.5, "6 2"))
+o.append(P([(px0, py0), (px0 + 0.65 * sc, py0), (px0 + 0.65 * sc, py0 + 0.05 * sc), (px0 + 0.385 * sc, py0 + 0.05 * sc), (px0 + 0.385 * sc, py0 + 0.21 * sc),
+            (px0 + 0.265 * sc, py0 + 0.21 * sc), (px0 + 0.265 * sc, py0 + 0.05 * sc), (px0, py0 + 0.05 * sc)], "#ecf0f1", "#222", 1.4))
+o.append(R(px0 + 0.025 * sc, py0 + 0.05 * sc, px0 + 0.245 * sc, py0 + 0.20 * sc, "#f4f6f7", "#7f8c8d", 0.8) + R(px0 + 0.405 * sc, py0 + 0.05 * sc, px0 + 0.63 * sc, py0 + 0.20 * sc, "#f4f6f7", "#7f8c8d", 0.8))
+o.append(L(px0 + 5, py0 + 0.025 * sc, px0 + 0.65 * sc - 5, py0 + 0.025 * sc, "#1f618d", 1.5, "6 2"))
 for dx in (0.295, 0.355): o.append(C(px0 + dx * sc, py0 + 0.17 * sc, 4, "#922b21", "#511"))
-o.append(C(px0 + 0.325 * sc, py0 + 0.03 * sc, 3.5, "#c0392b", "#511"))
-o.append(T(px0 + 0.325 * sc, py0 - 12, "Poutrelle 16+4 (entraxe 65 cm, b0 = 12)", 9.5, "#222", b=True))
-o.append(T(px0 + 0.325 * sc, py0 + 0.20 * sc + 16, "inf. 2HA12 · chapeau 1HA14 · étriers Ø6 e = 15", 8.5, "#922b21", b=True))
-o.append(T(px0 + 0.325 * sc, py0 + 0.20 * sc + 30, "dalle de compression : TS Ø5 maille 150 × 150", 8.5, "#1f618d"))
-o.append(T(px0 + 0.325 * sc, py0 + 0.20 * sc + 44, "corps creux 16 (20 pour le 20+5)", 8.5, "#555"))
+o.append(C(px0 + 0.325 * sc, py0 + 0.035 * sc, 3.5, "#c0392b", "#511"))
+o.append(T(px0 + 0.325 * sc, py0 - 12, "Poutrelle 16+5 (entraxe 65 cm, b0 = 12)", 9.5, "#222", b=True))
+o.append(T(px0 + 0.325 * sc, py0 + 0.21 * sc + 16, "inf. 2HA12 · chapeau 1HA14 · étriers Ø6 e = 15", 8.5, "#922b21", b=True))
+o.append(T(px0 + 0.325 * sc, py0 + 0.21 * sc + 30, "dalle de compression : TS Ø5 maille 150 × 150", 8.5, "#1f618d"))
+o.append(T(px0 + 0.325 * sc, py0 + 0.21 * sc + 44, "entrevous polystyrène (PSE) 16 (20 pour le 20+5) · plafond plâtre 2 cm sur grillage", 8.5, "#555"))
 # escalier
 sx0, sy0 = 1020, 90
 o.append(T(sx0 + 140, sy0 - 4, "Paillasses (coupe longitudinale)", 9.5, "#222", b=True))
@@ -314,8 +314,10 @@ TAB_E = table(["Escalier", "e (cm)", "L calcul (m)", "M0 (kN·m/ml)", "At (cm²/
                ["Étages — volée + paliers (P3 → P4)", "18", f(K.ESC_ET["L"]), f(K.ESC_ET["M0"] * 1000, 1), f(K.ESC_ET["At"]), "HA14 e = 20 (7,70)", f(K.ESC_ET["Aa"]), "HA12 e = 20 (5,65)", "HA8 e = 20"],
                ["RDC — volée 1", "15", "—", "—", "—", "sur terre-plein : HA10 e = 20", "—", "—", "HA8 e = 20"]])
 
-HYP = (f"<p><b>Charges (DTR B.C 2.2, valeurs usuelles à confirmer) :</b> G plancher 16+4 = {f(K.G_ET16)} kN/m² ; 20+5 = {f(K.G_ET20)} ; terrasse 16+4 = {f(K.G_TER16)} ; dalle patio = {f(K.G_DP)} ; "
-       f"Q habitation = terrasse accessible = 1,5 kN/m² ; Q escalier = 2,5 kN/m² ; murs extérieurs ≈ 6,0 kN/ml. ELU : 1,35 G + 1,5 Q. "
+HYP = (f"<p><b>Charges (DTR B.C 2.2) :</b> planchers à poutrelles et entrevous polystyrène (PSE), 16+5 = {f(K.G_CC16)} et 20+5 = {f(K.G_CC20)} kN/m² (annexe C.3 D, bornes hautes) ; "
+       f"cloisons en brique creuse 10 cm (1,20 kN/m² enduites) et 15 cm entre logements et sur patio / puits, mesurées sur plan : {f(K.CLOIS)} kN/m² réparti (poids > 2,5 kN/ml, donc pas le forfait de 1 kN/m², § III.2) ; "
+       f"G plancher 16+5 = {f(K.G_ET16)} kN/m² ; 20+5 = {f(K.G_ET20)} ; terrasse 16+5 = {f(K.G_TER16)} ; dalle patio = {f(K.G_DP)} ; "
+       f"Q habitation = terrasse accessible = 1,5 kN/m² ; Q escalier = 2,5 kN/m² ; façade brique 15 enduite = {f(K.W_FAC)} kN/ml (ouvertures déduites). ELU : 1,35 G + 1,5 Q. "
        f"Poutres continues : méthode forfaitaire (Mt = 0,85 M0, Ma = 0,5 M0, majoration 1,10 sur appuis intermédiaires). σs (FP, fondations) = {f(K.sig_s_FP, 1)} MPa.</p>")
 page("str1a", "STR-01 rév. A — Fondations superficielles <span style=\"color:#c00\">— ANNULÉE, NE PAS EXÉCUTER : remplacée par STR-01 rév. B (radier), voir STR-00</span>", svg_f,
      f"<p>{CART}</p><h2>Tableau des semelles (méthode des bielles, ELS, fissuration préjudiciable)</h2>{TAB_F}<h2>Longrines</h2>{TAB_L}<br>{TAB_R}"

@@ -6,12 +6,13 @@ import io, contextlib, math, itertools, sys
 _src = open("/home/user/habdne/adrar/fondverif.py").read().split('if __name__ == "__main__":')[0]
 W_SIMPLE = 1.30 + 0.20                       # kN/m² : brique creuse 15 cm + enduit plâtre 2 cm (DTR B.C 2.2)
 _src = _src.replace("W_MIT = 2.8 * 2.66", f"W_MIT = {W_SIMPLE} * 2.66").replace("W_MIT_RDC = 2.8 * 3.60", f"W_MIT_RDC = {W_SIMPLE} * 3.60")
-_src = _src.replace("for w in (W_MIT, W_MIT, W_MIT, 1.2 * 2.8):", f"for w in (W_MIT, W_MIT, W_MIT, 1.2 * {W_SIMPLE}):")
+import charges_murs as _CM
+_src = _src.replace("for w in (W_MIT, W_MIT, W_MIT, 1.2 * 2.8):", f"for w in (W_MIT, W_MIT, W_MIT, {_CM.ACRO}):")   # acrotère brique 15 enduite
 _src = _src.replace("0.35 * 0.35 * 5.10 * 25", "0.35 * 0.35 * 4.60 * 25")          # poteau RDC de l'arase −0,60 à +4,00
 # mur mitoyen Sud (file E) : porté par NE, P4 (×2) et T4 (acrotère) — double paroi 6,0 kN/ml → simple
 _src = _src.replace('B_ = {b["name"]: b for b in K.BEAMS}',
     'import copy\nB_ = {b["name"]: copy.deepcopy(b) for b in K.BEAMS}\n'
-    f'B_["NE"]["G"] -= K.W_FAC - {W_SIMPLE} * 2.66; B_["P4"]["G"] -= K.W_FAC - {W_SIMPLE} * 2.66; B_["T4"]["G"] -= (1.0 - {W_SIMPLE} / 2.8) * 1.0 * 2.8')
+    f'B_["NE"]["G"] -= K.W_FAC - {W_SIMPLE} * 2.66; B_["P4"]["G"] -= K.W_FAC - {W_SIMPLE} * 2.66; B_["T4"]["G"] -= 0.0')
 NS = {}
 with contextlib.redirect_stdout(io.StringIO()):
     exec(_src, NS)
