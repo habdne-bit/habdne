@@ -317,7 +317,7 @@ TAB_E = table(["Escalier", "e (cm)", "L calcul (m)", "M0 (kN·m/ml)", "At (cm²/
 HYP = (f"<p><b>Charges (DTR B.C 2.2, valeurs usuelles à confirmer) :</b> G plancher 16+4 = {f(K.G_ET16)} kN/m² ; 20+5 = {f(K.G_ET20)} ; terrasse 16+4 = {f(K.G_TER16)} ; dalle patio = {f(K.G_DP)} ; "
        f"Q habitation = terrasse accessible = 1,5 kN/m² ; Q escalier = 2,5 kN/m² ; murs extérieurs ≈ 6,0 kN/ml. ELU : 1,35 G + 1,5 Q. "
        f"Poutres continues : méthode forfaitaire (Mt = 0,85 M0, Ma = 0,5 M0, majoration 1,10 sur appuis intermédiaires). σs (FP, fondations) = {f(K.sig_s_FP, 1)} MPa.</p>")
-page("str1", "STR-01 — Fondations : plan d'implantation, semelles et longrines <span style=\"color:#c00\">— SUSPENDU, NE PAS EXÉCUTER : voir la note de vérification STR-00</span>", svg_f,
+page("str1a", "STR-01 rév. A — Fondations superficielles <span style=\"color:#c00\">— ANNULÉE, NE PAS EXÉCUTER : remplacée par STR-01 rév. B (radier), voir STR-00</span>", svg_f,
      f"<p>{CART}</p><h2>Tableau des semelles (méthode des bielles, ELS, fissuration préjudiciable)</h2>{TAB_F}<h2>Longrines</h2>{TAB_L}<br>{TAB_R}"
      "<ul><li><b>Optimisation par rapport à l'APD :</b> les semelles excentrées sont allongées le long des limites. La dimension perpendiculaire à la limite est réduite, donc l'excentricité aussi, ce qui allège les longrines de redressement.</li>"
      "<li><b>Amorces de poteaux :</b> 35×35, avec le même ferraillage que les poteaux RDC (4HA14). Attentes de 0,60 m (40Φ) au-dessus de l'arase.</li>"
