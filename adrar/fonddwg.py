@@ -270,7 +270,7 @@ NOTESC = ("<ul>"
           "</ul>")
 SIGNC = ("<p style='color:#922b21'><b>Planche de pré-dimensionnement.</b> À reprendre selon le rapport géotechnique (DTR B.C 2.33.1 / 2.33.2 : σ̄ sol, tassements, eau, sulfates), "
          "à faire vérifier et signer par un ingénieur structure agréé, et à faire viser par le CTC avant exécution.</p>")
-page("str1", "STR-01 rév. C — Fondations : semelles isolées intérieures, semelles filantes périphériques nervurées, longrines de redressement",
+page("str1c", "STR-01 rév. C — Fondations mixtes <span style='color:#7d6608'>(variante remplacée par la rév. D : semelles toutes isolées, débords autorisés sous la rue et chez le voisin Sud)</span>",
      svg_plan + svg_sec,
      f"<p>{CART}</p>{HYPC}<h2>Semelles filantes</h2>{TAB_F}<h2>Nervures des semelles filantes (50 × 90)</h2>{TAB_N}"
      f"<h2>Semelles isolées</h2>{TAB_I}<h2>Longrines de redressement</h2>{TAB_L}<br>{TAB_L2}{NOTESC}{SIGNC}")

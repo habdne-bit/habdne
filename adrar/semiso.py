@@ -25,14 +25,15 @@ def up(v, s=0.05): return math.ceil(v / s - 1e-9) * s
 
 COLS = sorted(N, key=lambda k: (k[1], k[0]))
 def limx(x): return x in (0.0, 10.25)
-def limy(y): return y in (0.0, 12.0)
+LIM_Y = True                                  # False : semelles autorisées à déborder sous la rue (Nord) et chez le voisin Sud
+def limy(y): return LIM_Y and y in (0.0, 12.0)
 # longrines de redressement : longueur entre axes vers le poteau partenaire (sens x, sens y)
 def partners(x, y):
     px = [] ; py = []
     if x == 0.0: px = [(3.0 - O, (3.0, y))]
     if x == 10.25: px = [(10.25 - O - 8.70, (8.70, y)), (10.25 - O - 5.85, (5.85, y))] if (8.70, y) in N else [(10.25 - O - 7.60, (7.60, y))]
-    if y == 0.0: py = [(3.0 - O, (x, 3.0))]
-    if y == 12.0:
+    if y == 0.0 and LIM_Y: py = [(3.0 - O, (x, 3.0))]
+    if y == 12.0 and LIM_Y:
         py = [(12.0 - O - 7.74, (x, 7.74))] if (x, 7.74) in N else [(math.hypot(1.10, 12.0 - O - 7.74), (8.70, 7.74))]
     return px, py
 
@@ -65,7 +66,7 @@ def candidates(p):
         k = (c["Bx"], c["lx"], c["ly"])
         if k not in best or c["By"] < best[k]["By"]: best[k] = c
     res = sorted(best.values(), key=lambda c: c["A"])
-    return [c for c in res if c["fx"] - c["Bx"] / 2 >= -1e-6 and c["fx"] + c["Bx"] / 2 <= LX + 1e-6 and c["fy"] - c["By"] / 2 >= -1e-6 and c["fy"] + c["By"] / 2 <= LY + 1e-6]
+    return [c for c in res if c["fx"] - c["Bx"] / 2 >= -1e-6 and c["fx"] + c["Bx"] / 2 <= LX + 1e-6 and (not LIM_Y or (c["fy"] - c["By"] / 2 >= -1e-6 and c["fy"] + c["By"] / 2 <= LY + 1e-6))]
 
 def box(c): return (c["fx"] - c["Bx"] / 2, c["fx"] + c["Bx"] / 2, c["fy"] - c["By"] / 2, c["fy"] + c["By"] / 2)
 def clash(c1, c2, gap=GAP):
