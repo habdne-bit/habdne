@@ -230,7 +230,7 @@ NOTES = ("<ul>"
          "</ul>")
 SIGNB = ("<p style='color:#922b21'><b>Planche de pré-dimensionnement.</b> Avant exécution : étude géotechnique (DTR BC 2.33.1 / 2.33.2) fixant σ̄ sol, le module de réaction K, la présence d'eau et de sulfates ; "
          "note de calcul définitive signée par un ingénieur structure agréé ; visa du CTC.</p>")
-page("str1", "STR-01 rév. B — Fondations : radier général nervuré <span style='color:#1e8449'>(remplace la rév. A, annulée : voir STR-00)</span>",
+page("str1b", "STR-01 rév. B — Fondations : radier général nervuré <span style='color:#7d6608'>(variante non retenue par le maître d'ouvrage — remplacée par la rév. C)</span>",
      svg_plan + svg_sec,
      f"<p>{CART}</p>{HYPB}<h2>Nervures (ELU ; At et Aa = max(ELU, ELS FP, minimum))</h2>{TAB_N}"
      f"<h2>Dalle du radier (e = 40 cm, d = 35 cm)</h2>{TAB_D}<h2>Vérifications</h2>{TAB_V}{NOTES}{SIGNB}")
