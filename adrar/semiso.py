@@ -1,0 +1,106 @@
+# STR-01 rév. C — fondations en semelles isolées, toutes (choix du maître d'ouvrage).
+# Données : σ̄ sol = 1,5 bar (0,15 MPa), fond de fouille −1,20 (béton de propreté 10 cm, sous-face des semelles −1,10).
+# Murs mitoyens simples (brique creuse 15 cm + enduit plâtre) au lieu des murs doubles ; console de 1,20 conservée.
+# Descente de charges : celle de fondverif.py (STR-00), relancée avec ces nouvelles hypothèses.
+import io, contextlib, math, itertools, sys
+_src = open("/home/user/habdne/adrar/fondverif.py").read().split('if __name__ == "__main__":')[0]
+W_SIMPLE = 1.30 + 0.20                       # kN/m² : brique creuse 15 cm + enduit plâtre 2 cm (DTR B.C 2.2)
+_src = _src.replace("W_MIT = 2.8 * 2.66", f"W_MIT = {W_SIMPLE} * 2.66").replace("W_MIT_RDC = 2.8 * 3.60", f"W_MIT_RDC = {W_SIMPLE} * 3.60")
+_src = _src.replace("for w in (W_MIT, W_MIT, W_MIT, 1.2 * 2.8):", f"for w in (W_MIT, W_MIT, W_MIT, 1.2 * {W_SIMPLE}):")
+_src = _src.replace("0.35 * 0.35 * 5.10 * 25", "0.35 * 0.35 * 4.60 * 25")          # poteau RDC de l'arase −0,60 à +4,00
+# mur mitoyen Sud (file E) : porté par NE, P4 (×2) et T4 (acrotère) — double paroi 6,0 kN/ml → simple
+_src = _src.replace('B_ = {b["name"]: b for b in K.BEAMS}',
+    'import copy\nB_ = {b["name"]: copy.deepcopy(b) for b in K.BEAMS}\n'
+    f'B_["NE"]["G"] -= K.W_FAC - {W_SIMPLE} * 2.66; B_["P4"]["G"] -= K.W_FAC - {W_SIMPLE} * 2.66; B_["T4"]["G"] -= (1.0 - {W_SIMPLE} / 2.8) * 1.0 * 2.8')
+NS = {}
+with contextlib.redirect_stdout(io.StringIO()):
+    exec(_src, NS)
+N = NS["N"]; K = NS["K"]
+
+SIG = 150.0                                   # kPa
+LX, LY, A0 = 10.25, 12.0, 0.35; O = A0 / 2
+GAP = 0.10                                    # jeu minimal entre deux semelles (m)
+def q0(h): return h * 25 + (0.95 - h) * 18 + 0.10 * 22     # semelle + remblai jusqu'à −0,15 + dallage (kPa)
+def up(v, s=0.05): return math.ceil(v / s - 1e-9) * s
+
+COLS = sorted(N, key=lambda k: (k[1], k[0]))
+def limx(x): return x in (0.0, 10.25)
+def limy(y): return y in (0.0, 12.0)
+# longrines de redressement : longueur entre axes vers le poteau partenaire (sens x, sens y)
+def partners(x, y):
+    px = [] ; py = []
+    if x == 0.0: px = [(3.0 - O, (3.0, y))]
+    if x == 10.25: px = [(10.25 - O - 8.70, (8.70, y)), (10.25 - O - 5.85, (5.85, y))] if (8.70, y) in N else [(10.25 - O - 7.60, (7.60, y))]
+    if y == 0.0: py = [(3.0 - O, (x, 3.0))]
+    if y == 12.0:
+        py = [(12.0 - O - 7.74, (x, 7.74))] if (x, 7.74) in N else [(math.hypot(1.10, 12.0 - O - 7.74), (8.70, 7.74))]
+    return px, py
+
+def candidates(p):
+    x, y = p; g, q = N[p]; Ns = (g + q)
+    cx = min(max(x, O), LX - O); cy = min(max(y, O), LY - O)
+    px, py = partners(x, y)
+    out = []
+    dims = [round(0.80 + 0.05 * i, 2) for i in range(60)]
+    for Bx in dims:
+        for By in dims:
+            ex = (Bx / 2 - O) if limx(x) else 0.0; ey = (By / 2 - O) if limy(y) else 0.0
+            for (lx, ppx) in (px or [(None, None)]):
+                for (ly, ppy) in (py or [(None, None)]):
+                    if (lx and ex >= 0.6 * lx) or (ly and ey >= 0.6 * ly): continue
+                    fac = 1.0 + (ex / (lx - ex) if lx else 0) + (ey / (ly - ey) if ly else 0)
+                    R = Ns * fac
+                    # hauteur : bielles (sens centré) / console (sens excentré)
+                    dmin = max(((Bx - A0) / 4) if not limx(x) else (Bx - A0) / 2.5, ((By - A0) / 4) if not limy(y) else (By - A0) / 2.5, 0.30)
+                    h = up(dmin + 0.05)
+                    sig = R / (Bx * By) + q0(h)
+                    if sig <= SIG:
+                        fx = cx + (ex if x == 0 else -ex if x == 10.25 else 0); fy = cy + (ey if y == 0 else -ey if y == 12 else 0)
+                        out.append(dict(p=p, Ns=Ns / 1000, Nu=(1.35 * g + 1.5 * q) / 1000, Bx=Bx, By=By, h=h, R=R / 1000, fac=fac, sig=sig, ex=ex, ey=ey,
+                                        lx=lx, ly=ly, ppx=ppx, ppy=ppy, fx=fx, fy=fy, A=Bx * By))
+                        break
+    # ne garder que les candidats non dominés (pour chaque Bx, le plus petit By) puis trier par surface
+    best = {}
+    for c in out:
+        k = (c["Bx"], c["lx"], c["ly"])
+        if k not in best or c["By"] < best[k]["By"]: best[k] = c
+    res = sorted(best.values(), key=lambda c: c["A"])
+    return [c for c in res if c["fx"] - c["Bx"] / 2 >= -1e-6 and c["fx"] + c["Bx"] / 2 <= LX + 1e-6 and c["fy"] - c["By"] / 2 >= -1e-6 and c["fy"] + c["By"] / 2 <= LY + 1e-6]
+
+def box(c): return (c["fx"] - c["Bx"] / 2, c["fx"] + c["Bx"] / 2, c["fy"] - c["By"] / 2, c["fy"] + c["By"] / 2)
+def clash(c1, c2, gap=GAP):
+    a1, b1, e1, d1 = box(c1); a2, b2, e2, d2 = box(c2)
+    return max(a2 - b1, a1 - b2) < gap and max(e2 - d1, e1 - d2) < gap
+
+CAND = {p: candidates(p) for p in COLS}
+
+def solve(limit=400000):
+    order = sorted(COLS, key=lambda p: len(CAND[p]))
+    sol = {}; cnt = [0]
+    def bt(i):
+        cnt[0] += 1
+        if cnt[0] > limit: return False
+        if i == len(order): return True
+        p = order[i]
+        for c in CAND[p]:
+            if all(not clash(c, s) for s in sol.values()):
+                sol[p] = c
+                if bt(i + 1): return True
+                del sol[p]
+        return False
+    ok = bt(0)
+    return ok, sol, cnt[0]
+
+def min_conflicts():
+    """meilleure disposition approchée : chaque semelle à sa surface minimale, liste des conflits"""
+    sol = {p: CAND[p][0] for p in COLS}
+    return sol, [(a, b) for a, b in itertools.combinations(COLS, 2) if clash(sol[a], sol[b])]
+
+if __name__ == "__main__":
+    tot = sum(sum(v) for v in N.values()) / 1000
+    print(f"ΣNser = {tot:.2f} MN (STR-00 : 7,86)")
+    for p in COLS: print(p, f"Ns {sum(N[p]):.0f} kN", "candidats", len(CAND[p]), "Amin", f"{CAND[p][0]['A']:.2f}" if CAND[p] else "AUCUN")
+    ok, sol, n = solve()
+    print("solution sans chevauchement :", ok, "après", n, "essais")
+    s0, conf = min_conflicts()
+    print("ΣA min", round(sum(c["A"] for c in s0.values()), 1), "conflits à surface minimale :", conf)
