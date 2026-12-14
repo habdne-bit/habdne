@@ -85,7 +85,7 @@ LR = []
 for p, c in FT.items():
     if not c["ecc"]: continue
     Mser = c["Ns"] * c["e"] * 1000; Mu = c["Nu"] * c["e"] * 1000; Vu = c["Nu"] * c["e"] / (c["l"] - c["e"]) * 1000
-    b, h = (0.40, 0.70) if Mser > 120 else (0.30, 0.60)
+    b, h = (0.35, 0.70) if Mser > 120 else (0.30, 0.60)   # largeur ≤ poteau RDC 35 × 35 (demande du maître d'ouvrage)
     d = h - FS
     As = max(Mser / 1000 / (0.9 * d * K.sig_s_FP) * 1e4, K.flexion(Mu / 1000, b, h, d)[0], 0.23 * b * d * K.ft28 / K.fe * 1e4)
     LR.append(dict(p=p, pp=c["pp"], l=c["l"], e=c["e"], Mser=Mser, Mu=Mu, Vu=Vu, b=b, h=h, As=As, tau=Vu / 1000 / (b * d)))

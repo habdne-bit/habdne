@@ -26,6 +26,7 @@ for r in SM.LR:
     if p == (0.0, 7.74): r.update(h=0.80)               # 1D : 40×70 insuffisant (34,4 > 32,2 cm²) → 40×80, 4HA25 + 4HA20 (29,1 ≤ 32,2)
     if p == (10.25, 0.0): r.update(sup=[(3, 20)])       # 5B : 6,0 cm² requis pour 6,0 fournis (sans marge) → 3HA20 (9,4)
     if p == (10.25, 12.0): r.update(sup=[(3, 16)])      # 5E : 4,64 > 4,62 cm² → 3HA16 (6,0)
+    if p == (0.0, 12.0): r.update(sup=[(3, 25)])        # 1E (35 × 70) : 12,64 > 12,57 cm² → 3HA25 (14,7)
     e = F[p]["e"]; Ms, Mu = NsD[p] * e, NuD[p] * e; d = r["h"] - 0.08
     r.update(e=e, Mser=Ms * 1000, Mu=Mu * 1000, Vu=Mu * 1000 / (r["l"] - e),
              As=max(EX.els_As(Ms, r["b"], d)[0], EX.elu_As(Mu, r["b"], d)[0]))
