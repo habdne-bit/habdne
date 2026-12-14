@@ -154,5 +154,5 @@ NOTESD = ("<ul>"
           "</ul>")
 SIGND = ("<p style='color:#922b21'><b>Planche de pré-dimensionnement.</b> À reprendre selon le rapport géotechnique (DTR B.C 2.33.1 / 2.33.2), "
          "à faire vérifier et signer par un ingénieur structure agréé, et à faire viser par le CTC avant exécution.</p>")
-page("str1", "STR-01 rév. D — Fondations : semelles isolées sous tous les poteaux (débords autorisés sous la rue et chez le voisin Sud)",
+page("str1d", "STR-01 rév. D — Fondations : semelles isolées (variante remplacée par la rév. E : hauteurs optimisées après contre-expertise)",
      svg_plan + svg_det, f"<p>{CART}</p>{HYPD}<h2>Tableau des semelles</h2>{TAB_S}<h2>Longrines de redressement (files 1 et 5)</h2>{TAB_L}{NOTESD}{SIGND}")
