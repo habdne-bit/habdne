@@ -265,7 +265,7 @@ page("apd4", "APD — Planche 4 (rév. B) : assainissement EU/EV et EP — pré-
      "<li><b>EP2 et EP3 (toiture avant) :</b> dévoiement court (≤ 2,85 m) au plafond, le long des murs séparatifs. Elles descendent ensuite encastrées dans les trumeaux de façade des axes 2 et 4 (DE3, DE4), jusqu'aux regards RE en pied de façade.</li>"
      "<li><b>Réseau enterré :</b> uniquement sous le local technique et la cage, sans aucun regard dans les locaux. Un seul branchement EU/EV Ø160 au réseau public. Raccordement, cote du collecteur public et rejet des EP à obtenir auprès de l'ONA.</li>"
      "<li><b>Ventilation :</b> les chutes restent prolongées en ventilation primaire hors toiture (VP), dans leurs gaines d'étage inchangées.</li></ul>")
-page("apd5", "APD — Planche 5 (rév. B) : plan de fondations — pré-dimensionnement CBA 93 / BAEL 91, à confirmer par étude de sol (DTR BC 2.33.1) et note de calcul", svg_fond,
+page("apd5", "<span style=\"color:#c00\">[SUSPENDU — voir STR-00]</span> APD — Planche 5 (rév. B) : plan de fondations — pré-dimensionnement CBA 93 / BAEL 91, à confirmer par étude de sol (DTR BC 2.33.1) et note de calcul", svg_fond,
      "<ul><li><b>Charges :</b> 4 planchers porteurs, q<sub>ser</sub> ≈ 8,5 kN/m² par niveau, +8 % pour le poids des poteaux, porte-à-faux de 1,20 m inclus. S3 (D3) est le plus chargé, ≈ 0,69 MN avec les réservoirs.</li>"
      "<li><b>Semelles excentrées :</b> aucun débord n'est possible sur les mitoyens ni sur le domaine public. Les semelles E et A sont donc excentrées et rattachées par des longrines de redressement 35×60 aux semelles intérieures S1–S4.</li>"
      "<li><b>Files 4 et 5 :</b> distantes de 1,55 m seulement, elles reçoivent des semelles jumelées J1–J4 et une filante F1 à l'arrière.</li>"
