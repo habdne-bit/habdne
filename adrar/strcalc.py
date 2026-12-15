@@ -92,13 +92,17 @@ G, Q = row_load(4.74, 4.26, G_TER20, Q_TER, 0, .35, .60); G += 60 / 5.85; beam("
 G, Q = row_load(4.26, 0, G_TER16, Q_TER, CM.ACRO / 1.2); beam("T4", "+13,18", .30, .40, SPANS, G, Q, "file E")
 # chaînages (sens y) portant les murs mitoyens
 beam("CH", "tous", .30, .30, [4.74, 4.26, 3.00], W_FAC + 25 * .09, 0.0, "chaînages 30×30 sous murs")
+# poutre plate noyée PL 60 × 21 (étages et terrasse, x = 5,85, y −1,20 → 3,00) : liaison des poteaux de façade, // aux poutrelles,
+# porte sa bande de plancher (0,60 m) et le supplément de poids du béton plein par rapport au plancher 16+5 — travée isostatique 4,20 m
+beam("PL", "étages", .60, .21, [4.20], G_ET16 * 0.60 + (25 * 0.21 - G_CC16) * 0.60, Q_HAB * 0.60, "poutre plate noyée x = 5,85 (façade → C)")
 # chevêtre patio
 beam("CV", "étages", .30, .35, [4.20], 25 * .105 + W_FAC + G_ET16 * 1.0, Q_HAB * 1.0, "chevêtre patio")
 
 # ---------------- corrections issues de la revue (revue_structure.py, méthode de Caquot minorée, BAEL annexe E.2)
 # NC : Ma = 29,3 kN·m > 27,6 (2HA12) → 2HA14 ; CV : travée unique isostatique, Mt = M0 = 40,3 kN·m > 35,5 (3HA12) → 3HA14
 CORR = {"NC": dict(sup=(2, 14, 2 * HA[14]), note="retournée entre 4 et 5 · chapeaux portés à 2HA14 (revue)"),
-        "CV": dict(inf=(3, 14, 3 * HA[14]), Mt_iso=True, note="chevêtre patio, isostatique · inf. porté à 3HA14 (revue)")}
+        "CV": dict(inf=(3, 14, 3 * HA[14]), Mt_iso=True, note="chevêtre patio, isostatique · inf. porté à 3HA14 (revue)"),
+        "PL": dict(Mt_iso=True, inf=(4, 12, 4 * HA[12]), note="poutre plate noyée x = 5,85, isostatique · 4HA12 répartis sur 60 cm, 2 cadres HA8")}
 for b_ in BEAMS:
     c_ = CORR.get(b_["name"])
     if not c_: continue
@@ -274,13 +278,12 @@ PP_RDC = poutre_paliere("PP (RDC, +2,00)", 1.55, .30, .35, [_v1, _v2])
 # poutre palière d'étage (mi-niveau +z + 1,53, y = 12,00, entre poteaux 7,60 · 8,70 · 10,25) : reçoit les deux volées en U (réaction côté palier de repos)
 _segs_g = [(1.10, G_palier(0.18)), (2.08, GV_ET), (1.08, G_palier(0.18))]; _segs_q = [(s, Q_ESC) for s, _ in _segs_g]
 PP_ET = poutre_paliere("PPE (étages, mi-niveau)", 1.55, .30, .35, [(_segs_g, _segs_q, "droite")], wall=W_FAC / 2)
-# poteaux : renforts (sections inchangées) — poteaux_verif.py, modèle 3D, vent RNV 2013 zone II, P-Δ, flexion déviée (ratios avant → après, enveloppe avec vent)
-COL_RENF = [("1D (x 0 ; y 7,74)", "+10,12 → +13,18", "30 × 30", "4HA20 + 4HA16", 1.68, 0.83),
-            ("1D (x 0 ; y 7,74)", "+7,06 → +10,12", "30 × 30", "8HA16", 1.36, 0.87),
-            ("1D (x 0 ; y 7,74)", "+4,00 → +7,06", "30 × 30", "8HA14", 1.17, 0.89),
-            ("3D (x 5,85 ; y 7,74)", "+4,00 → +7,06", "30 × 30", "8HA14", 1.23, 0.93),
-            ("3D (x 5,85 ; y 7,74)", "±0,00 → +4,00", "35 × 35", "8HA14", 1.11, 0.88),
-            ("1C, 2B, 4B", "±0,00 → +4,00", "35 × 35", "8HA12", 1.02, 0.95)]
+# poteaux : ferraillage de chaque tronçon (sections inchangées) — poteaux_ferraillage.py (modèle 3D, vent RNV 2013 zone II, P-Δ, flexion déviée, ratio ≤ 0,97)
+import json as _json
+COL_ALL = _json.load(open("/home/user/habdne/adrar/poteaux_ferraillage.json"))
+def _xy(c): return f"{c['col']} (x {c['x']:g} ; y {c['y']:g})".replace(".", ",")
+COL_RENF = [(_xy(c), c["niv"], f"{int(round(c['a']*100))} × {int(round(c['a']*100))}", c["choix"], c["r0"], c["r"])
+            for c in sorted(COL_ALL, key=lambda c: (c["lv"], c["col"])) if c["choix"] != "4HA14"]
 
 if __name__ == "__main__":
     print(f"G16={G_ET16:.2f} G20={G_ET20:.2f} Gter16={G_TER16:.2f} Gdp={G_DP:.2f} σs(FP)={sig_s_FP:.1f}")

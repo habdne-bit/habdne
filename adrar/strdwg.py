@@ -117,7 +117,7 @@ for (y, lab, lx, w) in [(-1.2, "P1 30×40 · T1 en terrasse", 4.4, 0.30), (3.0, 
 beam_x(o, X, Y, RR, 9.6, 0, 4.20, 0.30, "CV 30×35", "#d35400", lx=2.1)
 for (x, y0, y1) in [(0, -1.2, 12), (10.25, -1.2, 12), (3.00, -1.2, 3.0), (5.85, 3.0, 12), (8.70, -1.2, 12), (7.60, 7.74, 12), (4.20, 9.6, 12)]:
     beam_y(o, X, Y, RR, x, y0, y1, 0.30, None)
-o.append(RR(5.55, -1.2, 6.15, 3.0, "#17a589", "#333", 0.8, ' fill-opacity="0.45"') + T(X(5.85) + 4, Y(0.9), "PP 60×20 (poutre plate noyée)", 7.5, "#0e6655", b=True, rot=-90, halo=True))
+o.append(RR(5.55, -1.2, 6.15, 3.0, "#17a589", "#333", 0.8, ' fill-opacity="0.45"') + T(X(5.85) + 4, Y(0.9), "PL 60×21 (poutre plate noyée)", 7.5, "#0e6655", b=True, rot=-90, halo=True))
 o.append(T(X(0.15) - 12, Y(5.4), "CH 30×30", 8, "#1b4f72", b=True, rot=-90, halo=True))
 for (x, y) in COLS_UP: col_sq(o, RR, x, y, "#444")
 for (x, y0, y1, lab) in [(1.6, -1.2, 3.0, "4,20"), (4.4, 3.0, 7.74, "4,74"), (6.6, 7.74, 12, "4,26")]:
@@ -126,7 +126,7 @@ for (x, y, t) in [(7.3, 1.0, "16+5"), (2.4, 5.4, "20+5"), (7.0, 5.4, "20+5"), (7
     o.append(R(X(x) - 22, Y(y) - 10, X(x) + 22, Y(y) + 6, "white", "#555", 0.8, ' rx="3"') + T(X(x), Y(y) + 2, t, 8.5, "#222", b=True))
 o.append(RR(4.40, 8.05, 7.45, 10.35, "none", "#7d6608", 1.6, ' stroke-dasharray="6 3"') + T(X(5.92), Y(8.30), "terrasse : socle BA réservoirs (sur T3 / T4)", 7.5, "#7d6608", b=True, halo=True))
 axes(o, X, Y, -1.2, [("A", -1.2), ("C", 3.0), ("C′", 4.77), ("D", 7.74), ("E", 12.0)])
-leg = [("#c0392b", "poutre sens x (P étages / T terrasse)"), ("#17a589", "poutre plate 60×20 noyée"), ("#2874a6", "chaînage 30×30 (CH)"), ("#d35400", "chevêtre CV 30×35")]
+leg = [("#c0392b", "poutre sens x (P étages / T terrasse)"), ("#17a589", "poutre plate PL 60×21 noyée"), ("#2874a6", "chaînage 30×30 (CH)"), ("#d35400", "chevêtre CV 30×35")]
 for i, (c, t) in enumerate(leg):
     o.append(R(lx_, ly_ + i * 22, lx_ + 26, ly_ + i * 22 + 13, c, "#333", 0.8, ' fill-opacity="0.6"') + T(lx_ + 34, ly_ + i * 22 + 11, t, 9, "#333", "start"))
 o.append(R(lx_ + 7, ly_ + 94, lx_ + 19, ly_ + 106, "#444", "#111") + T(lx_ + 34, ly_ + 104, "poteau 30×30 (25×45 files 4-5)", 9, "#333", "start"))
@@ -304,21 +304,29 @@ o.append(T(px0 + 0.325 * sc, py0 + 0.21 * sc + 30, "dalle de compression : TS Ø
 o.append(T(px0 + 0.325 * sc, py0 + 0.21 * sc + 44, "entrevous polystyrène (PSE) 16 (20 pour le 20+5) · plafond plâtre 2 cm sur grillage", 8.5, "#555"))
 # poteaux renforcés (sections inchangées) — poteaux_verif.py
 _NR = "cadre + losange HA8 e = 15"
-col_sec(o, 1010, 80, .30, .30, 8, "4HA20 + 4HA16", "1D, +10,12 → +13,18", note=_NR)
-col_sec(o, 1190, 80, .30, .30, 8, 16, "1D, +7,06 → +10,12", note=_NR)
-col_sec(o, 1010, 270, .30, .30, 8, 14, "1D et 3D, +4,00 → +7,06", note=_NR)
-col_sec(o, 1190, 270, .35, .35, 8, 14, "3D, RDC (1C, 2B, 4B : 8HA12)", note=_NR)
-o.append(T(1170, 60, "Poteaux renforcés (sections conservées)", 10, "#922b21", b=True))
+col_sec(o, 1010, 80, .30, .30, 8, "4HA20 + 4HA16", "1D, +7,06 → +13,18", note=_NR)
+col_sec(o, 1190, 80, .30, .30, 8, 16, "1D et 3D, +4,00 → +7,06", note=_NR)
+col_sec(o, 1010, 270, .30, .30, 8, 14, "1A, 1C : 8HA14 · 4A, 5A : 8HA12", note=_NR)
+col_sec(o, 1190, 270, .35, .35, 8, 14, "3D, RDC", note=_NR)
+o.append(T(1170, 60, "Poteaux renforcés (sections conservées) · 4HA16 : disposition des 4HA14", 10, "#922b21", b=True))
 o.append(T(50, 330, "Escaliers et poutres palières : voir STR-06 (RDC) et STR-07 (étages)", 10, "#1f4e79", "start", b=True))
 o.append('</svg>')
 svg_p = "".join(o)
-crow = [[c["nm"], f"{int(round(c['a']*100))} × {int(round(c['b']*100))}", f(c["Nu"]), f(c["lam"], 1), f(c["alpha"], 3), f(max(c["Areq"], 0)), f(c["A"]), f"{c['ch']} ({f(c['Ach'])} cm²)", "HA8 e = 15 · e = 10 en zone de recouvrement"] for c in K.COLS]
+RENF_NM = {"GF 35×35 (D3)": "8HA14 (renforcé, voir tableau suivant)", "GF 35×35 courant": "4HA14 ou 4HA16 (voir tableau croisé)"}
+crow = [[c["nm"], f"{int(round(c['a']*100))} × {int(round(c['b']*100))}", f(c["Nu"]), f(c["lam"], 1), f(c["alpha"], 3), f(max(c["Areq"], 0)), f(c["A"]), RENF_NM.get(c["nm"], f"{c['ch']} ({f(c['Ach'])} cm²)"), "HA8 e = 15 · e = 10 en zone de recouvrement"] for c in K.COLS]
 TAB_C = table(["Poteau", "a × b (cm)", "Nu (MN)", "λ", "α", "A calc. (cm²)", "A min (cm²)", "Choix", "Transversal"], crow)
 prow = [[r["nom"], r["travee"], f(r["L"]), "16+5" if r["h"] < 0.23 else "20+5", f(r["Mt"]), f(r["Mri"]), f(r["Ma"]), f(r["Mrs"]),
          "conditions B.6.5,1 OK" if r["fl_cond"] else f"{f(r['ft'] * 1000, 1)} / {f(r['adm'] * 1000, 1)}", "OK" if r["ok"] else "NON"] for r in RV.RES["poutrelles"]]
 TAB_P = table(["Ligne de poutrelles", "Travée", "L (m)", "Plancher", "Mt ELU (kN·m)", f"M rés. {K.bstr(K.POUT_FER['inf'])}", "Ma ELU (kN·m)", f"M rés. {K.bstr(K.POUT_FER['sup'])}", "Flèche / adm. (mm)", "Bilan"], prow)
-TAB_CR = table(["Poteau", "Tronçon", "Section (cm)", "Ferraillage d'origine", "Ferraillage retenu", "Ratio avant (enveloppe avec vent)", "Ratio après", "Transversal"],
-               [[c[0], c[1], c[2], "4HA14", f"<b>{c[3]}</b>", f(c[4]), f(c[5]), "cadre HA8 + losange HA8, e = 15 (10 en recouvrement)"] for c in K.COL_RENF])
+TAB_CR = table(["Poteau", "Tronçon", "Section (cm)", "Ferraillage d'origine", "Ferraillage retenu", "Ratio avec 4HA14", "Ratio retenu", "Transversal"],
+               [[c[0], c[1], c[2], "4HA14", f"<b>{c[3]}</b>", f(c[4]), f(c[5]), "cadre HA8 (+ losange HA8 si 8 barres), e = 15 (10 en recouvrement)"] for c in K.COL_RENF])
+_cols = sorted({(c["col"], c["x"], c["y"]) for c in K.COL_ALL}, key=lambda t: (t[2], t[1]))
+_mx = {(c["col"], c["lv"]): c for c in K.COL_ALL}
+def _cell(c):
+    if c is None: return "—"
+    t = c["choix"].replace("+", " + "); return f"<b style='color:#922b21'>{t}</b>" if c["choix"] != "4HA14" else t
+TAB_MX = table(["Poteau (x ; y)", "RDC 35×35 (±0,00 → +4,00)", "30×30 (+4,00 → +7,06)", "30×30 (+7,06 → +10,12)", "30×30 (+10,12 → +13,18)"],
+               [[f"{n} ({f(x, 2)} ; {f(y, 2)})"] + [_cell(_mx.get((n, lv))) for lv in range(4)] for n, x, y in _cols])
 HYP = (f"<p><b>Charges (DTR B.C 2.2) :</b> planchers à poutrelles et entrevous polystyrène (PSE), 16+5 = {f(K.G_CC16)} et 20+5 = {f(K.G_CC20)} kN/m² (annexe C.3 D, bornes hautes) ; "
        f"cloisons en brique creuse 10 cm (1,20 kN/m² enduites) et 15 cm entre logements et sur patio / puits, mesurées sur plan : {f(K.CLOIS)} kN/m² réparti (poids > 2,5 kN/ml, donc pas le forfait de 1 kN/m², § III.2) ; "
        f"G plancher 16+5 = {f(K.G_ET16)} kN/m² ; 20+5 = {f(K.G_ET20)} ; terrasse 16+5 = {f(K.G_TER16)} ; dalle patio = {f(K.G_DP)} ; "
@@ -337,11 +345,13 @@ page("str4", "STR-04 — Ferraillage des poutres, chaînages et consoles", svg_b
      f"<h2>Tableau des poutres</h2>{TAB_B}{HYP}<ul><li>Recouvrements : 40Φ ; chapeaux sur appuis intermédiaires sur 0,25 l de part et d'autre ; aciers inférieurs filants ancrés dans les poteaux de rive par crochets.</li>"
      "<li>Cadres resserrés à 10 cm sur 0,50 m depuis chaque nu d'appui (disposition constructive).</li></ul>" + SIGN)
 page("str5", "STR-05 — Ferraillage des poteaux et des planchers", svg_p,
-     f"<h2>Poteaux (BAEL 91, compression centrée, lf = 0,7 l0)</h2>{TAB_C}<h2>Poutrelles (section en T, table comprimée)</h2>{TAB_P}"
+     f"<h2>Poteaux courants — prédimensionnement en compression centrée (BAEL 91, lf = 0,7 l0) ; le ferraillage retenu pour chaque tronçon est celui du tableau croisé ci-après</h2>{TAB_C}<h2>Poutrelles (section en T, table comprimée)</h2>{TAB_P}"
      "<p>Ferraillage unifié de toutes les poutrelles après revue : inférieur 2HA14, chapeau 1HA16 (flèche des travées de 4,20 / 4,26 m ramenée de 9,0 – 9,6 à 7,3 – 7,8 mm ≤ L/500 ; chapeaux Ma = 9,1 kN·m).</p>"
-     f"<h2>Poteaux renforcés — sections inchangées (modèle 3D, vent RNV 2013 zone II, P-Δ, flexion composée déviée)</h2>{TAB_CR}"
-     "<p>Les autres poteaux restent à 4HA14. Les barres supplémentaires sont filantes sur la hauteur du tronçon et recouvertes de 40Φ au-dessus du plancher ; "
-     "au changement 4HA20 + 4HA16 → 8HA16 (1D à +10,12), recouvrement des HA20 sur 0,80 m.</p>"
+     f"<h2>Tableau croisé du ferraillage longitudinal des poteaux (sections inchangées ; en rouge : renforcés)</h2>{TAB_MX}"
+     f"<h2>Poteaux renforcés — justification (modèle 3D, vent RNV 2013 zone II, P-Δ, flexion composée déviée, ratio ≤ 0,97)</h2>{TAB_CR}"
+     "<p>Les poteaux non cités restent à 4HA14. Les barres sont filantes sur la hauteur du tronçon ; les attentes laissées au-dessus de chaque plancher ont le nombre et le diamètre "
+     "du tronçon <b>supérieur</b> (recouvrement 40Φ : 0,56 m en HA14, 0,64 m en HA16, 0,80 m en HA20). Exemple : en 1D, attentes 4HA20 + 4HA16 au-dessus de +7,06. "
+     "Les amorces en fondation reprennent le ferraillage du tronçon RDC.</p>"
      f"<p>Escaliers et poutres palières : planches STR-06 (RDC) et STR-07 (étages).</p><p>Dalle pleine du patio (15 cm) : HA10 e = 20 dans les deux sens, en nappe inférieure, et chapeaux HA10 e = 20 sur 0,60 m (As calculé {f(K.DP_As)} cm²/ml). "
      "Acrotère : 12 cm, HA10 e = 20 vertical + HA8 e = 20 horizontal.</p>" + SIGN)
 print("ok", round(area, 1))

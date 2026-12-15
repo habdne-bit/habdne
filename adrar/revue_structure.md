@@ -73,3 +73,11 @@ Après application, `revue_structure.py` ne signale plus aucune non-conformité.
 | Escalier d'étage, poutre palière PPE (mi-niveau, axe E) | non détaillée | 30 × 35, 3HA12 + 3HA12, cadres HA8 e = 15 | STR-07 |
 
 Dans STR-06, la volée 1 du RDC est désormais une dalle portée, conformément à la coupe A-A de l'APD. Avec 15 cm d'épaisseur, la flèche sur 3,97 m serait de 10,5 mm, au-delà des 7,9 mm admissibles. L'épaisseur a donc été portée à 18 cm. Le poids des marches est calculé sur la géométrie réelle des volées.
+
+## Erratum — poteaux (dossier d'exécution, indice A)
+
+Le tableau des poteaux ci-dessus ne retenait que six tronçons. Je l'ai contrôlé tronçon par tronçon sur le modèle 3D, sous toutes les combinaisons (`poteaux_ferraillage.py`) : avec 4HA14, **21 tronçons dépassent 1,00** sous l'enveloppe avec vent, et 5 autres sont entre 0,98 et 1,00. Les plus touchés sont les poteaux de façade de la file A au niveau 1, et les files 1 et 5.
+
+Le ferraillage retenu est choisi pour donner un ratio ≤ 0,97 sur chaque tronçon. **26 tronçons sur 89 sont renforcés**, avec 4HA16, 8HA12, 8HA14, 8HA16 ou 4HA20 + 4HA16, et **aucune section n'est modifiée**. Le détail est dans le tableau croisé de STR-05 et dans la note N-01. Les ratios « après » cités plus haut sont remplacés par ceux de `poteaux_ferraillage.json`.
+
+Le dossier comporte aussi une poutre plate PL 60 × 21 (x = 5,85, étages), dessinée sur STR-03 mais absente des calculs jusqu'ici. Elle est maintenant vérifiée : 4HA12 en partie inférieure, flèche 5,5 mm pour 8,4 mm admissibles.

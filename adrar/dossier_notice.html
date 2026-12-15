@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>@page{size:420mm 297mm;margin:12mm 12mm 22mm 12mm}
+body{font-family:'DejaVu Sans',sans-serif;color:#222;margin:0}
+.pg{page-break-after:always;padding:0 6mm} .pg:last-child{page-break-after:auto}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:17px;margin:14px 0 6px;color:#1f4e79;border-bottom:2px solid #1f4e79;padding-bottom:3px}
+h3{font-size:13px;margin:10px 0 4px} p,li{font-size:12px;line-height:1.45;margin:3px 0}
+table{border-collapse:collapse;font-size:11.5px;margin:4px 0 8px} td,th{border:1px solid #888;padding:3px 7px;text-align:center} th{background:#e8eef7}
+td.l{text-align:left} .cols{column-count:2;column-gap:12mm} .cols>div{break-inside:avoid}
+.ok{color:#196f3d;font-weight:bold} .warn{color:#922b21;font-weight:bold}</style></head><body><div class="pg"><h2>G-02 — Notice générale</h2><div class="cols">
+<div><h3>1. Règlements et documents de référence</h3><ul>
+<li>CBA 93 (DTR B.C 2.41) / BAEL 91 modifié 99 : calcul aux états limites du béton armé.</li>
+<li>DTR B.C 2.2 : charges permanentes et charges d'exploitation.</li>
+<li>RNV 2013 (DTR C 2.47) : action du vent ; Adrar retenue en zone II (q<sub>réf</sub> = 435 N/m²), catégorie de terrain III.</li>
+<li>RPA 99 version 2003 : la wilaya d'Adrar est en zone 0 ; pas de calcul sismique, chaînages maintenus dans les deux directions.</li>
+<li>DTR BC 2.33.1 : fondations superficielles.</li></ul></div>
+<div><h3>2. Matériaux</h3><ul>
+<li>Béton : f<sub>c28</sub> = 25 MPa, dosage 350 kg/m³ ; f<sub>t28</sub> = 2,1 MPa ; f<sub>bu</sub> = 14,2 MPa. Ciment résistant aux sulfates en fondation si le rapport de sol le demande.</li>
+<li>Béton de propreté : 150 kg/m³, épaisseur 10 cm sous semelles et longrines.</li>
+<li>Aciers : HA FeE400 (f<sub>su</sub> = 348 MPa) ; treillis soudé TS Ø5 maille 150 × 150 (fe 500) en dalle de compression.</li>
+<li>Enrobages : 5 cm (fondations), 3 cm (poutres et poteaux), 2,5 cm (escaliers), 2 cm (dalles).</li>
+<li>Fissuration peu préjudiciable en superstructure, préjudiciable en fondation (σ<sub>s</sub> = 201,6 MPa).</li></ul></div>
+<div><h3>3. Charges (DTR B.C 2.2)</h3><table><tr><th>Élément</th><th>G (kN/m²)</th><th>Q (kN/m²)</th></tr><tr><td class=l>Plancher courant 16+5 (entrevous PSE, revêtement, plâtre, cloisons brique mesurées)</td><td>5,52</td><td>1,50</td></tr><tr><td class=l>Plancher courant 20+5</td><td>5,62</td><td>1,50</td></tr><tr><td class=l>Terrasse accessible 16+5 (forme de pente, étanchéité, isolant, protection)</td><td>5,52</td><td>1,50</td></tr><tr><td class=l>Dalle pleine du patio 15 cm</td><td>7,07</td><td>1,50</td></tr><tr><td class=l>Escalier RDC : volée 1 (18 cm) / volée 2 (15 cm) / palier</td><td>8,86 / 7,95 / 5,90</td><td>2,50</td></tr><tr><td class=l>Escalier d'étage : volée / palier (18 cm)</td><td>9,09 / 5,90</td><td>2,50</td></tr></table>
+<p>Façade en brique creuse 15 cm enduite : 3,73 kN/ml (ouvertures déduites). Cloisons en brique 10 et 15 cm mesurées sur plan : 2,12 kN/m² répartis
+(poids &gt; 2,5 kN/ml, donc pas le forfait de 1 kN/m²). Acrotère en béton armé de 12 cm, h = 1,20 m. Réservoirs en terrasse : 60 kN sur T3.</p></div>
+<div><h3>4. Sol et fondations</h3><ul>
+<li>Contrainte admissible retenue : σ̄ = 1,5 bar (0,15 MPa). <b>Hypothèse à confirmer par le rapport géotechnique avant tout terrassement.</b></li>
+<li>Fond de fouille à −1,20 m ; semelles isolées sous tous les poteaux, débordant sous la rue et chez le voisin Sud avec accord écrit ; longrines de redressement et de liaison de largeur ≤ celle des poteaux.</li>
+<li>Béton de fondation : 26,5 m³ (semelles). Contrainte maximale calculée : 149,8 kPa.</li></ul></div>
+<div><h3>5. Méthodes de calcul</h3><ul>
+<li>Poutres continues et poutrelles : méthode de Caquot minorée (BAEL annexe E.2), la méthode forfaitaire étant inapplicable (portées voisines hors du rapport 0,8 à 1,25).</li>
+<li>Flèches : BAEL B.6.5,2 (inerties fissurées I<sub>fi</sub> / I<sub>fv</sub>), admissible L/500.</li>
+<li>Poteaux : modèle 3D avec diaphragme rigide, vent RNV 2013, effet P-Δ ; flexion composée déviée avec excentricités additionnelles e<sub>a</sub> et e<sub>2</sub> (BAEL A.4.3 / A.4.4).</li>
+<li>Escaliers : dalles brisées sur appuis simples, M<sub>t</sub> = 0,85 M<sub>0</sub>, M<sub>a</sub> = 0,5 M<sub>0</sub>, charges par segments en projection horizontale.</li>
+<li>Poutres palières : flexion, effort tranchant et torsion (BAEL A.5.4).</li></ul></div>
+<div><h3>6. Dispositions constructives</h3><ul>
+<li>Recouvrements et ancrages droits : 40 Φ ; crochets normalisés aux ancrages d'extrémité dans les poutres de rive et les poteaux.</li>
+<li>Cadres resserrés à 10 cm sur 0,50 m depuis chaque nu d'appui (poutres) et dans les zones de recouvrement (poteaux).</li>
+<li>Poteaux renforcés (STR-05) : barres filantes sur toute la hauteur du tronçon, cadre et losange HA8.</li>
+<li>Escaliers : aux plis rentrants, les barres inférieures se croisent et ne suivent jamais l'angle (STR-06 / STR-07).</li>
+<li>Réservations (gaines, EU / EV / EP, trémies) à repérer sur ARC-01 et ARC-04 avant bétonnage ; aucun percement a posteriori dans les poutres et poteaux sans accord de l'ingénieur.</li></ul></div>
+<div><h3>7. Bétonnage par temps chaud (climat d'Adrar)</h3><ul>
+<li>Bétonner aux heures fraîches ; humidifier coffrages et supports ; protéger le béton frais du soleil et du vent.</li>
+<li>Cure humide continue d'au moins 7 jours (arrosage, toile humide ou produit de cure).</li>
+<li>Vibration systématique ; reprises de bétonnage aux emplacements approuvés par l'ingénieur.</li>
+<li>Étaiement des planchers et des escaliers maintenu jusqu'à ce que le béton atteigne la résistance requise, à valider par l'ingénieur (ordre de grandeur : 21 à 28 jours).</li></ul></div>
+<div><h3>8. Réserves</h3><ul>
+<li>Rapport géotechnique (σ̄, niveau d'assise, agressivité du sol) à fournir avant exécution des fondations.</li>
+<li>Vent : valeur de q<sub>réf</sub> à confirmer sur le texte officiel du RNV 2013.</li>
+<li>Accord écrit du voisin Sud et autorisation de voirie pour les débords de semelles.</li>
+<li>Dossier à signer par l'ingénieur structure agréé et à viser par le CTC.</li></ul></div>
+</div></div></body></html>

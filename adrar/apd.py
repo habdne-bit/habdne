@@ -142,7 +142,7 @@ for y in (0, 3.0, 4.77, 7.74, 12.0):
     if y == 0: a, b = -0.2, 0.9
     c.append(R(SX(a), SZ(-1.10), SX(b), SZ(-1.55), "#bdbdbd", "#333", 0.8))
     c.append(R(SX(y - 0.15 if y < 12 else 11.7), SZ(-1.10), SX(y + 0.15 if y < 12 else 12.0), SZ(0), "#bdbdbd", "#333", 0.6))
-c.append(R(SX(0), SZ(-0.15), SX(12), SZ(-0.55), "#d5d5d5", "#333", 0.6) + T(SX(6.0), SZ(-0.85), "longrine 30×40 · semelles (dimensions après étude de sol)", 7.5, "#333"))
+c.append(R(SX(0), SZ(-0.15), SX(12), SZ(-0.55), "#d5d5d5", "#333", 0.6) + T(SX(6.0), SZ(-0.85), "semelles isolées et longrines : voir STR-01 rév. E", 7.5, "#333"))
 c.append(R(SX(0), SZ(0), SX(12), SZ(-0.15), "#9e9e9e", "#333", 0.6))
 def slab(y0, y1, z, t=0.20): return R(SX(y0), SZ(z), SX(y1), SZ(z - t), CUT, CUT, 0.5)
 def beam(y, z, up=False):

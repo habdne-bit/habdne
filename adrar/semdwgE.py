@@ -63,6 +63,7 @@ for a, b in R_:
     assert src.count(a) == 1, a
     src = src.replace(a, b)
 src = src.replace('"jeu minimal entre semelles : 2 cm (joint polystyrène)"', f'"béton des semelles : rév. D {V_D:.1f} m³ → rév. E {M.VOL:.1f} m³".replace(".", ",")')
+src = src.replace("avec les aciers des poteaux du RDC (4HA14)", "avec les aciers des poteaux du RDC : 4HA14, sauf 4HA16 sous 1B, 1C, 2B, 3B, 4B, 5B et 8HA14 sous 3D (voir STR-05)")
 src = src.replace('"<li><b>Amorces :</b>', '"<li><b>Charge du dallage :</b> les pressions ne comptent pas la surcharge d\'exploitation du RDC posée sur le dallage au droit des semelles ; '
                   'avec 2,5 à 5 kPa le dépassement atteindrait au plus 2,8 % de σ̄ sur quelques semelles : à reprendre si l\'étude de sol confirme 1,5 bar sans marge.</li>"\n          "<li><b>Amorces :</b>')
 exec(src)
