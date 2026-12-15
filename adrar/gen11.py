@@ -154,8 +154,9 @@ def circ(x, y, r, fill="#ffffff"):
     return f'<circle cx="{X(x):.1f}" cy="{Y(y):.1f}" r="{r*S:.1f}" fill="{fill}" stroke="{FUR}" stroke-width="0.9"/>'
 
 XS = [0.0, 3.00, 5.85, 8.70, 10.25]
-COLS_UP = [(x, y) for y in (-1.2, 3.0, 12.0) for x in XS] + [(x, 7.74) for x in XS if x != 3.00] + [(8.70, 4.77), (10.25, 4.77), (7.60, 12.0)]
-COLS_GF = [(x, 0.0) for x in XS] + [c for c in COLS_UP if c[1] > -1] + [(3.00, 7.74)]   # (3,00 ; 7,74) s'arrête à +4,00
+COLS_UP = [(x, y) for y in (-1.2, 3.0, 12.0) for x in XS] + [(x, 7.74) for x in XS if x != 3.00] + [(7.60, 12.0)]
+# (3,00 ; 7,74) s'arrête à +4,00 ; poteaux de la cage d'escalier du RDC (axe C′) : 4C′ arrêté sous la poutre palière (+2,00), 5C′ sous le chaînage (+4,00)
+COLS_GF = [(x, 0.0) for x in XS] + [c for c in COLS_UP if c[1] > -1] + [(3.00, 7.74), (8.70, 4.77), (10.25, 4.77)]
 
 # ============================ ÉTAGE ============================
 up, up_lab = rooms_svg(ROOMS_UP)

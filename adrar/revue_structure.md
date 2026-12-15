@@ -81,3 +81,16 @@ Le tableau des poteaux ci-dessus ne retenait que six tronçons. Je l'ai contrôl
 Le ferraillage retenu est choisi pour donner un ratio ≤ 0,97 sur chaque tronçon. **26 tronçons sur 89 sont renforcés**, avec 4HA16, 8HA12, 8HA14, 8HA16 ou 4HA20 + 4HA16, et **aucune section n'est modifiée**. Le détail est dans le tableau croisé de STR-05 et dans la note N-01. Les ratios « après » cités plus haut sont remplacés par ceux de `poteaux_ferraillage.json`.
 
 Le dossier comporte aussi une poutre plate PL 60 × 21 (x = 5,85, étages), dessinée sur STR-03 mais absente des calculs jusqu'ici. Elle est maintenant vérifiée : 4HA12 en partie inférieure, flèche 5,5 mm pour 8,4 mm admissibles.
+
+
+## Modification — poteaux de la cage d'escalier du RDC (indice B)
+
+Observation du maître d'ouvrage : les poteaux 4C′ (x = 8,70) et 5C′ (x = 10,25), sur l'axe C′ (y = 4,77) et fondés sur S11 et S12, servent à porter la poutre palière de l'escalier du RDC. Ils se prolongeaient pourtant jusqu'à la terrasse, alors qu'aux étages l'escalier est entre les files D et E et que l'axe C′ ne borde que le puits de lumière. L'observation est fondée : aux étages, ces tronçons ne portaient qu'une liaison sans charge entre eux et une portée intermédiaire du chaînage mitoyen. Cette liaison passait d'ailleurs à +4,00 au-dessus du palier de repos, ce qui ne laissait que 1,65 m d'échappée.
+
+Disposition retenue :
+- **4C′** devient un poteau de palier 35 × 35, de la semelle jusque sous PP (+2,00). Il est hors du portique, avec 4HA14 ancrés par retour à 90° dans PP. Vérification enveloppe : encastrement parfait de PP (q L²/12), torsion de PP reprise en flexion, l0 = 2,60 m, ratio 0.48.
+- **5C′** s'arrête sous le chaînage du mur mitoyen à +4,00. Aux étages, le chaînage CH 30 × 30 franchit 4,74 m entre 5C et 5D, portée pour laquelle il était déjà dimensionné.
+- Recalculés : descente de charges (`semiso.py`), modèle 3D (`expert_frame.py`), ferraillage des poteaux (`poteaux_ferraillage.py`) : 83 tronçons, dont 25 renforcés, ratio max 0.97.
+- Semelles : S11 sous 4C′ passe de 61 à 20 kN ; S12 sous 5C′ passe de 1,00 × 1,40 à 1,00 × 0,90 ; S10 et S17 sont allongées. Aucun chevauchement ; σ max = 150,0 kPa (S10, à la limite).
+- Déplacement en tête sous vent N-S : 9,5 mm avant la modification, 11,1 mm après (H/1240).
+- Équilibre du redressement S12 → S11, puisque S11 ne porte plus que 20 kN : traction de la longrine sur S11 = 22,6 kN. Elle est équilibrée par la charge de S11 (20,2 kN) et le poids de la semelle et des terres (9,8 kN), soit un coefficient de 1,33. Sous charges permanentes seules, le coefficient est de 1,50. Le poids de la longrine n'est pas compté.

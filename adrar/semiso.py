@@ -13,6 +13,15 @@ _src = _src.replace("0.35 * 0.35 * 5.10 * 25", "0.35 * 0.35 * 4.60 * 25")       
 _src = _src.replace('B_ = {b["name"]: b for b in K.BEAMS}',
     'import copy\nB_ = {b["name"]: copy.deepcopy(b) for b in K.BEAMS}\n'
     f'B_["NE"]["G"] -= K.W_FAC - {W_SIMPLE} * 2.66; B_["P4"]["G"] -= K.W_FAC - {W_SIMPLE} * 2.66; B_["T4"]["G"] -= 0.0')
+# poteaux de la cage d'escalier du RDC (axe C′, y = 4,77) : ils ne se prolongent pas aux étages (escalier d'étage sur D – E, puits au-dessus du RDC).
+#  4C′ (8,70) = poteau de palier arrêté sous PP à +2,00 ; 5C′ (10,25) arrêté sous le chaînage du mur mitoyen à +4,00.
+_R2 = [("+ [(8.70, 4.77), (10.25, 4.77), (7.60, 12.0)]:\n    add((x, y), 3 * 0.09 * 3.06 * 25)", "+ [(7.60, 12.0)]:\n    add((x, y), 3 * 0.09 * 3.06 * 25)"),
+       (f"    for w in (W_MIT, W_MIT, W_MIT, {_CM.ACRO}):\n        for y, r in reactions(ys, w + 25 * .3 * .3).items():",
+        f"    for k_, w in enumerate((W_MIT, W_MIT, W_MIT, {_CM.ACRO})):\n        for y, r in reactions(ys if k_ == 0 else [v for v in ys if v != 4.77], w + 25 * .3 * .3).items():"),
+       ("for p in list(N.keys()): add(p, 0.35 * 0.35 * 4.60 * 25)", "for p in list(N.keys()): add(p, 0.35 * 0.35 * (2.60 if p == (8.70, 4.77) else 4.60) * 25)")]
+for a_, b_ in _R2:
+    assert _src.count(a_) == 1, a_
+    _src = _src.replace(a_, b_)
 NS = {}
 with contextlib.redirect_stdout(io.StringIO()):
     exec(_src, NS)

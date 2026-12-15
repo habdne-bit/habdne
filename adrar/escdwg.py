@@ -4,6 +4,8 @@ exec(open("/home/user/habdne/adrar/apd.py").read().split("# ====")[0])
 _src = open("/home/user/habdne/adrar/apd.py").read()
 exec(_src[_src.index("CSS = "):_src.index('page("apd1"')])
 CSS += " .row{flex-wrap:wrap} svg{flex-shrink:0} table{border-collapse:collapse;font-size:11px} td,th{border:1px solid #999;padding:3px 6px;text-align:center} th{background:#eef}"
+import json as _json
+_PAL = next(c for c in _json.load(open('/home/user/habdne/adrar/poteaux_ferraillage.json')) if c.get('palier'))
 import math, io, contextlib
 with contextlib.redirect_stdout(io.StringIO()):
     import strcalc as K
@@ -217,7 +219,10 @@ page("str6", "STR-06 — Escalier du RDC : ferraillage des volées, du palier et
      f"<li><b>Longrine d'about LE 30 × 40</b> (y = 0,80, sous la première marche), coulée sur béton de propreté, arase −0,25 : réaction ELS ≈ {f(LE_R, 1)} kN/ml, "
      f"soit ≈ {f(LE_R / 0.30, 0)} kPa sous 30 cm (≤ 150 kPa). Elle est liaisonnée aux murs de la cage.</li>"
      "<li>Marches coulées en même temps que la paillasse (béton 350 kg/m³) ; nez de marche protégés. Échappée sous la poutre retournée de l'axe C : ≈ 2,30 m (APD, coupe A-A).</li>"
-     "<li>PP est encastrée dans les poteaux 4C′ et 5C′ (35×35) ; les cadres de la poutre sont fermés (torsion) et resserrés à 10 cm sur 0,50 m à chaque appui.</li></ul>" + SIGN)
+     "<li>PP est encastrée dans les poteaux 4C′ et 5C′ (35×35) ; les cadres de la poutre sont fermés (torsion) et resserrés à 10 cm sur 0,50 m à chaque appui.</li>"
+     "<li>4C′ est un poteau de palier : il s'arrête sous PP (+2,00), barres retournées à 90° dans PP. 5C′ s'arrête sous le chaînage du mur mitoyen (+4,00). "
+     "Ni l'un ni l'autre ne se prolonge aux étages, où l'escalier est entre les files D et E (STR-07). "
+     "Vérification de 4C′ (encastrement parfait de PP et torsion de PP repris en flexion, l0 = 2,60 m) : 4HA14, ratio " + f"{_PAL['r']:.2f}".replace(".", ",") + ".</li></ul>" + SIGN)
 
 # =====================================================================================
 # STR-07 — ESCALIER D'ÉTAGE EN U (2 × 9 marches 17 × 26, paliers d'arrivée et de repos), niveaux +4,00 → +13,18

@@ -64,7 +64,7 @@ LR0 = {kp(r["p"]): r for r in SM.LR}
 LAY = {kp(p): v for p, v in SM.LAY.items()}
 
 # modifications de plan proposées (justifiées dans le rapport) : (Bx, By)
-PLAN = {(10.25, 4.77): (1.00, 1.35),   # 5C′ : charge EF > descente → By allongée (Bx inchangée pour ne pas augmenter l'allègement de 4C′)
+PLAN = {(10.25, 4.77): (1.00, 0.90),   # 5C′ : poteau du RDC seul (arrêté à +4,00) → charge réduite, By ramenée à 0,90 (jeu avec 5C, allongée par l'enveloppe)
         (10.25, 3.00): (1.05, 2.15),   # 5C : raccourcie en y (Bx +5 cm) pour libérer la place de 5C′
         (5.85, 7.74): (2.60, 2.60)}    # 3D : couvre la borne "poteaux indéformables" (896 kN) de la continuité de P3/T3
 def geom(p):

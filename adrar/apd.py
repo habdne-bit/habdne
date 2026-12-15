@@ -261,13 +261,16 @@ for (y0, y1, lab) in [(-1.2, 3.0, "16+4"), (3.0, 7.74, "20+5"), (7.74, 9.6, "16+
         s.append(L(QXp(xm), QYp(y0 + 0.35), QXp(xm), QYp(y1 - 0.35), "#555", 1, None, ' marker-end="url(#ar)"') + L(QXp(xm), QYp(y1 - 0.35), QXp(xm), QYp(y0 + 0.35), "#555", 1, None, ' marker-end="url(#ar)"'))
         s.append(T(QXp(xm) + 5, (QYp(y0) + QYp(y1)) / 2, f"{lab}", 8, "#333", "start", halo=True))
 s.append(T(QXp(4.4) + 5, (QYp(3.0) + QYp(7.74)) / 2 + 12, "L = 4,74 ≥ h·22,5", 7, "#555", "start", halo=True))
-COLS = [(x, y) for y in (-1.2, 3.0, 12.0) for x in XS] + [(x, 7.74) for x in XS if x != 3.00] + [(8.70, 4.77), (10.25, 4.77), (7.60, 12.0)]
+COLS = [(x, y) for y in (-1.2, 3.0, 12.0) for x in XS] + [(x, 7.74) for x in XS if x != 3.00] + [(7.60, 12.0)]   # 4C′ / 5C′ : RDC seulement (cage d'escalier du RDC)
 for (x, y) in COLS:
     cx = min(max(x, 0.15), 10.10); cy = min(max(y, -1.05), 11.85)
     flat = x in (8.70, 10.25) and 3.0 <= y <= 12
     w, h = (0.25, 0.45) if flat else (0.30, 0.30)
     s.append(QR(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, "#111", "#111", 1))
 s.append(QR(3.00 - 0.175, 7.74 - 0.175, 3.00 + 0.175, 7.74 + 0.175, "white", "#111", 1.6) + T(QXp(3.0), QYp(7.74) + 22, "poteau RDC seul", 7.5, "#111", halo=True))
+for x_ in (8.70, 10.10):
+    s.append(QR(x_ - 0.125, 4.77 - 0.225, x_ + 0.125, 4.77 + 0.225, "white", "#111", 1.6))
+s.append(T(QXp(9.47), QYp(4.77) + 26, "4C′ / 5C′ : poteaux du RDC seuls", 7, "#111", halo=True))
 for x in XS: s.append(L(QXp(x), QYp(0), QXp(x), QYp(-1.2), "#8e44ad", 5, "5 2", ' stroke-opacity="0.7"'))
 s.append(T(QXp(1.5), QYp(-0.55), "consoles C 40×80→40 (à +4,00 seulement)", 7.5, "#8e44ad", halo=True))
 s.append(L(QXp(-0.5), QYp(0), QXp(10.75), QYp(0), "#999", 1, "6 4"))

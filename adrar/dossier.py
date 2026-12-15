@@ -1,11 +1,17 @@
 # Dossier d'exécution complet (PDF A3 paysage) : page de garde, bordereau, notice générale, architecture, structure, note de calcul.
 # Usage : python3 dossier.py  (régénère les pièces annexes en HTML, puis dossier_pdf.js imprime et assemble)
+import io as _io, contextlib as _cl, json as _js
+with _cl.redirect_stdout(_io.StringIO()):
+    import poteaux_verif as _PV
+_DR = float(_PV.drift(_PV.run(0.35), "W+y+Q")[4])
+def _fr(v, n): return f"{v:.{n}f}".replace(".", ",")
+_PAL = next(c for c in _js.load(open("/home/user/habdne/adrar/poteaux_ferraillage.json")) if c.get("palier"))
 import io, contextlib, json, math, datetime
 with contextlib.redirect_stdout(io.StringIO()):
     import strcalc as K
     import revue_structure as RV
 OUT = "/home/user/habdne/adrar/"
-DATE = "15/12/2026"; IND = "A"
+DATE = "15/12/2026"; IND = "B"
 PROJ = "Immeuble mixte R+3 (3 locaux commerciaux + 6 logements) — Adrar"
 def f(v, n=2): return f"{v:.{n}f}".replace(".", ",")
 
@@ -68,8 +74,10 @@ page("dossier_garde", garde)
 rows = [[c, l, t, IND, DATE] for c, n, t, l in SHEETS]
 bord = (f'<div class="pg"><h2>G-01 — Bordereau des pièces</h2>{tab(["N°", "Lot", "Désignation", "Indice", "Date"], rows, (2,))}'
         f'<h2>Pièces écartées (ne pas utiliser sur chantier)</h2>{tab(["Pièce", "Objet", "Statut"], [list(x) for x in EXCLUS], (1, 2))}'
-        '<h2>Tableau des indices</h2>' + tab(["Indice", "Date", "Objet"], [[IND, DATE, "Première diffusion du dossier d'exécution : fondations rév. E (semelles isolées, longrines ≤ largeur des poteaux), "
-        "charges PSE / brique, revue d'ensemble (Caquot minorée), renforts de poteaux à sections inchangées, escaliers STR-06 / STR-07, poutre plate PL"]], (2,)) +
+        '<h2>Tableau des indices</h2>' + tab(["Indice", "Date", "Objet"], [["A", "15/12/2026", "Première diffusion du dossier d'exécution : fondations rév. E (semelles isolées, longrines ≤ largeur des poteaux), "
+        "charges PSE / brique, revue d'ensemble (Caquot minorée), renforts de poteaux à sections inchangées, escaliers STR-06 / STR-07, poutre plate PL"],
+        [IND, DATE, "Poteaux 4C′ et 5C′ de la cage d'escalier du RDC supprimés aux étages (4C′ = poteau de palier arrêté sous PP à +2,00 ; 5C′ arrêté sous le chaînage à +4,00) ; "
+        "descente de charges, modèle 3D, ferraillage des poteaux et semelles S10, S11, S12, S17 recalculés (S12 : 1,00 × 0,90) ; ARC-01, STR-01, STR-02, STR-03, STR-05, STR-06, N-01 modifiés"]], (2,)) +
         '<p>Convention des plans : repère x = 0 au mitoyen Ouest, y = 0 à l\'alignement RDC (façade Nord), y croissant vers le Sud. Les vues en plan sont dessinées Est à gauche, rue en bas. '
         'Axes : files 1 à 5 (x = 0 ; 3,00 ; 5,85 ; 8,70 ; 10,25) et A à E (y = −1,20 ; 0 ; 3,00 ; 7,74 ; 12,00). Cotes en mètres, niveaux finis. Les cotes priment sur les mesures au plan.</p></div>')
 page("dossier_bordereau", bord)
@@ -149,7 +157,10 @@ note = (f'<div class="pg"><h2>N-01 — Note de calcul : synthèse des vérificat
         '<h3>4. Escaliers</h3>' + tab(["Élément", "e (cm)", "G volée / palier", "Portée (m)", "Mt ELU", "M rés. travée", "Ma ELU", "M rés. appui", "τu", "Flèche", "2h + g (cm)", "Bilan"], es) +
         '<h3>5. Poteaux renforcés (sections conservées) — ratio sollicitation / résistance, enveloppe avec vent (poteaux_ferraillage.py)</h3>'
         + tab(["Poteau", "Tronçon", "Section", "Ferraillage", "Ratio avec 4HA14", "Ratio retenu", "Bilan"], co) +
-        f'<p>{len(K.COL_ALL)} tronçons de poteaux vérifiés sous toutes les combinaisons (ELU, ELU + vent, 1,35 G + 1,5 W + Q, G + 1,5 W) ; les {len(K.COL_ALL) - len(K.COL_RENF)} tronçons non cités restent à 4HA14 (ratio ≤ 0,97). Déplacement en tête sous vent N-S : 9,5 mm, soit H/1450.</p>'
+        f'<p>{len(K.COL_ALL) - 1} tronçons de poteaux du portique vérifiés sous toutes les combinaisons (ELU, ELU + vent, 1,35 G + 1,5 W + Q, G + 1,5 W), plus le poteau de palier 4C′ '
+        f'(±0,00 → +2,00, hors portique : 4HA14, ratio {_fr(_PAL["r"], 2)}) ; les {len(K.COL_ALL) - len(K.COL_RENF)} tronçons non cités restent à 4HA14 (ratio ≤ 0,97). '
+        f'Les poteaux 4C′ et 5C′ de la cage d\'escalier du RDC ne se prolongent pas aux étages (4C′ arrêté sous PP à +2,00, 5C′ sous le chaînage à +4,00). '
+        f'Déplacement en tête sous vent N-S : {_fr(_DR * 1000, 1)} mm, soit H/{int(13.78 / _DR / 10) * 10}.</p>'
         '<h3>6. Fondations</h3><p>Vérifications détaillées sur STR-01 rév. E (flexion des consoles à 0,35 b, effort tranchant τu ≤ 1,17 MPa, poinçonnement, '
         'modèle de Winkler K = 40 MN/m³, longrines de redressement). Volume de béton des semelles 26,5 m³ ; σ max 149,8 kPa ≤ 150 kPa.</p></div>')
 page("dossier_note", note)

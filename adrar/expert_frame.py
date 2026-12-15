@@ -64,8 +64,12 @@ def slab_lines(mode):
 
 # ------------------------------------------------------------------ géométrie
 RDC = sorted({kp(*p) for p in S.N})                                   # 23 poteaux RDC
+# poteaux de la cage d'escalier du RDC (axe C′, y = 4,77) : 4C′ = poteau de palier arrêté sous PP (+2,00), hors portique ;
+# 5C′ arrêté sous le chaînage du mur mitoyen à +4,00. Aucun des deux ne se prolonge aux étages (escalier d'étage sur D – E).
+PALIER = kp(8.70, 4.77)
+RDC_F = [p for p in RDC if p != PALIER]
 UP = [kp(x, y) for y in (3.0, 7.74, 12.0) for x in XS if not (y == 7.74 and x == 3.0)] + \
-     [kp(8.70, 4.77), kp(10.25, 4.77), kp(7.60, 12.0)] + [kp(x, -1.2) for x in XS]
+     [kp(7.60, 12.0)] + [kp(x, -1.2) for x in XS]
 # poutres sens x : (niveau, y, liste x, nom strcalc, b, h, mur kN/ml)
 def xbeams():
     L = []
@@ -100,7 +104,7 @@ def build(load_set="A", base="fixed", beam_I=1.0, tors=0.10, cons_h=0.70, top=4,
     def dl(mb, w, case, x1=None, x2=None):
         if abs(w) > 1e-12 and LL(cur[0]) and (case == "G" or lv_loads is None): m.add_member_dist_load(mb, "FY", -w, -w, x1, x2, case)
     # poteaux
-    for p in RDC:
+    for p in RDC_F:
         cur[0] = 1; mb = member(node(*p, "base"), node(*p, 1), "C35"); dl(mb, 25 * .35 * .35, "G")
     for p in UP:
         for lv in (1, 2, 3):
@@ -132,12 +136,10 @@ def build(load_set="A", base="fixed", beam_I=1.0, tors=0.10, cons_h=0.70, top=4,
         ys_all = [-1.2, 3.0, 4.77, 7.74, 12.0] if xm == 10.25 else [-1.2, 3.0, 7.74, 12.0]
         for lv in range(1, top + 1):
             cur[0] = lv
-            ys = [y for y in ys_all if not (lv == 1 and y < 3.0)]
+            ys = [y for y in ys_all if not (lv == 1 and y < 3.0) and not (lv > 1 and y == 4.77)]
             w = wch if lv < 4 else _CM.ACRO + 25 * .3 * .3
             for y0, y1 in zip(ys[:-1], ys[1:]):
                 mb = member(node(xm, y0, lv), node(xm, y1, lv), s30); dl(mb, w, "G")
-    # palier C′ (8,70–10,25 à y = 4,77) : liaison sans charge propre (non comptée dans la descente)
-    for lv in range(1, top + 1): member(node(8.70, 4.77, lv), node(10.25, 4.77, lv), s30)
     # escalier d'étage : supplément (2 niveaux) aux 4 poteaux de la trémie (idem descente)
     gst = 2 * (8.2 - 5.25) * 2.65 * 4.26 / 4; qst = 2 * (2.5 - 1.5) * 2.65 * 4.26 / 4
     for p in [(8.70, 7.74), (10.25, 7.74), (7.60, 12.0), (10.25, 12.0)]:
@@ -145,15 +147,15 @@ def build(load_set="A", base="fixed", beam_I=1.0, tors=0.10, cons_h=0.70, top=4,
             if lv <= top and LL(lv): m.add_node_load(node(*p, lv), "FY", -gst / 2, "G")
             if lv <= top and lv_loads is None: m.add_node_load(node(*p, lv), "FY", -qst / 2, "Q")
     # appuis
-    for p in RDC:
+    for p in RDC_F:
         n = node(*p, "base")
         if base == "fixed": m.def_support(n, True, True, True, True, True, True)
         else: m.def_support(n, True, True, True, False, False, False)
     m.add_load_combo("G", {"G": 1.0}); m.add_load_combo("Q", {"Q": 1.0})
     with contextlib.redirect_stdout(io.StringIO()):
         m.analyze_linear(check_statics=False)
-    R = {}
-    for p in RDC:
+    R = {PALIER: [25 * .35 * .35 * 2.60 if LL(1) else 0.0, 0.0]}   # poteau de palier 4C′ : poids propre (−0,60 → +2,00), charges d'escalier ci-dessous
+    for p in RDC_F:
         nd = m.nodes[node(*p, "base")]
         R[p] = [nd.RxnFY["G"], nd.RxnFY["Q"]]
     # charges appliquées directement aux semelles (identiques à la descente) : escalier RDC, murs RDC sur longrines

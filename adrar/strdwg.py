@@ -11,7 +11,8 @@ with _cl.redirect_stdout(_io.StringIO()):
 RVB = {r["nom"]: r for r in RV.RES["poutres"]}
 
 COLS_GF = [(x, y) for y in (0, 3.0, 7.74, 12.0) for x in XS] + [(8.70, 4.77), (10.25, 4.77), (7.60, 12.0)]
-COLS_UP = [(x, y) for y in (-1.2, 3.0, 7.74, 12.0) for x in XS if not (y == 7.74 and x == 3.00)] + [(8.70, 4.77), (10.25, 4.77), (7.60, 12.0)]
+COLS_UP = [(x, y) for y in (-1.2, 3.0, 7.74, 12.0) for x in XS if not (y == 7.74 and x == 3.00)] + [(7.60, 12.0)]
+# 4C′ (8,70 ; 4,77) : poteau de palier arrêté sous PP à +2,00 ; 5C′ (10,25 ; 4,77) : arrêté sous le chaînage du mur mitoyen à +4,00 — ni l'un ni l'autre aux étages
 CART = ("Projet : immeuble mixte R+3 — Adrar · Structure béton armé · Béton fc28 = 25 MPa (dosage 350 kg/m³) · Acier HA FeE400 · "
         "Enrobage : 5 cm fondations, 3 cm poutres et poteaux, 2 cm dalles")
 SIGN = ("<p style='color:#922b21'><b>Document à faire vérifier et signer par l'ingénieur structure agréé et viser par le CTC avant exécution.</b> "
@@ -77,7 +78,10 @@ for x in XS:
     beam_y(o, X, Y, RR, x, 3.0, 12.0, 0.30, None)
 beam_y(o, X, Y, RR, 4.20, 9.6, 12.0, 0.30, None)
 o.append(T(X(0.15) - 12, Y(9.6), "CH 30×30", 8, "#1b4f72", b=True, rot=-90, halo=True))
-for (x, y) in COLS_GF: col_sq(o, RR, x, y)
+for (x, y) in COLS_GF:
+    if (x, y) == (8.70, 4.77): o.append(RR(8.70 - 0.125, 4.77 - 0.225, 8.70 + 0.125, 4.77 + 0.225, "white", "#111", 1.4, ' stroke-dasharray="3 2"'))
+    else: col_sq(o, RR, x, y)
+o.append(T(X(8.70) + 14, Y(4.77) + 4, "4C′", 7.5, "#111", "start", b=True, halo=True))
 for x in XS:
     cx = min(max(x, 0.15), 10.10)
     o.append(RR(cx - 0.15, -1.2, cx + 0.15, -0.9, "white", "#111", 1.6))
@@ -99,8 +103,10 @@ o.append(T(lx_, ly_ + 230, "dalle de compression : TS Ø5 maille 150 × 150", 9,
 o.append(T(lx_, ly_ + 262, "Points particuliers", 10, "#222", "start", b=True))
 for i, t in enumerate(["NC retournée entre axes 4 et 5 (échappée de la volée RDC)", "poteau axe 2 / file D : arrêté à +4,00 (ND seule en appui)",
                        "consoles : armatures en STR-04 ; ne pas décoffrer avant 28 j", "réservations Ø160 pour dévoiements EU/EP (voir planche 4)",
-                       "porte-à-faux 1,20 m sur rue : étaiement jusqu'au", "coulage du plancher +7,06"]):
-    o.append(T(lx_, ly_ + 280 + i * 16, ("• " if i != 5 else "  ") + t, 8.5, "#333", "start"))
+                       "porte-à-faux 1,20 m sur rue : étaiement jusqu'au", "coulage du plancher +7,06",
+                       "4C′ (pointillé) : poteau de palier arrêté sous PP à +2,00", "5C′ : arrêté sous le chaînage à +4,00 (pas d'attentes)",
+                       "ni 4C′ ni 5C′ ne se prolongent aux étages"]):
+    o.append(T(lx_, ly_ + 280 + i * 16, ("  " if i == 5 else "• ") + t, 8.5, "#333", "start"))
 o.append('</svg>')
 svg_c1 = "".join(o)
 
@@ -274,7 +280,7 @@ TAB_B = table(["Rep.", "Niveau", "b × h (cm)", "Travées (m)", "qu (kN/m)", "Mt
 # =====================================================================================
 # STR-05 — POTEAUX, PLANCHERS, ESCALIERS
 # =====================================================================================
-o = svg_open(1360, 420) + [T(670, 30, "FERRAILLAGE — poteaux et poutrelles (sections types)", 13, b=True)]
+o = svg_open(1520, 440) + [T(760, 30, "FERRAILLAGE — poteaux et poutrelles (sections types)", 13, b=True)]
 def col_sec(o, x0, y0, a, b_, nb, d, title, sc=300, note="cadres HA8 e = 15 (e = 10 en recouvrement)"):
     w, hh = a * sc, b_ * sc
     o.append(R(x0, y0, x0 + w, y0 + hh, "#ecf0f1", "#222", 1.4) + R(x0 + 10, y0 + 10, x0 + w - 10, y0 + hh - 10, "none", "#555", 1.2, ' rx="3"'))
@@ -304,15 +310,21 @@ o.append(T(px0 + 0.325 * sc, py0 + 0.21 * sc + 30, "dalle de compression : TS Ø
 o.append(T(px0 + 0.325 * sc, py0 + 0.21 * sc + 44, "entrevous polystyrène (PSE) 16 (20 pour le 20+5) · plafond plâtre 2 cm sur grillage", 8.5, "#555"))
 # poteaux renforcés (sections inchangées) — poteaux_verif.py
 _NR = "cadre + losange HA8 e = 15"
-col_sec(o, 1010, 80, .30, .30, 8, "4HA20 + 4HA16", "1D, +7,06 → +13,18", note=_NR)
-col_sec(o, 1190, 80, .30, .30, 8, 16, "1D et 3D, +4,00 → +7,06", note=_NR)
-col_sec(o, 1010, 270, .30, .30, 8, 14, "1A, 1C : 8HA14 · 4A, 5A : 8HA12", note=_NR)
-col_sec(o, 1190, 270, .35, .35, 8, 14, "3D, RDC", note=_NR)
-o.append(T(1170, 60, "Poteaux renforcés (sections conservées) · 4HA16 : disposition des 4HA14", 10, "#922b21", b=True))
+# coupes types générées depuis poteaux_ferraillage.json : une coupe par (section, disposition à 8 barres)
+_LV = {0: "RDC", 1: "+4,00 → +7,06", 2: "+7,06 → +10,12", 3: "+10,12 → +13,18"}
+_G8 = {}
+for c_ in K.COL_ALL:
+    if c_["choix"].startswith("8") or "+" in c_["choix"]: _G8.setdefault((c_["a"], c_["choix"]), {}).setdefault(c_["lv"], []).append(c_["col"].replace("'", "′"))
+for i_, ((a_, ch_), lvs_) in enumerate(sorted(_G8.items(), key=lambda kv: (-kv[0][0], kv[0][1]))):
+    x_, y_ = 990 + (i_ % 3) * 190, 105 + (i_ // 3) * 190
+    col_sec(o, x_, y_, a_, a_, 8, ch_.replace("+", " + ") if "+" in ch_ else int(ch_[3:]), "", note=_NR)
+    for k_, (l, v) in enumerate(sorted(lvs_.items(), reverse=True)):
+        o.append(T(x_ + a_ * 150, y_ - 8 - 12 * k_, f"{', '.join(sorted(v))} · {_LV[l]}", 8.5, "#222", b=True))
+o.append(T(1225, 56, "Poteaux renforcés à 8 barres (sections conservées) · 4HA16 : même disposition que 4HA14", 10, "#922b21", b=True))
 o.append(T(50, 330, "Escaliers et poutres palières : voir STR-06 (RDC) et STR-07 (étages)", 10, "#1f4e79", "start", b=True))
 o.append('</svg>')
 svg_p = "".join(o)
-RENF_NM = {"GF 35×35 (D3)": "8HA14 (renforcé, voir tableau suivant)", "GF 35×35 courant": "4HA14 ou 4HA16 (voir tableau croisé)"}
+RENF_NM = {"GF 35×35 (D3)": next(c["choix"] for c in K.COL_ALL if c["col"] == "3D" and c["lv"] == 0) + " (renforcé, voir tableau croisé)", "GF 35×35 courant": "4HA14 ou 4HA16 (voir tableau croisé)"}
 crow = [[c["nm"], f"{int(round(c['a']*100))} × {int(round(c['b']*100))}", f(c["Nu"]), f(c["lam"], 1), f(c["alpha"], 3), f(max(c["Areq"], 0)), f(c["A"]), RENF_NM.get(c["nm"], f"{c['ch']} ({f(c['Ach'])} cm²)"), "HA8 e = 15 · e = 10 en zone de recouvrement"] for c in K.COLS]
 TAB_C = table(["Poteau", "a × b (cm)", "Nu (MN)", "λ", "α", "A calc. (cm²)", "A min (cm²)", "Choix", "Transversal"], crow)
 prow = [[r["nom"], r["travee"], f(r["L"]), "16+5" if r["h"] < 0.23 else "20+5", f(r["Mt"]), f(r["Mri"]), f(r["Ma"]), f(r["Mrs"]),
@@ -324,7 +336,8 @@ _cols = sorted({(c["col"], c["x"], c["y"]) for c in K.COL_ALL}, key=lambda t: (t
 _mx = {(c["col"], c["lv"]): c for c in K.COL_ALL}
 def _cell(c):
     if c is None: return "—"
-    t = c["choix"].replace("+", " + "); return f"<b style='color:#922b21'>{t}</b>" if c["choix"] != "4HA14" else t
+    t = c["choix"].replace("+", " + ") + (" <i>(±0,00 → +2,00, poteau de palier)</i>" if c.get("palier") else "")
+    return f"<b style='color:#922b21'>{t}</b>" if c["choix"] != "4HA14" else t
 TAB_MX = table(["Poteau (x ; y)", "RDC 35×35 (±0,00 → +4,00)", "30×30 (+4,00 → +7,06)", "30×30 (+7,06 → +10,12)", "30×30 (+10,12 → +13,18)"],
                [[f"{n} ({f(x, 2)} ; {f(y, 2)})"] + [_cell(_mx.get((n, lv))) for lv in range(4)] for n, x, y in _cols])
 HYP = (f"<p><b>Charges (DTR B.C 2.2) :</b> planchers à poutrelles et entrevous polystyrène (PSE), 16+5 = {f(K.G_CC16)} et 20+5 = {f(K.G_CC20)} kN/m² (annexe C.3 D, bornes hautes) ; "
@@ -352,6 +365,10 @@ page("str5", "STR-05 — Ferraillage des poteaux et des planchers", svg_p,
      "<p>Les poteaux non cités restent à 4HA14. Les barres sont filantes sur la hauteur du tronçon ; les attentes laissées au-dessus de chaque plancher ont le nombre et le diamètre "
      "du tronçon <b>supérieur</b> (recouvrement 40Φ : 0,56 m en HA14, 0,64 m en HA16, 0,80 m en HA20). Exemple : en 1D, attentes 4HA20 + 4HA16 au-dessus de +7,06. "
      "Les amorces en fondation reprennent le ferraillage du tronçon RDC.</p>"
+     "<p><b>Poteaux de la cage d'escalier du RDC (axe C′, y = 4,77) :</b> ils ne se prolongent pas aux étages, où l'escalier est déplacé entre les files D et E et où l'axe C′ "
+     "ne porte que le puits de lumière. <b>4C′</b> (x = 8,70) est un poteau de palier 35×35 qui s'arrête sous la poutre palière PP (+2,00) : barres ancrées dans PP par retour à 90° "
+     "(ancrage courbe, BAEL A.6.1,2). <b>5C′</b> (x = 10,25) s'arrête sous le chaînage du mur mitoyen à +4,00, sans attentes. Le modèle 3D et la descente de charges "
+     "sont calculés sans ces deux poteaux aux étages, et le chaînage CH 30×30 du mur mitoyen franchit 4,74 m entre 5C et 5D.</p>"
      f"<p>Escaliers et poutres palières : planches STR-06 (RDC) et STR-07 (étages).</p><p>Dalle pleine du patio (15 cm) : HA10 e = 20 dans les deux sens, en nappe inférieure, et chapeaux HA10 e = 20 sur 0,60 m (As calculé {f(K.DP_As)} cm²/ml). "
      "Acrotère : 12 cm, HA10 e = 20 vertical + HA8 e = 20 horizontal.</p>" + SIGN)
 print("ok", round(area, 1))

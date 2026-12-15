@@ -41,6 +41,20 @@ if __name__ == "__main__":
         assert area(o) * 1e-4 <= 0.05 * aa * aa, "A > 5 % B"
         out.append(dict(col=lab(p), x=p[0], y=p[1], lv=lv, niv=LVL[lv], a=aa, r0=round(r0[0], 3), choix=o, A=round(area(o), 2), r=round(r[0], 3), comb=r[1],
                         Nu=round(r[2] * 1000), My=round(r[3] * 1000, 1), Mz=round(r[4] * 1000, 1)))
+    # 4C′ : poteau de palier (35 × 35, de l'arase −0,60 à la poutre palière PP, +2,00), hors portique ; ne se prolonge pas au-dessus de PP.
+    # Charges : réaction ELU de PP (strcalc.PP_RDC) + poids propre ; moments majorés : encastrement parfait de PP (q L²/12) dans un plan,
+    # torsion de PP (Tu) reprise en flexion dans l'autre ; e_a et e2 avec l0 = 2,60 m, longueur de flambement l0 (pas de 0,7) dans les deux plans.
+    with contextlib.redirect_stdout(io.StringIO()):
+        import strcalc as K
+    pp = K.PP_RDC; aa = 0.35; l0 = 2.60; ea = max(0.02, l0 / 250); e2 = 3 * l0 ** 2 * (2 + 0.75 * 2) / (1e4 * aa)
+    Nu = pp["Vu"] + 1.35 * 25 * aa * aa * l0 / 1000; My = pp["qu"] * pp["L"] ** 2 / 12 / 1000; Mz = pp["Tu"]      # MN, MN·m (PP_RDC en MN)
+    for o in OPTS:
+        mr = PV.Mr(aa, bars(aa, o), Nu); r = max(My + Nu * (ea + e2) + Mz, Mz + Nu * (ea + e2) + My) / mr
+        if o == "4HA14": r0 = r
+        if r <= LIM: break
+    out.append(dict(col="4C'", x=8.7, y=4.77, lv=0, niv="±0,00 → +2,00 (poteau de palier)", a=aa, r0=round(r0, 3), choix=o, A=round(area(o), 2), r=round(r, 3),
+                    comb="ELU (PP encastrée)", Nu=round(Nu * 1000), My=round(My * 1000, 1), Mz=round(Mz * 1000, 1), palier=True))
+    print(f"4C' poteau de palier : Nu {Nu*1000:.0f} kN, My {My*1000:.1f}, Mz {Mz*1000:.1f} kN·m → {o} ratio {r:.2f}")
     json.dump(out, open(OUT, "w"), indent=0, ensure_ascii=False)
     for o in sorted(out, key=lambda o: (o["lv"], o["col"])):
         if o["choix"] != "4HA14": print(f"{o['col']:4} {o['niv']:16} {int(o['a']*100)}×{int(o['a']*100)} 4HA14 {o['r0']:.2f} → {o['choix']:12} {o['r']:.2f} ({o['comb']})")
