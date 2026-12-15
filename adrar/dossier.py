@@ -7,13 +7,13 @@ _DR = float(_PV.drift(_PV.run(0.35), "W+y+Q")[4])
 def _fr(v, n): return f"{v:.{n}f}".replace(".", ",")
 _FD = _js.load(open("/home/user/habdne/adrar/fondations.json"))           # résultats de STR-01 (semdwgE.py)
 _PAL = next(c for c in _js.load(open("/home/user/habdne/adrar/poteaux_ferraillage.json")) if c.get("palier"))
-_NR_OLD = 25                                                              # tronçons de poteaux renforcés à l'indice D
+_NR_OLD = 7                                                               # tronçons de poteaux renforcés à l'indice E
 import io, contextlib, json, math, datetime
 with contextlib.redirect_stdout(io.StringIO()):
     import strcalc as K
     import revue_structure as RV
 OUT = "/home/user/habdne/adrar/"
-DATE = "15/12/2026"; IND = "E"
+DATE = "15/12/2026"; IND = "F"
 PROJ = "Immeuble mixte R+3 (3 locaux commerciaux + 6 logements) — Adrar"
 def f(v, n=2): return f"{v:.{n}f}".replace(".", ",")
 
@@ -25,7 +25,7 @@ SHEETS = [  # (code, fichier, titre, lot)
     ("ARC-02", "apd1", "Toiture-terrasse et façade Nord", "Architecture"),
     ("ARC-03", "apd2", "Coupes A-A et B-B", "Architecture"),
     ("ARC-04", "apd4", "Assainissement EU / EV et eaux pluviales", "Architecture"),
-    ("STR-01", "str1", "Fondations : semelles isolées et longrines (rév. G, σ̄ = 2,0 bar)", "Structure"),
+    ("STR-01", "str1", "Fondations : semelles isolées et longrines (rév. H, σ̄ = 2,0 bar)", "Structure"),
     ("STR-02", "str2", "Coffrage du plancher haut RDC (+4,00)", "Structure"),
     ("STR-03", "str3", "Coffrage des planchers d'étage (+7,06 / +10,12) et de la terrasse (+13,18)", "Structure"),
     ("STR-04", "str4", "Ferraillage des poutres, chaînages et consoles", "Structure"),
@@ -35,9 +35,9 @@ SHEETS = [  # (code, fichier, titre, lot)
     ("N-01", "dossier_note", "Note de calcul : synthèse des vérifications", "Notes"),
 ]
 EXCLUS = [("STR-00", "Note de vérification de STR-01 rév. A", "sans objet (rév. A annulée)"),
-          ("STR-01 rév. A à F", "Fondations : semelles, radier, mixte, semelles rév. D et E (σ̄ = 1,5 bar), rév. F (sans poutres secondaires)", "annulées, remplacées par la rév. G"),
+          ("STR-01 rév. A à G", "Fondations : semelles, radier, mixte, semelles rév. D et E (σ̄ = 1,5 bar), rév. F (sans poutres secondaires), rév. G (poteaux de façade sur consoles 40×80)", "annulées, remplacées par la rév. H"),
           ("APD planche 3", "Structure : prédimensionnement indicatif", "remplacée par STR-02 à STR-07"),
-          ("APD planche 5", "Plan de fondations APD", "remplacée par STR-01 rév. G"),
+          ("APD planche 5", "Plan de fondations APD", "remplacée par STR-01 rév. H"),
           ("Façades 1 à 5", "Variantes d'esquisse de la façade Nord", "études ; la façade retenue figure sur ARC-02")]
 
 CSS = """@page{size:420mm 297mm;margin:12mm 12mm 22mm 12mm}
@@ -83,12 +83,18 @@ bord = (f'<div class="pg"><h2>G-01 — Bordereau des pièces</h2>{tab(["N°", "L
         ["C", "15/12/2026", "Semelle S10 (poteau 5C) portée de 1,05 × 2,40 à 1,05 × 2,50 : σ sol 150,0 → 144,9 kPa (marge de 3,4 % sur σ̄) ; STR-01 et N-01 modifiés"],
         ["D", "15/12/2026", "Rapport géotechnique : σ̄ = 2,0 bar. Toutes les semelles recalculées (STR-01 rév. F) à 0,97 σ̄ = 194 kPa, surcharge du dallage (5 kPa) comptée : "
          "béton des semelles 26,7 → 19,9 m³, σ max 193,4 kPa ; STR-01, STR-06, G-02 et N-01 modifiés"],
-        [IND, DATE, "Revue des poteaux et des planchers : (1) poutres secondaires sens y NS / S / TS 30×40 entre poteaux et chaînages mitoyens portés à 30×40 (la poutre plate PL est supprimée), "
+        ["E", "15/12/2026", "Revue des poteaux et des planchers : (1) poutres secondaires sens y NS / S / TS 30×40 entre poteaux et chaînages mitoyens portés à 30×40 (la poutre plate PL est supprimée), "
          "rives PR (patio) et RT (trémie) ajoutées, dessin de STR-03 corrigé (pas de poutre 4 / D – E dans la trémie) ; (2) poteaux : sections uniques 35×35 / 30×30 (les « 25×45 » des plans sont supprimés), "
-         f"l<sub>f</sub> = 0,7 l<sub>0</sub> dans les deux plans là où les poutres tiennent le poteau, tronçons renforcés {_NR_OLD} → {len(K.COL_RENF)}, tout le RDC en 4HA14 ; (3) flèche B.6.5,2 complétée par le terme f<sub>ji</sub> : "
+         "l<sub>f</sub> = 0,7 l<sub>0</sub> dans les deux plans là où les poutres tiennent le poteau, tronçons renforcés 25 → 7, tout le RDC en 4HA14 ; (3) flèche B.6.5,2 complétée par le terme f<sub>ji</sub> : "
          "escaliers HA14 e = 15 → HA12 e = 15 (étages) et HA12 e = 15 → HA12 e = 20 (volée 1 RDC), poutrelles maintenues 2HA14 / 1HA16 (section minimale) ; "
-         f"(4) poutres vérifiées avec les moments de portique et le vent du modèle 3D : chapeaux de NB, NC, ND, NE, P1, P2, P3, P4 et CH augmentés, console 5HA20 → 4HA25 ; (5) semelles recalculées (STR-01 rév. G) : "
-         f"{_fr(_FD['VOL'], 1)} m³, σ max {_fr(_FD['SIGMAX'], 1)} kPa ; STR-01 à STR-07, G-02 et N-01 modifiés"]], (2,)) +
+         "(4) poutres vérifiées avec les moments de portique et le vent du modèle 3D : chapeaux de NB, NC, ND, NE, P1, P2, P3, P4 et CH augmentés, console 5HA20 → 4HA25 ; (5) semelles recalculées (STR-01 rév. G) : "
+         "20,7 m³, σ max 194,0 kPa ; STR-01 à STR-07, G-02 et N-01 modifiés"],
+        [IND, DATE, "Ossature classique (demande du maître d'ouvrage) : (1) tous les poteaux sont continus de la fondation à la terrasse : les poteaux de façade des étages, qui naissaient en about des consoles (file A), "
+         "sont ramenés en file B dans le prolongement de ceux du RDC, et le poteau 2D est prolongé aux étages ; (2) la console unique 40×80 du +4,00 (M<sub>u</sub> ≈ 400 kN·m, 4HA25) est remplacée par des consoles C 30×40 de 1,20 à chaque niveau "
+         f"({K.bstr(K.CONS['sup'])}, M<sub>u</sub> = {_fr(K.CONS['Mu'] * 1000, 0)} kN·m) ; planchers d'étage sur la trame du +4,00 (poutres PB / TB en file B, poutrelles A – B 1,20 et B – C 3,00) ; "
+         "(3) P3 30×55 et T3 35×60 (portée 5,85 m) remplacées par des poutres 30×40 continues sur cinq appuis ; poutres secondaires S2 / TS2 prolongées jusqu'à D ; "
+         f"(4) tronçons de poteaux renforcés {_NR_OLD} → {len(K.COL_RENF)} ; (5) semelles recalculées (STR-01 rév. H) : {_fr(_FD['VOL'], 1)} m³, σ max {_fr(_FD['SIGMAX'], 1)} kPa. "
+         "Conséquence architecturale acceptée : poteaux 30×30 dans les chambres sur rue (file B, à 1,20 m de la façade) et dans le salon F3 (2D) ; ARC-01, ARC-03, STR-01 à STR-07, G-02 et N-01 modifiés"]], (2,)) +
         '<p>Convention des plans : repère x = 0 au mitoyen Ouest, y = 0 à l\'alignement RDC (façade Nord), y croissant vers le Sud. Les vues en plan sont dessinées Est à gauche, rue en bas. '
         'Axes : files 1 à 5 (x = 0 ; 3,00 ; 5,85 ; 8,70 ; 10,25) et A à E (y = −1,20 ; 0 ; 3,00 ; 7,74 ; 12,00). Cotes en mètres, niveaux finis. Les cotes priment sur les mesures au plan.</p></div>')
 page("dossier_bordereau", bord)
@@ -124,7 +130,7 @@ notice = f"""<div class="pg"><h2>G-02 — Notice générale</h2><div class="cols
 <div><h3>5. Méthodes de calcul</h3><ul>
 <li>Poutres continues et poutrelles : méthode de Caquot minorée (BAEL annexe E.2), la méthode forfaitaire étant inapplicable (portées voisines hors du rapport 0,8 à 1,25).</li>
 <li>Flèches : BAEL B.6.5,2, flèche nuisible Δf<sub>t</sub> = f<sub>gv</sub> − f<sub>ji</sub> + f<sub>pi</sub> − f<sub>gi</sub> (inerties fissurées I<sub>fi</sub> / I<sub>fv</sub>), admissible L/500.</li>
-<li>Ossature : portiques dans les deux directions (poutres x ; poutres secondaires NS / S / TS et chaînages CH 30×40 en y). Modèle 3D avec diaphragme rigide, vent RNV 2013, effet P-Δ.</li><li>Poteaux : flexion composée déviée avec excentricités additionnelles e<sub>a</sub> et e<sub>2</sub> (BAEL A.4.3 / A.4.4), l<sub>f</sub> = 0,7 l<sub>0</sub> quand les poutres des deux plans sont au moins aussi raides que le poteau (B.8.3,31).</li><li>Poutres : Caquot pour la gravité, augmentée des moments de portique et du vent tirés du modèle 3D (1,35 G + 1,0 Q + 1,5 W) ; inversion des moments sur appui reprise par les aciers inférieurs filants.</li>
+<li>Ossature classique : tous les poteaux continus de la fondation à la terrasse ; portiques dans les deux directions (poutres x ; poutres secondaires NS / S / TS et chaînages CH 30×40 en y) ; porte-à-faux de 1,20 sur rue porté à chaque niveau par des consoles C 30×40. Modèle 3D avec diaphragme rigide, vent RNV 2013, effet P-Δ.</li><li>Poteaux : flexion composée déviée avec excentricités additionnelles e<sub>a</sub> et e<sub>2</sub> (BAEL A.4.3 / A.4.4), l<sub>f</sub> = 0,7 l<sub>0</sub> quand les poutres des deux plans sont au moins aussi raides que le poteau (B.8.3,31).</li><li>Poutres : Caquot pour la gravité, augmentée des moments de portique et du vent tirés du modèle 3D (1,35 G + 1,0 Q + 1,5 W) ; inversion des moments sur appui reprise par les aciers inférieurs filants.</li>
 <li>Escaliers : dalles brisées sur appuis simples, M<sub>t</sub> = 0,85 M<sub>0</sub>, M<sub>a</sub> = 0,5 M<sub>0</sub>, charges par segments en projection horizontale.</li>
 <li>Poutres palières : flexion, effort tranchant et torsion (BAEL A.5.4).</li></ul></div>
 <div><h3>6. Dispositions constructives</h3><ul>
@@ -173,7 +179,7 @@ note = (f'<div class="pg"><h2>N-01 — Note de calcul : synthèse des vérificat
         f'Les poteaux 4C′ et 5C′ de la cage d\'escalier du RDC ne se prolongent pas aux étages (4C′ arrêté sous PP à +2,00, 5C′ sous le chaînage à +4,00). '
         f'Déplacement en tête sous vent N-S : {_fr(_DR * 1000, 1)} mm, soit H/{int(13.78 / _DR / 10) * 10}.</p>'
         '<h3>6. Fondations</h3><p>σ̄ = 2,0 bar (rapport géotechnique), semelles dimensionnées à 0,97 σ̄ = 194 kPa, surcharge du dallage 5 kPa comprise. '
-        'Vérifications détaillées sur STR-01 rév. G (flexion des consoles à 0,35 b, effort tranchant τu ≤ 1,17 MPa, poinçonnement, '
+        'Vérifications détaillées sur STR-01 rév. H (flexion des consoles à 0,35 b, effort tranchant τu ≤ 1,17 MPa, poinçonnement, '
         f'modèle de Winkler K = 40 MN/m³, longrines de redressement). Volume de béton des semelles {_fr(_FD["VOL"], 1)} m³ ; σ max {_fr(_FD["SIGMAX"], 1)} kPa ≤ 194 kPa.</p></div>')
 page("dossier_note", note)
 json.dump([list(s) for s in SHEETS], open(OUT + "dossier_sheets.json", "w"), ensure_ascii=False)

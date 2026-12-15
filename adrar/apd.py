@@ -142,7 +142,7 @@ for y in (0, 3.0, 4.77, 7.74, 12.0):
     if y == 0: a, b = -0.2, 0.9
     c.append(R(SX(a), SZ(-1.10), SX(b), SZ(-1.55), "#bdbdbd", "#333", 0.8))
     c.append(R(SX(y - 0.15 if y < 12 else 11.7), SZ(-1.10), SX(y + 0.15 if y < 12 else 12.0), SZ(0), "#bdbdbd", "#333", 0.6))
-c.append(R(SX(0), SZ(-0.15), SX(12), SZ(-0.55), "#d5d5d5", "#333", 0.6) + T(SX(6.0), SZ(-0.85), "semelles isolées et longrines : voir STR-01 rév. G", 7.5, "#333"))
+c.append(R(SX(0), SZ(-0.15), SX(12), SZ(-0.55), "#d5d5d5", "#333", 0.6) + T(SX(6.0), SZ(-0.85), "semelles isolées et longrines : voir STR-01 rév. H", 7.5, "#333"))
 c.append(R(SX(0), SZ(0), SX(12), SZ(-0.15), "#9e9e9e", "#333", 0.6))
 def slab(y0, y1, z, t=0.20): return R(SX(y0), SZ(z), SX(y1), SZ(z - t), CUT, CUT, 0.5)
 def beam(y, z, up=False):
@@ -154,8 +154,8 @@ for z in LV[1:]:
     c.append(beam(3.0, z, up=(z == 4.00)) if z == 4.00 else beam(3.0, z))
     c.append(beam(7.74, z))
 c.append(slab(8.84, 12.0, 4.00))
-c.append(P([(SX(-1.2), SZ(3.80)), (SX(0), SZ(3.80)), (SX(0), SZ(3.20)), (SX(-1.2), SZ(3.55))], CUT, CUT, 0.5))
-c.append(T(SX(-0.6), SZ(3.10) + 8, "console 40×80→40", 7, "#c0392b"))
+for z in LV[1:]: c.append(R(SX(-1.2), SZ(z - 0.20), SX(0), SZ(z - 0.40), "#8a8a8a", "#555", 0.5))   # consoles 30 × 40 à chaque niveau, vues au-delà (STR-04)
+c.append(T(SX(-0.6), SZ(3.60) + 10, "consoles 30×40", 7, "#c0392b"))
 c.append(T(SX(3.05) + 4, SZ(4.30), "poutre retournée", 7, "#c0392b", "start"))
 c.append(R(SX(-1.5), SZ(13.18 + 1.20), SX(-1.2), SZ(13.18), CUT, CUT, 0.5))
 c.append(R(SX(12.0), SZ(EDIC + 0.25), SX(12.25), SZ(0), CUT, CUT, 0.5))
@@ -163,6 +163,7 @@ for z in LV[1:4]:
     c.append(R(SX(-1.5), SZ(z + 3.06 - 0.20), SX(-1.2), SZ(z + 2.25), CUT, CUT, 0.5) + R(SX(-1.5), SZ(z + 1.00), SX(-1.2), SZ(z), CUT, CUT, 0.5))
     c.append(R(SX(-1.45), SZ(z + 2.25), SX(-1.25), SZ(z + 1.00), "#d6eaf8", "#333", 0.6))
     c.append(R(SX(2.90), SZ(z + 3.06 - 0.20), SX(3.10), SZ(z), "#555", "none", 0))
+    c.append(R(SX(-0.10), SZ(z + 3.06 - 0.40), SX(0.10), SZ(z), "#555", "none", 0))          # poteau de façade file B, continu (rév. H)
     c.append(R(SX(7.64), SZ(z + 3.06 - 0.20), SX(7.84), SZ(z + 2.20), "#555", "none", 0))
     c.append(R(SX(10.92), SZ(z + 1.53), SX(12.0), SZ(z + 1.35), CUT, CUT, 0.5))
     pts = [(8.84, z)]

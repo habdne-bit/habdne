@@ -137,3 +137,35 @@ Résultats :
   - volée 1 du RDC : HA12 e = 15 → HA12 e = 20 (Mt/Mr = 0,87, f = 5,6 / 7,9 mm).
 - Poutrelles : 2HA14 / 1HA16 maintenus. C'est la section minimale : 2HA12 donne 8,7 > 8,5 mm sur 4,26 m, et un chapeau 1HA14 donne Mr = 8,8 < Ma = 9,1 kN·m. Flèche max 7,0 / 8,5 mm.
 - Semelles recalculées (STR-01 rév. G) : 20,7 m³, σ max 194,0 kPa.
+
+## Indice F — ossature classique (poteaux continus de la fondation à la terrasse)
+
+**Demande du maître d'ouvrage.** Ne plus faire naître de poteaux sur des poutres (poteaux de façade des étages en about de console) et ne plus interrompre de poteau (2D arrêté à +4,00), afin d'éviter les renforcements qui en découlaient dans les poutres, les consoles et les semelles.
+
+**Schéma retenu (« tout classique »).**
+- Tous les poteaux sont continus de la semelle à la terrasse : les poteaux de façade des étages passent de la file A (y = −1,20, en about de console) à la file B (y = 0), dans le prolongement de ceux du RDC ; le poteau 2D (x 3,00 ; y 7,74) est prolongé aux étages. Seuls 4C′ et 5C′ (cage d'escalier du RDC) restent limités au RDC, comme à l'indice B.
+- Les étages reprennent la trame du +4,00 : poutres A (P1 / T1), B (PB / TB, nouvelles), C, D, E ; poutrelles A – B 1,20 (16+5), B – C 3,00 (16+5), C – D 4,74 (20+5), D – E 4,26 (16+5).
+- Le porte-à-faux de 1,20 est porté à chaque niveau (+4,00, +7,06, +10,12, +13,18) par des consoles C 30×40 sur les files 1 à 5, dans le prolongement des poutres sens y (NS / S / TS, CH). La console unique 40×80 du +4,00 est supprimée.
+- P3 / T3 deviennent des poutres 30×40 continues sur cinq appuis (3,00 / 2,85 / 2,85 / 1,55) ; S2 / TS2 sont prolongées de C à D.
+
+**Résultats (avant → après).**
+
+| Élément | Indice E | Indice F |
+|---|---|---|
+| Console | 1 par file, 40×80 à +4,00, M<sub>u</sub> = 399 kN·m, 4HA25 | 1 par file et par niveau, 30×40, M<sub>u</sub> = 62 kN·m (isostatique, terrasse ; 58 kN·m dans le modèle 3D), 5HA12 |
+| P3 (étages) | 30×55, portée 5,85 m | 30×40, 5HA12 inf. / 2HA16 sup. |
+| T3 (terrasse, réservoirs) | 35×60, portée 5,85 m | 30×40, 5HA12 inf. / 2HA16 sup. |
+| Poteaux renforcés | 7 tronçons sur 83 (dont 8HA16 en 1D) | 3 tronçons sur 86 (4HA16 : 4B et 5B au RDC, 1C au dernier niveau), aucun à 8 barres |
+| Déplacement en tête (vent N-S) | 4,5 mm | 4,6 mm (H/3010) |
+| ΣG descente | 6 432 kN | 6 405 kN |
+| Semelles | 20,7 m³, S15 (3D) 2,35 × 2,35 | 19,3 m³, S15 1,80 × 1,80 ; σ max 193,9 kPa ≤ 0,97 σ̄ |
+| Longrines de redressement | 4,3 m³ (1D redressée vers 3D, 40×80) | 3,4 m³ (1D redressée vers 2D, 35×70) |
+
+**Vérifications particulières.**
+- P3, travée 2 – 3 : la rive du patio PR apporte une charge concentrée à 1,20 m de 2D. 0,85 M<sub>0</sub> réel = 65,6 kN·m ≤ M<sub>r</sub> = 66,3 kN·m (5HA12).
+- Consoles : réaction en about de la poutre de façade (largeur d'influence 2,925 m) + bande de plancher 0,65 m. Le niveau le plus chargé est la terrasse (acrotère).
+- Descente de charges : la charge des consoles est reportée sur le poteau B avec l'effet de levier P·a/L de la travée B – C. Écart avec le modèle 3D élastique : file B −3 %, file C +5 %, dans l'enveloppe retenue pour les semelles.
+
+**Conséquence architecturale (acceptée).** Poteaux 30×30 dans les chambres sur rue (file B, à 1,20 m en retrait de la façade : x = 5,85 dans la chambre B, x = 8,70 dans la chambre F2 ; x = 3,00 dans la cloison A/B) et dans le salon F3 (2D). Poutres PB / TB 30×40 en retombée (19 cm) au plafond de ces chambres. Les lits de l'ARC-01 ont été déplacés.
+
+Toutes les vérifications de revue_structure.py sont conformes (0 « NON »).

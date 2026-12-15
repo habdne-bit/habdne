@@ -17,9 +17,9 @@ def Nu(p): g, q = N[p]; return (1.35 * g + 1.5 * q) / 1000
 def up(v, s=0.05): return math.ceil(round(v / s, 6)) * s
 
 # ------------------------------------------------------------------ disposition retenue : poteau -> (Bx, By, partenaire de redressement)
-# Bx = dimension ⊥ au mitoyen (files 1 et 5) ; By déduite de σ̄ ; centres en y sur l'axe du poteau (y = 0,175 et 11,825 sur les files B et E).
+# Bx = dimension ⊥ au mitoyen (files 1 et 5) ; By déduite de σ̄ ; rév. H : 1D redressée vers 2D (poteau continu, ossature classique) ; centres en y sur l'axe du poteau (y = 0,175 et 11,825 sur les files B et E).
 LAY = {
-    (0.0, 0.0): (1.50, None, (3.0, 0.0)), (0.0, 3.0): (1.50, None, (3.0, 3.0)), (0, 7.74): (1.50, None, (5.85, 7.74)), (0, 12.0): (1.50, None, (3.0, 12.0)),
+    (0.0, 0.0): (1.50, None, (3.0, 0.0)), (0.0, 3.0): (1.50, None, (3.0, 3.0)), (0, 7.74): (1.50, None, (3.0, 7.74)), (0, 12.0): (1.50, None, (3.0, 12.0)),
     (10.25, 0.0): (0.80, None, (8.7, 0.0)), (10.25, 3.0): (0.95, None, (8.7, 3.0)), (10.25, 4.77): (1.00, None, (8.7, 4.77)),
     (10.25, 7.74): (0.80, None, (8.7, 7.74)), (10.25, 12.0): (0.80, None, (8.7, 12.0)),
     (8.7, 0.0): (1.30, None, None), (8.7, 3.0): (0.95, None, None), (8.7, 4.77): (0.70, 0.70, None), (8.7, 7.74): (1.30, None, None),

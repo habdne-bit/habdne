@@ -29,12 +29,30 @@ _R2 = [("+ [(8.70, 4.77), (10.25, 4.77), (7.60, 12.0)]:\n    add((x, y), 3 * 0.0
         "            else: add((x_, y_), r_)\n"
         "# --- consoles 40×80 (a = 1,20")]
 # poutres secondaires sens y (rév. E) : PS 30 × 40 reliant les poteaux dans le sens y (BAEL B.8.3,31 : l_f = 0,7 l0 dans les deux plans)
-# +4,00 : files 2, 3, 4 de C à E (les consoles 40 × 80 assurent A – C) ; étages et terrasse : file 2 A – C (pas de poteau 2D), file 3 A – E,
-# file 4 A – D (D – E = trémie d'escalier) ; files 1 et 5 : chaînages CH 30 × 40 des murs mitoyens.
+# rév. H (ossature classique) : tous les poteaux sont continus de la fondation à la terrasse (file B en façade, 2D compris) ;
+# à chaque niveau, le porte-à-faux de 1,20 est assuré par des consoles légères 30 × 40 (A – B) prolongeant les poutres sens y.
+# +4,00 : files 2, 3, 4 de A à E ; étages et terrasse : file 2 A – D (D – E = patio), file 3 A – E, file 4 A – D (D – E = trémie d'escalier) ;
+# files 1 et 5 : chaînages CH 30 × 40 des murs mitoyens (A – E). Le segment A – B est la console.
 HPS = 0.40
-YB = [(1, x, [3.0, 7.74, 12.0]) for x in (3.0, 5.85, 8.70)] + \
-     [(lv, x, ys) for lv in (2, 3, 4) for x, ys in ((3.0, [-1.2, 3.0]), (5.85, [-1.2, 3.0, 7.74, 12.0]), (8.70, [-1.2, 3.0, 7.74]))]
+YB = [(1, x, [-1.2, 0.0, 3.0, 7.74, 12.0]) for x in (3.0, 5.85, 8.70)] + \
+     [(lv, x, ys) for lv in (2, 3, 4) for x, ys in ((3.0, [-1.2, 0.0, 3.0, 7.74]), (5.85, [-1.2, 0.0, 3.0, 7.74, 12.0]), (8.70, [-1.2, 0.0, 3.0, 7.74]))]
 _src = "HPS = %r\nYB = %r\n" % (HPS, YB) + _src
+# rév. H — ossature classique : poteaux continus en file B (y = 0) et en 2D ; planchers d'étage identiques au +4,00
+# (poutres A, B, C, D, E ; poutrelles A – B 1,20 / B – C 3,00 / C – D 4,74 / D – E 4,26) ; consoles 30 × 40 de 1,20 à chaque niveau.
+_R2 += [('for nm, y, xs in [(lv + "1", -1.2, XS), (lv + "2", 3.0, XS), (lv + "3", 7.74, [0, 5.85, 8.70, 10.25]),',
+         'for nm, y, xs in [(lv + "1", -1.2, XS), (lv + "B", 0.0, XS), (lv + "2", 3.0, XS), (lv + "3", 7.74, XS),'),
+        ("    ys = [-1.2, 3.0, 4.77, 7.74, 12.0] if xm == 10.25 else [-1.2, 3.0, 7.74, 12.0]\n    for k_, w",
+         "    ys = [-1.2, 0.0, 3.0, 4.77, 7.74, 12.0] if xm == 10.25 else [-1.2, 0.0, 3.0, 7.74, 12.0]\n    for k_, w"),
+        ("for (x, y) in [(x, y) for y in (3.0, 7.74, 12.0) for x in XS if not (y == 7.74 and x == 3.0)] + [(7.60, 12.0)]:",
+         "for (x, y) in [(x, y) for y in (0.0, 3.0, 7.74, 12.0) for x in XS] + [(7.60, 12.0)]:"),
+        ("for x in XS: TIP[x][0] += 3 * 0.09 * 3.06 * 25\n", ""),
+        ("""for x, (g, q) in TIP.items():
+    gc = 25 * 0.40 * 0.60 * a + 25 * 0.40 * 0.80 * L              # poids propre de la console
+    add((x, 0.0), g * (1 + a / L) + gc * 0.75, q * (1 + a / L))
+    add((x, 3.0), -g * a / L + gc * 0.25, -q * a / L)""",
+         """for x, (g, q) in TIP.items():                                  # rév. H : consoles 30 × 40 à chaque niveau, encastrées sur le poteau B
+    add((x, 0.0), g * (1 + a / L), q * (1 + a / L))                 # et prolongées par la poutre B – C (L = 3,00) : levier P·a/L reporté de C sur B
+    add((x, 3.0), -g * a / L, -q * a / L)""")]
 for a_, b_ in _R2:
     assert _src.count(a_) == 1, a_
     _src = _src.replace(a_, b_)

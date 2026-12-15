@@ -1,4 +1,4 @@
-# Revue d'ensemble des éléments de la structure (BAEL 91 mod. 99 / CBA 93), hors fondations (STR-01 rév. G) et poteaux (poteaux_verif.py).
+# Revue d'ensemble des éléments de la structure (BAEL 91 mod. 99 / CBA 93), hors fondations (STR-01 rév. H) et poteaux (poteaux_verif.py).
 # Les sections et aciers vérifiés sont ceux des planches STR-02 à STR-05 (calculés par strcalc.py).
 # Méthode : pour chaque poutre continue, analyse élastique sur appuis simples avec chargement alterné des Q (BAEL B.6.2 : la méthode
 # forfaitaire ne s'applique pas, les portées voisines sortant du rapport 0,8 – 1,25) ; ELU (moments, effort tranchant, armatures d'âme),
@@ -176,8 +176,8 @@ for bm in K.BEAMS:
     if bm["name"] in ("CV",): continue
     check_beam(bm, bm["G"], bm["Q"])
 CV = next(x for x in K.BEAMS if x["name"] == "CV"); check_beam(CV, CV["G"], CV["Q"], 0.15)
-# P3 (portée 5,85, x 0 → 5,85) : charge réelle au droit du patio (bande D → CV de 1,86 m au lieu de 4,26 m sur x 0 → 4,20) + réaction de PR à x = 4,20,
-# comparée à la charge de calcul (bande pleine) ; travée 5,85 → 8,70 : réaction de RT à x = 7,60 en supplément.
+# P3 (rév. H : continue sur 5 appuis, travées 3,00 / 2,85 / 2,85 / 1,55) : charge réelle au droit du patio (bande D → CV de 1,86 m au lieu de 4,26 m
+# sur x 0 → 4,20) + réaction de PR à x = 4,20 (travée 3,00 → 5,85) ; réaction de RT à x = 7,60 (travée 5,85 → 8,70) ; comparées à la charge de calcul.
 def _m0(L, w_list, P_list):
     xs = [L * k / 400 for k in range(401)]
     def M(x):
@@ -192,17 +192,19 @@ _dq = 1.10 * (4.26 - 1.86) / 2 * K.qu(K.G_ET16, K.Q_HAB)                       #
 _PR = next(x for x in K.BEAMS if x["name"] == "PR"); _RT = next(x for x in K.BEAMS if x["name"] == "RT")
 _RPR = K.qu(K.PR_P[0], K.PR_P[1]) * (4.26 - 1.86) / 4.26 + K.qu(K._prw[0], K._prw[1]) * 4.26 / 2
 _RRT = K.qu(_RT["G"], _RT["Q"]) * 4.26 / 2
-_m_cal = _m0(5.85, [(0, 5.85, _q3)], []); _m_reel = _m0(5.85, [(0, 4.20, _q3 - _dq), (4.20, 5.85, _q3)], [(4.20, _RPR)])
-_m2_cal = _m0(2.85, [(0, 2.85, _q3)], []); _m2_reel = _m0(2.85, [(0, 2.85, _q3)], [(7.60 - 5.85, _RRT)])
+_m_cal = _m0(2.85, [(0, 2.85, _q3)], [])
+_m_reel = _m0(2.85, [(0, 1.20, _q3 - _dq), (1.20, 2.85, _q3)], [(1.20, _RPR)])     # travée 2 – 3 (x 3,00 → 5,85), PR à 1,20
+_m2_reel = _m0(2.85, [(0, 2.85, _q3)], [(7.60 - 5.85, _RRT)])                       # travée 3 – 4 (x 5,85 → 8,70), RT à 1,75
 _r3 = next(r for r in RES["poutres"] if r["nom"] == "P3")
-RES["autres"].append(dict(el="P3 — report de PR (patio) et de RT (trémie)", besoin=f"M0 travée 5,85 : réel {_m_reel:.0f} ≤ calcul {_m_cal:.0f} kN·m ; travée 2,85 : M0 réel {_m2_reel:.0f} kN·m (calcul {_m2_cal:.0f})",
-                          fourni=f"travée 2,85 : Mt ≤ 0,85 M0 réel = {0.85*_m2_reel:.0f} ≤ Mr {_r3['Mri']:.0f} kN·m", ok=_m_reel <= _m_cal and 0.85 * _m2_reel <= _r3["Mri"]))
+RES["autres"].append(dict(el="P3 — report de PR (patio) et de RT (trémie)",
+                          besoin=f"M0 réels : travée 2 – 3 (PR) {_m_reel:.0f} kN·m ; travée 3 – 4 (RT) {_m2_reel:.0f} kN·m (charge répartie seule : {_m_cal:.0f})",
+                          fourni=f"Mt ≤ 0,85 M0 réel = {0.85*max(_m_reel, _m2_reel):.0f} ≤ Mr {_r3['Mri']:.0f} kN·m", ok=0.85 * max(_m_reel, _m2_reel) <= _r3["Mri"]))
 
 # ------------------------------------------------------------------ 2. poutrelles (T : b = 0,65, b0 = 0,12) — continuité réelle sens y
 POUT_PROV = dict(inf=[K.POUT_FER["inf"][:2]], sup=[K.POUT_FER["sup"][:2]], etr=K.POUT_FER["etr"])
 LINES = [("+4,00 (A-B-C-D-E)", [1.20, 3.00, 4.74, 4.26], [K.G_ET16, K.G_ET16, K.G_ET20, K.G_ET16], [0.21, 0.21, 0.25, 0.21], K.Q_HAB),
-         ("étages (A-C-D-E)", [4.20, 4.74, 4.26], [K.G_ET16, K.G_ET20, K.G_ET16], [0.21, 0.25, 0.21], K.Q_HAB),
-         ("terrasse (A-C-D-E)", [4.20, 4.74, 4.26], [K.G_TER16, K.G_TER20, K.G_TER16], [0.21, 0.25, 0.21], K.Q_TER)]
+         ("étages (A-B-C-D-E)", [1.20, 3.00, 4.74, 4.26], [K.G_ET16, K.G_ET16, K.G_ET20, K.G_ET16], [0.21, 0.21, 0.25, 0.21], K.Q_HAB),
+         ("terrasse (A-B-C-D-E)", [1.20, 3.00, 4.74, 4.26], [K.G_TER16, K.G_TER16, K.G_TER20, K.G_TER16], [0.21, 0.21, 0.25, 0.21], K.Q_TER)]
 for nom, spans, gs, hs, Q in LINES:
     b, b0 = 0.65, 0.12
     g = [x * b for x in gs]; q = [Q * b] * len(spans)
@@ -228,13 +230,13 @@ for nom, spans, gs, hs, Q in LINES:
 TS = HA[5] * 100 / 15
 RES["autres"].append(dict(el="Dalle de compression 5 cm", besoin=f"A⊥ ≥ 4·65/500 = {4*65/500:.2f} cm²/ml ; A∥ ≥ A⊥/2", fourni=f"TS Ø5 150×150 : {TS:.2f} cm²/ml", ok=TS >= 4 * 65 / 500))
 
-# ------------------------------------------------------------------ 3. console 40 × 80 (+4,00)
+# ------------------------------------------------------------------ 3. consoles 30 × 40 (rév. H : une par file et par niveau, a = 1,20)
 C = K.CONS
 A_cons = bars_area([C["sup"][:2]])
-Mr_c = Mu_lim_As(A_cons, 0.40, 0.75)
-M_cons_fr = max(v["a_hog"] for k, v in K.FR.items() if k.startswith("CONS"))     # modèle 3D, toutes combinaisons (vent compris)
-RES["autres"].append(dict(el="Console 40×80 (a = 1,20)", besoin=f"Mu = {C.get('Mu_iso', C['Mu'])*1000:.0f} kN·m (calcul isostatique) ; modèle 3D avec vent : {M_cons_fr:.0f} kN·m ; Vu = {C['Vu']*1000:.0f} kN ; τu = {C['tau']:.2f} MPa",
-                          fourni=f"{C['sup'][0]}HA{C['sup'][1]} sup. (Mr = {Mr_c:.0f} kN·m), cadres + étriers HA8 e = {C['st']}", ok=max(C["Mu"] * 1000, M_cons_fr) <= Mr_c and C["tau"] <= TAU_LIM))
+Mr_c = Mu_lim_As(A_cons, 0.30, 0.36)
+M_cons_fr = K.FR["CL"]["a_hog"]                                                   # modèle 3D, toutes combinaisons (vent compris)
+RES["autres"].append(dict(el="Consoles 30×40 (a = 1,20, chaque niveau)", besoin=f"Mu = {C.get('Mu_iso', C['Mu'])*1000:.0f} kN·m (calcul isostatique, niveau {C['niv']}) ; modèle 3D avec vent : {M_cons_fr:.0f} kN·m ; Vu = {C['Vu']*1000:.0f} kN ; τu = {C['tau']:.2f} MPa",
+                          fourni=f"{C['sup'][0]}HA{C['sup'][1]} sup. (Mr = {Mr_c:.0f} kN·m), cadres HA8 e = {C['st']}", ok=max(C["Mu"] * 1000, M_cons_fr) <= Mr_c and C["tau"] <= TAU_LIM))
 
 # ------------------------------------------------------------------ 4. dalle pleine du patio 15 cm (2,40 × 4,20, sol du patio, terrasse)
 lx, ly = 2.40, 4.20; a = lx / ly

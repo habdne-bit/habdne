@@ -128,9 +128,9 @@ def lengths(lv, a):
     if lv == 0: return 4.60 - 0.40           # base (−0,60) → sous-face poutre (+3,60)
     return 3.06 - 0.40
 # longueurs de flambement (BAEL B.8.3,31) : plan x (Mz local) : poutres 30 × 40 ou 30 × 55 traversantes, au moins aussi raides que le poteau → 0,7 l0 ;
-# plan y (My local), rév. E : 0,7 l0 si le tronçon est tenu à ses deux extrémités (semelle ou poutre sens y : PS / CH 30 × 40, console 40 × 80)
+# plan y (My local), rév. E : 0,7 l0 si le tronçon est tenu à ses deux extrémités (semelle ou poutre sens y : PS / CH / console 30 × 40)
 # par une poutre au moins aussi raide que lui (I/L ≥ I_pot / l0) ; sinon l0 (poteaux 2E, 4′E et 4E aux étages, 4′E au RDC).
-I_Y = {"PS": .30 * .40 ** 3 / 12, "CH": .30 * .40 ** 3 / 12, "CONS": .40 * .80 ** 3 / 12, "CONSA": .40 * .60 ** 3 / 12}
+I_Y = {"PS": .30 * .40 ** 3 / 12, "CH": .30 * .40 ** 3 / 12, "CONS": .30 * .40 ** 3 / 12}          # rév. H : consoles 30 × 40
 def ystiff(m):
     out = {}
     for mb, (kind, nm, lv, xf, a0, a1) in m.TAGS.items():

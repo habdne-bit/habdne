@@ -8,7 +8,7 @@
 #         y compris le coefficient de continuité 1,10 et les réservoirs répartis sur toute la poutre T3)
 #         → l'écart EF / descente ne mesure que la RÉPARTITION (continuité des poutres, consoles, rigidités).
 #   "B" = charges "physiques" : réactions des poutrelles calculées en poutre continue élastique (pas de ×1,10),
-#         nature du plancher par travée (16+4 / 20+5), réservoirs 60 kN sur la seule travée 0–5,85 de T3.
+#         nature du plancher par travée (16+4 / 20+5), réservoirs 60 kN sur le seul socle x 4,40 – 7,45 de T3.
 import io, contextlib, math, sys
 import numpy as np
 with contextlib.redirect_stdout(io.StringIO()):
@@ -49,7 +49,7 @@ def trib_beam(spans, q):
     return [(spans[i - 1] * q[i - 1] / 2 if i > 0 else 0) + (spans[i] * q[i] / 2 if i < n - 1 else 0) for i in range(n)]
 
 ROWS_L1 = [-1.2, 0.0, 3.0, 7.74, 12.0]; SP_L1 = [1.20, 3.00, 4.74, 4.26]
-ROWS_UP = [-1.2, 3.0, 7.74, 12.0];       SP_UP = [4.20, 4.74, 4.26]
+ROWS_UP = ROWS_L1;                       SP_UP = SP_L1          # rév. H : étages sur la même trame que le +4,00 (file B)
 def slab_lines(mode):
     """dict (niveau, y) -> (G, Q) kN/m apportés par les poutrelles sur la poutre de la file y"""
     f = cont_beam if mode == "cont" else trib_beam
@@ -57,8 +57,8 @@ def slab_lines(mode):
     g1 = [K.G_ET16, K.G_ET16, K.G_ET20, K.G_ET16]; q1 = [K.Q_HAB] * 4
     for y, g, q in zip(ROWS_L1, f(SP_L1, g1), f(SP_L1, q1)): out[(1, y)] = (g, q)
     for lv in (2, 3, 4):
-        if lv < 4: gu = [K.G_ET16, K.G_ET20, K.G_ET16]; qq = [K.Q_HAB] * 3
-        else:      gu = [K.G_TER16, K.G_TER20, K.G_TER16]; qq = [K.Q_TER] * 3
+        if lv < 4: gu = [K.G_ET16, K.G_ET16, K.G_ET20, K.G_ET16]; qq = [K.Q_HAB] * 4
+        else:      gu = [K.G_TER16, K.G_TER16, K.G_TER20, K.G_TER16]; qq = [K.Q_TER] * 4
         for y, g, q in zip(ROWS_UP, f(SP_UP, gu), f(SP_UP, qq)): out[(lv, y)] = (g, q)
     return out
 
@@ -68,18 +68,18 @@ RDC = sorted({kp(*p) for p in S.N})                                   # 23 potea
 # 5C′ arrêté sous le chaînage du mur mitoyen à +4,00. Aucun des deux ne se prolonge aux étages (escalier d'étage sur D – E).
 PALIER = kp(8.70, 4.77)
 RDC_F = [p for p in RDC if p != PALIER]
-UP = [kp(x, y) for y in (3.0, 7.74, 12.0) for x in XS if not (y == 7.74 and x == 3.0)] + \
-     [kp(7.60, 12.0)] + [kp(x, -1.2) for x in XS]
+# rév. H (ossature classique) : tous les poteaux d'étage sont dans le prolongement des poteaux du RDC (file B en façade, 2D compris)
+UP = [kp(x, y) for y in (0.0, 3.0, 7.74, 12.0) for x in XS] + [kp(7.60, 12.0)]
 # poutres sens x : (niveau, y, liste x, nom strcalc, b, h, mur kN/ml)
 def xbeams():
     L = []
     L += [(1, -1.2, XS, "NA", .30, .40, K.W_FAC), (1, 0.0, XS, "NB", .30, .40, 0), (1, 3.0, XS, "NC", .30, .40, 0),
           (1, 7.74, XS, "ND", .30, .40, 0), (1, 12.0, ROWE, "NE", .30, .40, W_MIT)]
     for lv in (2, 3):
-        L += [(lv, -1.2, XS, "P1", .30, .40, K.W_FAC), (lv, 3.0, XS, "P2", .30, .40, 0),
-              (lv, 7.74, [0.0, 5.85, 8.70, 10.25], "P3", .30, .55, 0), (lv, 12.0, ROWE, "P4", .30, .40, W_MIT)]
-    L += [(4, -1.2, XS, "T1", .30, .40, _CM.ACRO), (4, 3.0, XS, "T2", .30, .40, 0),
-          (4, 7.74, [0.0, 5.85, 8.70, 10.25], "T3", .35, .60, 0), (4, 12.0, ROWE, "T4", .30, .40, _CM.ACRO / 1.2)]
+        L += [(lv, -1.2, XS, "P1", .30, .40, K.W_FAC), (lv, 0.0, XS, "PB", .30, .40, 0), (lv, 3.0, XS, "P2", .30, .40, 0),
+              (lv, 7.74, XS, "P3", .30, .40, 0), (lv, 12.0, ROWE, "P4", .30, .40, W_MIT)]
+    L += [(4, -1.2, XS, "T1", .30, .40, _CM.ACRO), (4, 0.0, XS, "TB", .30, .40, 0), (4, 3.0, XS, "T2", .30, .40, 0),
+          (4, 7.74, XS, "T3", .30, .40, 0), (4, 12.0, ROWE, "T4", .30, .40, _CM.ACRO / 1.2)]
     return L
 
 def build(load_set="A", base="fixed", beam_I=1.0, tors=0.10, cons_h=0.70, top=4, lv_loads=None, col_rigid=False):
@@ -121,15 +121,8 @@ def build(load_set="A", base="fixed", beam_I=1.0, tors=0.10, cons_h=0.70, top=4,
         for x0, x1 in zip(xs[:-1], xs[1:]):
             mb = member(node(x0, y, lv), node(x1, y, lv), s); TAGS[mb] = ("x", nm, lv, y, x0, x1)
             dl(mb, g, "G"); dl(mb, q, "Q")
-            if load_set == "B" and nm == "T3" and x0 == 0.0: dl(mb, 60 / 5.85, "G")      # réservoirs : travée 0–5,85 seulement
-    # consoles 40×80 (sens y, +4,00) : about −1,20 → B (0) → C (3,00)
-    sc = sec("CONS", .40, cons_h, beam_I, tors); sb = sec("CONSB", .40, .80, beam_I, tors)
-    wch = W_MIT + 25 * .3 * .3
-    cur[0] = 1
-    for x in XS:
-        m1 = member(node(x, -1.2, 1), node(x, 0.0, 1), sc); dl(m1, 25 * .40 * .60, "G"); TAGS[m1] = ("y", "CONSA", 1, x, -1.2, 0.0)
-        m2 = member(node(x, 0.0, 1), node(x, 3.0, 1), sb); dl(m2, 25 * .40 * .80, "G"); TAGS[m2] = ("y", "CONS", 1, x, 0.0, 3.0)
-        if x in (0.0, 10.25): dl(m1, wch, "G"); dl(m2, wch, "G")
+            if load_set == "B" and nm == "T3" and x0 in (3.0, 5.85):                       # réservoirs 60 kN : socle x 4,40 – 7,45
+                dl(mb, 60 / 3.05, "G", *((4.40 - x0, x1 - x0) if x0 == 3.0 else (0.0, 7.45 - x0)))
     # poutres secondaires sens y PS 30 × 40 (rév. E) : retombée seule (le plancher est déjà porté par les poutres x)
     sps = sec("PS", .30, S.HPS, beam_I, tors)
     for (lv, x, ys) in S.YB:
@@ -137,17 +130,17 @@ def build(load_set="A", base="fixed", beam_I=1.0, tors=0.10, cons_h=0.70, top=4,
         cur[0] = lv
         for y0, y1 in zip(ys[:-1], ys[1:]):
             mb = member(node(x, y0, lv), node(x, y1, lv), sps); dl(mb, 25 * .30 * (S.HPS - 0.21), "G")
-            TAGS[mb] = ("y", "PS", lv, x, y0, y1)
+            TAGS[mb] = ("y", "CONS" if y0 == -1.2 else "PS", lv, x, y0, y1)      # rév. H : segment A – B = console 30 × 40
     # chaînages 30 × 40 des murs mitoyens (files 1 et 5) — 30 × 30 avant la rév. E
     s30 = sec("CH30", .30, .40, beam_I, tors)
     for xm in (0.0, 10.25):
-        ys_all = [-1.2, 3.0, 4.77, 7.74, 12.0] if xm == 10.25 else [-1.2, 3.0, 7.74, 12.0]
+        ys_all = [-1.2, 0.0, 3.0, 4.77, 7.74, 12.0] if xm == 10.25 else [-1.2, 0.0, 3.0, 7.74, 12.0]
         for lv in range(1, top + 1):
             cur[0] = lv
-            ys = [y for y in ys_all if not (lv == 1 and y < 3.0) and not (lv > 1 and y == 4.77)]
+            ys = [y for y in ys_all if not (lv > 1 and y == 4.77)]
             w = W_MIT + 25 * .3 * .4 if lv < 4 else _CM.ACRO + 25 * .3 * .4
             for y0, y1 in zip(ys[:-1], ys[1:]):
-                mb = member(node(xm, y0, lv), node(xm, y1, lv), s30); dl(mb, w, "G"); TAGS[mb] = ("y", "CH", lv, xm, y0, y1)
+                mb = member(node(xm, y0, lv), node(xm, y1, lv), s30); dl(mb, w, "G"); TAGS[mb] = ("y", "CONS" if y0 == -1.2 else "CH", lv, xm, y0, y1)
     # escalier d'étage : supplément (2 niveaux) aux 4 poteaux de la trémie (idem descente)
     gst = 2 * (8.2 - 5.25) * 2.65 * 4.26 / 4; qst = 2 * (2.5 - 1.5) * 2.65 * 4.26 / 4
     for p in [(8.70, 7.74), (10.25, 7.74), (7.60, 12.0), (10.25, 12.0)]:

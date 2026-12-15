@@ -154,9 +154,10 @@ def circ(x, y, r, fill="#ffffff"):
     return f'<circle cx="{X(x):.1f}" cy="{Y(y):.1f}" r="{r*S:.1f}" fill="{fill}" stroke="{FUR}" stroke-width="0.9"/>'
 
 XS = [0.0, 3.00, 5.85, 8.70, 10.25]
-COLS_UP = [(x, y) for y in (-1.2, 3.0, 12.0) for x in XS] + [(x, 7.74) for x in XS if x != 3.00] + [(7.60, 12.0)]
-# (3,00 ; 7,74) s'arrête à +4,00 ; poteaux de la cage d'escalier du RDC (axe C′) : 4C′ arrêté sous la poutre palière (+2,00), 5C′ sous le chaînage (+4,00)
-COLS_GF = [(x, 0.0) for x in XS] + [c for c in COLS_UP if c[1] > -1] + [(3.00, 7.74), (8.70, 4.77), (10.25, 4.77)]
+# ossature classique (rév. H de la structure) : tous les poteaux d'étage prolongent ceux du RDC — file B (y = 0, 1,20 en retrait de la façade) et 2D compris ;
+# poteaux de la cage d'escalier du RDC (axe C′) : 4C′ arrêté sous la poutre palière (+2,00), 5C′ sous le chaînage (+4,00)
+COLS_UP = [(x, y) for y in (0.0, 3.0, 7.74, 12.0) for x in XS] + [(7.60, 12.0)]
+COLS_GF = list(COLS_UP) + [(8.70, 4.77), (10.25, 4.77)]
 
 # ============================ ÉTAGE ============================
 up, up_lab = rooms_svg(ROOMS_UP)
@@ -183,12 +184,13 @@ for (x0, y0, x1, y1) in [(4.20, 7.95, 4.20, 8.85), (2.25, 3.0, 2.90, 3.0), (3.20
 up.append(text(X(7.66), Y(8.62), "Porte F3 →", 8.5, "#e74c3c", "end"))
 up.append(text(X(8.22), Y(8.0), "↑ Porte F2", 8.5, "#e74c3c"))
 # --- mobilier indicatif
-up += [fr(0.25, -0.4, 2.25, 1.2), fr(0.25, -0.4, 0.45, 1.2, "#ccc", 1), fr(0.25, 2.35, 2.15, 2.95, "#eee"),             # ch A
-       fr(4.30, -0.4, 6.30, 1.2), fr(6.10, -0.4, 6.30, 1.2, "#ccc", 1), fr(4.40, 2.35, 6.30, 2.95, "#eee"),             # ch B
-       fr(8.0, -0.1, 10.0, 1.5), fr(9.8, -0.1, 10.0, 1.5, "#ccc", 1), fr(8.78, 2.44, 10.0, 2.95, "#eee"),              # ch F2 + dressing
+# lits décalés hors des poteaux de la file B (y = 0), ossature classique
+up += [fr(0.40, -0.4, 2.40, 1.2), fr(0.40, -0.4, 0.60, 1.2, "#ccc", 1), fr(0.25, 2.35, 2.15, 2.95, "#eee"),             # ch A
+       fr(4.30, 0.22, 6.30, 1.82), fr(6.10, 0.22, 6.30, 1.82, "#ccc", 1), fr(4.40, 2.40, 6.30, 2.95, "#eee"),           # ch B
+       fr(8.0, 0.22, 10.0, 1.82), fr(9.8, 0.22, 10.0, 1.82, "#ccc", 1), fr(8.78, 2.44, 10.0, 2.95, "#eee"),            # ch F2 + dressing
        fr(6.55, 0.55, 7.15, 1.85, "#eee"),                                                                             # bureau
        fr(0.25, 5.6, 0.95, 9.35, "#f5cba7"), fr(0.95, 5.45, 3.95, 6.15, "#f5cba7"), fr(0.95, 8.75, 3.95, 9.45, "#f5cba7"),  # sedari
-       circ(2.35, 7.75, 0.42),
+       circ(1.95, 7.55, 0.42),
        fr(4.30, 9.79, 4.90, 11.15, "#d5d8dc"), fr(4.30, 11.15, 7.50, 11.75, "#d5d8dc"), fr(4.30, 9.19, 4.90, 9.79, "#aeb6bf"),  # cuisine F3 en L
        fr(6.10, 11.24, 6.90, 11.66, "#ebf5fb"), fr(6.92, 11.19, 7.46, 11.71, "#fdfefe"),                                   # évier + lave-linge
        circ(5.25, 11.30, 0.10, "#f2d7d5"), circ(5.55, 11.30, 0.10, "#f2d7d5"), circ(5.25, 11.60, 0.10, "#f2d7d5"), circ(5.55, 11.60, 0.10, "#f2d7d5"),

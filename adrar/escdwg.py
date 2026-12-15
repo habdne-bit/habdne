@@ -252,7 +252,7 @@ top2 += [(P3[1], 3.06)]
 cp.bar(top2, "#7f8c8d", 1.1, "5 3")
 cp.rect(7.20, 3.06, P3[0], 2.81, "#f2f3f4", "#aaa", 0.6); cp.rect(P3[0], 3.06, P3[1], 2.51, "#f2f3f4", "#999", 0.8)
 o.append(T(cp.X(9.6), cp.Z(2.75), "volée 2 (en arrière-plan) : ferraillage identique", 8, "#7f8c8d", halo=True) + T(cp.X(9.6), cp.Z(2.75) + 11, "par symétrie (① ancrée dans PPE, ② dans P3)", 8, "#7f8c8d", halo=True))
-o.append(T(cp.X(7.74), cp.Z(-0.42), "P3 30×55", 8, "#333") + T(cp.X(11.85), cp.Z(1.30), "PPE", 8, "#333", b=True))
+o.append(T(cp.X(7.74), cp.Z(-0.42), "P3 30×40", 8, "#333") + T(cp.X(11.85), cp.Z(1.30), "PPE", 8, "#333", b=True))
 for yy, lab in ((7.74, "D (y 7,74)"), (12.0, "E (y 12,00)")):
     o.append(L(cp.X(yy), cp.Z(3.35), cp.X(yy), cp.Z(-0.70), "#999", 0.6, "8 3 2 3") + T(cp.X(yy), cp.Z(3.35) - 4, lab, 8, GRY))
 cp.level(7.28, 0.0, "niveau N (+4,00 / +7,06 / +10,12)"); cp.level(11.0, 1.53, "N + 1,53"); cp.level(7.28, 3.06, "N + 3,06")
@@ -317,7 +317,7 @@ rows7 = [(a, b_, c, n, l_, n * l_, n * l_ * KG(d)) for a, b_, c, n, l_, d in row
 page("str7", "STR-07 — Escalier d'étage en U (trois niveaux identiques) : ferraillage des volées, des paliers et de la poutre palière PPE", svg7,
      f"<p>{CART}</p>"
      "<h2>Vérifications (BAEL 91 mod. 99)</h2>" + calc_table([(rU, hstr(*fe_["inf"]), hstr(*fe_["sup"]))]) +
-     "<p>Chaque volée forme, avec ses deux paliers, une dalle brisée de 18 cm portant de la poutre de plancher de l'axe D (P3 30×55 ; ND 30×40 à +4,00 ; T3 35×60 à +13,18) "
+     "<p>Chaque volée forme, avec ses deux paliers, une dalle brisée de 18 cm portant de la poutre de plancher de l'axe D (P3 30×40 aux étages, ND 30×40 à +4,00, T3 30×40 à +13,18) "
      "à la poutre palière PPE placée à mi-niveau sur l'axe E : portée horizontale 1,10 + 2,08 + 1,08 = 4,26 m. "
      "Flèche nuisible selon BAEL B.6.5,2 (Δft = fgv − fji + fpi − fgi, j = paillasse et marches brutes) : "
      f"{f(rU['ft']*1000, 1)} mm ≤ L/500 = {f(rU['adm']*1000, 1)} mm avec HA12 e = 15 (indice E : le HA14 e = 15 antérieur, issu d'un calcul de flèche omettant le terme fji, était surabondant).</p>"

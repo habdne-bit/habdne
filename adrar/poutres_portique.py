@@ -17,6 +17,7 @@ def group(t):
     if kind == "x": return nm
     if nm == "PS": return {1: "NS", 2: "S", 3: "S", 4: "TS"}[lv] + FILE[f]
     if nm == "CH": return "CH" + ("T" if lv == 4 else "")
+    if nm == "CONS": return "CL"                       # rév. H : consoles 30 × 40 (A – B), tous niveaux
     return nm + FILE[f]
 
 def envelope(res):

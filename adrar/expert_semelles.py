@@ -64,9 +64,9 @@ LR0 = {kp(r["p"]): r for r in SM.LR}
 LAY = {kp(p): v for p, v in SM.LAY.items()}
 
 # modifications de plan proposées (justifiées dans le rapport) : (Bx, By)
-# 3D : semelle dimensionnée pour la borne "poteaux indéformables" (896 kN de service) de la continuité de P3 / T3, h = 0,50
-_B3D = math.ceil(round(math.sqrt(896.0 / (SIGD - SM.q0(0.50) - QDAL)) / 0.05, 6)) * 0.05
-PLAN = {(5.85, 7.74): (round(_B3D, 2), round(_B3D, 2))}
+# rév. G : la semelle 3D était imposée pour la borne "poteaux indéformables" (896 kN de service) de P3 / T3 franchissant 5,85 m sans poteau 2D aux étages.
+# rév. H (ossature classique, 2D continu, P3 / T3 sur cinq appuis) : cette borne n'a plus d'objet ; 3D est dimensionnée comme les autres, sur l'enveloppe descente / modèle 3D.
+PLAN = {}
 def geom(p):
     c = FT0[p]; bx, by = PLAN.get(p, (c["bx"], c["by"]))
     g = dict(bx=bx, by=by, ecc=c["ecc"], fy=c["fy"])
