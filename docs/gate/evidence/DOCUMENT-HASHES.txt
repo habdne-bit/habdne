@@ -1365,3 +1365,4 @@ docs/gate/drafts/CORRECTION-009-lead-conversion-payload.DRAFT.md r10   24e2d9896
 docs/gate/SLICE_8_0B_PACKAGE.md                                new   b4b9ed8d44604eea714a9351957639946265ee4ce4d5b46309a8099c34ea0d54
 docs/gate/drafts/SLICE8_EFFECTIVE_CONTRACT_EXPECTED.txt        r10   85b34cde4b8207ea0e2e1e1c2d4abf7f5c509816361257e8a213ac20f6996795
 docs/gate/SLICE_8_PLAN.md                                      rev10 03669bb5fad18e6b0bd471f3113e24b711e985c61fb767e5909c31c386c34e25
+docs/gate/SLICE_8_PLAN.md                                      rev10 3a26b02217a3c498856f8e26a48930656aadacd3af687ce0a7044a9653d72e20
