@@ -12,7 +12,7 @@ fbu, fsu, SIGS = K.fbu, K.fsu, K.sig_s_FP           # 14,17 / 348 / 201,6 MPa
 SBC = 0.6 * fc28                                     # σbc ELS = 15 MPa
 TAU_LIM = 0.07 * fc28 / 1.5                          # BAEL A.5.2,2 : 1,167 MPa (dalle sans armature d'effort tranchant)
 LS_PHI = fe / (4 * 0.6 * 1.5 ** 2 * ft28)            # BAEL A.6.1,23 : ls = 35,3 Φ
-A0 = 0.35; COVER = 0.05; SIG = 150.0
+A0 = 0.35; COVER = 0.05; SIG = SM.SIG; SIGD = SM.SIGD; QDAL = SM.QDAL      # σ̄ = 2,0 bar (rapport géotechnique)
 P_BETON, P_ACIER = 18000.0, 220.0                    # DA/m³ et DA/kg mis en œuvre (hypothèse de prix, rapport ≈ 82 kg/m³)
 KG = {10: 0.617, 12: 0.888, 14: 1.208, 16: 1.578, 20: 2.466}
 def kp(p): return (round(float(p[0]), 2), round(float(p[1]), 2))
@@ -64,9 +64,9 @@ LR0 = {kp(r["p"]): r for r in SM.LR}
 LAY = {kp(p): v for p, v in SM.LAY.items()}
 
 # modifications de plan proposées (justifiées dans le rapport) : (Bx, By)
-PLAN = {(10.25, 4.77): (1.00, 0.90),   # 5C′ : poteau du RDC seul (arrêté à +4,00) → charge réduite, By ramenée à 0,90 (jeu avec 5C, allongée par l'enveloppe)
-        (10.25, 3.00): (1.05, 2.50),   # 5C : Bx bloquée par S9 (jeu 2,5 cm) → By portée à 2,50 pour sortir de la limite σ̄ (σ ≈ 145 kPa)
-        (5.85, 7.74): (2.60, 2.60)}    # 3D : couvre la borne "poteaux indéformables" (896 kN) de la continuité de P3/T3
+# 3D : semelle dimensionnée pour la borne "poteaux indéformables" (896 kN de service) de la continuité de P3 / T3, h = 0,50
+_B3D = math.ceil(round(math.sqrt(896.0 / (SIGD - SM.q0(0.50) - QDAL)) / 0.05, 6)) * 0.05
+PLAN = {(5.85, 7.74): (round(_B3D, 2), round(_B3D, 2))}
 def geom(p):
     c = FT0[p]; bx, by = PLAN.get(p, (c["bx"], c["by"]))
     g = dict(bx=bx, by=by, ecc=c["ecc"], fy=c["fy"])
@@ -88,7 +88,7 @@ def footing_check(p, bx, by, h, Ns, Nu, ecc, fac, Rc, bs=None):
     """vérification complète d'une semelle (méthode des moments / consoles), renvoie dict ou None si non réalisable"""
     R, Ru = Ns * fac, Nu * fac                       # MN (réaction amplifiée par le redressement)
     A = bx * by; ps, pu = R / A, Ru / A               # MPa (pression nette : poids semelle + terres ne fléchissent pas la semelle)
-    sig = Rc * 1000 / A + q0(h)
+    sig = Rc * 1000 / A + q0(h) + QDAL
     out = dict(p=p, bx=bx, by=by, h=h, Ns=Ns, Nu=Nu, R=R, Ru=Ru, Rc=Rc, sig=sig, ecc=ecc)
     dirs = {}
     # sens porteurs : centrée → x et y en console depuis S1 (0,35 a de l'axe) ; excentrée → y en console de part et d'autre
@@ -163,7 +163,7 @@ def optimise(hmin=0.40):
             h = hmin
             while h <= max(c["h"], hmin) + 1e-9:
                 r = footing_check(p, bx, by, round(h, 2), NsD[p], NuD[p], ecc, fac, Rc, bs)
-                if r and r["sig"] <= SIG + 1e-6: cands.append(r)
+                if r and r["sig"] <= SIGD + 1e-6: cands.append(r)
                 h += 0.05
             if cands:
                 hs = LR0[p]["h"] if ecc else None

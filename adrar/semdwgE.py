@@ -1,4 +1,5 @@
-# STR-01 rév. E — semelles isolées, hauteurs optimisées après contre-expertise (expert_semelles.py / expertise_fondations.md).
+# STR-01 rév. F — semelles isolées recalculées avec σ̄ = 2,0 bar (rapport géotechnique), méthode de la contre-expertise (rév. E, expert_semelles.py).
+# rév. E : σ̄ = 1,5 bar (hypothèse) ; rév. F : σ̄ = 2,0 bar, dimensionnement à 0,97 σ̄, surcharge du dallage 5 kPa comptée dans σ.
 # Réutilise la mise en page de semdwg.py (rév. D) avec les résultats de l'expertise :
 #  - charges de calcul = enveloppe (descente, modèle 3D PyNite) ; - semelles calculées en flexion (consoles) avec contrôles
 #    de l'effort tranchant sans armatures, du poinçonnement, de σbc et de σs (FP) ; - critère de raideur p max ≤ 1,20 p moy (Winkler K = 40) ;
@@ -35,7 +36,7 @@ for r in SM.LR:
 def box(c): return (c["fx"] - c["bx"] / 2, c["fx"] + c["bx"] / 2, c["fy"] - c["by"] / 2, c["fy"] + c["by"] / 2)
 M = types.SimpleNamespace(FT=FT, LR=LR, K=K, O=SM.O, N=SM.N, Ns=lambda p: NsD[kp(p)], cpos=SM.cpos, box=box, bars_n=SM.bars_n,
                           VOL=sum(c["bx"] * c["by"] * c["h"] for c in FT.values()), VOL_LR=sum(r["b"] * r["h"] * (r["l"] - 0.30) for r in LR))
-V_D = _ARC["VOL"]
+V_D = _ARC["VOL"]; V_E = "26,7"                          # béton des semelles rév. E (σ̄ = 1,5 bar), indice C du dossier
 
 src = open("/home/user/habdne/adrar/semdwg.py").read()
 src = src.replace("with contextlib.redirect_stdout(io.StringIO()):\n    import semelles as M\n", "")
@@ -47,8 +48,8 @@ R_ = [
      'f"∥ x (répartition) : {bstr(ce[\'bxb\'])} · ∥ y : {bstr(ce[\'byb\'])} · LR haut {bs(lre[\'sup\'])}"'),
     ('c = M.FT[p]; bx_ = M.bars_n(c["Asx"], c["by"]); by_ = M.bars_n(c["Asy"], c["bx"])', 'c = M.FT[p]'),
     ('f"{f(c[\'bx\'])} × {f(c[\'by\'])}", f(c["h"]), f(c["sig"] / 1000, 3), f"{bx_[0]}HA{bx_[1]} ({f(c[\'Asx\'], 1)} cm²)", f"{by_[0]}HA{by_[1]} ({f(c[\'Asy\'], 1)} cm²)"])',
-     'f"{f(c[\'bx\'])} × {f(c[\'by\'])}", f"{f(c[\'h0\'])} → <b>{f(c[\'h\'])}</b>", f(c["sig"] / 1000, 3), bstr(c["bxb"]) + (" (répart.)" if c["rep"] else f" ({f(c[\'Asx\'], 1)} cm²)"), f"{bstr(c[\'byb\'])} ({f(c[\'Asy\'], 1)} cm²)", f(c["tau"]), f(c["punch"])])'),
-    ('"Bx × By (m)", "h (m)", "σ sol (MPa)", "Aciers ∥ x", "Aciers ∥ y"]', '"Bx × By (m)", "h rév. D → rév. E (m)", "σ sol (MPa)", "Aciers ∥ x", "Aciers ∥ y", "τu (MPa) ≤ 1,17", "Qu / Qlim"]'),
+     'f"{f(c[\'bx\'])} × {f(c[\'by\'])}", f(c["h"]), f(c["sig"] / 1000, 3), bstr(c["bxb"]) + (" (répart.)" if c["rep"] else f" ({f(c[\'Asx\'], 1)} cm²)"), f"{bstr(c[\'byb\'])} ({f(c[\'Asy\'], 1)} cm²)", f(c["tau"]), f(c["punch"])])'),
+    ('"Bx × By (m)", "h (m)", "σ sol (MPa)", "Aciers ∥ x", "Aciers ∥ y"]', '"Bx × By (m)", "h (m)", "σ sol (MPa)", "Aciers ∥ x", "Aciers ∥ y", "τu (MPa) ≤ 1,17", "Qu / Qlim"]'),
     ('"Semelles centrées : méthode des bielles, hauteur utile d ≥ (B − b)/4 (semelle rigide). ',
      '"<b>Charges (données du maître d\'ouvrage, DTR B.C 2.2) :</b> planchers à entrevous polystyrène 16+5 / 20+5 (2,00 / 2,10 kN/m²) ; murs et cloisons en brique creuse 10 et 15 cm, '
      'cloisons mesurées sur plan = ' + f"{K_.CLOIS:.2f}".replace(".", ",") + ' kN/m² ; façade brique 15 enduite. '
@@ -57,18 +58,28 @@ R_ = [
      'poinçonnement vérifié (BAEL A.5.2,42), σbc ≤ 15 MPa et σs ≤ 201,6 MPa à l\'ELS ; la condition d ≥ (B − b)/4 n\'est que la condition d\'emploi de la méthode des bielles, non une exigence générale ; '
      'raideur contrôlée par un calcul de plaque sur sol de Winkler (K = 40 MN/m³, hypothèse) : p max ≤ 1,20 p moy. '),
     ('page("str1d", "STR-01 rév. D — Fondations : semelles isolées (variante remplacée par la rév. E : hauteurs optimisées après contre-expertise)"',
-     'page("str1", "STR-01 rév. E — Fondations : semelles isolées sous tous les poteaux, hauteurs optimisées après contre-expertise"'),
+     'page("str1", "STR-01 rév. F — Fondations : semelles isolées sous tous les poteaux, σ̄ sol = 2,0 bar (rapport géotechnique)"'),
 ]
 for a, b in R_:
     assert src.count(a) == 1, a
     src = src.replace(a, b)
-src = src.replace('"jeu minimal entre semelles : 2 cm (joint polystyrène)"', f'"béton des semelles : rév. D {V_D:.1f} m³ → rév. E {M.VOL:.1f} m³".replace(".", ",")')
+_SR = [('"σ̄ sol = 1,5 bar · fond de fouille −1,20', '"σ̄ sol = 2,0 bar (rapport géotechnique) · fond de fouille −1,20'),
+       ('MPa ≤ σ̄ = 0,150 MPa"', 'MPa ≤ 0,97 σ̄ = 0,194 MPa (σ̄ = 0,200)"'),
+       ('"Contraintes du sol (ELS, poids propre inclus) :"', '"Contraintes du sol (ELS, poids propre et dallage chargé inclus) :"'),
+       ("σ̄ sol = 1,5 bar (0,15 MPa), à confirmer par le rapport géotechnique ;", "σ̄ sol = 2,0 bar (0,20 MPa) selon le rapport géotechnique, semelles dimensionnées à 0,97 σ̄ = 194 kPa ;"),
+       ("<b>Rév. E (après contre-expertise) :</b>", "<b>Méthode (contre-expertise, rév. E ; rév. F avec σ̄ = 2,0 bar) :</b>"),
+       ("Contrainte du sol comptée avec le poids de la semelle, du remblai et du dallage.", "Contrainte du sol comptée avec le poids de la semelle, du remblai et du dallage, et la surcharge du dallage des commerces (5 kPa).")]
+for a_, b_ in _SR:
+    assert src.count(a_) == 1, a_
+    src = src.replace(a_, b_)
 _R0 = {}
 for c_ in K_.COL_ALL:
     if c_["lv"] == 0 and c_["choix"] != "4HA14": _R0.setdefault(c_["choix"], []).append(c_["col"].replace("'", "′"))
 _amorce = "4HA14" + "".join(f", sauf {v} sous {', '.join(sorted(_R0[v]))}" if i == 0 else f" et {v} sous {', '.join(sorted(_R0[v]))}" for i, v in enumerate(sorted(_R0)))
 src = src.replace("avec les aciers des poteaux du RDC (4HA14)", f"avec les aciers des poteaux du RDC : {_amorce} (voir STR-05)")
-src = src.replace('"<li><b>Amorces :</b>', '"<li><b>Charge du dallage :</b> les pressions ne comptent pas la surcharge d\'exploitation du RDC posée sur le dallage au droit des semelles ; '
-                  'avec 2,5 à 5 kPa le dépassement atteindrait au plus 2,8 % de σ̄ sur quelques semelles : à reprendre si l\'étude de sol confirme 1,5 bar sans marge.</li>"\n          "<li><b>Amorces :</b>')
+src = src.replace('"<li><b>Amorces :</b>', '"<li><b>Sol :</b> σ̄ = 2,0 bar au niveau d\'assise −1,10 / −1,20 (rapport géotechnique). Les autres prescriptions du rapport '
+                  '(niveau d\'assise, tassements, agressivité du sol et type de ciment, purge éventuelle) s\'appliquent et priment sur cette planche.</li>"\n          "<li><b>Amorces :</b>')
 exec(src)
+json.dump(dict(VOL=round(M.VOL, 1), VOL_LR=round(M.VOL_LR, 1), SIGMAX=round(max(c["sig"] for c in FT.values()), 1), SIG=SM.SIG, SIGD=SM.SIGD),
+          open("/home/user/habdne/adrar/fondations.json", "w"))
 print(f"béton semelles {V_D:.1f} → {M.VOL:.1f} m³ ; σ max {max(c['sig'] for c in FT.values()):.1f} kPa ; h : " + ", ".join(f"{c['h']:.2f}" for c in FT.values()))

@@ -16,7 +16,7 @@ COLS_UP = [(x, y) for y in (-1.2, 3.0, 7.74, 12.0) for x in XS if not (y == 7.74
 CART = ("Projet : immeuble mixte R+3 — Adrar · Structure béton armé · Béton fc28 = 25 MPa (dosage 350 kg/m³) · Acier HA FeE400 · "
         "Enrobage : 5 cm fondations, 3 cm poutres et poteaux, 2 cm dalles")
 SIGN = ("<p style='color:#922b21'><b>Document à faire vérifier et signer par l'ingénieur structure agréé et viser par le CTC avant exécution.</b> "
-        "Les fondations sont calculées pour σ sol = 0,15 MPa (hypothèse) : à reprendre selon le rapport géotechnique (DTR BC 2.33.1).</p>")
+        "Fondations : σ̄ sol = 0,20 MPa selon le rapport géotechnique (STR-01 rév. F, DTR BC 2.33.1).</p>")
 
 def frame(S, OX, OY, ymin):
     X = lambda x: OX + (10.25 - x) * S

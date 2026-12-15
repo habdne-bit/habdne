@@ -217,7 +217,7 @@ page("str6", "STR-06 — Escalier du RDC : ferraillage des volées, du palier et
      "puis se retourne sur 0,30 m ; ② (palier) traverse le pli et s'ancre en partie haute de la volée.</li>"
      "<li>Ancrage des barres inférieures dans PP, ND et LE : retour de 0,25 m au minimum (crochet). Chapeaux sur 0,25 L de part et d'autre des appuis.</li>"
      f"<li><b>Longrine d'about LE 30 × 40</b> (y = 0,80, sous la première marche), coulée sur béton de propreté, arase −0,25 : réaction ELS ≈ {f(LE_R, 1)} kN/ml, "
-     f"soit ≈ {f(LE_R / 0.30, 0)} kPa sous 30 cm (≤ 150 kPa). Elle est liaisonnée aux murs de la cage.</li>"
+     f"soit ≈ {f(LE_R / 0.30, 0)} kPa sous 30 cm (≤ 200 kPa). Elle est liaisonnée aux murs de la cage.</li>"
      "<li>Marches coulées en même temps que la paillasse (béton 350 kg/m³) ; nez de marche protégés. Échappée sous la poutre retournée de l'axe C : ≈ 2,30 m (APD, coupe A-A).</li>"
      "<li>PP est encastrée dans les poteaux 4C′ et 5C′ (35×35) ; les cadres de la poutre sont fermés (torsion) et resserrés à 10 cm sur 0,50 m à chaque appui.</li>"
      "<li>4C′ est un poteau de palier : il s'arrête sous PP (+2,00), barres retournées à 90° dans PP. 5C′ s'arrête sous le chaînage du mur mitoyen (+4,00). "

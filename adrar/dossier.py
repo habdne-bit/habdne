@@ -5,13 +5,14 @@ with _cl.redirect_stdout(_io.StringIO()):
     import poteaux_verif as _PV
 _DR = float(_PV.drift(_PV.run(0.35), "W+y+Q")[4])
 def _fr(v, n): return f"{v:.{n}f}".replace(".", ",")
+_FD = _js.load(open("/home/user/habdne/adrar/fondations.json"))           # résultats de STR-01 (semdwgE.py)
 _PAL = next(c for c in _js.load(open("/home/user/habdne/adrar/poteaux_ferraillage.json")) if c.get("palier"))
 import io, contextlib, json, math, datetime
 with contextlib.redirect_stdout(io.StringIO()):
     import strcalc as K
     import revue_structure as RV
 OUT = "/home/user/habdne/adrar/"
-DATE = "15/12/2026"; IND = "C"
+DATE = "15/12/2026"; IND = "D"
 PROJ = "Immeuble mixte R+3 (3 locaux commerciaux + 6 logements) — Adrar"
 def f(v, n=2): return f"{v:.{n}f}".replace(".", ",")
 
@@ -23,7 +24,7 @@ SHEETS = [  # (code, fichier, titre, lot)
     ("ARC-02", "apd1", "Toiture-terrasse et façade Nord", "Architecture"),
     ("ARC-03", "apd2", "Coupes A-A et B-B", "Architecture"),
     ("ARC-04", "apd4", "Assainissement EU / EV et eaux pluviales", "Architecture"),
-    ("STR-01", "str1", "Fondations : semelles isolées et longrines (rév. E)", "Structure"),
+    ("STR-01", "str1", "Fondations : semelles isolées et longrines (rév. F, σ̄ = 2,0 bar)", "Structure"),
     ("STR-02", "str2", "Coffrage du plancher haut RDC (+4,00)", "Structure"),
     ("STR-03", "str3", "Coffrage des planchers d'étage (+7,06 / +10,12) et de la terrasse (+13,18)", "Structure"),
     ("STR-04", "str4", "Ferraillage des poutres, chaînages et consoles", "Structure"),
@@ -33,9 +34,9 @@ SHEETS = [  # (code, fichier, titre, lot)
     ("N-01", "dossier_note", "Note de calcul : synthèse des vérifications", "Notes"),
 ]
 EXCLUS = [("STR-00", "Note de vérification de STR-01 rév. A", "sans objet (rév. A annulée)"),
-          ("STR-01 rév. A à D", "Fondations : semelles, radier, mixte, semelles rév. D", "annulées, remplacées par la rév. E"),
+          ("STR-01 rév. A à E", "Fondations : semelles, radier, mixte, semelles rév. D et E (σ̄ = 1,5 bar)", "annulées, remplacées par la rév. F (σ̄ = 2,0 bar)"),
           ("APD planche 3", "Structure : prédimensionnement indicatif", "remplacée par STR-02 à STR-07"),
-          ("APD planche 5", "Plan de fondations APD", "remplacée par STR-01 rév. E"),
+          ("APD planche 5", "Plan de fondations APD", "remplacée par STR-01 rév. F"),
           ("Façades 1 à 5", "Variantes d'esquisse de la façade Nord", "études ; la façade retenue figure sur ARC-02")]
 
 CSS = """@page{size:420mm 297mm;margin:12mm 12mm 22mm 12mm}
@@ -67,7 +68,7 @@ garde = f"""<div class="pg" style="height:255mm;display:flex;flex-direction:colu
 <tr><th>Indice · date</th><td class="l">Indice {IND} — {DATE} — {len(SHEETS)} pièces (voir bordereau G-01)</td></tr></table>
 <table style="width:100%;font-size:13px"><tr><th>Maître d'ouvrage</th><th>Architecte</th><th>Ingénieur structure (visa et signature)</th><th>Organisme de contrôle (CTC)</th></tr>
 <tr style="height:30mm"><td></td><td></td><td></td><td></td></tr></table>
-<p class="warn" style="font-size:13px">Pièces techniques établies sur hypothèses (notamment σ̄ sol = 1,5 bar), à valider par le rapport géotechnique ; aucune exécution avant signature de l'ingénieur structure agréé et visa du CTC.</p></div>"""
+<p class="warn" style="font-size:13px">Fondations calculées avec σ̄ sol = 2,0 bar (rapport géotechnique) ; aucune exécution avant signature de l'ingénieur structure agréé et visa du CTC.</p></div>"""
 page("dossier_garde", garde)
 
 # ------------------------------------------------------------------ G-01 bordereau
@@ -78,7 +79,9 @@ bord = (f'<div class="pg"><h2>G-01 — Bordereau des pièces</h2>{tab(["N°", "L
         "charges PSE / brique, revue d'ensemble (Caquot minorée), renforts de poteaux à sections inchangées, escaliers STR-06 / STR-07, poutre plate PL"],
         ["B", "15/12/2026", "Poteaux 4C′ et 5C′ de la cage d'escalier du RDC supprimés aux étages (4C′ = poteau de palier arrêté sous PP à +2,00 ; 5C′ arrêté sous le chaînage à +4,00) ; "
         "descente de charges, modèle 3D, ferraillage des poteaux et semelles S10, S11, S12, S17 recalculés (S12 : 1,00 × 0,90) ; ARC-01, STR-01, STR-02, STR-03, STR-05, STR-06, N-01 modifiés"],
-        [IND, DATE, "Semelle S10 (poteau 5C) portée de 1,05 × 2,40 à 1,05 × 2,50 : σ sol 150,0 → 144,9 kPa (marge de 3,4 % sur σ̄) ; STR-01 et N-01 modifiés"]], (2,)) +
+        ["C", "15/12/2026", "Semelle S10 (poteau 5C) portée de 1,05 × 2,40 à 1,05 × 2,50 : σ sol 150,0 → 144,9 kPa (marge de 3,4 % sur σ̄) ; STR-01 et N-01 modifiés"],
+        [IND, DATE, f"Rapport géotechnique : σ̄ = 2,0 bar. Toutes les semelles recalculées (STR-01 rév. F) à 0,97 σ̄ = 194 kPa, surcharge du dallage (5 kPa) comptée : "
+         f"béton des semelles 26,7 → {_fr(_FD['VOL'], 1)} m³, σ max {_fr(_FD['SIGMAX'], 1)} kPa ; STR-01, STR-06, G-02 et N-01 modifiés"]], (2,)) +
         '<p>Convention des plans : repère x = 0 au mitoyen Ouest, y = 0 à l\'alignement RDC (façade Nord), y croissant vers le Sud. Les vues en plan sont dessinées Est à gauche, rue en bas. '
         'Axes : files 1 à 5 (x = 0 ; 3,00 ; 5,85 ; 8,70 ; 10,25) et A à E (y = −1,20 ; 0 ; 3,00 ; 7,74 ; 12,00). Cotes en mètres, niveaux finis. Les cotes priment sur les mesures au plan.</p></div>')
 page("dossier_bordereau", bord)
@@ -108,9 +111,9 @@ notice = f"""<div class="pg"><h2>G-02 — Notice générale</h2><div class="cols
 <p>Façade en brique creuse 15 cm enduite : {f(K.W_FAC)} kN/ml (ouvertures déduites). Cloisons en brique 10 et 15 cm mesurées sur plan : {f(K.CLOIS)} kN/m² répartis
 (poids &gt; 2,5 kN/ml, donc pas le forfait de 1 kN/m²). Acrotère en béton armé de 12 cm, h = 1,20 m. Réservoirs en terrasse : 60 kN sur T3.</p></div>
 <div><h3>4. Sol et fondations</h3><ul>
-<li>Contrainte admissible retenue : σ̄ = 1,5 bar (0,15 MPa). <b>Hypothèse à confirmer par le rapport géotechnique avant tout terrassement.</b></li>
+<li>Contrainte admissible : σ̄ = 2,0 bar (0,20 MPa), selon le rapport géotechnique, au niveau d'assise −1,10 / −1,20. Semelles dimensionnées à 0,97 σ̄ = 194 kPa, poids de la semelle, des terres et du dallage, ainsi que la surcharge du dallage (5 kPa), compris. Les autres prescriptions du rapport (assise, tassements, agressivité, ciment) s'appliquent.</li>
 <li>Fond de fouille à −1,20 m ; semelles isolées sous tous les poteaux, débordant sous la rue et chez le voisin Sud avec accord écrit ; longrines de redressement et de liaison de largeur ≤ celle des poteaux.</li>
-<li>Béton de fondation : 26,5 m³ (semelles). Contrainte maximale calculée : 149,8 kPa.</li></ul></div>
+<li>Béton de fondation : {_fr(_FD['VOL'], 1)} m³ (semelles) et {_fr(_FD['VOL_LR'], 1)} m³ (longrines de redressement). Contrainte maximale calculée : {_fr(_FD['SIGMAX'], 1)} kPa.</li></ul></div>
 <div><h3>5. Méthodes de calcul</h3><ul>
 <li>Poutres continues et poutrelles : méthode de Caquot minorée (BAEL annexe E.2), la méthode forfaitaire étant inapplicable (portées voisines hors du rapport 0,8 à 1,25).</li>
 <li>Flèches : BAEL B.6.5,2 (inerties fissurées I<sub>fi</sub> / I<sub>fv</sub>), admissible L/500.</li>
@@ -129,7 +132,7 @@ notice = f"""<div class="pg"><h2>G-02 — Notice générale</h2><div class="cols
 <li>Vibration systématique ; reprises de bétonnage aux emplacements approuvés par l'ingénieur.</li>
 <li>Étaiement des planchers et des escaliers maintenu jusqu'à ce que le béton atteigne la résistance requise, à valider par l'ingénieur (ordre de grandeur : 21 à 28 jours).</li></ul></div>
 <div><h3>8. Réserves</h3><ul>
-<li>Rapport géotechnique (σ̄, niveau d'assise, agressivité du sol) à fournir avant exécution des fondations.</li>
+<li>Rapport géotechnique reçu (σ̄ = 2,0 bar) : vérifier à l'ouverture des fouilles que le sol d'assise correspond à celui du rapport (réception du fond de fouille par le géotechnicien ou le CTC).</li>
 <li>Vent : valeur de q<sub>réf</sub> à confirmer sur le texte officiel du RNV 2013.</li>
 <li>Accord écrit du voisin Sud et autorisation de voirie pour les débords de semelles.</li>
 <li>Dossier à signer par l'ingénieur structure agréé et à viser par le CTC.</li></ul></div>
@@ -162,8 +165,9 @@ note = (f'<div class="pg"><h2>N-01 — Note de calcul : synthèse des vérificat
         f'(±0,00 → +2,00, hors portique : 4HA14, ratio {_fr(_PAL["r"], 2)}) ; les {len(K.COL_ALL) - len(K.COL_RENF)} tronçons non cités restent à 4HA14 (ratio ≤ 0,97). '
         f'Les poteaux 4C′ et 5C′ de la cage d\'escalier du RDC ne se prolongent pas aux étages (4C′ arrêté sous PP à +2,00, 5C′ sous le chaînage à +4,00). '
         f'Déplacement en tête sous vent N-S : {_fr(_DR * 1000, 1)} mm, soit H/{int(13.78 / _DR / 10) * 10}.</p>'
-        '<h3>6. Fondations</h3><p>Vérifications détaillées sur STR-01 rév. E (flexion des consoles à 0,35 b, effort tranchant τu ≤ 1,17 MPa, poinçonnement, '
-        'modèle de Winkler K = 40 MN/m³, longrines de redressement). Volume de béton des semelles 26,5 m³ ; σ max 149,8 kPa ≤ 150 kPa.</p></div>')
+        '<h3>6. Fondations</h3><p>σ̄ = 2,0 bar (rapport géotechnique), semelles dimensionnées à 0,97 σ̄ = 194 kPa, surcharge du dallage 5 kPa comprise. '
+        'Vérifications détaillées sur STR-01 rév. F (flexion des consoles à 0,35 b, effort tranchant τu ≤ 1,17 MPa, poinçonnement, '
+        f'modèle de Winkler K = 40 MN/m³, longrines de redressement). Volume de béton des semelles {_fr(_FD["VOL"], 1)} m³ ; σ max {_fr(_FD["SIGMAX"], 1)} kPa ≤ 194 kPa.</p></div>')
 page("dossier_note", note)
 json.dump([list(s) for s in SHEETS], open(OUT + "dossier_sheets.json", "w"), ensure_ascii=False)
 print("ok", nok)

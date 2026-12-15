@@ -98,3 +98,19 @@ Disposition retenue :
 ## Indice C — semelle S10
 
 Dans l'indice B, S10 (5C, 1,05 × 2,40) donnait σ = 150,0 kPa, exactement à la limite σ̄. Bx est bloquée par S9 (jeu de 2,5 cm). By passe donc de 2,40 à 2,50, et σ = 144,9 kPa, soit une marge de 3,4 %. Le jeu avec S5 tombe à 2,5 cm, ce qui reste au-dessus du minimum de 2 cm (joint polystyrène). Hauteur inchangée (0,40). Rapport de pressions de Winkler : 1,07 (≤ 1,20).
+
+## Indice D — rapport géotechnique : σ̄ = 2,0 bar
+
+Le rapport géotechnique donne σ̄ = 2,0 bar. J'ai retenu cette valeur comme contrainte admissible à l'ELS, au niveau d'assise du projet (−1,10 / −1,20). Toutes les semelles sont recalculées (STR-01 rév. F) avec la même méthode :
+- enveloppe descente / modèle 3D, flexion des consoles, τu, poinçonnement, Winkler p max ≤ 1,20 p moy ;
+- deux changements de règle :
+  - dimensionnement à 0,97 σ̄ = 194 kPa, soit une marge de 3 %, même règle que les poteaux ;
+  - surcharge du dallage des commerces (5 kPa, borne haute) comptée dans σ. Elle était seulement signalée en réserve dans la rév. E.
+
+Résultats :
+- béton des semelles : 26,7 → 19,9 m³ ;
+- σ max : 193,4 kPa (S22) ;
+- S15 (3D) : 2,35 × 2,35, dimensionnée pour la borne de 896 kN ;
+- aucun chevauchement ;
+- redressement S12 → S11 : coefficient 1,37 ;
+- longrines de redressement inchangées : Bx des semelles excentrées conservée, donc même excentricité.

@@ -1,5 +1,5 @@
 # STR-01 rév. D — semelles isolées sous TOUS les poteaux.
-# Données du maître d'ouvrage : σ̄ sol = 1,5 bar ; fond de fouille −1,20 ; murs mitoyens simples ; console de 1,20 conservée ;
+# Données : σ̄ sol = 2,0 bar (rapport géotechnique ; 1,5 bar avant le rapport) ; fond de fouille −1,20 ; murs mitoyens simples ; console de 1,20 conservée ;
 # les semelles peuvent déborder sous la rue (Nord, file B) et chez le voisin Sud (file E) : elles y sont CENTRÉES.
 # Restent excentrées : files 1 (mitoyen Ouest) et 5 (mitoyen Est), redressées par longrines vers la file voisine.
 # BAEL 91 mod. 99 / CBA 93 (fissuration préjudiciable en fondation), DTR B.C 2.33.1.
@@ -7,9 +7,11 @@ import io, contextlib, math, itertools
 with contextlib.redirect_stdout(io.StringIO()):
     import semiso as S
 K = S.K; N = S.N
-SIG = 150.0; A0 = 0.35; O = A0 / 2; GAP = 0.02; FS = 0.05          # jeu mini 2 cm (joint polystyrène entre semelles voisines)
+# σ̄ = 2,0 bar ; dimensionnement à 0,97 σ̄ (marge de 3 %, même règle que les poteaux)
+SIG = 200.0; SIGD = 0.97 * SIG; QDAL = 5.0; A0 = 0.35; O = A0 / 2; GAP = 0.02; FS = 0.05          # jeu mini 2 cm (joint polystyrène entre semelles voisines)
 GB, GT, GD = 25.0, 18.0, 22.0
-def q0(h): return h * GB + (0.95 - h) * GT + 0.10 * GD      # semelle (sous-face −1,10) + remblai jusqu'à −0,15 + dallage
+def q0(h): return h * GB + (0.95 - h) * GT + 0.10 * GD      # semelle (sous-face −1,10) + remblai jusqu'à −0,15 + dallage (charges permanentes)
+# QDAL : surcharge d'exploitation du dallage des commerces au droit des semelles (borne haute 5 kPa), comptée dans σ mais pas dans les poids stabilisants
 def Ns(p): return sum(N[p]) / 1000
 def Nu(p): g, q = N[p]; return (1.35 * g + 1.5 * q) / 1000
 def up(v, s=0.05): return math.ceil(round(v / s, 6)) * s
@@ -46,9 +48,9 @@ def design():
         h = 0.40
         for _ in range(40):
             if Bx is None:                                    # carrée centrée
-                B = up(math.sqrt(Rc * 1000 / (SIG - q0(h)))); bx = by = B
+                B = up(math.sqrt(Rc * 1000 / (SIGD - q0(h) - QDAL))); bx = by = B
             elif By is None:
-                bx = Bx; by = up(Rc * 1000 / (SIG - q0(h)) / bx)
+                bx = Bx; by = up(Rc * 1000 / (SIGD - q0(h) - QDAL) / bx)
             else: bx, by = Bx, By
             dx = (bx - A0) / 2 if pp is not None else (bx - A0) / 4
             dy = (by - A0) / 4
@@ -56,7 +58,7 @@ def design():
             if abs(hn - h) < 1e-9: break
             h = hn
         fx = cx + ((bx / 2 - O) if p[0] == 0.0 else -(bx / 2 - O) if p[0] == 10.25 else 0.0)
-        sig = Rc * 1000 / (bx * by) + q0(h)
+        sig = Rc * 1000 / (bx * by) + q0(h) + QDAL
         d = h - FS
         # aciers : bielles dans le sens centré ; console dans le sens excentré
         if pp is None:
