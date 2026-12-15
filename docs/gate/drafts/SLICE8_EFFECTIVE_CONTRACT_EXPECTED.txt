@@ -5,11 +5,11 @@ they stand on the tree named below; what changed since the previous version
 is in the Slice 8 plan's revision history.
 
 How it was produced (the gate's own generators, on a temporary git worktree of
-f5560fc, never on the repository's tree, by the script
+1129990, never on the repository's tree, by the script
 db/dev/generate_slice8_expected_contract.sh as committed with this file):
 - docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml = the draft
   docs/gate/drafts/ADD-SLICE8_external_lead_workflow.DRAFT.yaml, its delta_sha256
-  set to the sha256 of the Delta draft as committed at f5560fc
+  set to the sha256 of the Delta draft as committed at 1129990
   (7cc9eabe5bdf5896cbc0050e6f3215e9e7d5f0c97fa06ac7b32c23c552496b90);
 - docs/contract/CONTRACT_CORRECTIONS.yaml + CORRECTION-009, appended to
   request_body_narrowings, LITERALLY as
@@ -36,7 +36,7 @@ the generated body equals the runtime's effective body: True
 1. git diff docs/api/API_INVENTORY_GENERATED.md
 -----------------------------------------------
 diff --git a/docs/api/API_INVENTORY_GENERATED.md b/docs/api/API_INVENTORY_GENERATED.md
-index 89b019b..cccd4f5 100644
+index 89b019b..f89bf75 100644
 --- a/docs/api/API_INVENTORY_GENERATED.md
 +++ b/docs/api/API_INVENTORY_GENERATED.md
 @@ -3,8 +3,8 @@
@@ -45,7 +45,7 @@ index 89b019b..cccd4f5 100644
  - Source: `docs/api/openapi_effective_v0.2.3.yaml`
 -- Source SHA-256: `5a0391b71218d40bc3204c60c97a2551a2114425bfb509a356590fbcbe975f43`
 -- Operations: 67 · role-annotated: 60 · unauthenticated: 6
-+- Source SHA-256: `b9d0c7194865cc3451571df679990c83e93f48310e28c83ba909adc65c5549a9`
++- Source SHA-256: `1e357926ebae71857f7b1bccdd8013625531a703d55148929a3a050fbb6a9cef`
 +- Operations: 71 · role-annotated: 64 · unauthenticated: 6
  
  ## Unauthenticated operations
@@ -77,7 +77,7 @@ index 89b019b..cccd4f5 100644
 2. git diff docs/api/openapi_effective_v0.2.3.yaml
 --------------------------------------------------
 diff --git a/docs/api/openapi_effective_v0.2.3.yaml b/docs/api/openapi_effective_v0.2.3.yaml
-index 5a6eb90..b5652a1 100644
+index 5a6eb90..0e7fea2 100644
 --- a/docs/api/openapi_effective_v0.2.3.yaml
 +++ b/docs/api/openapi_effective_v0.2.3.yaml
 @@ -23,11 +23,12 @@
@@ -85,7 +85,7 @@ index 5a6eb90..b5652a1 100644
  # Source digests at generation time:
  #   openapi_v0.2.3.yaml          b3b1eb864836d14e275d58e312f960e0e45c7e5b80d2170b54c0e8b39c1f7b72
 -#   CONTRACT_CORRECTIONS.yaml    91f30c7fbd37a0eec74d71b5cfd8b6e2c725cbad81f0c8ead69c35e02183f671
-+#   CONTRACT_CORRECTIONS.yaml    129684e0a5df0cf4cf83ba9592ebde8aff143db3894d06cda1b066ac558c28f9
++#   CONTRACT_CORRECTIONS.yaml    1bba8011a6c6a2c56e711f88f6c4cbc139689ec2a665a1cb47f055c2ce1d48b9
  #   addenda/ADD-G3-6_party_property_relations.yaml   21ecc93aed0d1a5ad5b34e5e49faf1157f68566f6293bf15fd0c98ec4952d83a
 +#   addenda/ADD-SLICE8_external_lead_workflow.yaml   15f64e6cc9f3749ede406eb4b9f385c4254e911208c9151e97917fc1d140b809
  #
@@ -201,7 +201,7 @@ index 5a6eb90..b5652a1 100644
        responses:
          '201':
            description: Converted
-@@ -510,6 +602,108 @@ paths:
+@@ -510,6 +602,110 @@ paths:
        - ADMIN
        - OPERATOR
        operationId: postExternalLeadsLeadIdConvert
@@ -304,13 +304,15 @@ index 5a6eb90..b5652a1 100644
 +                    enum:
 +                    - BUY
 +                    - RENT
-+        runtime-rule: A body without target or payload, or a REQUEST payload outside the schema, is refused
-+          422 VALIDATION_FAILED, writing nothing and consuming no idempotency key.
++        runtime-rule: The body is parsed from its bytes, its numbers exact (Slice 8 plan Q-C1 (a)). A
++          body without target or payload, or a REQUEST payload outside the schema, is refused 422 VALIDATION_FAILED;
++          a budget the bigint column cannot hold is refused 422 VALIDATION_FAILED as not storable (decision
++          F-3), though the schema admits it. A refusal writes nothing and consumes no idempotency key.
 +        reference: docs/contract/CORRECTION-009-lead-conversion-payload.md
    /requests:
      post:
        summary: Create request
-@@ -3256,6 +3450,202 @@ paths:
+@@ -3256,6 +3452,202 @@ paths:
            applied as revision 3a.
          delta_document: docs/gate/CONTRACT_DELTA_G3-6_party_property_relations.md
          delta_sha256: e2550c095d6cba9a152e89ec0e73b015fb61f8089c7b3ad5c6445cd720abdbf8
@@ -513,7 +515,7 @@ index 5a6eb90..b5652a1 100644
  components:
    securitySchemes:
      BearerAuth:
-@@ -5284,6 +5674,224 @@ components:
+@@ -5284,6 +5676,224 @@ components:
          total:
            type: integer
            minimum: 0
@@ -738,7 +740,7 @@ index 5a6eb90..b5652a1 100644
    responses:
      AddendumProblem:
        description: Request rejected
-@@ -5291,3 +5899,9 @@ components:
+@@ -5291,3 +5901,9 @@ components:
          application/problem+json:
            schema:
              $ref: '#/components/schemas/Problem'

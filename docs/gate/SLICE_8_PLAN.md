@@ -1,7 +1,16 @@
 # Slice 8 — External Acquisition / Assisted Entry / Self-service
-## Implementation plan — **revision 9**
+## Implementation plan — **revision 10**
 
-**Status: revision 9 submitted for review (planning only).**
+**Status: revision 10 submitted for review (planning only).**
+- **Revision 10 puts together the package of row `0b`**
+  (`SLICE_8_0B_PACKAGE.md`), as the review of `5054bd0` asked once the
+  numbers fix was delivered:
+  - **the Delta and `0009`,** approved, unchanged (by sha256);
+  - **CORRECTION-009 in final form:** its `runtime_rule` states the exact
+    parsing and the storage bound;
+  - **the expected effective contract,** regenerated from it.
+- **Nothing approved by it;** step 1 not authorized.
+- **Also open:** P2's review and Q-C3.
 - **Revision 9** records the review of `5054bd0`:
   - **the Delta and `0009` are approved** to proceed per the plan, not
     activated;
@@ -74,6 +83,7 @@
 
 | rev | commit | what changed |
 |---|---|---|
+| 10 | REV10_COMMIT | the package of row `0b` put together (`SLICE_8_0B_PACKAGE.md`): CORRECTION-009 in final form (`runtime_rule`: exact parsing, the storage bound F-3), the expected effective contract regenerated at `1129990`; the Delta and `0009` unchanged; row `0b` updated |
 | 9 | `1fbeede` | the review of `5054bd0` recorded: the Delta and `0009` approved to proceed, not activated (identified by sha256); Q-C1 (a) and Q-C2 decided; the numbers preparatory step P2 delivered; M16; Q-C3 put for decision; sequence rows 0, P2, 0b and 3 updated |
 | 8 | `f5560fc` | the review of `f77f8aa` recorded: P CLOSED; the three operations by `lead_id` answer `403 OBJECT_NOT_AUTHORIZED` (an unknown id stated from RFC-001 §10, Delta §3.0, addendum without `404`); M15 measures the number the judge sees, Q-C1 put for decision; Q-C2 (the frozen conversion's `404`); the expected effective contract regenerated |
 | 7 | `02651aa` | the review of `44c3d65` recorded; the second addendum to P delivered: `integer` and equality as JSON Schema 2020-12 states them, no `OverflowError`; §6.6 names `DECLINED`, `CLOSED` and `CONVERTED` each with its verdict; Q-B1's and the `0009` draft's "never NULL" restricted to deletions; row P updated |
@@ -1403,7 +1413,7 @@ revised for revision 4: the same results, line for line):
 | 0 | the decisions G8-1 to G8-14; the texts of the Delta, CORRECTION-009 and `0009` | **the Delta and `0009` approved** to proceed, not activated (review of `5054bd0`; sha256 in that review's record); **CORRECTION-009 not approved**; step 1 **not authorized** |
 | P | **the preparatory step (Q-B3):** `add_all_of` in the loader, the generator and their tests; a runtime validator of the effective body | **CLOSED** (review of `f77f8aa`), at `f77f8aa`: `0c54875` and its two addenda (bound runs `9100a70`, `d071cdf`, `699706f`); activates nothing. Its known limit: the number the judge sees (Q-C1) |
 | P2 | **the numbers preparatory step (Q-C1 (a)):** the body parsed exactly, the judge exact, classified refusals, storage through the real parts | **delivered for review** (`1da86d1`, `39b3796`, `7e7ed36`; pairs `f4a160b`; matrix `65adf09`, gate `d74187f`, bound run `0eece56`); activates nothing |
-| 0b | CORRECTION-009's literal YAML and the generator's diff; the correction, the Delta and the migration in final form | the Delta and `0009` approved (review of `5054bd0`); **CORRECTION-009 after P2's review**: its final package reviewed, then step 1 |
+| 0b | CORRECTION-009's literal YAML and the generator's diff; the correction, the Delta and the migration in final form | the Delta and `0009` approved (review of `5054bd0`); **the package in final form for review** (revision 10, `SLICE_8_0B_PACKAGE.md`); CORRECTION-009's approval after its review and P2's; then step 1, if authorized |
 | 1 | `0009` as approved; the attempts record and the status machine (service); tests | step 0 |
 | 2 | the addendum's operations: contact attempts, status, Call Brief; tests | step 1 |
 | 3 | REQUEST conversion (G8-5 (i)), lineage, claim after conversion; tests. **With P2's parts** (`ExactJsonBody`, `validated`, budgets bounded by `BIGINT_MAX`) and P2's delivery §6 obligations; **Q-C2:** the unknown lead's `404` pinned, then `403`, recorded | step 2 |
