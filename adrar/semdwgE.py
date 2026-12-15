@@ -1,5 +1,6 @@
-# STR-01 rév. F — semelles isolées recalculées avec σ̄ = 2,0 bar (rapport géotechnique), méthode de la contre-expertise (rév. E, expert_semelles.py).
-# rév. E : σ̄ = 1,5 bar (hypothèse) ; rév. F : σ̄ = 2,0 bar, dimensionnement à 0,97 σ̄, surcharge du dallage 5 kPa comptée dans σ.
+# STR-01 rév. G — semelles isolées recalculées avec σ̄ = 2,0 bar (rapport géotechnique), méthode de la contre-expertise (rév. E, expert_semelles.py).
+# rév. E : σ̄ = 1,5 bar (hypothèse) ; rév. F : σ̄ = 2,0 bar, dimensionnement à 0,97 σ̄, surcharge du dallage 5 kPa comptée dans σ ;
+# rév. G (indice E du dossier) : descente augmentée du poids des poutres secondaires sens y PS 30 × 40 et des chaînages 30 × 40.
 # Réutilise la mise en page de semdwg.py (rév. D) avec les résultats de l'expertise :
 #  - charges de calcul = enveloppe (descente, modèle 3D PyNite) ; - semelles calculées en flexion (consoles) avec contrôles
 #    de l'effort tranchant sans armatures, du poinçonnement, de σbc et de σs (FP) ; - critère de raideur p max ≤ 1,20 p moy (Winkler K = 40) ;
@@ -58,7 +59,7 @@ R_ = [
      'poinçonnement vérifié (BAEL A.5.2,42), σbc ≤ 15 MPa et σs ≤ 201,6 MPa à l\'ELS ; la condition d ≥ (B − b)/4 n\'est que la condition d\'emploi de la méthode des bielles, non une exigence générale ; '
      'raideur contrôlée par un calcul de plaque sur sol de Winkler (K = 40 MN/m³, hypothèse) : p max ≤ 1,20 p moy. '),
     ('page("str1d", "STR-01 rév. D — Fondations : semelles isolées (variante remplacée par la rév. E : hauteurs optimisées après contre-expertise)"',
-     'page("str1", "STR-01 rév. F — Fondations : semelles isolées sous tous les poteaux, σ̄ sol = 2,0 bar (rapport géotechnique)"'),
+     'page("str1", "STR-01 rév. G — Fondations : semelles isolées sous tous les poteaux, σ̄ sol = 2,0 bar (rapport géotechnique)"'),
 ]
 for a, b in R_:
     assert src.count(a) == 1, a
@@ -67,7 +68,7 @@ _SR = [('"σ̄ sol = 1,5 bar · fond de fouille −1,20', '"σ̄ sol = 2,0 bar (
        ('MPa ≤ σ̄ = 0,150 MPa"', 'MPa ≤ 0,97 σ̄ = 0,194 MPa (σ̄ = 0,200)"'),
        ('"Contraintes du sol (ELS, poids propre inclus) :"', '"Contraintes du sol (ELS, poids propre et dallage chargé inclus) :"'),
        ("σ̄ sol = 1,5 bar (0,15 MPa), à confirmer par le rapport géotechnique ;", "σ̄ sol = 2,0 bar (0,20 MPa) selon le rapport géotechnique, semelles dimensionnées à 0,97 σ̄ = 194 kPa ;"),
-       ("<b>Rév. E (après contre-expertise) :</b>", "<b>Méthode (contre-expertise, rév. E ; rév. F avec σ̄ = 2,0 bar) :</b>"),
+       ("<b>Rév. E (après contre-expertise) :</b>", "<b>Méthode (contre-expertise, rév. E ; rév. F et G avec σ̄ = 2,0 bar) :</b>"),
        ("Contrainte du sol comptée avec le poids de la semelle, du remblai et du dallage.", "Contrainte du sol comptée avec le poids de la semelle, du remblai et du dallage, et la surcharge du dallage des commerces (5 kPa).")]
 for a_, b_ in _SR:
     assert src.count(a_) == 1, a_
@@ -78,7 +79,8 @@ for c_ in K_.COL_ALL:
 _amorce = "4HA14" + "".join(f", sauf {v} sous {', '.join(sorted(_R0[v]))}" if i == 0 else f" et {v} sous {', '.join(sorted(_R0[v]))}" for i, v in enumerate(sorted(_R0)))
 src = src.replace("avec les aciers des poteaux du RDC (4HA14)", f"avec les aciers des poteaux du RDC : {_amorce} (voir STR-05)")
 src = src.replace('"<li><b>Amorces :</b>', '"<li><b>Sol :</b> σ̄ = 2,0 bar au niveau d\'assise −1,10 / −1,20 (rapport géotechnique). Les autres prescriptions du rapport '
-                  '(niveau d\'assise, tassements, agressivité du sol et type de ciment, purge éventuelle) s\'appliquent et priment sur cette planche.</li>"\n          "<li><b>Amorces :</b>')
+                  '(niveau d\'assise, tassements, agressivité du sol et type de ciment, purge éventuelle) s\'appliquent et priment sur cette planche.</li>"\n          "<li><b>Rév. G :</b> descente de charges et modèle 3D complétés par les poutres secondaires sens y (NS / S / TS 30×40) '
+                  'et les chaînages mitoyens 30×40 (STR-02 / STR-03, indice E) ; semelles recalculées.</li>"\n          "<li><b>Amorces :</b>')
 exec(src)
 json.dump(dict(VOL=round(M.VOL, 1), VOL_LR=round(M.VOL_LR, 1), SIGMAX=round(max(c["sig"] for c in FT.values()), 1), SIG=SM.SIG, SIGD=SM.SIGD),
           open("/home/user/habdne/adrar/fondations.json", "w"))

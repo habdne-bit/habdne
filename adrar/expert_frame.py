@@ -97,7 +97,7 @@ def build(load_set="A", base="fixed", beam_I=1.0, tors=0.10, cons_h=0.70, top=4,
         if k not in nodes:
             nm = f"N{len(nodes)}"; m.add_node(nm, float(x), Z[lv], float(y)); nodes[k] = nm
         return nodes[k]
-    mem = [0]
+    mem = [0]; TAGS = {}; m.TAGS = TAGS          # TAGS[membre] = (type, nom, niveau, coordonnée de la file, abscisse début, abscisse fin)
     def member(n1, n2, s):
         nm = f"M{mem[0]}"; mem[0] += 1; m.add_member(nm, n1, n2, "BA", s); return nm
     cur = [1]
@@ -119,7 +119,7 @@ def build(load_set="A", base="fixed", beam_I=1.0, tors=0.10, cons_h=0.70, top=4,
         if load_set == "A": g, q = B_[nm]["G"], B_[nm]["Q"]
         else: gs, q = SL[(lv, y)]; g = gs + wall + 25 * b * h
         for x0, x1 in zip(xs[:-1], xs[1:]):
-            mb = member(node(x0, y, lv), node(x1, y, lv), s)
+            mb = member(node(x0, y, lv), node(x1, y, lv), s); TAGS[mb] = ("x", nm, lv, y, x0, x1)
             dl(mb, g, "G"); dl(mb, q, "Q")
             if load_set == "B" and nm == "T3" and x0 == 0.0: dl(mb, 60 / 5.85, "G")      # réservoirs : travée 0–5,85 seulement
     # consoles 40×80 (sens y, +4,00) : about −1,20 → B (0) → C (3,00)
@@ -127,19 +127,27 @@ def build(load_set="A", base="fixed", beam_I=1.0, tors=0.10, cons_h=0.70, top=4,
     wch = W_MIT + 25 * .3 * .3
     cur[0] = 1
     for x in XS:
-        m1 = member(node(x, -1.2, 1), node(x, 0.0, 1), sc); dl(m1, 25 * .40 * .60, "G")
-        m2 = member(node(x, 0.0, 1), node(x, 3.0, 1), sb); dl(m2, 25 * .40 * .80, "G")
+        m1 = member(node(x, -1.2, 1), node(x, 0.0, 1), sc); dl(m1, 25 * .40 * .60, "G"); TAGS[m1] = ("y", "CONSA", 1, x, -1.2, 0.0)
+        m2 = member(node(x, 0.0, 1), node(x, 3.0, 1), sb); dl(m2, 25 * .40 * .80, "G"); TAGS[m2] = ("y", "CONS", 1, x, 0.0, 3.0)
         if x in (0.0, 10.25): dl(m1, wch, "G"); dl(m2, wch, "G")
-    # chaînages 30×30 des murs mitoyens (files 1 et 5)
-    s30 = sec("CH30", .30, .30, beam_I, tors)
+    # poutres secondaires sens y PS 30 × 40 (rév. E) : retombée seule (le plancher est déjà porté par les poutres x)
+    sps = sec("PS", .30, S.HPS, beam_I, tors)
+    for (lv, x, ys) in S.YB:
+        if lv > top: continue
+        cur[0] = lv
+        for y0, y1 in zip(ys[:-1], ys[1:]):
+            mb = member(node(x, y0, lv), node(x, y1, lv), sps); dl(mb, 25 * .30 * (S.HPS - 0.21), "G")
+            TAGS[mb] = ("y", "PS", lv, x, y0, y1)
+    # chaînages 30 × 40 des murs mitoyens (files 1 et 5) — 30 × 30 avant la rév. E
+    s30 = sec("CH30", .30, .40, beam_I, tors)
     for xm in (0.0, 10.25):
         ys_all = [-1.2, 3.0, 4.77, 7.74, 12.0] if xm == 10.25 else [-1.2, 3.0, 7.74, 12.0]
         for lv in range(1, top + 1):
             cur[0] = lv
             ys = [y for y in ys_all if not (lv == 1 and y < 3.0) and not (lv > 1 and y == 4.77)]
-            w = wch if lv < 4 else _CM.ACRO + 25 * .3 * .3
+            w = W_MIT + 25 * .3 * .4 if lv < 4 else _CM.ACRO + 25 * .3 * .4
             for y0, y1 in zip(ys[:-1], ys[1:]):
-                mb = member(node(xm, y0, lv), node(xm, y1, lv), s30); dl(mb, w, "G")
+                mb = member(node(xm, y0, lv), node(xm, y1, lv), s30); dl(mb, w, "G"); TAGS[mb] = ("y", "CH", lv, xm, y0, y1)
     # escalier d'étage : supplément (2 niveaux) aux 4 poteaux de la trémie (idem descente)
     gst = 2 * (8.2 - 5.25) * 2.65 * 4.26 / 4; qst = 2 * (2.5 - 1.5) * 2.65 * 4.26 / 4
     for p in [(8.70, 7.74), (10.25, 7.74), (7.60, 12.0), (10.25, 12.0)]:

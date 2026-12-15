@@ -18,7 +18,23 @@ _src = _src.replace('B_ = {b["name"]: b for b in K.BEAMS}',
 _R2 = [("+ [(8.70, 4.77), (10.25, 4.77), (7.60, 12.0)]:\n    add((x, y), 3 * 0.09 * 3.06 * 25)", "+ [(7.60, 12.0)]:\n    add((x, y), 3 * 0.09 * 3.06 * 25)"),
        (f"    for w in (W_MIT, W_MIT, W_MIT, {_CM.ACRO}):\n        for y, r in reactions(ys, w + 25 * .3 * .3).items():",
         f"    for k_, w in enumerate((W_MIT, W_MIT, W_MIT, {_CM.ACRO})):\n        for y, r in reactions(ys if k_ == 0 else [v for v in ys if v != 4.77], w + 25 * .3 * .3).items():"),
-       ("for p in list(N.keys()): add(p, 0.35 * 0.35 * 4.60 * 25)", "for p in list(N.keys()): add(p, 0.35 * 0.35 * (2.60 if p == (8.70, 4.77) else 4.60) * 25)")]
+       ("for p in list(N.keys()): add(p, 0.35 * 0.35 * 4.60 * 25)", "for p in list(N.keys()): add(p, 0.35 * 0.35 * (2.60 if p == (8.70, 4.77) else 4.60) * 25)"),
+       # rév. E : chaînages des murs mitoyens portés à 30 × 40 ; poutres secondaires sens y PS 30 × 40 (retombée sous plancher reportée aux appuis)
+       ("w + 25 * .3 * .3).items():", "w + 25 * .3 * .4).items():"),
+       ("# --- consoles 40×80 (a = 1,20", "for (lv_, x_, ys_) in YB:\n"
+        "    for y0_, y1_ in zip(ys_[:-1], ys_[1:]):\n"
+        "        for y_ in (y0_, y1_):\n"
+        "            r_ = 25 * .30 * (HPS - 0.21) * (y1_ - y0_) / 2\n"
+        "            if y_ == -1.2: TIP[x_][0] += r_\n"
+        "            else: add((x_, y_), r_)\n"
+        "# --- consoles 40×80 (a = 1,20")]
+# poutres secondaires sens y (rév. E) : PS 30 × 40 reliant les poteaux dans le sens y (BAEL B.8.3,31 : l_f = 0,7 l0 dans les deux plans)
+# +4,00 : files 2, 3, 4 de C à E (les consoles 40 × 80 assurent A – C) ; étages et terrasse : file 2 A – C (pas de poteau 2D), file 3 A – E,
+# file 4 A – D (D – E = trémie d'escalier) ; files 1 et 5 : chaînages CH 30 × 40 des murs mitoyens.
+HPS = 0.40
+YB = [(1, x, [3.0, 7.74, 12.0]) for x in (3.0, 5.85, 8.70)] + \
+     [(lv, x, ys) for lv in (2, 3, 4) for x, ys in ((3.0, [-1.2, 3.0]), (5.85, [-1.2, 3.0, 7.74, 12.0]), (8.70, [-1.2, 3.0, 7.74]))]
+_src = "HPS = %r\nYB = %r\n" % (HPS, YB) + _src
 for a_, b_ in _R2:
     assert _src.count(a_) == 1, a_
     _src = _src.replace(a_, b_)

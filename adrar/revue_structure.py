@@ -1,4 +1,4 @@
-# Revue d'ensemble des éléments de la structure (BAEL 91 mod. 99 / CBA 93), hors fondations (STR-01 rév. E) et poteaux (poteaux_verif.py).
+# Revue d'ensemble des éléments de la structure (BAEL 91 mod. 99 / CBA 93), hors fondations (STR-01 rév. G) et poteaux (poteaux_verif.py).
 # Les sections et aciers vérifiés sont ceux des planches STR-02 à STR-05 (calculés par strcalc.py).
 # Méthode : pour chaque poutre continue, analyse élastique sur appuis simples avec chargement alterné des Q (BAEL B.6.2 : la méthode
 # forfaitaire ne s'applique pas, les portées voisines sortant du rapport 0,8 – 1,25) ; ELU (moments, effort tranchant, armatures d'âme),
@@ -101,8 +101,9 @@ def sigma_bc(Ms, As, b, d, n=15):
     y = (-n * A + math.sqrt((n * A) ** 2 + 2 * b * n * A * d)) / b
     I = b * y ** 3 / 3 + n * A * (d - y) ** 2
     return Ms * y / I
-def fleche(L, b, h, d, As, Mg, Mp, b0=None, h0=None):
-    """flèche totale nuisible Δft (m) selon BAEL B.6.5,2 (charges g seules et g + q), section rectangulaire ou en T ; admissible L/500 (L ≤ 5 m)"""
+def fleche(L, b, h, d, As, Mg, Mp, b0=None, h0=None, Mj=0.0):
+    """flèche totale nuisible Δft = fgv − fji + fpi − fgi (m) selon BAEL B.6.5,2, section rectangulaire ou en T ; admissible L/500 (L ≤ 5 m).
+    Mj : moment sous les charges permanentes appliquées avant la pose des cloisons (j) ; Mj = 0 → fji = 0 (sécuritaire)."""
     A = As * 1e-4; bw = b0 or b
     # inertie homogénéisée non fissurée I0 (n = 15)
     if b0:
@@ -122,14 +123,15 @@ def fleche(L, b, h, d, As, Mg, Mp, b0=None, h0=None):
         s = ss(M); return max(0.0, 1 - 1.75 * ft28 / (4 * rho * s + ft28))
     def f(M, E, lam):
         I = 1.1 * I0 / (1 + lam * mu(M)); return M / 1000 * L * L / (10 * E * I)
-    fgv = f(Mg, Ev, lam_v); fgi = f(Mg, Ei, lam_i); fpi = f(Mp, Ei, lam_i)
-    return fgv - fgi + fpi, (L / 500 if L <= 5 else 0.005 + L / 1000)
+    fgv = f(Mg, Ev, lam_v); fgi = f(Mg, Ei, lam_i); fpi = f(Mp, Ei, lam_i); fji = f(Mj, Ei, lam_i) if Mj > 0 else 0.0
+    return fgv - fji + fpi - fgi, (L / 500 if L <= 5 else 0.005 + L / 1000)
 
 def bars_area(lst): return sum(n * HA[d] for n, d in lst)
 def bstr(lst): return " + ".join(f"{n}HA{d}" for n, d in lst)
 
 # ------------------------------------------------------------------ 1. poutres principales (sens x) et chaînages
 RES = {"poutres": [], "poutrelles": [], "autres": [], "escaliers": []}
+YNAMES = [p[0] for p in K.PS_DEF] + ["CH"]
 def check_beam(bm, gser, qser, rive_frac=0.15):
     b, h, spans = bm["b"], bm["h"], bm["spans"]; d = 0.9 * h
     n = len(spans)
@@ -139,6 +141,15 @@ def check_beam(bm, gser, qser, rive_frac=0.15):
     Mt = max(gt); Ma = -min(ga); Vu = max(gv)
     M0max = max((1.35 * gser + 1.5 * qser) * L * L / 8 for L in spans)
     Ma = max(Ma, rive_frac * M0max)
+    # rév. E : moments de portique du modèle 3D (poutres_portique.json) — gravité de portique + vent RNV 2013 + P-Δ
+    fr = K.FR.get(bm["name"]); Mi = 0.0; Ma_g = Ma; Mt_g = Mt
+    if fr:
+        if bm["name"] in YNAMES:                    # poutres y : bande de plancher (Caquot) + moments de portique complets
+            Ma = Ma + fr["a_hog"]; Mt = Mt + fr["t_sag"]
+        else:                                        # poutres x : gravité par Caquot ; combinaison avec vent 1,35 G + 1,0 Q + 1,5 W
+            _, ga_w, _ = caquot(spans, [gser] * n, [qser] * n, 1.35, 1.0, rive=rive_frac)
+            Ma = max(Ma, max(-min(ga_w), rive_frac * M0max) + fr["dW"])
+        Mi = fr["a_sag"]                             # inversion sur appui (fibre inférieure tendue)
     inf = [bm["inf"][:2]]; sup = [bm["sup"][:2]]
     Ai = bars_area(inf); As_ = bars_area(sup)
     Mri = Mu_lim_As(Ai, b, d); Mrs = Mu_lim_As(As_, b, d)
@@ -154,16 +165,38 @@ def check_beam(bm, gser, qser, rive_frac=0.15):
     ft = adm = None
     if not all(cond):
         Mg = st_[i] * gser / (gser + qser); ft, adm = fleche(Lm, b, h, d, Ai, Mg, st_[i])
-    r = dict(nom=bm["name"], niv=bm["lvl"], sec=f"{int(b*100)}×{int(h*100)}", portees=spans, Mt=Mt, Ma=Ma, Vu=Vu, inf=bstr(inf), sup=bstr(sup),
+    r = dict(nom=bm["name"], niv=bm["lvl"], sec=f"{int(b*100)}×{int(h*100)}", portees=spans, Mt=Mt, Ma=Ma, Mi=Mi, Ma_g=Ma_g, Mt_g=Mt_g, fr=bool(fr), Vu=Vu, inf=bstr(inf), sup=bstr(sup),
              Mri=Mri, Mrs=Mrs, rt=Mt / Mri, ra=Ma / Mrs, Ma_el=-min(gae), Mt_el=max(ge), sbt=sbt, sba=sba, tau=tau, st=bm["st"], st_req=st_req * 100, st_ok=st_ok,
              fl_cond=all(cond), ft=ft, adm=adm)
-    r["ok"] = r["rt"] <= 1 and r["ra"] <= 1 and max(sbt, sba) <= SBC and tau <= TAU_LIM and st_ok and (ft is None or ft <= adm)
+    r["ri"] = Mi / Mri
+    r["ok"] = r["rt"] <= 1 and r["ra"] <= 1 and r["ri"] <= 1 and max(sbt, sba) <= SBC and tau <= TAU_LIM and st_ok and (ft is None or ft <= adm)
     RES["poutres"].append(r); return r
 
 for bm in K.BEAMS:
     if bm["name"] in ("CV",): continue
     check_beam(bm, bm["G"], bm["Q"])
 CV = next(x for x in K.BEAMS if x["name"] == "CV"); check_beam(CV, CV["G"], CV["Q"], 0.15)
+# P3 (portée 5,85, x 0 → 5,85) : charge réelle au droit du patio (bande D → CV de 1,86 m au lieu de 4,26 m sur x 0 → 4,20) + réaction de PR à x = 4,20,
+# comparée à la charge de calcul (bande pleine) ; travée 5,85 → 8,70 : réaction de RT à x = 7,60 en supplément.
+def _m0(L, w_list, P_list):
+    xs = [L * k / 400 for k in range(401)]
+    def M(x):
+        RA = sum(w * (b_ - a_) * (L - (a_ + b_) / 2) / L for a_, b_, w in w_list) + sum(P * (L - a_) / L for a_, P in P_list)
+        m = RA * x - sum(P * (x - a_) for a_, P in P_list if x > a_)
+        for a_, b_, w in w_list:
+            if x > a_: l_ = min(x, b_) - a_; m -= w * l_ * (x - a_ - l_ / 2)
+        return m
+    return max(M(x) for x in xs)
+_P3 = next(x for x in K.BEAMS if x["name"] == "P3"); _q3 = K.qu(_P3["G"], _P3["Q"])
+_dq = 1.10 * (4.26 - 1.86) / 2 * K.qu(K.G_ET16, K.Q_HAB)                       # bande de plancher absente (patio), continuité 1,10 comme la descente
+_PR = next(x for x in K.BEAMS if x["name"] == "PR"); _RT = next(x for x in K.BEAMS if x["name"] == "RT")
+_RPR = K.qu(K.PR_P[0], K.PR_P[1]) * (4.26 - 1.86) / 4.26 + K.qu(K._prw[0], K._prw[1]) * 4.26 / 2
+_RRT = K.qu(_RT["G"], _RT["Q"]) * 4.26 / 2
+_m_cal = _m0(5.85, [(0, 5.85, _q3)], []); _m_reel = _m0(5.85, [(0, 4.20, _q3 - _dq), (4.20, 5.85, _q3)], [(4.20, _RPR)])
+_m2_cal = _m0(2.85, [(0, 2.85, _q3)], []); _m2_reel = _m0(2.85, [(0, 2.85, _q3)], [(7.60 - 5.85, _RRT)])
+_r3 = next(r for r in RES["poutres"] if r["nom"] == "P3")
+RES["autres"].append(dict(el="P3 — report de PR (patio) et de RT (trémie)", besoin=f"M0 travée 5,85 : réel {_m_reel:.0f} ≤ calcul {_m_cal:.0f} kN·m ; travée 2,85 : M0 réel {_m2_reel:.0f} kN·m (calcul {_m2_cal:.0f})",
+                          fourni=f"travée 2,85 : Mt ≤ 0,85 M0 réel = {0.85*_m2_reel:.0f} ≤ Mr {_r3['Mri']:.0f} kN·m", ok=_m_reel <= _m_cal and 0.85 * _m2_reel <= _r3["Mri"]))
 
 # ------------------------------------------------------------------ 2. poutrelles (T : b = 0,65, b0 = 0,12) — continuité réelle sens y
 POUT_PROV = dict(inf=[K.POUT_FER["inf"][:2]], sup=[K.POUT_FER["sup"][:2]], etr=K.POUT_FER["etr"])
@@ -186,7 +219,8 @@ for nom, spans, gs, hs, Q in LINES:
         cond = (h / L >= 1 / 22.5, h / L >= st_[i] / (15 * M0s), Ai / (b0 * d * 1e4) <= 3.6 / fe)
         ft = adm = None
         if not all(cond):
-            ft, adm = fleche(L, b, h, d, Ai, st_[i] * g[i] / (g[i] + q[i]), st_[i], b0, h0)
+            j_ = (K.G_CC16 if h < 0.23 else K.G_CC20) * b                     # j : plancher seul (poutrelles, entrevous, dalle de compression)
+            ft, adm = fleche(L, b, h, d, Ai, st_[i] * g[i] / (g[i] + q[i]), st_[i], b0, h0, Mj=st_[i] * j_ / (g[i] + q[i]))
         r = dict(nom=nom, travee=i + 1, L=L, h=h, Mt=gt[i], Mri=Mri, Ma=Ma, Mrs=Mrs, tau=tau, st_req=st_req * 100, fl_cond=all(cond), ft=ft, adm=adm)
         r["ok"] = gt[i] <= Mri and Ma <= Mrs * 1.0 and tau <= TAU_LIM and POUT_PROV["etr"][1] <= min(st_req, 0.9 * d) and (ft is None or ft <= adm)
         RES["poutrelles"].append(r)
@@ -198,8 +232,9 @@ RES["autres"].append(dict(el="Dalle de compression 5 cm", besoin=f"A⊥ ≥ 4·6
 C = K.CONS
 A_cons = bars_area([C["sup"][:2]])
 Mr_c = Mu_lim_As(A_cons, 0.40, 0.75)
-RES["autres"].append(dict(el="Console 40×80 (a = 1,20)", besoin=f"Mu = {C['Mu']*1000:.0f} kN·m ; Vu = {C['Vu']*1000:.0f} kN ; τu = {C['tau']:.2f} MPa",
-                          fourni=f"{C['sup'][0]}HA{C['sup'][1]} sup. (Mr = {Mr_c:.0f} kN·m), cadres + étriers HA8 e = {C['st']}", ok=C["Mu"] * 1000 <= Mr_c and C["tau"] <= TAU_LIM))
+M_cons_fr = max(v["a_hog"] for k, v in K.FR.items() if k.startswith("CONS"))     # modèle 3D, toutes combinaisons (vent compris)
+RES["autres"].append(dict(el="Console 40×80 (a = 1,20)", besoin=f"Mu = {C.get('Mu_iso', C['Mu'])*1000:.0f} kN·m (calcul isostatique) ; modèle 3D avec vent : {M_cons_fr:.0f} kN·m ; Vu = {C['Vu']*1000:.0f} kN ; τu = {C['tau']:.2f} MPa",
+                          fourni=f"{C['sup'][0]}HA{C['sup'][1]} sup. (Mr = {Mr_c:.0f} kN·m), cadres + étriers HA8 e = {C['st']}", ok=max(C["Mu"] * 1000, M_cons_fr) <= Mr_c and C["tau"] <= TAU_LIM))
 
 # ------------------------------------------------------------------ 4. dalle pleine du patio 15 cm (2,40 × 4,20, sol du patio, terrasse)
 lx, ly = 2.40, 4.20; a = lx / ly
@@ -251,7 +286,9 @@ def stair(nom, e, Lh, H, h, g, paliers, A_inf, A_sup, n_ref):
     ft = adm = None
     if not all(cond):
         Gm = sum(s * G for s, G in segs) / L; Qm = K.Q_ESC
-        ft, adm = fleche(Lr, 1.0, e, d, A_inf, 0.85 * M0s * Gm / (Gm + Qm), 0.85 * M0s)
+        Jv = 25 * e / cos + 22 * h / 2; Jp = 25 * e                            # j : paillasse, marches et paliers bruts (avant revêtements)
+        Jm = sum(s * (Jv if G == Gv else Jp) for s, G in segs) / L
+        ft, adm = fleche(Lr, 1.0, e, d, A_inf, 0.85 * M0s * Gm / (Gm + Qm), 0.85 * M0s, Mj=0.85 * M0s * Jm / (Gm + Qm))
     r = dict(nom=nom, e=e, Gv=Gv, Gref=n_ref, Gp=Gp, L=L, Mt=Mt, Mrt=Mrt, Ma=Ma, Mra=Mra, tau=tau, tau_lim=tau_lim, sbc=sb, ft=ft, adm=adm,
              blondel=2 * h + g, h=h, g=g)
     r["ok"] = Mt <= Mrt and Ma <= Mra and tau <= tau_lim and sb <= SBC and (ft is None or ft <= adm) and 0.59 <= 2 * h + g <= 0.66

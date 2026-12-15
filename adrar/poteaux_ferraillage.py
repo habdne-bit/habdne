@@ -17,9 +17,9 @@ def bars(a, spec):
         return [(x, y, A20 if i < 4 else A) for i, (x, y, A) in enumerate(b)]
     n, d = spec.split("HA"); return PV.section_bars(a, int(n), int(d))
 def area(spec): return sum(A for _, _, A in bars(0.30, spec)) * 1e4
-def ratio(res, mb, lv, aa, bb):
+def ratio(res, mb, p, lv, aa, bb):
     l0 = PV.lengths(lv, aa); ea = max(0.02, l0 / 250)
-    e2x = 3 * (0.7 * l0) ** 2 * (2 + 0.75 * 2) / (1e4 * aa); e2y = 3 * l0 ** 2 * (2 + 0.75 * 2) / (1e4 * aa)
+    e2x = 3 * (0.7 * l0) ** 2 * (2 + 0.75 * 2) / (1e4 * aa); e2y = 3 * PV.lfy(res, p, lv, aa) ** 2 * (2 + 0.75 * 2) / (1e4 * aa)
     mem = res["m"].members[mb]; w = (0.0, None, 0, 0, 0)
     for c in PV.COMBOS:
         Nu = max(abs(mem.max_axial(c)), abs(mem.min_axial(c))) / 1000
@@ -33,13 +33,13 @@ if __name__ == "__main__":
     res = PV.run(0.35)
     out = []
     for (mb, p, lv, aa) in res["cols"]:
-        r0 = ratio(res, mb, lv, aa, bars(aa, "4HA14"))
+        r0 = ratio(res, mb, p, lv, aa, bars(aa, "4HA14"))
         for o in OPTS:
-            r = ratio(res, mb, lv, aa, bars(aa, o))
+            r = ratio(res, mb, p, lv, aa, bars(aa, o))
             if r[0] <= LIM: break
         assert r[0] <= 1.0, (lab(p), lv)
         assert area(o) * 1e-4 <= 0.05 * aa * aa, "A > 5 % B"
-        out.append(dict(col=lab(p), x=p[0], y=p[1], lv=lv, niv=LVL[lv], a=aa, r0=round(r0[0], 3), choix=o, A=round(area(o), 2), r=round(r[0], 3), comb=r[1],
+        out.append(dict(col=lab(p), x=p[0], y=p[1], lv=lv, niv=LVL[lv], a=aa, lfy=round(PV.lfy(res, p, lv, aa) / PV.lengths(lv, aa), 2), r0=round(r0[0], 3), choix=o, A=round(area(o), 2), r=round(r[0], 3), comb=r[1],
                         Nu=round(r[2] * 1000), My=round(r[3] * 1000, 1), Mz=round(r[4] * 1000, 1)))
     # 4C′ : poteau de palier (35 × 35, de l'arase −0,60 à la poutre palière PP, +2,00), hors portique ; ne se prolonge pas au-dessus de PP.
     # Charges : réaction ELU de PP (strcalc.PP_RDC) + poids propre ; moments majorés : encastrement parfait de PP (q L²/12) dans un plan,

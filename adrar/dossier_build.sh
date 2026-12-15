@@ -1,8 +1,9 @@
 #!/bin/bash
 # Reconstruit le dossier d'exécution complet : calculs → planches → pièces annexes → PDF A3 paysage avec signets.
-set -e
+set -e -o pipefail
 cd /home/user/habdne/adrar
 python3 poteaux_ferraillage.py | tail -1
+python3 poutres_portique.py >/dev/null
 python3 apd.py >/dev/null; python3 strdwg.py; python3 semdwgE.py | tail -1; python3 escdwg.py
 test "$(python3 revue_structure.py | grep -c '^NON')" = "0"
 python3 dossier.py

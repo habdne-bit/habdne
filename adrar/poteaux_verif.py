@@ -128,14 +128,30 @@ def lengths(lv, a):
     if lv == 0: return 4.60 - 0.40           # base (−0,60) → sous-face poutre (+3,60)
     return 3.06 - 0.40
 # longueurs de flambement (BAEL B.8.3,31) : plan x (Mz local) : poutres 30 × 40 ou 30 × 55 traversantes, au moins aussi raides que le poteau → 0,7 l0 ;
-# plan y (My local) : pas de poutre dans ce sens pour les poteaux intérieurs, chaînages 30 × 30 plus souples que le poteau sur les files 1 et 5 → l0
+# plan y (My local), rév. E : 0,7 l0 si le tronçon est tenu à ses deux extrémités (semelle ou poutre sens y : PS / CH 30 × 40, console 40 × 80)
+# par une poutre au moins aussi raide que lui (I/L ≥ I_pot / l0) ; sinon l0 (poteaux 2E, 4′E et 4E aux étages, 4′E au RDC).
+I_Y = {"PS": .30 * .40 ** 3 / 12, "CH": .30 * .40 ** 3 / 12, "CONS": .40 * .80 ** 3 / 12, "CONSA": .40 * .60 ** 3 / 12}
+def ystiff(m):
+    out = {}
+    for mb, (kind, nm, lv, xf, a0, a1) in m.TAGS.items():
+        if kind != "y": continue
+        k = I_Y[nm] / abs(a1 - a0)
+        for a in (a0, a1):
+            key = (EF.kp(xf, a), lv); out[key] = max(out.get(key, 0.0), k)
+    return out
+def lfy(res, p, lv, aa):
+    """longueur de flambement dans le plan y (m)"""
+    l0 = lengths(lv, aa); kc = aa ** 4 / 12 / l0; ys = res["ystiff"]
+    bot = lv == 0 or ys.get((EF.kp(*p), lv), 0.0) >= kc
+    top = ys.get((EF.kp(*p), lv + 1), 0.0) >= kc
+    return (0.7 if bot and top else 1.0) * l0
 def check(a, n, dm, res, combos=None):
     out = []
     for (mb, p, lv, aa) in res["cols"]:
         bb = section_bars(aa, n if lv == 0 else 4, dm if lv == 0 else 14)
         l0 = lengths(lv, aa); ea = max(0.02, l0 / 250)
         e2x = 3 * (0.7 * l0) ** 2 * (2 + 0.75 * 2) / (1e4 * aa)  # BAEL A.4.4 (φ = 2, α = 0,75)
-        e2y = 3 * l0 ** 2 * (2 + 0.75 * 2) / (1e4 * aa); e2 = e2y
+        e2y = 3 * lfy(res, p, lv, aa) ** 2 * (2 + 0.75 * 2) / (1e4 * aa); e2 = e2y
         mem = res["m"].members[mb]; worst = None
         for c in (combos or COMBOS):
             Nu = max(abs(mem.max_axial(c)), abs(mem.min_axial(c))) / 1000
@@ -151,7 +167,7 @@ def check(a, n, dm, res, combos=None):
 def run(ardc):
     COLM.clear()
     _, m = NSB["build2"](ardc, "A", "fixed")
-    return dict(m=m, cols=list(COLM))
+    return dict(m=m, cols=list(COLM), ystiff=ystiff(m))
 def drift(res, combo="W+y+Q"):
     m = res["m"]; out = {}
     for lv in (1, 2, 3, 4):

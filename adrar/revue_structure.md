@@ -114,3 +114,26 @@ Résultats :
 - aucun chevauchement ;
 - redressement S12 → S11 : coefficient 1,37 ;
 - longrines de redressement inchangées : Bx des semelles excentrées conservée, donc même excentricité.
+
+## Indice E — revue des poteaux et des planchers (absence de poutres, surdimensionnement)
+
+**Constats.**
+1. *Flèche (BAEL B.6.5,2).* La fonction de calcul omettait le terme f<sub>ji</sub> : on calculait f<sub>gv</sub> − f<sub>gi</sub> + f<sub>pi</sub> au lieu de Δf<sub>t</sub> = f<sub>gv</sub> − f<sub>ji</sub> + f<sub>pi</sub> − f<sub>gi</sub>. La flèche nuisible était donc surestimée, et les escaliers surarmés.
+2. *Ossature sens y.* Seules les consoles 40×80 et les chaînages des murs mitoyens reliaient les poteaux dans le sens y. Les bandes « CH 30×30 » dessinées sur les files 2, 3 et 4 n'étaient ni modélisées ni calculées. Une de ces bandes traversait même la trémie d'escalier (file 4, D – E). Les poteaux travaillaient donc en console dans le plan y, avec l<sub>f</sub> = l<sub>0</sub>, d'où 25 tronçons renforcés (jusqu'à 4HA20 + 4HA16 en 30×30).
+3. *Sections de poteaux.* Les plans dessinaient des poteaux « aplatis 25×45 » sur les files 4 et 5 qui n'existaient pas dans le calcul (35×35 / 30×30 partout).
+4. *Patio.* Le chevêtre CV n'avait pas d'appui à x = 4,20.
+
+**Corrections.**
+- Ajout de poutres secondaires NS (+4,00, files 2 – 4, C – E), S (étages) et TS (terrasse) 30×40 entre poteaux : file 2 A – C, file 3 A – E (la poutre plate PL 60×21 est supprimée), file 4 A – D.
+- Chaînages mitoyens portés à 30×40.
+- Ajout des rives PR (patio, x = 4,20, D → E, qui reçoit CV) et RT (trémie d'escalier, x = 7,60). Leur report sur P3 a été vérifié : la charge réelle reste inférieure à la charge de calcul en travée 5,85.
+- Toutes ces poutres sont modélisées dans le portique 3D (retombée seule ; plancher porté par les poutres x) et dans la descente de charges.
+- Poteaux : l<sub>f</sub> = 0,7 l<sub>0</sub> dans le plan y quand le tronçon est tenu à ses deux extrémités par une poutre au moins aussi raide (B.8.3,31) ; sinon l<sub>0</sub> (2E ét., 4'E RDC, 4'E ét., 4E ét.).
+- Résultat : 7 tronçons renforcés sur 83 (25 auparavant), tout le RDC en 4HA14. Déplacement en tête sous vent : 11,1 → 4,5 mm.
+- Poutres : Caquot pour la gravité, plus les moments de portique et le vent du modèle 3D (poutres_portique.py). Chapeaux augmentés sur NB, NC, ND, NE, P1, P2, P3, P4 et CH ; inversion de moment sous vent reprise par les aciers inférieurs filants.
+- Console : Mu = 399 kN·m (modèle 3D, vent compris) au lieu de 380 kN·m isostatique, d'où 4HA25.
+- Escaliers (flèche complète) :
+  - étages : HA14 e = 15 → HA12 e = 15 (Mt/Mr = 0,75, f = 6,6 / 8,5 mm) ;
+  - volée 1 du RDC : HA12 e = 15 → HA12 e = 20 (Mt/Mr = 0,87, f = 5,6 / 7,9 mm).
+- Poutrelles : 2HA14 / 1HA16 maintenus. C'est la section minimale : 2HA12 donne 8,7 > 8,5 mm sur 4,26 m, et un chapeau 1HA14 donne Mr = 8,8 < Ma = 9,1 kN·m. Flèche max 7,0 / 8,5 mm.
+- Semelles recalculées (STR-01 rév. G) : 20,7 m³, σ max 194,0 kPa.

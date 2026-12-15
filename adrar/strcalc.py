@@ -90,25 +90,71 @@ G, Q = row_load(4.20, 0, G_TER16, Q_TER, CM.ACRO); beam("T1", "+13,18", .30, .40
 G, Q = row_load(4.20, 4.74, G_TER20, Q_TER);     beam("T2", "+13,18", .30, .40, SPANS, G, Q, "file C")
 G, Q = row_load(4.74, 4.26, G_TER20, Q_TER, 0, .35, .60); G += 60 / 5.85; beam("T3", "+13,18", .35, .60, [5.85, 2.85, 1.55], G, Q, "file D + réservoirs")
 G, Q = row_load(4.26, 0, G_TER16, Q_TER, CM.ACRO / 1.2); beam("T4", "+13,18", .30, .40, SPANS, G, Q, "file E")
-# chaînages (sens y) portant les murs mitoyens
-beam("CH", "tous", .30, .30, [4.74, 4.26, 3.00], W_FAC + 25 * .09, 0.0, "chaînages 30×30 sous murs")
-# poutre plate noyée PL 60 × 21 (étages et terrasse, x = 5,85, y −1,20 → 3,00) : liaison des poteaux de façade, // aux poutrelles,
-# porte sa bande de plancher (0,60 m) et le supplément de poids du béton plein par rapport au plancher 16+5 — travée isostatique 4,20 m
-beam("PL", "étages", .60, .21, [4.20], G_ET16 * 0.60 + (25 * 0.21 - G_CC16) * 0.60, Q_HAB * 0.60, "poutre plate noyée x = 5,85 (façade → C)")
-# chevêtre patio
+# ---------------- rév. E : ossature sens y (BAEL B.8.3,31 — poteaux tenus dans les deux plans)
+# chaînages des murs mitoyens portés à 30 × 40 ; poutres secondaires PS 30 × 40 entre poteaux (files 2, 3, 4) ; elles remplacent la poutre plate PL 60 × 21.
+# Charges propres : bande de plancher de 0,65 m (une nervure remplacée) + retombée ; s'y ajoutent les moments de portique du modèle 3D
+# (gravité + vent RNV 2013, P-Δ : poutres_portique.py → poutres_portique.json).
+import json as _js, os as _os
+_PF = "/home/user/habdne/adrar/poutres_portique.json"
+FR = _js.load(open(_PF)) if _os.path.exists(_PF) else {}
+G_RET = 25 * .30 * (.40 - .21)                 # retombée d'une poutre 30 × 40 sous plancher 16+5
+W_CAGE = 1.50 * 2.66                           # mur de cage (brique 15 enduite, h 2,66 m) le long des trémies
+beam("CH", "tous", .30, .40, [4.74, 4.26, 3.00], W_FAC + 25 * .12, 0.0, "chaînages 30×40 sous murs mitoyens (files 1 et 5)")
+PS_DEF = [("NS2", "+4,00", [4.74, 4.26], G_ET20, Q_HAB, 0.0, "file 2, C – D – E"),
+          ("NS3", "+4,00", [4.74, 4.26], G_ET20, Q_HAB, 0.0, "file 3, C – D – E"),
+          ("NS4", "+4,00", [4.74, 4.26], G_ET20, Q_HAB, W_CAGE, "file 4, C – D – E (rive de trémie, mur de cage)"),
+          ("S2", "étages", [4.20], G_ET16, Q_HAB, 0.0, "file 2, A – C"),
+          ("S3", "étages", [4.20, 4.74, 4.26], G_ET20, Q_HAB, 0.0, "file 3, A – C – D – E"),
+          ("S4", "étages", [4.20, 4.74], G_ET20, Q_HAB, W_CAGE, "file 4, A – C – D (rive du puits, mur de cage)"),
+          ("TS2", "+13,18", [4.20], G_TER16, Q_TER, 0.0, "file 2, A – C"),
+          ("TS3", "+13,18", [4.20, 4.74, 4.26], G_TER20, Q_TER, 0.0, "file 3, A – C – D – E"),
+          ("TS4", "+13,18", [4.20, 4.74], G_TER20, Q_TER, 0.0, "file 4, A – C – D")]
+for nm_, lv_, sp_, Gs_, Q_, w_, note_ in PS_DEF:
+    beam(nm_, lv_, .30, .40, sp_, 0.65 * Gs_ + G_RET + w_, 0.65 * Q_, "poutre secondaire " + note_)
+# chevêtre patio (y = 9,60, x 0 → 4,20) : appuyé sur le chaînage de la file 1 et sur PR
 beam("CV", "étages", .30, .35, [4.20], 25 * .105 + W_FAC + G_ET16 * 1.0, Q_HAB * 1.0, "chevêtre patio")
+# PR : poutre de rive du patio (x = 4,20, D → E, 4,26 m, isostatique) — reçoit CV à 1,86 m de D (charge concentrée), le mur du patio et une demi-nervure
+# RT : rive de la trémie d'escalier d'étage (x = 7,60, D → E, 4,26 m, isostatique) — mur de cage et une demi-nervure
+def _iso_point(L, a, P, w):
+    """moment max (kN·m) et réaction max (kN) d'une travée isostatique : charge P à a de l'appui gauche + charge répartie w"""
+    xs = [L * k / 200 for k in range(201)]; RA = P * (L - a) / L + w * L / 2
+    return max(RA * x - w * x * x / 2 - (P * (x - a) if x > a else 0) for x in xs), max(RA, P * a / L + w * L / 2)
+_cvg = 25 * .105 + W_FAC + G_ET16 * 1.0; _cvq = Q_HAB * 1.0
+PR_P = (_cvg * 4.20 / 2, _cvq * 4.20 / 2)                       # réaction de CV sur PR (G, Q) kN
+_prw = (0.325 * G_ET16 + G_RET + W_CAGE, 0.325 * Q_HAB)
+_Mg, _ = _iso_point(4.26, 1.86, PR_P[0], _prw[0]); _Mq, _ = _iso_point(4.26, 1.86, PR_P[1], _prw[1])
+beam("PR", "étages", .30, .40, [4.26], 8 * _Mg / 4.26 ** 2, 8 * _Mq / 4.26 ** 2, "rive du patio x = 4,20 (D → E), reçoit CV")
+beam("RT", "étages", .30, .40, [4.26], 0.325 * G_ET16 + G_RET + W_CAGE, 0.325 * Q_HAB, "rive de trémie d'escalier x = 7,60 (D → E)")
 
 # ---------------- corrections issues de la revue (revue_structure.py, méthode de Caquot minorée, BAEL annexe E.2)
 # NC : Ma = 29,3 kN·m > 27,6 (2HA12) → 2HA14 ; CV : travée unique isostatique, Mt = M0 = 40,3 kN·m > 35,5 (3HA12) → 3HA14
-CORR = {"NC": dict(sup=(2, 14, 2 * HA[14]), note="retournée entre 4 et 5 · chapeaux portés à 2HA14 (revue)"),
+CORR = {"NC": dict(sup=(2, 14, 2 * HA[14]), note="retournée entre 4 et 5"),
         "CV": dict(inf=(3, 14, 3 * HA[14]), Mt_iso=True, note="chevêtre patio, isostatique · inf. porté à 3HA14 (revue)"),
-        "PL": dict(Mt_iso=True, inf=(4, 12, 4 * HA[12]), note="poutre plate noyée x = 5,85, isostatique · 4HA12 répartis sur 60 cm, 2 cadres HA8")}
+        "PR": dict(Mt_iso=True), "RT": dict(Mt_iso=True)}
 for b_ in BEAMS:
     c_ = CORR.get(b_["name"])
     if not c_: continue
-    if c_.get("Mt_iso"): b_["Mt"] = b_["qu"] * b_["spans"][0] ** 2 / 8 / 1000
+    if c_.get("Mt_iso"):
+        b_["Mt"] = b_["qu"] * b_["spans"][0] ** 2 / 8 / 1000; b_["At"] = flexion(b_["Mt"], b_["b"], b_["h"])[0]
+        if "inf" not in c_: b_["inf"] = bars(b_["At"], 3)
     for k in ("sup", "inf", "note"):
         if k in c_: b_[k] = c_[k]
+# rév. E : moments de portique (modèle 3D) — poutres x : + incrément de vent sur appui ; poutres y : + moments de portique complets ;
+# inversion de signe sur appui (fibre inférieure tendue) reprise par les aciers inférieurs filants
+for b_ in BEAMS:
+    f_ = FR.get(b_["name"])
+    if not f_: continue
+    y_ = b_["name"] in [p[0] for p in PS_DEF] or b_["name"] == "CH"
+    Ma_ = b_["Ma"] + (f_["a_hog"] if y_ else f_["dW"]) / 1000
+    Mt_ = b_["Mt"] + (f_["t_sag"] if y_ else 0.0) / 1000
+    Mi_ = f_["a_sag"] / 1000
+    b_.update(Ma_fr=Ma_, Mt_fr=Mt_, Mi_fr=Mi_)
+    Ai_ = flexion(max(Mt_, Mi_), b_["b"], b_["h"])[0]; As_ = flexion(Ma_, b_["b"], b_["h"])[0]
+    if b_["inf"][2] < Ai_ - 1e-9: b_["inf"] = bars(Ai_, 3)
+    if b_["sup"][2] < As_ - 1e-9: b_["sup"] = bars(As_, 2)
+# ajustement issu de la revue (Caquot minorée avec 1,35 G + 1,0 Q + 1,5 W) : P4 Ma = 37,3 > 37,2 kN·m (2HA14) → 3HA12
+for b_ in BEAMS:
+    if b_["name"] == "P4": b_["sup"] = (3, 12, 3 * HA[12])
 
 # ---------------- consoles (+4,00) : charge en about = poteau de façade (3 niveaux + terrasse)
 def console():
@@ -125,6 +171,12 @@ def console():
     st, tau = etriers(Vu, 0.40, 0.80, At=2 * 1.005)
     return dict(Pser=(Pg + Pq) / 1000, Pu=Pu, Mu=Mu, As=As, mu=mu, sup=bars(As, 3, 5, (16, 20, 25)), Vu=Vu, st=st, tau=tau)
 CONS = console()
+# console : moment d'encastrement du modèle 3D (vent compris) s'il dépasse le calcul isostatique
+if FR:
+    _Mc = max(v["a_hog"] for k, v in FR.items() if k.startswith("CONS")) / 1000
+    if _Mc > CONS["Mu"]:
+        CONS["Mu_iso"] = CONS["Mu"]; CONS["Mu"] = _Mc
+        CONS["As"], CONS["mu"] = flexion(_Mc, 0.40, 0.80, 0.75); CONS["sup"] = bars(CONS["As"], 3, 5, (16, 20, 25))
 
 # ---------------- poteaux
 def poteau(a, b, l0, Nu):
@@ -136,8 +188,7 @@ def poteau(a, b, l0, Nu):
     return lam, alpha, max(Amin, Areq), Areq
 COLS = []
 for (nm, a, b, l0, Nser) in [("GF 35×35 (D3)", .35, .35, 4.00, 0.69), ("GF 35×35 courant", .35, .35, 4.00, 0.42),
-                             ("ét. 30×30 (+4,00→+7,06)", .30, .30, 3.06, 0.52), ("ét. 30×30 (+10,12→+13,18)", .30, .30, 3.06, 0.18),
-                             ("aplati 25×45 (files 4-5)", .25, .45, 3.06, 0.30)]:
+                             ("ét. 30×30 (+4,00→+7,06)", .30, .30, 3.06, 0.52), ("ét. 30×30 (+10,12→+13,18)", .30, .30, 3.06, 0.18)]:
     Nu = Nser * 1.38
     lam, al, A, Areq = poteau(a, b, l0, Nu)
     nb = 6 if b > 0.40 else 4
@@ -218,7 +269,7 @@ POUT = {"16+5 (l = 4,26)": poutrelle(G_ET16, Q_HAB, 4.26, 0.21, 0.05),
         "20+5 (l = 4,74)": poutrelle(G_ET20, Q_HAB, 4.74, 0.25, 0.05),
         "16+5 terrasse (l = 4,26)": poutrelle(G_TER16, Q_TER, 4.26, 0.21, 0.05),
         "20+5 terrasse (l = 4,74)": poutrelle(G_TER20, Q_TER, 4.74, 0.25, 0.05)}
-# revue (Caquot minorée + flèche B.6.5,2) : flèche des travées 4,20 / 4,26 > L/500 avec 2HA12, chapeaux Ma = 9,1 > 8,8 kN·m avec 1HA14
+# revue (Caquot minorée + flèche B.6.5,2 complète, j = plancher seul) : 2HA12 → f = 8,7 > 8,5 mm (l = 4,26) ; chapeau 1HA14 → Ma = 9,1 > 8,8 kN·m ⇒ 2HA14 / 1HA16 (taux 0,81–0,83)
 POUT_FER = dict(inf=(2, 14, 2 * HA[14]), sup=(1, 16, HA[16]), etr=(6, 0.15))
 for v in POUT.values(): v["inf"], v["sup"] = POUT_FER["inf"], POUT_FER["sup"]
 # dalle pleine patio 15 cm (4,20 × 2,40, appuyée sur 4 côtés → calcul en bande de 2,40)
@@ -244,10 +295,11 @@ ESC_GEO = dict(RDC=dict(h=2.00 / 12, g=0.27, n=12, Lh=2.97, H=2.00, larg=1.55, e
 GV_RDC = G_volee(0.15, 2.00 / 12, 0.27, 2.97, 2.00); GV_ET = G_volee(0.18, 3.06 / 18, 0.26, 2.08, 1.53)
 ESC_RDC = paillasse(2.97, 2.00, Gv=GV_RDC)
 ESC_ET = paillasse(2.08, 1.53, Gv=GV_ET, l_horiz_palier=1.10 + 1.08, e=0.18)
-# ferraillage retenu (revue : volée d'étage HA14 e = 20 → flèche 8,5 mm = L/500 ; portée à HA14 e = 15 → 7,5 mm)
-ESC_FER = dict(RDC1=dict(inf=(12, 0.15), sup=(10, 0.20), rep=(8, 0.20)),
+# ferraillage retenu (rév. E) : flèche BAEL B.6.5,2 complète Δft = fgv − fji + fpi − fgi (j = paillasse + marches brutes) ;
+# volée 1 RDC HA12 e = 20 (Mt/Mr = 0,87 ; f = 5,6 / 7,9 mm) ; étages HA12 e = 15 (0,75 ; 6,6 / 8,5 mm) — HA14 e = 15 antérieur surabondant
+ESC_FER = dict(RDC1=dict(inf=(12, 0.20), sup=(10, 0.20), rep=(8, 0.20)),
                RDC=dict(inf=(12, 0.20), sup=(10, 0.20), rep=(8, 0.20)),
-               ET=dict(inf=(14, 0.15), sup=(12, 0.20), rep=(8, 0.20)))
+               ET=dict(inf=(12, 0.15), sup=(12, 0.20), rep=(8, 0.20)))
 def as_ml(d_, e_): return HA[d_] / e_                  # cm²/ml (e en m)
 # réaction d'appui d'une paillasse (kN/ml), ELU et ELS, sur appuis simples (portée horizontale L, charges par segments)
 def reaction(segs, side="droite"):

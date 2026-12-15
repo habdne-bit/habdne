@@ -210,8 +210,9 @@ page("str6", "STR-06 — Escalier du RDC : ferraillage des volées, du palier et
      f"<h2>Vérifications (BAEL 91 mod. 99 : flexion simple ELU, σbc ELS, effort tranchant sans armatures d'âme τu ≤ 0,07 fc28 / γb, flèche B.6.5)</h2>"
      + calc_table([(r1, fi(fr1), fs(fr1)), (r2, fi(fr2), fs(fr2))]) +
      "<p>Moments : M0 isostatique en projection horizontale avec charges par segments (volée / palier), Mt = 0,85 M0, Ma = 0,5 M0 (semi-encastrement). "
-     "La volée 1 et le palier forment une dalle brisée portant de la longrine d'about LE (y = 0,80) à la poutre palière PP (y = 4,77) : portée 3,97 m, d'où l'épaisseur de 18 cm "
-     "(15 cm donnerait une flèche de 10,5 mm > 7,9 mm admissibles). La volée 2 (15 cm) porte de PP à la poutre ND du plancher +4,00.</p>"
+     "La volée 1 et le palier forment une dalle brisée portant de la longrine d'about LE (y = 0,80) à la poutre palière PP (y = 4,77) : portée 3,97 m, épaisseur 18 cm (≈ L/22). "
+     "Flèche nuisible calculée selon BAEL B.6.5,2 avec ses quatre termes Δft = fgv − fji + fpi − fgi (j = paillasse et marches brutes, avant revêtements) : "
+     f"{f(r1['ft']*1000, 1)} mm ≤ L/500 = {f(r1['adm']*1000, 1)} mm avec HA12 e = 20. La volée 2 (15 cm) porte de PP à la poutre ND du plancher +4,00.</p>"
      f"<h2>Nomenclature des aciers (une cage, largeur 1,55 m)</h2>{sched_table(rows6)}"
      "<ul><li><b>Pli rentrant (volée 1 / palier, sous-face) :</b> les barres inférieures ne suivent jamais l'angle (poussée au vide). ① traverse le pli et remonte jusqu'à la face supérieure du palier, "
      "puis se retourne sur 0,30 m ; ② (palier) traverse le pli et s'ancre en partie haute de la volée.</li>"
@@ -318,8 +319,8 @@ page("str7", "STR-07 — Escalier d'étage en U (trois niveaux identiques) : fer
      "<h2>Vérifications (BAEL 91 mod. 99)</h2>" + calc_table([(rU, hstr(*fe_["inf"]), hstr(*fe_["sup"]))]) +
      "<p>Chaque volée forme, avec ses deux paliers, une dalle brisée de 18 cm portant de la poutre de plancher de l'axe D (P3 30×55 ; ND 30×40 à +4,00 ; T3 35×60 à +13,18) "
      "à la poutre palière PPE placée à mi-niveau sur l'axe E : portée horizontale 1,10 + 2,08 + 1,08 = 4,26 m. "
-     "Le poids réel de la volée (9,09 kN/m²) dépasse les 8,2 kN/m² admis au départ : avec HA14 e = 20 la flèche atteignait la limite (8,5 mm) ; "
-     "le pas est réduit à 15 cm (flèche 7,5 mm ≤ L/500 = 8,5 mm).</p>"
+     "Flèche nuisible selon BAEL B.6.5,2 (Δft = fgv − fji + fpi − fgi, j = paillasse et marches brutes) : "
+     f"{f(rU['ft']*1000, 1)} mm ≤ L/500 = {f(rU['adm']*1000, 1)} mm avec HA12 e = 15 (indice E : le HA14 e = 15 antérieur, issu d'un calcul de flèche omettant le terme fji, était surabondant).</p>"
      f"<h2>Nomenclature des aciers (trois niveaux, volées de 1,40 et 1,25 m)</h2>{sched_table(rows7)}"
      "<ul><li><b>Pli saillant (palier d'arrivée / volée) :</b> ① est continue et suit l'angle. <b>Pli rentrant (volée / palier de repos) :</b> ① traverse le pli et se retourne sur la face supérieure du palier ; "
      "② part de PPE et s'ancre en partie haute de la volée.</li>"
