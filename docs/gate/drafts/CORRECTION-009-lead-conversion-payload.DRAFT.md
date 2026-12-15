@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **DRAFT in final form, for review; one point open before approval** (review of `f77f8aa`). §3 is the literal entry. **§6:** the number the judge sees differs from the number the schema judges; a solution must be chosen and tested before this text is approved or the judge is wired to the conversion (plan Q-C1). Not approved; not in `docs/contract/CONTRACT_CORRECTIONS.yaml` |
+| **Status** | **DRAFT in final form, for the review of row `0b`** (Slice 8 plan revision 10). Q-C1 decided (a) in the review of `5054bd0`; its preparatory step P2 delivered (`SLICE_8_PREP_NUMBERS_DELIVERY.md`). **Changed since that review:** the literal entry's `runtime_rule` (§3) now states the exact parsing and the storage bound (F-3); §4 to §6 follow. Not approved; not in `docs/contract/CONTRACT_CORRECTIONS.yaml` |
 | **Classification** | a narrowing of a frozen operation's request body |
 | **Operation** | `postExternalLeadsLeadIdConvert` (`POST /external-leads/{lead_id}/convert`) |
 | **Decision it would implement** | G3-10 Q-3 (b) ("a conversion schema must be declared by an approved contract change"); Slice 8 G8-5, REQUEST conversion only, as directed in the reviews of `3922850` and `b39ad10` |
@@ -151,8 +151,10 @@ entry; nothing in the expected file is hand-written).
     frozen_defaults: {}
     rationale: 'The payload is an open object, and G3-10 Q-3 (b) requires its schema to be declared before
       a conversion exists. REQUEST only: PROPERTY stays refused by decision (409), not by schema.'
-    runtime_rule: A body without target or payload, or a REQUEST payload outside the schema, is refused
-      422 VALIDATION_FAILED, writing nothing and consuming no idempotency key.
+    runtime_rule: The body is parsed from its bytes, its numbers exact (Slice 8 plan Q-C1 (a)). A body
+      without target or payload, or a REQUEST payload outside the schema, is refused 422 VALIDATION_FAILED;
+      a budget the bigint column cannot hold is refused 422 VALIDATION_FAILED as not storable (decision
+      F-3), though the schema admits it. A refusal writes nothing and consumes no idempotency key.
     reference: docs/contract/CORRECTION-009-lead-conversion-payload.md
 ```
 
@@ -182,10 +184,19 @@ contract** (`docs/handoff/05_API/openapi_v0.2.3.yaml`, `RequestCreate`):
   (`contract.body_violations`) **gives the verdicts of the expected file's
   part 0 on the body the generator wrote**, which equals the runtime's
   effective body.
-- **What still separates it from force:** this entry is not in the
-  repository's corrections file, `approved` is null, and no route reads
-  `body_violations` yet. Approval, then Slice 8's step that wires the
-  conversion, do that; neither is authorized.
+- **The body it is judged on:** `api.exact_json` (the numbers step P2,
+  delivered for review):
+  - `ExactJsonBody` parses the body from its bytes, its numbers exact;
+  - `validated` applies the conversion's own body model, the budgets'
+    storage bound included (`JsonInteger`, `le=BIGINT_MAX`, F-3).
+  - Each refusal is a classified `400` or `422`, before any key is claimed.
+- **What still separates it from force:**
+  - this entry is not in the repository's corrections file, and `approved`
+    is null;
+  - no route reads `body_violations` or `ExactJsonBody` yet.
+
+  Approval, then Slice 8's step 3, which wires the conversion, do that;
+  neither is authorized.
 
 ## 5. Tests it would carry (when implemented)
 
@@ -198,9 +209,35 @@ contract** (`docs/handoff/05_API/openapi_v0.2.3.yaml`, `RequestCreate`):
   `transaction_intent`: `422`, nothing written, the key free;
 - `target = PROPERTY`: `409 EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE`,
   unchanged (the schema accepts it: expected file, part 0);
-- the route's verdicts equal `body_violations`' on the same bodies.
+- the route's verdicts equal `body_violations`' on the same bodies;
+- **from P2** (its delivery §6), through the conversion route itself:
+  - the body parsed by `ExactJsonBody`, and validated by its model with
+    `validated`;
+  - M15's four texts and `1.0` judged as the schema judges them;
+  - a budget beyond `BIGINT_MAX` refused `422` as not storable, before the
+    key, no row;
+  - an accepted budget stored with its exact value;
+  - the idempotency fingerprint of a body that holds a `Decimal`;
+  - a criterion's `jsonb` value serialized exactly;
+- **Q-C2:** an unknown lead's `404` pinned by a test, then `403
+  OBJECT_NOT_AUTHORIZED`, recorded, before any write or key.
 
 ## 6. The number the judge sees (review of `f77f8aa`; plan Q-C1)
+
+**Settled.** Q-C1 was decided (a) in the review of `5054bd0`: keep the value
+at parsing, no business ceiling. It is implemented by the numbers step P2,
+delivered for review. **What P2 measured, and now holds:**
+
+| Text, as a budget | The schema | The judge on the exact value | The column (F-3) |
+|---|---|---|---|
+| `1.0`, `1E+3`, `9007199254740993.0` | accepted | accepted | stored exactly (`9007199254740993`, not `…992`) |
+| `9223372036854775807.0` (`BIGINT_MAX`) | accepted | accepted | stored exactly |
+| `1e-400`, `1.0000000000000001`, `0.99999999999999999`, `1.5` | refused: not an integer | refused | — |
+| `1e400`, a 5000-digit integer, `9223372036854775808` | accepted | accepted | **refused `422` as not storable** |
+
+- **The last row is the one place the schema and the system part,** and it
+  is stated as storability, not as JSON Schema.
+- **Measured before P2** (kept below): M15.
 
 **The budget fields:** `budget_target_dzd` and `budget_max_dzd` are
 `integer`, `minimum: 0`, **with no maximum** (§3, as the frozen
@@ -238,6 +275,8 @@ integer literal over **4300 digits** at parsing (`sys.int_max_str_digits`),
 where the schema, having no maximum, accepts it. Only an approved `maximum`
 makes the schema refuse it too; the two would then refuse with different
 statuses (a parse error, a schema refusal).
+- **Since P2:** the parser keeps such an integer exactly, and the budget's
+  storage bound refuses it, `422`, as not storable (the table above).
 
 **Recommended (Q-C1):** preserve the value at parsing, the only way M15
 shows agreeing on every JSON text. An approved `maximum` is optional, and
