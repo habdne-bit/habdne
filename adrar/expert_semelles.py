@@ -65,7 +65,7 @@ LAY = {kp(p): v for p, v in SM.LAY.items()}
 
 # modifications de plan proposées (justifiées dans le rapport) : (Bx, By)
 PLAN = {(10.25, 4.77): (1.00, 0.90),   # 5C′ : poteau du RDC seul (arrêté à +4,00) → charge réduite, By ramenée à 0,90 (jeu avec 5C, allongée par l'enveloppe)
-        (10.25, 3.00): (1.05, 2.15),   # 5C : raccourcie en y (Bx +5 cm) pour libérer la place de 5C′
+        (10.25, 3.00): (1.05, 2.50),   # 5C : Bx bloquée par S9 (jeu 2,5 cm) → By portée à 2,50 pour sortir de la limite σ̄ (σ ≈ 145 kPa)
         (5.85, 7.74): (2.60, 2.60)}    # 3D : couvre la borne "poteaux indéformables" (896 kN) de la continuité de P3/T3
 def geom(p):
     c = FT0[p]; bx, by = PLAN.get(p, (c["bx"], c["by"]))

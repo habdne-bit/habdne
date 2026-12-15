@@ -11,7 +11,7 @@ with contextlib.redirect_stdout(io.StringIO()):
     import strcalc as K
     import revue_structure as RV
 OUT = "/home/user/habdne/adrar/"
-DATE = "15/12/2026"; IND = "B"
+DATE = "15/12/2026"; IND = "C"
 PROJ = "Immeuble mixte R+3 (3 locaux commerciaux + 6 logements) — Adrar"
 def f(v, n=2): return f"{v:.{n}f}".replace(".", ",")
 
@@ -76,8 +76,9 @@ bord = (f'<div class="pg"><h2>G-01 — Bordereau des pièces</h2>{tab(["N°", "L
         f'<h2>Pièces écartées (ne pas utiliser sur chantier)</h2>{tab(["Pièce", "Objet", "Statut"], [list(x) for x in EXCLUS], (1, 2))}'
         '<h2>Tableau des indices</h2>' + tab(["Indice", "Date", "Objet"], [["A", "15/12/2026", "Première diffusion du dossier d'exécution : fondations rév. E (semelles isolées, longrines ≤ largeur des poteaux), "
         "charges PSE / brique, revue d'ensemble (Caquot minorée), renforts de poteaux à sections inchangées, escaliers STR-06 / STR-07, poutre plate PL"],
-        [IND, DATE, "Poteaux 4C′ et 5C′ de la cage d'escalier du RDC supprimés aux étages (4C′ = poteau de palier arrêté sous PP à +2,00 ; 5C′ arrêté sous le chaînage à +4,00) ; "
-        "descente de charges, modèle 3D, ferraillage des poteaux et semelles S10, S11, S12, S17 recalculés (S12 : 1,00 × 0,90) ; ARC-01, STR-01, STR-02, STR-03, STR-05, STR-06, N-01 modifiés"]], (2,)) +
+        ["B", "15/12/2026", "Poteaux 4C′ et 5C′ de la cage d'escalier du RDC supprimés aux étages (4C′ = poteau de palier arrêté sous PP à +2,00 ; 5C′ arrêté sous le chaînage à +4,00) ; "
+        "descente de charges, modèle 3D, ferraillage des poteaux et semelles S10, S11, S12, S17 recalculés (S12 : 1,00 × 0,90) ; ARC-01, STR-01, STR-02, STR-03, STR-05, STR-06, N-01 modifiés"],
+        [IND, DATE, "Semelle S10 (poteau 5C) portée de 1,05 × 2,40 à 1,05 × 2,50 : σ sol 150,0 → 144,9 kPa (marge de 3,4 % sur σ̄) ; STR-01 et N-01 modifiés"]], (2,)) +
         '<p>Convention des plans : repère x = 0 au mitoyen Ouest, y = 0 à l\'alignement RDC (façade Nord), y croissant vers le Sud. Les vues en plan sont dessinées Est à gauche, rue en bas. '
         'Axes : files 1 à 5 (x = 0 ; 3,00 ; 5,85 ; 8,70 ; 10,25) et A à E (y = −1,20 ; 0 ; 3,00 ; 7,74 ; 12,00). Cotes en mètres, niveaux finis. Les cotes priment sur les mesures au plan.</p></div>')
 page("dossier_bordereau", bord)

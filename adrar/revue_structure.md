@@ -94,3 +94,7 @@ Disposition retenue :
 - Semelles : S11 sous 4C′ passe de 61 à 20 kN ; S12 sous 5C′ passe de 1,00 × 1,40 à 1,00 × 0,90 ; S10 et S17 sont allongées. Aucun chevauchement ; σ max = 150,0 kPa (S10, à la limite).
 - Déplacement en tête sous vent N-S : 9,5 mm avant la modification, 11,1 mm après (H/1240).
 - Équilibre du redressement S12 → S11, puisque S11 ne porte plus que 20 kN : traction de la longrine sur S11 = 22,6 kN. Elle est équilibrée par la charge de S11 (20,2 kN) et le poids de la semelle et des terres (9,8 kN), soit un coefficient de 1,33. Sous charges permanentes seules, le coefficient est de 1,50. Le poids de la longrine n'est pas compté.
+
+## Indice C — semelle S10
+
+Dans l'indice B, S10 (5C, 1,05 × 2,40) donnait σ = 150,0 kPa, exactement à la limite σ̄. Bx est bloquée par S9 (jeu de 2,5 cm). By passe donc de 2,40 à 2,50, et σ = 144,9 kPa, soit une marge de 3,4 %. Le jeu avec S5 tombe à 2,5 cm, ce qui reste au-dessus du minimum de 2 cm (joint polystyrène). Hauteur inchangée (0,40). Rapport de pressions de Winkler : 1,07 (≤ 1,20).
