@@ -56,3 +56,20 @@ Cause : le moment transmis par la poutre de 5,85 m (P3 / T3) à son poteau de ri
 - σ̄ sol = 1,5 bar et zone de vent II à confirmer (rapport géotechnique, texte officiel du RNV 2013).
 - Les remplissages en brique ne sont pas comptés dans la raideur : prudent pour le vent.
 - Pré-dimensionnement à faire vérifier et signer par un ingénieur agréé et viser par le CTC.
+
+## Corrections appliquées (planches STR-04 à STR-07)
+
+Après application, `revue_structure.py` ne signale plus aucune non-conformité.
+
+| Élément | Avant | Après | Planche |
+|---|---|---|---|
+| Poutre NC (+4,00), chapeaux | 2HA12 | 2HA14 (Mr 37,2 ≥ Ma 29,3 kN·m) | STR-04 |
+| Chevêtre CV, inférieur | 3HA12 | 3HA14 (Mr 47,6 ≥ Mt 40,3 kN·m) | STR-04 |
+| Poutrelles (toutes), inférieur / chapeau | 2HA12 / 1HA14 | 2HA14 / 1HA16 (flèche ≤ 7,8 mm ≤ L/500) | STR-05 |
+| Poteaux 1D, 3D, 1C, 2B, 4B | 4HA14 | 8HA12 à 4HA20 + 4HA16, sections inchangées | STR-05 |
+| Escalier RDC, volée 1 + palier | « sur terre-plein » | dalle portée de 18 cm, LE → PP, HA12 e = 15 (flèche 6,3 / 7,9 mm) | STR-06 |
+| Escalier RDC, poutre palière PP (+2,00) | absente | 30 × 35, 3HA12 + 3HA12, cadres HA8 e = 15 (reçoit les deux volées) | STR-06 |
+| Escalier d'étage, paillasse | HA14 e = 20 | HA14 e = 15 (flèche 7,5 / 8,5 mm) | STR-07 |
+| Escalier d'étage, poutre palière PPE (mi-niveau, axe E) | non détaillée | 30 × 35, 3HA12 + 3HA12, cadres HA8 e = 15 | STR-07 |
+
+Dans STR-06, la volée 1 du RDC est désormais une dalle portée, conformément à la coupe A-A de l'APD. Avec 15 cm d'épaisseur, la flèche sur 3,97 m serait de 10,5 mm, au-delà des 7,9 mm admissibles. L'épaisseur a donc été portée à 18 cm. Le poids des marches est calculé sur la géométrie réelle des volées.

@@ -95,6 +95,17 @@ beam("CH", "tous", .30, .30, [4.74, 4.26, 3.00], W_FAC + 25 * .09, 0.0, "chaîna
 # chevêtre patio
 beam("CV", "étages", .30, .35, [4.20], 25 * .105 + W_FAC + G_ET16 * 1.0, Q_HAB * 1.0, "chevêtre patio")
 
+# ---------------- corrections issues de la revue (revue_structure.py, méthode de Caquot minorée, BAEL annexe E.2)
+# NC : Ma = 29,3 kN·m > 27,6 (2HA12) → 2HA14 ; CV : travée unique isostatique, Mt = M0 = 40,3 kN·m > 35,5 (3HA12) → 3HA14
+CORR = {"NC": dict(sup=(2, 14, 2 * HA[14]), note="retournée entre 4 et 5 · chapeaux portés à 2HA14 (revue)"),
+        "CV": dict(inf=(3, 14, 3 * HA[14]), Mt_iso=True, note="chevêtre patio, isostatique · inf. porté à 3HA14 (revue)")}
+for b_ in BEAMS:
+    c_ = CORR.get(b_["name"])
+    if not c_: continue
+    if c_.get("Mt_iso"): b_["Mt"] = b_["qu"] * b_["spans"][0] ** 2 / 8 / 1000
+    for k in ("sup", "inf", "note"):
+        if k in c_: b_[k] = c_[k]
+
 # ---------------- consoles (+4,00) : charge en about = poteau de façade (3 niveaux + terrasse)
 def console():
     trib = 2.925 * 2.10                       # largeur max d'influence × demi-portée A-C
@@ -203,6 +214,9 @@ POUT = {"16+5 (l = 4,26)": poutrelle(G_ET16, Q_HAB, 4.26, 0.21, 0.05),
         "20+5 (l = 4,74)": poutrelle(G_ET20, Q_HAB, 4.74, 0.25, 0.05),
         "16+5 terrasse (l = 4,26)": poutrelle(G_TER16, Q_TER, 4.26, 0.21, 0.05),
         "20+5 terrasse (l = 4,74)": poutrelle(G_TER20, Q_TER, 4.74, 0.25, 0.05)}
+# revue (Caquot minorée + flèche B.6.5,2) : flèche des travées 4,20 / 4,26 > L/500 avec 2HA12, chapeaux Ma = 9,1 > 8,8 kN·m avec 1HA14
+POUT_FER = dict(inf=(2, 14, 2 * HA[14]), sup=(1, 16, HA[16]), etr=(6, 0.15))
+for v in POUT.values(): v["inf"], v["sup"] = POUT_FER["inf"], POUT_FER["sup"]
 # dalle pleine patio 15 cm (4,20 × 2,40, appuyée sur 4 côtés → calcul en bande de 2,40)
 lx, ly = 2.40, 4.20
 q = qu(G_DP, Q_TER) / 1000; mux = 1 / (8 * (1 + 2.4 * (lx / ly) ** 3))
@@ -214,8 +228,59 @@ def paillasse(lh, H, Gv=7.5, l_horiz_palier=0.0, e=0.15):
     At_, _ = flexion(0.85 * M0, 1.0, e, e - 0.025)
     Aa, _ = flexion(0.5 * M0, 1.0, e, e - 0.025)
     return dict(L=L, M0=M0, At=At_, Aa=Aa, e=e)
-ESC_RDC = paillasse(2.97, 2.00)
-ESC_ET = paillasse(2.08, 1.53, Gv=8.2, l_horiz_palier=1.10 + 1.08, e=0.18)
+def G_volee(e, h, g, Lh, H):
+    """poids d'une volée (kN/m² en projection horizontale) : paillasse (pente H / Lh), marches (22 kN/m³), carrelage + mortier sur marches et contremarches, enduit"""
+    cos = Lh / math.hypot(Lh, H)
+    return 25 * e / cos + 22 * h / 2 + (0.44 + 0.40) * (1 + h / g) + 0.20 / cos
+def G_palier(e): return 25 * e + 0.44 + 0.40 + 0.36 + 0.20
+# géométrie (APD / gen11) : RDC = 2 volées droites de 12 marches 16,7 × 27 (cage x 8,70 → 10,25) avec palier de repos à +2,00 (y 3,77 → 4,77) ;
+# étages = escalier en U de 2 × 9 marches 17 × 26 (volées y 8,84 → 10,92, largeurs 1,40 et 1,25), palier d'arrivée y 7,74 → 8,84, palier de repos y 10,92 → 12,00
+ESC_GEO = dict(RDC=dict(h=2.00 / 12, g=0.27, n=12, Lh=2.97, H=2.00, larg=1.55, e=0.15),
+               ET=dict(h=3.06 / 18, g=0.26, n=9, Lh=2.08, H=1.53, larg=1.40, e=0.18, pal1=1.10, pal2=1.08))
+GV_RDC = G_volee(0.15, 2.00 / 12, 0.27, 2.97, 2.00); GV_ET = G_volee(0.18, 3.06 / 18, 0.26, 2.08, 1.53)
+ESC_RDC = paillasse(2.97, 2.00, Gv=GV_RDC)
+ESC_ET = paillasse(2.08, 1.53, Gv=GV_ET, l_horiz_palier=1.10 + 1.08, e=0.18)
+# ferraillage retenu (revue : volée d'étage HA14 e = 20 → flèche 8,5 mm = L/500 ; portée à HA14 e = 15 → 7,5 mm)
+ESC_FER = dict(RDC1=dict(inf=(12, 0.15), sup=(10, 0.20), rep=(8, 0.20)),
+               RDC=dict(inf=(12, 0.20), sup=(10, 0.20), rep=(8, 0.20)),
+               ET=dict(inf=(14, 0.15), sup=(12, 0.20), rep=(8, 0.20)))
+def as_ml(d_, e_): return HA[d_] / e_                  # cm²/ml (e en m)
+# réaction d'appui d'une paillasse (kN/ml), ELU et ELS, sur appuis simples (portée horizontale L, charges par segments)
+def reaction(segs, side="droite"):
+    L = sum(s for s, _ in segs); x = 0; Mg = 0; W = 0
+    for s, w in segs: Mg += s * w * (x + s / 2); W += s * w; x += s
+    Rd = Mg / L; return Rd if side == "droite" else W - Rd
+# poutre palière RDC (+2,00, y = 4,77, entre poteaux 4C′ (8,70) et 5C′ (10,25)) : reçoit la volée 2 et le palier de repos (1,00 m, appuyé au Nord sur le muret de la volée 1)
+def poutre_paliere(nom, Lp, b, h, loads, wall=0.0):
+    """loads = [(segments G, segments Q, côté de l'appui sur la poutre)] : une paillasse de chaque côté le cas échéant"""
+    Rg = sum(reaction(g_, s_) for g_, _, s_ in loads); Rq = sum(reaction(q_, s_) for _, q_, s_ in loads)
+    G = Rg + wall + 25 * b * h; Q = Rq
+    q_u = qu(G, Q); Mu = q_u * Lp * Lp / 8 / 1000; Vu = q_u * Lp / 2 / 1000
+    As, mu = flexion(Mu, b, h); st, tau = etriers(Vu, b, h)
+    Tu = 1.35 * (Rg) * 0.15 * Lp / 2 / 1000 + 1.5 * Rq * 0.15 * Lp / 2 / 1000   # torsion : excentricité de l'appui de la paillasse ≈ b/2
+    # torsion (BAEL A.5.4) : section creuse équivalente b0 = b/6
+    b0 = b / 6; Om = (b - b0) * (h - b0); u = 2 * ((b - b0) + (h - b0))
+    tauT = Tu / (2 * Om * b0); tau_c = math.hypot(tau, tauT)
+    At_T = Tu / (2 * Om * fsu) * 1e4                  # cm²/m, un brin
+    Al_T = Tu * u / (2 * Om * fsu) * 1e4             # cm² longitudinaux répartis
+    st = min(st, 15)
+    return dict(nom=nom, L=Lp, b=b, h=h, G=G, Q=Q, qu=q_u, Mu=Mu, Vu=Vu, As=As, mu=mu, st=st, tau=tau, Tu=Tu, tauT=tauT, tau_c=tau_c, At_T=At_T, Al_T=Al_T,
+                inf=bars(max(As, 3 * HA[12]), 3), sup=(3, 12, 3 * HA[12]))
+# volée 1 + palier (+2,00) : dalle portée e = 18 cm, de la longrine d'about LE (y = 0,80) à PP (y = 4,77), portée horizontale 3,97 m
+GV_RDC1 = G_volee(0.18, 2.00 / 12, 0.27, 2.97, 2.00)
+_v1 = ([(2.97, GV_RDC1), (1.00, G_palier(0.18))], [(2.97, Q_ESC), (1.00, Q_ESC)], "droite")
+_v2 = ([(2.97, GV_RDC)], [(2.97, Q_ESC)], "gauche")
+PP_RDC = poutre_paliere("PP (RDC, +2,00)", 1.55, .30, .35, [_v1, _v2])
+# poutre palière d'étage (mi-niveau +z + 1,53, y = 12,00, entre poteaux 7,60 · 8,70 · 10,25) : reçoit les deux volées en U (réaction côté palier de repos)
+_segs_g = [(1.10, G_palier(0.18)), (2.08, GV_ET), (1.08, G_palier(0.18))]; _segs_q = [(s, Q_ESC) for s, _ in _segs_g]
+PP_ET = poutre_paliere("PPE (étages, mi-niveau)", 1.55, .30, .35, [(_segs_g, _segs_q, "droite")], wall=W_FAC / 2)
+# poteaux : renforts (sections inchangées) — poteaux_verif.py, modèle 3D, vent RNV 2013 zone II, P-Δ, flexion déviée (ratios avant → après, enveloppe avec vent)
+COL_RENF = [("1D (x 0 ; y 7,74)", "+10,12 → +13,18", "30 × 30", "4HA20 + 4HA16", 1.68, 0.83),
+            ("1D (x 0 ; y 7,74)", "+7,06 → +10,12", "30 × 30", "8HA16", 1.36, 0.87),
+            ("1D (x 0 ; y 7,74)", "+4,00 → +7,06", "30 × 30", "8HA14", 1.17, 0.89),
+            ("3D (x 5,85 ; y 7,74)", "+4,00 → +7,06", "30 × 30", "8HA14", 1.23, 0.93),
+            ("3D (x 5,85 ; y 7,74)", "±0,00 → +4,00", "35 × 35", "8HA14", 1.11, 0.88),
+            ("1C, 2B, 4B", "±0,00 → +4,00", "35 × 35", "8HA12", 1.02, 0.95)]
 
 if __name__ == "__main__":
     print(f"G16={G_ET16:.2f} G20={G_ET20:.2f} Gter16={G_TER16:.2f} Gdp={G_DP:.2f} σs(FP)={sig_s_FP:.1f}")

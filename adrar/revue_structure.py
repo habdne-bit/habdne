@@ -166,7 +166,7 @@ for bm in K.BEAMS:
 CV = next(x for x in K.BEAMS if x["name"] == "CV"); check_beam(CV, CV["G"], CV["Q"], 0.15)
 
 # ------------------------------------------------------------------ 2. poutrelles (T : b = 0,65, b0 = 0,12) — continuité réelle sens y
-POUT_PROV = dict(inf=[(2, 12)], sup=[(1, 14)], etr=(6, 0.15))
+POUT_PROV = dict(inf=[K.POUT_FER["inf"][:2]], sup=[K.POUT_FER["sup"][:2]], etr=K.POUT_FER["etr"])
 LINES = [("+4,00 (A-B-C-D-E)", [1.20, 3.00, 4.74, 4.26], [K.G_ET16, K.G_ET16, K.G_ET20, K.G_ET16], [0.21, 0.21, 0.25, 0.21], K.Q_HAB),
          ("étages (A-C-D-E)", [4.20, 4.74, 4.26], [K.G_ET16, K.G_ET20, K.G_ET16], [0.21, 0.25, 0.21], K.Q_HAB),
          ("terrasse (A-C-D-E)", [4.20, 4.74, 4.26], [K.G_TER16, K.G_TER20, K.G_TER16], [0.21, 0.25, 0.21], K.Q_TER)]
@@ -256,8 +256,16 @@ def stair(nom, e, Lh, H, h, g, paliers, A_inf, A_sup, n_ref):
              blondel=2 * h + g, h=h, g=g)
     r["ok"] = Mt <= Mrt and Ma <= Mra and tau <= tau_lim and sb <= SBC and (ft is None or ft <= adm) and 0.59 <= 2 * h + g <= 0.66
     RES["escaliers"].append(r); return r
-stair("RDC — volée 2 (+2,00 → +4,00)", 0.15, 2.97, 2.00, 2.00 / 12, 0.27, [], HA[12] * 5, HA[10] * 5, 7.5)
-stair("Étages — volée + paliers (en U)", 0.18, 2.08, 1.53, 3.06 / 18, 0.26, [1.10, 1.08], HA[14] * 5, HA[12] * 5, 8.2)
+_F = K.ESC_FER
+stair("RDC — volée 1 + palier (±0,00 → +2,00), dalle portée", 0.18, 2.97, 2.00, 2.00 / 12, 0.27, [0.0, 1.00], K.as_ml(*_F["RDC1"]["inf"]), K.as_ml(*_F["RDC1"]["sup"]), 7.5)
+stair("RDC — volée 2 (+2,00 → +4,00)", 0.15, 2.97, 2.00, 2.00 / 12, 0.27, [], K.as_ml(*_F["RDC"]["inf"]), K.as_ml(*_F["RDC"]["sup"]), 7.5)
+stair("Étages — volée + paliers (en U)", 0.18, 2.08, 1.53, 3.06 / 18, 0.26, [1.10, 1.08], K.as_ml(*_F["ET"]["inf"]), K.as_ml(*_F["ET"]["sup"]), 8.2)
+# poutres palières 30 × 35 (flexion, effort tranchant, torsion BAEL A.5.4)
+for pp in (K.PP_RDC, K.PP_ET):
+    d_ = 0.9 * pp["h"]; Mr = Mu_lim_As(pp["inf"][2], pp["b"], d_)
+    ok = pp["Mu"] * 1000 <= Mr and pp["inf"][2] + pp["sup"][2] >= pp["As"] + pp["Al_T"] and pp["tau_c"] <= TAU_LIM and HA[8] / 0.15 >= pp["At_T"]
+    RES["autres"].append(dict(el=pp["nom"] + " 30×35", besoin=f"Mu = {pp['Mu']*1000:.1f} kN·m ; Vu = {pp['Vu']*1000:.1f} kN ; Tu = {pp['Tu']*1000:.1f} kN·m ; τ = {pp['tau_c']:.2f} MPa",
+                              fourni=f"{bstr([pp['inf'][:2]])} inf. (Mr = {Mr:.1f}) + 3HA12 sup., cadres HA8 e = 15", ok=ok))
 
 def fmt(v, n=1): return f"{v:.{n}f}".replace(".", ",")
 if __name__ == "__main__":
@@ -265,7 +273,7 @@ if __name__ == "__main__":
     for r in RES["poutres"]:
         print(f"{'OK ' if r['ok'] else 'NON'} {r['nom']:3} {r['niv']:7} {r['sec']} Mt {r['Mt']:6.1f}/{r['Mri']:6.1f} ({r['inf']:6}) Ma {r['Ma']:6.1f}/{r['Mrs']:6.1f} ({r['sup']:6}) "
               f"σbc {max(r['sbt'], r['sba']):4.1f} τ {r['tau']:.2f} st {r['st']}/{min(r['st_req'], 99):.0f} (élast. Ma {r['Ma_el']:.1f}) flèche {'cond. OK' if r['fl_cond'] else f'{r['ft']*1000:.1f}/{r['adm']*1000:.1f} mm'}")
-    print("# POUTRELLES (2HA12 / chapeau 1HA14)")
+    print(f"# POUTRELLES ({bstr(POUT_PROV['inf'])} / chapeau {bstr(POUT_PROV['sup'])})")
     for r in RES["poutrelles"]:
         print(f"{'OK ' if r['ok'] else 'NON'} {r['nom']:20} t{r['travee']} L {r['L']:.2f} h {r['h']:.2f} Mt {r['Mt']:5.2f}/{r['Mri']:5.2f} Ma {r['Ma']:5.2f}/{r['Mrs']:5.2f} τ {r['tau']:.2f} st req {min(r['st_req'], 99):.0f} "
               f"flèche {'cond. OK' if r['fl_cond'] else f'{r['ft']*1000:.1f}/{r['adm']*1000:.1f} mm'}")
