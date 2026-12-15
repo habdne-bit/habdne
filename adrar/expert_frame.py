@@ -18,6 +18,7 @@ K = S.K; NS = S.NS; B_ = NS["B_"]
 XS = [0.0, 3.00, 5.85, 8.70, 10.25]
 ROWE = [0.0, 3.0, 5.85, 7.60, 8.70, 10.25]
 Z = {"base": -0.60, 1: 4.00, 2: 7.06, 3: 10.12, 4: 13.18}
+import charges_murs as _CM            # acrotère BA 12 cm
 W_SIMPLE = S.W_SIMPLE                       # 1,50 kN/m² (mur mitoyen simple)
 W_MIT = W_SIMPLE * 2.66                     # 3,99 kN/ml
 E = 11000 * K.fc28 ** (1 / 3) * 1e3         # Eij = 32 164 MPa → kN/m²
@@ -73,8 +74,8 @@ def xbeams():
     for lv in (2, 3):
         L += [(lv, -1.2, XS, "P1", .30, .40, K.W_FAC), (lv, 3.0, XS, "P2", .30, .40, 0),
               (lv, 7.74, [0.0, 5.85, 8.70, 10.25], "P3", .30, .55, 0), (lv, 12.0, ROWE, "P4", .30, .40, W_MIT)]
-    L += [(4, -1.2, XS, "T1", .30, .40, 1.2 * 2.8), (4, 3.0, XS, "T2", .30, .40, 0),
-          (4, 7.74, [0.0, 5.85, 8.70, 10.25], "T3", .35, .60, 0), (4, 12.0, ROWE, "T4", .30, .40, 1.0 * W_SIMPLE)]
+    L += [(4, -1.2, XS, "T1", .30, .40, _CM.ACRO), (4, 3.0, XS, "T2", .30, .40, 0),
+          (4, 7.74, [0.0, 5.85, 8.70, 10.25], "T3", .35, .60, 0), (4, 12.0, ROWE, "T4", .30, .40, _CM.ACRO / 1.2)]
     return L
 
 def build(load_set="A", base="fixed", beam_I=1.0, tors=0.10, cons_h=0.70, top=4, lv_loads=None, col_rigid=False):
@@ -132,7 +133,7 @@ def build(load_set="A", base="fixed", beam_I=1.0, tors=0.10, cons_h=0.70, top=4,
         for lv in range(1, top + 1):
             cur[0] = lv
             ys = [y for y in ys_all if not (lv == 1 and y < 3.0)]
-            w = wch if lv < 4 else 1.2 * W_SIMPLE + 25 * .3 * .3
+            w = wch if lv < 4 else _CM.ACRO + 25 * .3 * .3
             for y0, y1 in zip(ys[:-1], ys[1:]):
                 mb = member(node(xm, y0, lv), node(xm, y1, lv), s30); dl(mb, w, "G")
     # palier C′ (8,70–10,25 à y = 4,77) : liaison sans charge propre (non comptée dans la descente)

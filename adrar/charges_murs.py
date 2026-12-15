@@ -59,7 +59,7 @@ CLOIS_EQ = sum(POIDS.values()) / A_PLANCHER                       # charge répa
 # façade Nord (file A, sur console) : brique 15 extérieure, baies 1,40 × 1,25 (×3) et 0,70 × 1,25
 FAC_OUV = (3 * 1.40 + 0.70) * 1.25
 W_FAC = P_EXT15 * (10.25 * H_SOUS_POUTRE - FAC_OUV) / 10.25        # kN/ml
-ACRO = 1.20 * (1.30 + 2 * 2.0 * 0.18)                             # acrotère brique 15 enduit ciment deux faces (kN/ml)
+ACRO = 1.20 * (0.12 * 25 + 2 * 2.0 * 0.18)                        # acrotère BA 12 cm (STR-03), enduit ciment 2 cm deux faces (kN/ml) : 4,46
 
 if __name__ == "__main__":
     print("longueurs (m) :", {k: round(v, 2) for k, v in L.items()})

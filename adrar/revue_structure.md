@@ -1,0 +1,58 @@
+# Revue d'ensemble de la structure — immeuble R+3, Adrar
+
+Calculs : `revue_structure.py` (poutres, poutrelles, dalles, console, acrotère, escaliers), `poteaux_verif.py` (poteaux, modèle 3D avec vent et P-Δ), `semdwgE.py` / `expert_semelles.py` (fondations, STR-01 rév. E).
+Règlements : BAEL 91 mod. 99 / CBA 93 ; DTR B.C 2.2 (charges) ; RNV 2013 (vent, Adrar zone II) ; RPA 99/2003 sans objet (zone 0).
+Sections des poteaux conservées telles que dessinées (RDC 35 × 35, étages 30 × 30), à la demande du maître d'ouvrage.
+
+## 1. Point de méthode
+
+Les poutres et les poutrelles ont été calculées dans `strcalc.py` par la méthode forfaitaire (Mt = 0,85 M0, Ma = 0,5 M0). Cette méthode n'est pas applicable ici : les portées voisines sortent du rapport 0,8 – 1,25 exigé par BAEL B.6.2,21 (3,00 / 2,85 / 2,85 / 1,55 ; 5,85 / 2,85 ; 1,20 / 3,00 / 4,74 / 4,26). La revue applique donc la **méthode de Caquot minorée** (BAEL annexe E.2, planchers à charge d'exploitation modérée), avec chargement alterné et moment de rive ≥ 0,15 M0. L'analyse élastique est donnée pour information.
+
+Correction de charge faite pendant la revue : l'acrotère est en **béton armé de 12 cm** (STR-03), soit 4,46 kN/ml pour 1,20 m de haut, et non en brique. Les fondations ont été recalculées : σ max = 0,1498 MPa ≤ 0,150 MPa, béton des semelles 26,5 m³.
+
+## 2. Éléments conformes
+
+| Élément | Contrôle déterminant | Résultat |
+|---|---|---|
+| Poutres NA, NB, NE, P1, P4, T1, T4 (30 × 40) | Mt, Ma, σbc, τu, flèche | conformes, marges ≥ 30 % |
+| Poutres ND, P2, T2 (30 × 40) | Ma 33,7 / 37,2 kN·m (2HA14) | conformes |
+| Poutre P3 (30 × 55, 5,85 m) | Ma 122,4 / 124,1 kN·m ; Mt 175,8 / 222,7 | conforme (appui à 99 %) |
+| Poutre T3 (35 × 60, réservoirs) | Mt 226,7 / 265,0 ; Ma 153,8 / 166,2 | conforme |
+| Chaînages CH 30 × 30 | Mt 17,4 / 30,2 ; flèche 4,7 / 9,5 mm | conformes |
+| Consoles 40 × 80 (a = 1,20) | Mu 380 / 383 kN·m ; τu 1,12 MPa | conformes (à 99 %) |
+| Dalle de compression 5 cm | TS Ø5 150 × 150 : 1,31 ≥ 0,52 cm²/ml | conforme |
+| Dalle pleine du patio 15 cm | Mtx 5,0 / 15,7 kN·m/ml | conforme |
+| Acrotère BA 12 cm | Mu 1,8 / 11,6 kN·m/ml | conforme |
+| Escalier RDC, volée 2 (e = 15 cm) | Mt 13,6 / 23,2 kN·m/ml ; flèche conforme ; 2h + g = 60,3 cm | conforme ; G réel 7,95 kN/m² au lieu de 7,5 |
+
+## 3. Non-conformités et corrections (aciers seulement, sections inchangées)
+
+| Élément | Constat | Correction |
+|---|---|---|
+| Poutre NC (+4,00) | Ma 29,3 > 27,6 kN·m (2HA12 en chapeau) | chapeaux **2HA14** (37,2 kN·m) |
+| Chevêtre du patio CV 30 × 35 (portée unique 4,20) | Mt 40,3 > 35,5 kN·m : la travée isostatique a été calculée avec 0,85 M0 au lieu de M0 | inférieur **3HA14** (47,6 kN·m) |
+| Poutrelles 16+5 (portées 4,20 et 4,26) | flèche 9,0 à 9,6 mm > L/500 = 8,4 à 8,5 mm avec 2HA12 | inférieur **2HA14** (flèche 7,3 à 7,8 mm) |
+| Poutrelles, chapeaux sur appuis intermédiaires | Ma 9,1 > 8,8 kN·m (1HA14) | chapeaux **1HA16** (11,2 kN·m) |
+| Escalier d'étage en U (e = 18 cm, L = 4,26) | G réel de la volée 9,09 kN/m² (8,2 pris) ; flèche 8,5 mm = limite 8,5 mm | inférieur **HA14 e = 15** (flèche 7,5 mm) |
+| Poutre palière de l'escalier du RDC (+2,00, entre 4C′ et 5C′) | dessinée en coupe APD mais absente des planches STR | **PP 30 × 35**, 3HA12 inf. + 3HA12 sup., cadres HA8 e = 15 (Mu ≈ 9 kN·m, Vu ≈ 24 kN, Tu ≈ 2,5 kN·m) |
+
+## 4. Poteaux (sections conservées) : aciers à renforcer
+
+Modèle 3D (PyNiteFEA), diaphragme rigide, vent RNV 2013 zone II, analyse P-Δ ; flexion composée déviée, e_a et e2 (BAEL A.4.3, A.4.4), lf = 0,7 l0 dans le plan des poutres, l0 dans l'autre plan.
+
+| Poteau | Aciers actuels | Taux actuel (ELU / avec vent) | Aciers proposés | Taux |
+|---|---|---|---|---|
+| 1D, dernier niveau (30 × 30) | 4HA14 | 1,46 / 1,68 | 4HA20 + 4HA16 | 0,73 / 0,83 |
+| 1D, niveau 2 (30 × 30) | 4HA14 | 1,10 / 1,36 | 8HA16 | 0,71 / 0,87 |
+| 1D, niveau 1 (30 × 30) | 4HA14 | 0,99 / 1,17 | 8HA14 | 0,76 / 0,89 |
+| 3D, niveau 1 (30 × 30) | 4HA14 | 1,04 / 1,23 | 8HA14 | 0,79 / 0,93 |
+| 3D, RDC (35 × 35) | 4HA14 | 0,89 / 1,11 | 8HA14 | 0,71 / 0,88 |
+| 1C, 2B, 4B, RDC (35 × 35) | 4HA14 | ≤ 0,9 / 1,00 à 1,02 | 8HA12 | ≤ 0,95 |
+
+Cause : le moment transmis par la poutre de 5,85 m (P3 / T3) à son poteau de rive 1D, et la charge du poteau 3D (portée 5,85 m et réservoirs).
+
+## 5. Réserves
+
+- σ̄ sol = 1,5 bar et zone de vent II à confirmer (rapport géotechnique, texte officiel du RNV 2013).
+- Les remplissages en brique ne sont pas comptés dans la raideur : prudent pour le vent.
+- Pré-dimensionnement à faire vérifier et signer par un ingénieur agréé et viser par le CTC.
