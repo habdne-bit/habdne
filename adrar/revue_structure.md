@@ -186,3 +186,19 @@ Le plan ARC-01 est modifié pour que le séjour-cuisine du F2 respecte l'art. 34
 | Salle d'eau | 1,22 × 2,40 = 2,9 m² | 1,22 × 1,80 = 2,2 m² (douche, WC, lave-mains ; lave-linge dans la cuisine) |
 
 L'ossature, les gaines S1 à S4 et la surface du F2 (26,2 m²) sont inchangées. Les cloisons ont été remesurées sur le plan : la charge équivalente passe de 2,12 à 2,10 kN/m². La chaîne de calcul a été relancée : aucune section, aucun ferraillage et aucune semelle ne changent ; σ max = 193,6 kPa ; 0 « NON ».
+
+## Indice H — cuisine du F2 contre le puits (16/12/2026)
+
+À la demande du maître d'ouvrage, la cuisine du F2 est retournée contre le mur du puits. Le linéaire fait 2,45 m : évier sous la baie, plan de travail avec lave-linge, plaques, puis réfrigérateur. Le plan de travail s'arrête à 0,89 m de la porte palière, hors du débattement de la porte.
+
+- **Baie sur le puits :** ramenée à 1,40 × 1,25 = 1,75 m², supérieure au 1/8 de la pièce (1,30 m²).
+- **Mobilier :** le canapé-lit et la table passent contre le mur du passage F3.
+- **Évacuation :** l'évier est raccordé à la chute S1 par un dévoiement d'environ 1,45 m.
+
+Les cloisons ont été remesurées : 2,10 → 2,14 kN/m². Résultats du nouveau calcul :
+
+- semelle S16 : 1,30 × 1,90 → 1,30 × 1,95 (N = 447 kN), ferraillage inchangé ;
+- aucune autre section et aucun autre ferraillage ne changent ;
+- σ max = 193,1 kPa ;
+- P3 : 0,85 M0 = 65,9 ≤ Mr = 66,3 kN·m ;
+- 0 « NON ».
