@@ -169,3 +169,20 @@ Résultats :
 **Conséquence architecturale (acceptée).** Poteaux 30×30 dans les chambres sur rue (file B, à 1,20 m en retrait de la façade : x = 5,85 dans la chambre B, x = 8,70 dans la chambre F2 ; x = 3,00 dans la cloison A/B) et dans le salon F3 (2D). Poutres PB / TB 30×40 en retombée (19 cm) au plafond de ces chambres. Les lits de l'ARC-01 ont été déplacés.
 
 Toutes les vérifications de revue_structure.py sont conformes (0 « NON »).
+
+## Indice G — séjour du F2 (16/12/2026)
+
+Le plan ARC-01 est modifié pour que le séjour-cuisine du F2 respecte l'art. 34 du décret exécutif n° 91-175 du 28 mai 1991 :
+
+- surface d'une pièce principale (autre que cuisine) ≥ 10 m² ;
+- plus petite dimension ≥ 2,70 m ;
+- plus grande dimension ≤ 2 fois la plus petite.
+
+| Pièce (F2) | Avant (F) | Après (G) |
+|---|---|---|
+| Séjour-cuisine | 3,17 × 2,69 = 8,5 m² (non conforme) | 3,17 × 3,29 = 10,4 m² |
+| Coin repas | 1,85 × 1,75 = 3,2 m² | intégré au séjour |
+| Dégagement + placard | — | 1,85 × 1,15 |
+| Salle d'eau | 1,22 × 2,40 = 2,9 m² | 1,22 × 1,80 = 2,2 m² (douche, WC, lave-mains ; lave-linge dans la cuisine) |
+
+L'ossature, les gaines S1 à S4 et la surface du F2 (26,2 m²) sont inchangées. Les cloisons ont été remesurées sur le plan : la charge équivalente passe de 2,12 à 2,10 kN/m². La chaîne de calcul a été relancée : aucune section, aucun ferraillage et aucune semelle ne changent ; σ max = 193,6 kPa ; 0 « NON ».

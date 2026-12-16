@@ -13,7 +13,7 @@ with contextlib.redirect_stdout(io.StringIO()):
     import strcalc as K
     import revue_structure as RV
 OUT = "/home/user/habdne/adrar/"
-DATE = "15/12/2026"; IND = "F"
+DATE = "16/12/2026"; IND = "G"
 PROJ = "Immeuble mixte R+3 (3 locaux commerciaux + 6 logements) — Adrar"
 def f(v, n=2): return f"{v:.{n}f}".replace(".", ",")
 
@@ -89,12 +89,13 @@ bord = (f'<div class="pg"><h2>G-01 — Bordereau des pièces</h2>{tab(["N°", "L
          "escaliers HA14 e = 15 → HA12 e = 15 (étages) et HA12 e = 15 → HA12 e = 20 (volée 1 RDC), poutrelles maintenues 2HA14 / 1HA16 (section minimale) ; "
          "(4) poutres vérifiées avec les moments de portique et le vent du modèle 3D : chapeaux de NB, NC, ND, NE, P1, P2, P3, P4 et CH augmentés, console 5HA20 → 4HA25 ; (5) semelles recalculées (STR-01 rév. G) : "
          "20,7 m³, σ max 194,0 kPa ; STR-01 à STR-07, G-02 et N-01 modifiés"],
-        [IND, DATE, "Ossature classique (demande du maître d'ouvrage) : (1) tous les poteaux sont continus de la fondation à la terrasse : les poteaux de façade des étages, qui naissaient en about des consoles (file A), "
+        ["F", "15/12/2026", "Ossature classique (demande du maître d'ouvrage) : (1) tous les poteaux sont continus de la fondation à la terrasse : les poteaux de façade des étages, qui naissaient en about des consoles (file A), "
          "sont ramenés en file B dans le prolongement de ceux du RDC, et le poteau 2D est prolongé aux étages ; (2) la console unique 40×80 du +4,00 (M<sub>u</sub> ≈ 400 kN·m, 4HA25) est remplacée par des consoles C 30×40 de 1,20 à chaque niveau "
          f"({K.bstr(K.CONS['sup'])}, M<sub>u</sub> = {_fr(K.CONS['Mu'] * 1000, 0)} kN·m) ; planchers d'étage sur la trame du +4,00 (poutres PB / TB en file B, poutrelles A – B 1,20 et B – C 3,00) ; "
          "(3) P3 30×55 et T3 35×60 (portée 5,85 m) remplacées par des poutres 30×40 continues sur cinq appuis ; poutres secondaires S2 / TS2 prolongées jusqu'à D ; "
          f"(4) tronçons de poteaux renforcés {_NR_OLD} → {len(K.COL_RENF)} ; (5) semelles recalculées (STR-01 rév. H) : {_fr(_FD['VOL'], 1)} m³, σ max {_fr(_FD['SIGMAX'], 1)} kPa. "
-         "Conséquence architecturale acceptée : poteaux 30×30 dans les chambres sur rue (file B, à 1,20 m de la façade) et dans le salon F3 (2D) ; ARC-01, ARC-03, STR-01 à STR-07, G-02 et N-01 modifiés"]], (2,)) +
+         "Conséquence architecturale acceptée : poteaux 30×30 dans les chambres sur rue (file B, à 1,20 m de la façade) et dans le salon F3 (2D) ; ARC-01, ARC-03, STR-01 à STR-07, G-02 et N-01 modifiés"],
+        [IND, DATE, "Logement F2 rendu conforme à l'art. 34 du décret exécutif n° 91-175 du 28 mai 1991 (pièce principale ≥ 10 m², plus petite dimension ≥ 2,70 m, plus grande ≤ 2 fois la plus petite) : le coin repas est intégré au séjour-cuisine (3,17 × 2,69 = 8,5 m² → 3,17 × 3,29 = 10,4 m²), cuisine linéaire de 3,24 m avec lave-linge ; dégagement 1,85 × 1,15 avec placard desservant la chambre et la salle d'eau ; salle d'eau F2 1,22 × 1,80 (douche, WC, lave-mains), gaine S1 inchangée. Ossature, réseaux et surface du F2 (26,2 m²) inchangés ; cloisons remesurées sur plan : charge équivalente 2,12 → 2,10 kN/m², calculs relancés (aucune section, aucun ferraillage ni aucune semelle modifiés ; σ max 193,9 → 193,6 kPa) ; ARC-01 et G-01 modifiés, valeurs mises à jour sur G-02, STR-01, STR-02, STR-04, STR-05 et N-01"]], (2,)) +
         '<p>Convention des plans : repère x = 0 au mitoyen Ouest, y = 0 à l\'alignement RDC (façade Nord), y croissant vers le Sud. Les vues en plan sont dessinées Est à gauche, rue en bas. '
         'Axes : files 1 à 5 (x = 0 ; 3,00 ; 5,85 ; 8,70 ; 10,25) et A à E (y = −1,20 ; 0 ; 3,00 ; 7,74 ; 12,00). Cotes en mètres, niveaux finis. Les cotes priment sur les mesures au plan.</p></div>')
 page("dossier_bordereau", bord)

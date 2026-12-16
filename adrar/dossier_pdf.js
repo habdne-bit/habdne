@@ -5,7 +5,7 @@ const DIR = '/home/user/habdne/adrar/';
 const TMP = process.argv[2];
 const SHEETS = JSON.parse(fs.readFileSync(DIR + 'dossier_sheets.json', 'utf8'));
 const PROJ = 'Immeuble mixte R+3 — Adrar · Dossier d\'exécution';
-const IND = 'F', DATE = '15/12/2026';
+const IND = 'G', DATE = '16/12/2026';
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 (async () => {
   const b = await chromium.launch();

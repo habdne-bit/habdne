@@ -48,9 +48,9 @@ def lengths(step=0.01):
     return tot
 # ouvertures relevées sur le plan (gen11.py) : (paroi, largeur m, hauteur m)
 OUV = ([("interne", w, 2.10) for w in (0.90, 0.65, 0.75, 0.80, 0.70, 0.80, 0.75, 0.75)]       # portes intérieures
-       + [("interne", 1.00, 2.10), ("interne", 1.20, 2.10)]                                  # baies libres
+       + [("interne", 1.00, 2.10), ("interne", 1.10, 2.10)]                                  # baies libres
        + [("separatif", 0.90, 2.10), ("separatif", 0.85, 2.10)]                              # portes palières
-       + [("vide", w, 1.25) for w in (1.50, 2.45, 3.60, 1.90)])                              # baies sur patio et puits
+       + [("vide", w, 1.25) for w in (0.90, 3.05, 3.60, 1.90)])                              # baies sur patio et puits
 L = lengths()
 P = {"interne": P_CLOIS10, "separatif": P_SEP15, "vide": P_EXT15}
 POIDS = {k: P[k] * (L[k] * H_SOUS_DALLE - sum(w * h for kk, w, h in OUV if kk == k)) for k in L}
