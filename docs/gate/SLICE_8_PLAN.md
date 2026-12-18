@@ -103,7 +103,7 @@ evidence. **Nothing under the standing conditions changes.**
 
 | rev | commit | what changed |
 |---|---|---|
-| 13 | REV13_COMMIT | step 1 delivered under the delegation (`SLICE_8_STEP1_DELIVERY.md`): `0009` applied, the lead workflow service, §6.6's tests (`CLOSED` and the `CONVERTED` NULL measured), M5 on the target database; sequence row 1 updated |
+| 13 | `879cc5e` | step 1 delivered under the delegation (`SLICE_8_STEP1_DELIVERY.md`): `0009` applied, the lead workflow service, §6.6's tests (`CLOSED` and the `CONVERTED` NULL measured), M5 on the target database; sequence row 1 updated |
 | 12 | `dd98fd8` | the delegation of 2026-12-18 recorded: P2 accepted, CORRECTION-009 approved as in the row `0b` package, Q-C3 decided, steps 1 to 5 authorized; what the delegation does not cover |
 | 11 | `2301d03` | M17 measures Q-C3 on `PATCH /requests` and the offers' prices: the same wrong numbers stored as `POST /requests` |
 | 10 | `3af9ebb` | the package of row `0b` put together (`SLICE_8_0B_PACKAGE.md`): CORRECTION-009 in final form (`runtime_rule`: exact parsing, the storage bound F-3), the expected effective contract regenerated at `1129990`; the Delta and `0009` unchanged; row `0b` updated |
