@@ -1390,3 +1390,22 @@ docs/gate/evidence/SLICE8-STEP1-0008-RERUN-MUTATIONS.txt       new   060ad6eecf2
 docs/gate/evidence/SLICE8-STEP1-0008-RERUN-MUTATIONS-REPEAT.txt new   dc20e5aa71db67a3dc2e1dec5aff42abac9a08437fa861d1b355f8c4b000a033
 docs/gate/SLICE_8_STEP1_DELIVERY.md                            new   b71548a109b001d1c3f5118e7163ef6a847aabe23f0a3fc9fbbede9e3e7d248a
 docs/gate/SLICE_8_PLAN.md                                      rev13 6f4a898bcfd0c6662dfa8abb14ff1ae969f613e851d2992e47799f10730525a2
+--- Slice 8 step 2: the addendum's four operations; Slice 8 plan revision 14 ---
+docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml   new   fbb0ae9826a3a3e7e88dc06e44079e5da88f69c2f7e5ed1c51451c033a8d7de6
+src/turab/api/routes/lead_workflow.py                          new   672a2fd37987094eb349070045e1359ca9549e93c51642a1d9f16317e96f3bd6
+src/turab/services/lead_workflow.py                            --    a7b977bd21495f8eb440ef53d126959ebae9d5a1f6ec37949aef77c9db5ec7b2
+src/turab/services/command.py                                  --    4b0cd7f1224751da251e7b54cfb682b1ec373ebba000fd6750d75ffb65f0f4af
+src/turab/services/access.py                                   --    1cd632c80f77e1e72f9d6375bdb2cd87f0653bd90f5203eab3ed6b6eca99f13c
+src/turab/api/problems.py                                      --    6d401ae6924b55bda58b2cbb8ccc5a67b1cf762a90abcbedf24bd1c1c5583dd1
+docs/api/openapi_effective_v0.2.3.yaml                         --    319ab2aafc7a761b2feab25245b9165999012f524487a2d89f6759f213380488
+docs/api/API_INVENTORY_GENERATED.md                            --    26272511b73f453af6dc8d376027abbbcc441daf76e8cfc28d7cc0f39b8a7721
+tests/test_slice8_step2.py                                     new   23aebb8f185d23de35badd3aae9e5fd930b7defbab204b3f43f28a01edfcb348
+db/dev/mutate_slice8_step2.py                                  new   d2d8af700a951685f65b8e41f05dc41ca5464b502ab7c4cda38fe3cd3688a30c
+docs/gate/evidence/SLICE8-STEP2-BEFORE.txt                     new   c34ad0d0e1311f84374fec1d8efe3bb8fed098dfca1ad3194fa70f27dd89ba08
+docs/gate/evidence/SLICE8-STEP2-MUTATIONS-FIRST-RUN.txt        new   5de3ecb10be726000d907af17ac4a06fe0cbb5248caecd60f08ec35a7d755d2f
+docs/gate/evidence/SLICE8-STEP2-MUTATIONS.txt                  new   58b5b36079c963f54cdf785937266e6a5e3e127dac213da2a21eee6e9cab8628
+docs/gate/evidence/SLICE8-STEP2-MUTATIONS-REPEAT.txt           new   dc43a1d0321d57d2f6a9ab62fa63285fe7a7b4caa297ed9837d4478e6c29728f
+docs/gate/evidence/SLICE8-STEP2-EFFECTIVE-COMPARISON.py        new   5f6d0eec2ea7868fbc21dace2814584ee4a513bf2323a19b045c7e4b99ffae5a
+docs/gate/evidence/SLICE8-STEP2-EFFECTIVE-COMPARISON.txt       new   8ad93e0c71f6a5151b57cbfe1c2033dcd6ada066e9a66d4e92de93af69b41bf2
+docs/gate/SLICE_8_STEP2_DELIVERY.md                            new   671bbeafc0e251b643b30f6eef9b28c58ee1e4f61f8fc5234d670da224781ae1
+docs/gate/SLICE_8_PLAN.md                                      rev14 446943f110013ad9f80b90d06a11808296622820a1ce5afb9bde47b6f08efe81
