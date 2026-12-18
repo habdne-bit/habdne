@@ -1,0 +1,458 @@
+TURAB — Slice 8 step 1: which test refuses which weakened guard of migration 0009
+============================================================
+Base commit       : a75936a64616295b1f6b5d1252d20367c464cf49
+Source fingerprint: 0a815d5eddf92b40118c6c7d48421100c582f1760730da76938e4a1aa65a0ea9
+Working tree      : CLEAN
+Recorded          : 2026-12-18 09:14:46 UTC
+Test file         : tests/test_migration_0009_external_lead_workflow.py
+Deselected        : test_the_migration_executes_the_approved_text
+
+=== baseline (no mutation) ===
+   125 passed, 1 deselected in 9.87s
+== A1 the pre-check not run [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 10.34s
+   FAILED test_the_upgrade_refuses_if_a_lead_code_already_exists
+   cause: E   assert 0 != 0
+   cause: assert 0 != 0
+== A2 the pre-check lets one LEAD_* code through [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.63s
+   FAILED test_the_upgrade_refuses_if_a_lead_code_already_exists
+   cause: E   assert 0 != 0
+   cause: assert 0 != 0
+== A3 a contact code filed as a closure [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   2 failed, 123 passed, 1 deselected in 9.81s
+   FAILED test_a_the_eight_codes_are_in_their_categories
+   FAILED test_c_closure_reasons_are_the_closures_and_only_theirs[closed
+   cause: AssertionError: assert ['LEAD_CLOSUR...CONTACT', ...] == ['LEAD_CLOSUR...CONTACT', ...]
+   cause: E   AssertionError: assert ['LEAD_CLOSUR...CONTACT', ...] == ['LEAD_CLOSUR...CONTACT', ...]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== A4 a closure code missing [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   17 failed, 108 passed, 1 deselected in 10.10s
+   FAILED test_a_the_eight_codes_are_in_their_categories
+   FAILED test_c_a_terminal_leads_workflow_columns_are_frozen[CLOSED,
+   FAILED test_c_a_terminal_leads_workflow_columns_are_frozen[DECLINED,
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CLOSED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->DECLINED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CLOSED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->DECLINED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->CLOSED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->DECLINED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CLOSED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->DECLINED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CLOSED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->DECLINED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CLOSED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->DECLINED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CLOSED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->DECLINED]
+   cause: AssertionError: Regex pattern did not match.
+   cause: AssertionError: assert ['LEAD_CLOSUR...CONTACT', ...] == ['LEAD_CLOSUR...CONTACT', ...]
+   cause: E   AssertionError: Regex pattern did not match.
+   cause: E   AssertionError: assert ['LEAD_CLOSUR...CONTACT', ...] == ['LEAD_CLOSUR...CONTACT', ...]
+   cause: E   psycopg.errors.RaiseException: CLOSED requires a LEAD_CLOSURE reason code
+   cause: E   psycopg.errors.RaiseException: DECLINED requires a LEAD_CLOSURE reason code
+== B1 recorded_at taken from the INSERT (M13) [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   2 failed, 123 passed, 1 deselected in 9.39s
+   FAILED test_b_a_future_occurrence_is_refused_whatever_recorded_at_says[2099]
+   FAILED test_b_recorded_at_is_the_servers_clock_whatever_is_supplied
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: E   psycopg.errors.CheckViolation: new row for relation "external_lead_contact_attempts" violates check constraint "ck_lead_attempt_not_future"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_lead_contact_attempts" violates check constraint "ck_lead_attempt_not_fu
+   cause: Failed: DID NOT RAISE DBAPIError
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_lead_contact_attempts" violates check constraint "ck_lead_attempt_not_future
+== B2 the not-future CHECK not created [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   2 failed, 123 passed, 1 deselected in 9.55s
+   FAILED test_b_a_future_occurrence_is_refused_whatever_recorded_at_says[2099]
+   FAILED test_b_a_future_occurrence_is_refused_whatever_recorded_at_says[none]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B3 the not-future CHECK allows two hours ahead [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   2 failed, 123 passed, 1 deselected in 9.83s
+   FAILED test_b_a_future_occurrence_is_refused_whatever_recorded_at_says[2099]
+   FAILED test_b_a_future_occurrence_is_refused_whatever_recorded_at_says[none]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B4 any reason code accepted as an outcome [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   2 failed, 123 passed, 1 deselected in 9.42s
+   FAILED test_b_the_outcome_must_be_a_lead_contact_code[a
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B5 the insert trigger not created [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   6 failed, 119 passed, 1 deselected in 8.39s
+   FAILED test_b_a_future_occurrence_is_refused_whatever_recorded_at_says[2099]
+   FAILED test_b_recorded_at_is_the_servers_clock_whatever_is_supplied
+   FAILED test_b_the_outcome_must_be_a_lead_contact_code[a
+   FAILED test_the_downgrade_is_refused_with_data_and_runs_without
+   FAILED test_the_upgrade_refuses_if_a_lead_code_already_exists
+   cause: AssertionError: assert 1 == 0
+   cause: AssertionError: emy_exception.with_traceback(exc_info[2]) from e
+   cause: E   AssertionError: assert 1 == 0
+   cause: E   AssertionError: emy_exception.with_traceback(exc_info[2]) from e
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: E   psycopg.errors.CheckViolation: new row for relation "external_lead_contact_attempts" violates check constraint "ck_lead_attempt_not_future"
+== B6 the insert trigger AFTER INSERT: its clock has no effect [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   2 failed, 123 passed, 1 deselected in 10.05s
+   FAILED test_b_a_future_occurrence_is_refused_whatever_recorded_at_says[2099]
+   FAILED test_b_recorded_at_is_the_servers_clock_whatever_is_supplied
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: E   psycopg.errors.CheckViolation: new row for relation "external_lead_contact_attempts" violates check constraint "ck_lead_attempt_not_future"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_lead_contact_attempts" violates check constraint "ck_lead_attempt_not_fu
+   cause: Failed: DID NOT RAISE DBAPIError
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_lead_contact_attempts" violates check constraint "ck_lead_attempt_not_future
+== B7 the append-only trigger not created [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   4 failed, 121 passed, 1 deselected in 6.54s
+   FAILED test_b_an_attempt_cannot_be_changed_or_deleted[delete]
+   FAILED test_b_an_attempt_cannot_be_changed_or_deleted[update]
+   FAILED test_the_downgrade_is_refused_with_data_and_runs_without
+   FAILED test_the_upgrade_refuses_if_a_lead_code_already_exists
+   cause: AssertionError: assert 1 == 0
+   cause: E   AssertionError: assert 1 == 0
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: E   psycopg.errors.UndefinedObject: trigger "trg_lead_attempt_immutable" for table "external_lead_contact_attempts" does not exist
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedObject) trigger "trg_lead_attempt_immutable" for table "external_lead_contact_attempts" does not exist
+   cause: Failed: DID NOT RAISE DBAPIError
+== B8 append-only on UPDATE only: an attempt may be deleted [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.31s
+   FAILED test_b_an_attempt_cannot_be_changed_or_deleted[delete]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B9 append-only on DELETE only: an attempt may be rewritten [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.40s
+   FAILED test_b_an_attempt_cannot_be_changed_or_deleted[update]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B10 the audit trigger not created [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   3 failed, 122 passed, 1 deselected in 8.46s
+   FAILED test_b_an_attempt_is_audited_whole_on_insert
+   FAILED test_the_downgrade_is_refused_with_data_and_runs_without
+   FAILED test_the_upgrade_refuses_if_a_lead_code_already_exists
+   cause: AssertionError: assert 1 == 0
+   cause: AssertionError: ck(exc_info[2]) from e
+   cause: E   AssertionError: assert 1 == 0
+   cause: E   AssertionError: ck(exc_info[2]) from e
+   cause: E   sqlalchemy.exc.NoResultFound: No row was found when one was required
+== B11 the lead's key NO ACTION [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.30s
+   FAILED test_b_the_table_holds_no_free_text
+   cause: AssertionError: assert {'external_le...n_codes': 'a'} == {'external_le...n_codes': 'a'}
+   cause: E   AssertionError: assert {'external_le...n_codes': 'a'} == {'external_le...n_codes': 'a'}
+== B12 the operator's key NO ACTION [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.52s
+   FAILED test_b_the_table_holds_no_free_text
+   cause: AssertionError: assert {'external_le...n_codes': 'a'} == {'external_le...n_codes': 'a'}
+   cause: E   AssertionError: assert {'external_le...n_codes': 'a'} == {'external_le...n_codes': 'a'}
+== B13 no key to the lead [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   2 failed, 123 passed, 1 deselected in 9.06s
+   FAILED test_b_a_lead_with_attempts_cannot_be_deleted
+   FAILED test_b_the_table_holds_no_free_text
+   cause: AssertionError: assert {'user_accoun...n_codes': 'a'} == {'external_le...n_codes': 'a'}
+   cause: E   AssertionError: assert {'user_accoun...n_codes': 'a'} == {'external_le...n_codes': 'a'}
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B14 a free-text column on the attempt [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.24s
+   FAILED test_b_the_table_holds_no_free_text
+   cause: AssertionError: assert {'attempt_id'...: 'text', ...} == {'attempt_id'...: 'text', ...}
+   cause: E   AssertionError: assert {'attempt_id'...: 'text', ...} == {'attempt_id'...: 'text', ...}
+== B15 the index not created [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.32s
+   FAILED test_b_the_attempts_are_indexed_by_lead_then_time
+   cause: E   psycopg.errors.UndefinedTable: relation "turab.idx_lead_attempts_lead" does not exist
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "turab.idx_lead_attempts_lead" does not exist
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "turab.idx_lead_attempts_lead" does not exist
+== B16 the index without the time [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.02s
+   FAILED test_b_the_attempts_are_indexed_by_lead_then_time
+   cause: AssertionError: assert False
+   cause: E   AssertionError: assert False
+== C1 the transition trigger not created [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   76 failed, 49 passed, 1 deselected in 7.30s
+   FAILED test_c_a_converted_leads_request_cannot_be_repointed
+   FAILED test_c_a_terminal_leads_workflow_columns_are_frozen[CLOSED,
+   FAILED test_c_a_terminal_leads_workflow_columns_are_frozen[CONVERTED,
+   FAILED test_c_a_terminal_leads_workflow_columns_are_frozen[DECLINED,
+   FAILED test_c_a_terminal_property_leads_target_cannot_be_set
+   FAILED test_c_closure_reasons_are_the_closures_and_only_theirs[a
+   FAILED test_c_closure_reasons_are_the_closures_and_only_theirs[closed
+   FAILED test_c_closure_reasons_are_the_closures_and_only_theirs[declined
+   FAILED test_c_consented_requires_a_party
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONSENTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONSENT_PENDING]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONTACTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONTACT_ATTEMPTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONVERTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->DECLINED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->PENDING_INFO]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->UNREACHABLE]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CONSENT_PENDING]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CONTACTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CONTACT_ATTEMPTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->UNREACHABLE]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CONTACTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CONTACT_ATTEMPTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CONVERTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->PENDING_INFO]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->UNREACHABLE]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->CONTACT_ATTEMPTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->CONVERTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->PENDING_INFO]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->UNREACHABLE]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CONSENTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CONSENT_PENDING]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CONVERTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->PENDING_INFO]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CLOSED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CONSENTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CONSENT_PENDING]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CONTACTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CONTACT_ATTEMPTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->DECLINED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->PENDING_INFO]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->UNREACHABLE]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CLOSED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONSENTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONSENT_PENDING]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONTACTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONTACT_ATTEMPTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONVERTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->PENDING_INFO]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->UNREACHABLE]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CONSENTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CONSENT_PENDING]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CONVERTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->PENDING_INFO]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONSENTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONSENT_PENDING]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONTACTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONTACT_ATTEMPTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->UNREACHABLE]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONSENTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONSENT_PENDING]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONVERTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->PENDING_INFO]
+   FAILED test_the_downgrade_is_refused_with_data_and_runs_without
+   FAILED test_the_upgrade_refuses_if_a_lead_code_already_exists
+   cause: AssertionError: assert 1 == 0
+   cause: AssertionError: tion
+   cause: E   AssertionError: assert 1 == 0
+   cause: E   AssertionError: tion
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== C2 a pair added: CONSENT_PENDING -> CONTACTED [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.06s
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CONTACTED]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== C3 a pair dropped: CONSENTED -> PENDING_INFO [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.25s
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->PENDING_INFO]
+   cause: E   psycopg.errors.RaiseException: external lead transition CONSENTED -> PENDING_INFO is not allowed
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) external lead transition CONSENTED -> PENDING_INFO is not allowed
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) external lead transition CONSENTED -> PENDING_INFO is not allowed
+== C4 a way out of a terminal: DECLINED -> CLOSED [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.26s
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CLOSED]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== C5 the pairs checked on every update, the status unchanged too [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   14 failed, 111 passed, 1 deselected in 8.79s
+   FAILED test_c_a_converted_leads_request_cannot_be_repointed
+   FAILED test_c_a_terminal_leads_party_may_become_null[CLOSED]
+   FAILED test_c_a_terminal_leads_party_may_become_null[CONVERTED]
+   FAILED test_c_a_terminal_leads_party_may_become_null[DECLINED]
+   FAILED test_c_a_terminal_leads_workflow_columns_are_frozen[CLOSED,
+   FAILED test_c_a_terminal_leads_workflow_columns_are_frozen[CONVERTED,
+   FAILED test_c_a_terminal_leads_workflow_columns_are_frozen[DECLINED,
+   FAILED test_c_a_terminal_property_leads_target_cannot_be_set
+   FAILED test_qb1_a_closed_leads_party_can_be_deleted_and_nothing_captured_goes[CLOSED]
+   FAILED test_qb1_a_closed_leads_party_can_be_deleted_and_nothing_captured_goes[DECLINED]
+   FAILED test_qb1_a_converted_leads_party_cannot_be_deleted
+   FAILED test_qb1_a_converted_leads_target_cannot_become_null
+   cause: AssertionError: Regex pattern did not match.
+   cause: E   AssertionError: Regex pattern did not match.
+   cause: E   psycopg.errors.RaiseException: external lead transition CLOSED -> CLOSED is not allowed
+   cause: E   psycopg.errors.RaiseException: external lead transition CONVERTED -> CONVERTED is not allowed
+   cause: E   psycopg.errors.RaiseException: external lead transition DECLINED -> DECLINED is not allowed
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) external lead transition CLOSED -> CLOSED is not allowed
+== C6 a refused pair returns instead of raising [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   63 failed, 62 passed, 1 deselected in 9.84s
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONSENTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONSENT_PENDING]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONTACTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONTACT_ATTEMPTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONVERTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->DECLINED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->PENDING_INFO]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->UNREACHABLE]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CONSENT_PENDING]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CONTACTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CONTACT_ATTEMPTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->UNREACHABLE]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CONTACTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CONTACT_ATTEMPTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CONVERTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->PENDING_INFO]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->UNREACHABLE]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->CONTACT_ATTEMPTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->CONVERTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->PENDING_INFO]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->UNREACHABLE]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CONSENTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CONSENT_PENDING]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CONVERTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->PENDING_INFO]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CLOSED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CONSENTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CONSENT_PENDING]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CONTACTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CONTACT_ATTEMPTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->DECLINED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->PENDING_INFO]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->UNREACHABLE]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CLOSED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONSENTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONSENT_PENDING]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONTACTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONTACT_ATTEMPTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONVERTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->PENDING_INFO]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->UNREACHABLE]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CONSENTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CONSENT_PENDING]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CONVERTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->PENDING_INFO]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONSENTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONSENT_PENDING]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONTACTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONTACT_ATTEMPTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->UNREACHABLE]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONSENTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONSENT_PENDING]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONVERTED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->DISCOVERED]
+   FAILED test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->PENDING_INFO]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== C7 CONSENTED without a party [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.72s
+   FAILED test_c_consented_requires_a_party
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== C8 a closure without a reason [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.79s
+   FAILED test_c_closure_reasons_are_the_closures_and_only_theirs[declined
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== C9 any reason code closes [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 12.32s
+   FAILED test_c_closure_reasons_are_the_closures_and_only_theirs[closed
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== C10 a reason on a lead that is not closed [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.86s
+   FAILED test_c_closure_reasons_are_the_closures_and_only_theirs[a
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== C11 a CONVERTED lead's columns not frozen [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   2 failed, 123 passed, 1 deselected in 8.91s
+   FAILED test_c_a_converted_leads_request_cannot_be_repointed
+   FAILED test_c_a_terminal_leads_workflow_columns_are_frozen[CONVERTED,
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== C12 a terminal lead's reason may change [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   2 failed, 123 passed, 1 deselected in 9.41s
+   FAILED test_c_a_terminal_leads_workflow_columns_are_frozen[CLOSED,
+   FAILED test_c_a_terminal_leads_workflow_columns_are_frozen[DECLINED,
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== C13 a terminal lead's party may be re-pointed [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   3 failed, 122 passed, 1 deselected in 8.92s
+   FAILED test_c_a_terminal_leads_workflow_columns_are_frozen[CLOSED,
+   FAILED test_c_a_terminal_leads_workflow_columns_are_frozen[CONVERTED,
+   FAILED test_c_a_terminal_leads_workflow_columns_are_frozen[DECLINED,
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== C14 a terminal lead's party may not become NULL (Q-B1 broken) [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   6 failed, 119 passed, 1 deselected in 9.52s
+   FAILED test_c_a_terminal_leads_party_may_become_null[CLOSED]
+   FAILED test_c_a_terminal_leads_party_may_become_null[CONVERTED]
+   FAILED test_c_a_terminal_leads_party_may_become_null[DECLINED]
+   FAILED test_qb1_a_closed_leads_party_can_be_deleted_and_nothing_captured_goes[CLOSED]
+   FAILED test_qb1_a_closed_leads_party_can_be_deleted_and_nothing_captured_goes[DECLINED]
+   FAILED test_qb1_a_converted_leads_party_cannot_be_deleted
+   cause: AssertionError: Regex pattern did not match.
+   cause: E   AssertionError: Regex pattern did not match.
+   cause: E   psycopg.errors.RaiseException: a terminal lead's workflow columns are frozen (a link may only become NULL)
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) a terminal lead's workflow columns are frozen (a link may only become NULL)
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) a terminal lead's workflow columns are frozen (a link may only become NULL)
+== C15 a terminal lead's request may be re-pointed [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 10.90s
+   FAILED test_c_a_converted_leads_request_cannot_be_repointed
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== C16 a terminal lead's property may be set [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.40s
+   FAILED test_c_a_terminal_property_leads_target_cannot_be_set
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G1 the downgrade's pre-check not run [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 7.78s
+   FAILED test_the_downgrade_is_refused_with_data_and_runs_without
+   cause: E   assert 0 != 0
+   cause: assert 0 != 0
+== G2 the downgrade counts attempts only [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 8.17s
+   FAILED test_the_downgrade_is_refused_with_data_and_runs_without
+   cause: E   assert '0009 downgrade refused: 0 attempt(s), 1 lead(s) with a LEAD_* reason' in "INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.\nINFO  [alembic.runti
+   cause: assert '0009 downgrade refused: 0 attempt(s), 1 lead(s) with a LEAD_* reason' in "INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.\nINFO  [alembic.runtime.m
+== G3 the downgrade counts coded leads only [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 7.79s
+   FAILED test_the_downgrade_is_refused_with_data_and_runs_without
+   cause: E   assert 0 != 0
+   cause: assert 0 != 0
+== G4 the downgrade leaves the codes [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   2 failed, 123 passed, 1 deselected in 6.49s
+   FAILED test_the_downgrade_is_refused_with_data_and_runs_without
+   FAILED test_the_upgrade_refuses_if_a_lead_code_already_exists
+   cause: E   assert '0009: 1 reason code(s) named LEAD_* already exist' in "INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.\nINFO  [alembic.runtime.migration] Will 
+   cause: E   psycopg.errors.UndefinedTable: relation "turab.external_lead_contact_attempts" does not exist
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "turab.external_lead_contact_attempts" does not exist
+   cause: assert '0009: 1 reason code(s) named LEAD_* already exist' in "INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.\nINFO  [alembic.runtime.migration] Will assu
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "turab.external_lead_contact_attempts" does not exist
+== G5 the downgrade leaves the transition trigger [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   2 failed, 123 passed, 1 deselected in 8.66s
+   FAILED test_the_downgrade_is_refused_with_data_and_runs_without
+   FAILED test_the_upgrade_refuses_if_a_lead_code_already_exists
+   cause: AssertionError:     self.dialect.do_execute(
+   cause: AssertionError: assert 1 == 0
+   cause: E   AssertionError:     self.dialect.do_execute(
+   cause: E   AssertionError: assert 1 == 0
+== G6 the downgrade leaves the table [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   2 failed, 123 passed, 1 deselected in 7.13s
+   FAILED test_the_downgrade_is_refused_with_data_and_runs_without
+   FAILED test_the_upgrade_refuses_if_a_lead_code_already_exists
+   cause: AssertionError: ead_contact_attempts" already exists
+   cause: E   AssertionError: ead_contact_attempts" already exists
+   cause: E   psycopg.errors.ForeignKeyViolation: insert or update on table "external_lead_contact_attempts" violates foreign key constraint "external_lead_contact_attempts_outcome
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.ForeignKeyViolation) insert or update on table "external_lead_contact_attempts" violates foreign key constraint "extern
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.ForeignKeyViolation) insert or update on table "external_lead_contact_attempts" violates foreign key constraint "external_l
+
+SURVIVING MUTATIONS: none

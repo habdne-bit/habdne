@@ -1,0 +1,278 @@
+TURAB — Slice 8 step 1: which test refuses which weakening of the lead workflow
+============================================================
+Base commit       : a75936a64616295b1f6b5d1252d20367c464cf49
+Source fingerprint: 0a815d5eddf92b40118c6c7d48421100c582f1760730da76938e4a1aa65a0ea9
+Working tree      : CLEAN
+Recorded          : 2026-12-18 09:21:46 UTC
+Test file         : tests/test_slice8_step1.py
+
+=== baseline (no mutation) ===
+   111 passed in 3.31s
+== S1 an attempt on a terminal lead recorded [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   3 failed, 108 passed in 3.28s
+   FAILED test_an_attempt_on_a_terminal_lead_is_refused_and_writes_nothing[CLOSED]
+   FAILED test_an_attempt_on_a_terminal_lead_is_refused_and_writes_nothing[CONVERTED]
+   FAILED test_an_attempt_on_a_terminal_lead_is_refused_and_writes_nothing[DECLINED]
+   cause: E   Failed: DID NOT RAISE LeadTerminal
+   cause: Failed: DID NOT RAISE LeadTerminal
+== S2 any channel of the column's type accepted [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   2 failed, 109 passed in 3.28s
+   FAILED test_an_invalid_attempt_is_refused_and_writes_nothing[EMAIL]
+   FAILED test_an_invalid_attempt_is_refused_and_writes_nothing[WEB]
+   cause: E   Failed: DID NOT RAISE LeadInputInvalid
+   cause: Failed: DID NOT RAISE LeadInputInvalid
+== S3 EMAIL among the attempt's channels [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   1 failed, 110 passed in 3.41s
+   FAILED test_an_invalid_attempt_is_refused_and_writes_nothing[EMAIL]
+   cause: E   Failed: DID NOT RAISE LeadInputInvalid
+   cause: Failed: DID NOT RAISE LeadInputInvalid
+== S4 a future occurrence left to the database [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   1 failed, 110 passed in 3.30s
+   FAILED test_an_invalid_attempt_is_refused_and_writes_nothing[future]
+   cause: E   psycopg.errors.CheckViolation: new row for relation "external_lead_contact_attempts" violates check constraint "ck_lead_attempt_not_future"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_lead_contact_attempts" violates check constraint "ck_lead_attempt_not_fu
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_lead_contact_attempts" violates check constraint "ck_lead_attempt_not_future
+== S5 a future occurrence within a year accepted [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   1 failed, 110 passed in 3.34s
+   FAILED test_an_invalid_attempt_is_refused_and_writes_nothing[future]
+   cause: E   psycopg.errors.CheckViolation: new row for relation "external_lead_contact_attempts" violates check constraint "ck_lead_attempt_not_future"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_lead_contact_attempts" violates check constraint "ck_lead_attempt_not_fu
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_lead_contact_attempts" violates check constraint "ck_lead_attempt_not_future
+== S6 the status derived from every status [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   16 failed, 95 passed in 3.29s
+   FAILED test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NO_ANSWER-CONSENTED]
+   FAILED test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NO_ANSWER-CONSENT_PENDING]
+   FAILED test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NO_ANSWER-CONTACTED]
+   FAILED test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NO_ANSWER-PENDING_INFO]
+   FAILED test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NUMBER_NOT_IN_SERVICE-CONSENTED]
+   FAILED test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NUMBER_NOT_IN_SERVICE-CONSENT_PENDING]
+   FAILED test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NUMBER_NOT_IN_SERVICE-CONTACTED]
+   FAILED test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NUMBER_NOT_IN_SERVICE-PENDING_INFO]
+   FAILED test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_REACHED-CONSENTED]
+   FAILED test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_REACHED-CONSENT_PENDING]
+   FAILED test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_REACHED-PENDING_INFO]
+   FAILED test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_WRONG_NUMBER-CONSENTED]
+   FAILED test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_WRONG_NUMBER-CONSENT_PENDING]
+   FAILED test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_WRONG_NUMBER-CONTACTED]
+   FAILED test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_WRONG_NUMBER-PENDING_INFO]
+   FAILED test_two_attempts_at_once_derive_from_the_committed_status
+   cause: AssertionError: ProgrammingError('(psycopg.errors.RaiseException) external lead transition CONTACTED -> CONTACT_ATTEMPTED is not allowed
+   cause: E   AssertionError: ProgrammingError('(psycopg.errors.RaiseException) external lead transition CONTACTED -> CONTACT_ATTEMPTED is not allowed
+   cause: E   psycopg.errors.RaiseException: external lead transition CONSENTED -> CONTACTED is not allowed
+   cause: E   psycopg.errors.RaiseException: external lead transition CONSENTED -> CONTACT_ATTEMPTED is not allowed
+   cause: E   psycopg.errors.RaiseException: external lead transition CONSENTED -> UNREACHABLE is not allowed
+   cause: E   psycopg.errors.RaiseException: external lead transition CONSENT_PENDING -> CONTACTED is not allowed
+== S7 the status never derived [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   10 failed, 101 passed in 3.22s
+   FAILED test_an_attempt_derives_the_status_from_its_outcome[LEAD_NO_ANSWER-DISCOVERED]
+   FAILED test_an_attempt_derives_the_status_from_its_outcome[LEAD_NO_ANSWER-UNREACHABLE]
+   FAILED test_an_attempt_derives_the_status_from_its_outcome[LEAD_NUMBER_NOT_IN_SERVICE-CONTACT_ATTEMPTED]
+   FAILED test_an_attempt_derives_the_status_from_its_outcome[LEAD_NUMBER_NOT_IN_SERVICE-DISCOVERED]
+   FAILED test_an_attempt_derives_the_status_from_its_outcome[LEAD_REACHED-CONTACT_ATTEMPTED]
+   FAILED test_an_attempt_derives_the_status_from_its_outcome[LEAD_REACHED-DISCOVERED]
+   FAILED test_an_attempt_derives_the_status_from_its_outcome[LEAD_REACHED-UNREACHABLE]
+   FAILED test_an_attempt_derives_the_status_from_its_outcome[LEAD_WRONG_NUMBER-CONTACT_ATTEMPTED]
+   FAILED test_an_attempt_derives_the_status_from_its_outcome[LEAD_WRONG_NUMBER-DISCOVERED]
+   FAILED test_two_attempts_at_once_derive_from_the_committed_status
+   cause: AssertionError: assert 'CONTACT_ATTEMPTED' == 'CONTACTED'
+   cause: AssertionError: assert 'CONTACT_ATTEMPTED' == 'UNREACHABLE'
+   cause: AssertionError: assert 'DISCOVERED' == 'CONTACTED'
+   cause: AssertionError: assert 'DISCOVERED' == 'CONTACT_ATTEMPTED'
+   cause: AssertionError: assert 'DISCOVERED' == 'UNREACHABLE'
+   cause: AssertionError: assert 'UNREACHABLE' == 'CONTACTED'
+== S8 NO_ANSWER leads to UNREACHABLE [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   3 failed, 108 passed in 3.15s
+   FAILED test_an_attempt_derives_the_status_from_its_outcome[LEAD_NO_ANSWER-CONTACT_ATTEMPTED]
+   FAILED test_an_attempt_derives_the_status_from_its_outcome[LEAD_NO_ANSWER-DISCOVERED]
+   FAILED test_an_attempt_derives_the_status_from_its_outcome[LEAD_NO_ANSWER-UNREACHABLE]
+   cause: AssertionError: assert 'UNREACHABLE' == 'CONTACT_ATTEMPTED'
+   cause: E   AssertionError: assert 'UNREACHABLE' == 'CONTACT_ATTEMPTED'
+== S9 an UNREACHABLE lead's status not derived [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   2 failed, 109 passed in 3.27s
+   FAILED test_an_attempt_derives_the_status_from_its_outcome[LEAD_NO_ANSWER-UNREACHABLE]
+   FAILED test_an_attempt_derives_the_status_from_its_outcome[LEAD_REACHED-UNREACHABLE]
+   cause: AssertionError: assert 'UNREACHABLE' == 'CONTACTED'
+   cause: AssertionError: assert 'UNREACHABLE' == 'CONTACT_ATTEMPTED'
+   cause: E   AssertionError: assert 'UNREACHABLE' == 'CONTACTED'
+   cause: E   AssertionError: assert 'UNREACHABLE' == 'CONTACT_ATTEMPTED'
+== S10 last_contact_at overwritten by an earlier occurrence [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   1 failed, 110 passed in 3.09s
+   FAILED test_last_contact_at_keeps_the_latest_occurrence
+   cause: AssertionError: assert datetime.datetime(2026, 12, 18, 7, 22, 25, 397483, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC')) == datetime.datetime(2026, 12, 18, 9, 21, 25, 397483, t
+   cause: E   AssertionError: assert datetime.datetime(2026, 12, 18, 7, 22, 25, 397483, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC')) == datetime.datetime(2026, 12, 18, 9, 21, 25, 39748
+== S11 last_contact_at not written [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   1 failed, 110 passed in 2.89s
+   FAILED test_last_contact_at_keeps_the_latest_occurrence
+   cause: E   assert None == datetime.datetime(2026, 12, 18, 9, 21, 29, 44791, tzinfo=datetime.timezone.utc)
+   cause: assert None == datetime.datetime(2026, 12, 18, 9, 21, 29, 44791, tzinfo=datetime.timezone.utc)
+== S12 the lead read without its lock [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   1 failed, 110 passed in 2.90s
+   FAILED test_two_attempts_at_once_derive_from_the_committed_status
+   cause: AssertionError: ProgrammingError('(psycopg.errors.RaiseException) external lead transition CONTACTED -> CONTACT_ATTEMPTED is not allowed
+   cause: E   AssertionError: ProgrammingError('(psycopg.errors.RaiseException) external lead transition CONTACTED -> CONTACT_ATTEMPTED is not allowed
+== S13 a status outside the command accepted [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   4 failed, 107 passed in 2.99s
+   FAILED test_a_status_the_command_does_not_set_is_refused[CONTACTED]
+   FAILED test_a_status_the_command_does_not_set_is_refused[CONVERTED]
+   FAILED test_a_status_the_command_does_not_set_is_refused[DISCOVERED]
+   FAILED test_a_status_the_command_does_not_set_is_refused[UNREACHABLE]
+   cause: E   KeyError: 'CONTACTED'
+   cause: E   KeyError: 'CONVERTED'
+   cause: E   KeyError: 'DISCOVERED'
+   cause: E   KeyError: 'UNREACHABLE'
+   cause: KeyError: 'CONTACTED'
+   cause: KeyError: 'CONVERTED'
+== S14 a closure without a reason left to the database [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   1 failed, 110 passed in 2.84s
+   FAILED test_the_commands_inputs_are_refused_before_any_write[declined,
+   cause: AssertionError: Regex pattern did not match.
+   cause: E   AssertionError: Regex pattern did not match.
+== S15 a reason elsewhere left to the database [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   1 failed, 110 passed in 3.06s
+   FAILED test_the_commands_inputs_are_refused_before_any_write[a
+   cause: E   psycopg.errors.RaiseException: a reason code belongs to a DECLINED or CLOSED lead only
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) a reason code belongs to a DECLINED or CLOSED lead only
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) a reason code belongs to a DECLINED or CLOSED lead only
+== S16 CONSENTED without its party or grant passes the input check [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   2 failed, 109 passed in 3.18s
+   FAILED test_the_commands_inputs_are_refused_before_any_write[consented,
+   cause: E   turab.services.lead_workflow.ConsentNotCurrent: no current ASSISTED_ENTRY grant of that party under that id
+   cause: turab.services.lead_workflow.ConsentNotCurrent: no current ASSISTED_ENTRY grant of that party under that id
+== S17 a party elsewhere accepted [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   1 failed, 110 passed in 2.89s
+   FAILED test_the_commands_inputs_are_refused_before_any_write[a
+   cause: E   Failed: DID NOT RAISE LeadInputInvalid
+   cause: Failed: DID NOT RAISE LeadInputInvalid
+== S18 the table of moves not checked [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   32 failed, 79 passed in 3.23s
+   FAILED test_the_command_moves_exactly_as_the_table_says[CLOSED-CLOSED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CLOSED-CONSENTED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CLOSED-CONSENT_PENDING]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CLOSED-DECLINED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CLOSED-PENDING_INFO]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONSENTED-CONSENTED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONSENTED-CONSENT_PENDING]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONSENT_PENDING-CONSENT_PENDING]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONSENT_PENDING-PENDING_INFO]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONTACTED-PENDING_INFO]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONTACT_ATTEMPTED-CONSENTED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONTACT_ATTEMPTED-CONSENT_PENDING]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONTACT_ATTEMPTED-PENDING_INFO]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONVERTED-CLOSED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONVERTED-CONSENTED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONVERTED-CONSENT_PENDING]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONVERTED-DECLINED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONVERTED-PENDING_INFO]
+   FAILED test_the_command_moves_exactly_as_the_table_says[DECLINED-CLOSED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[DECLINED-CONSENTED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[DECLINED-CONSENT_PENDING]
+   FAILED test_the_command_moves_exactly_as_the_table_says[DECLINED-DECLINED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[DECLINED-PENDING_INFO]
+   FAILED test_the_command_moves_exactly_as_the_table_says[DISCOVERED-CONSENTED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[DISCOVERED-CONSENT_PENDING]
+   FAILED test_the_command_moves_exactly_as_the_table_says[DISCOVERED-PENDING_INFO]
+   FAILED test_the_command_moves_exactly_as_the_table_says[PENDING_INFO-CONSENTED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[PENDING_INFO-CONSENT_PENDING]
+   FAILED test_the_command_moves_exactly_as_the_table_says[PENDING_INFO-PENDING_INFO]
+   FAILED test_the_command_moves_exactly_as_the_table_says[UNREACHABLE-CONSENTED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[UNREACHABLE-CONSENT_PENDING]
+   FAILED test_the_command_moves_exactly_as_the_table_says[UNREACHABLE-PENDING_INFO]
+   cause: E   Failed: DID NOT RAISE TransitionNotAllowed
+   cause: E   psycopg.errors.RaiseException: a terminal lead's workflow columns are frozen (a link may only become NULL)
+   cause: E   psycopg.errors.RaiseException: external lead transition CLOSED -> CONSENTED is not allowed
+   cause: E   psycopg.errors.RaiseException: external lead transition CLOSED -> CONSENT_PENDING is not allowed
+   cause: E   psycopg.errors.RaiseException: external lead transition CLOSED -> DECLINED is not allowed
+   cause: E   psycopg.errors.RaiseException: external lead transition CLOSED -> PENDING_INFO is not allowed
+== S19 a move added: DISCOVERED -> CONSENT_PENDING [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   2 failed, 109 passed in 3.04s
+   FAILED test_the_command_moves_exactly_as_the_table_says[DISCOVERED-CONSENT_PENDING]
+   FAILED test_the_table_has_eighteen_command_moves
+   cause: AssertionError: assert {('CONSENTED'...CLINED'), ...} == {('CONSENTED'...CLINED'), ...}
+   cause: E   AssertionError: assert {('CONSENTED'...CLINED'), ...} == {('CONSENTED'...CLINED'), ...}
+   cause: E   psycopg.errors.RaiseException: external lead transition DISCOVERED -> CONSENT_PENDING is not allowed
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) external lead transition DISCOVERED -> CONSENT_PENDING is not allowed
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) external lead transition DISCOVERED -> CONSENT_PENDING is not allowed
+== S20 a move dropped: CONSENTED -> PENDING_INFO [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   2 failed, 109 passed in 3.05s
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONSENTED-PENDING_INFO]
+   FAILED test_the_table_has_eighteen_command_moves
+   cause: AssertionError: assert {('CONSENTED'...CLOSED'), ...} == {('CONSENTED'...CLINED'), ...}
+   cause: E   AssertionError: assert {('CONSENTED'...CLOSED'), ...} == {('CONSENTED'...CLINED'), ...}
+   cause: E   turab.services.lead_workflow.TransitionNotAllowed: a lead does not move from CONSENTED to PENDING_INFO
+   cause: turab.services.lead_workflow.TransitionNotAllowed: a lead does not move from CONSENTED to PENDING_INFO
+== S21 the closure's code not checked [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   2 failed, 109 passed in 2.89s
+   FAILED test_the_commands_inputs_are_refused_before_any_write[a
+   FAILED test_the_commands_inputs_are_refused_before_any_write[an
+   cause: E   psycopg.errors.RaiseException: CLOSED requires a LEAD_CLOSURE reason code
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) CLOSED requires a LEAD_CLOSURE reason code
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) CLOSED requires a LEAD_CLOSURE reason code
+== S22 the grant read without its lock (F8-13) [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   1 failed, 110 passed in 2.77s
+   FAILED test_a_revocation_waits_for_the_consented_command_that_read_the_grant
+   cause: E   Failed: DID NOT RAISE any of (OperationalError, DBAPIError)
+   cause: Failed: DID NOT RAISE any of (OperationalError, DBAPIError)
+== S23 a missing grant not refused [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   1 failed, 110 passed in 2.89s
+   FAILED test_consented_needs_a_current_assisted_entry_grant_of_that_party[no
+   cause: E   TypeError: 'NoneType' object is not subscriptable
+   cause: TypeError: 'NoneType' object is not subscriptable
+== S24 the grant's status not checked [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   1 failed, 110 passed in 2.88s
+   FAILED test_consented_needs_a_current_assisted_entry_grant_of_that_party[REVOKED
+   cause: E   Failed: DID NOT RAISE ConsentNotCurrent
+   cause: Failed: DID NOT RAISE ConsentNotCurrent
+== S25 the grant's revoked_at not checked [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   1 failed, 110 passed in 2.78s
+   FAILED test_consented_needs_a_current_assisted_entry_grant_of_that_party[revoked_at
+   cause: E   Failed: DID NOT RAISE ConsentNotCurrent
+   cause: Failed: DID NOT RAISE ConsentNotCurrent
+== S26 the grant's scope not checked [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   1 failed, 110 passed in 2.80s
+   FAILED test_consented_needs_a_current_assisted_entry_grant_of_that_party[another
+   cause: E   Failed: DID NOT RAISE ConsentNotCurrent
+   cause: Failed: DID NOT RAISE ConsentNotCurrent
+== S27 the grant's party not checked [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   1 failed, 110 passed in 2.94s
+   FAILED test_consented_needs_a_current_assisted_entry_grant_of_that_party[another
+   cause: E   Failed: DID NOT RAISE ConsentNotCurrent
+   cause: Failed: DID NOT RAISE ConsentNotCurrent
+== S28 the party not recorded [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   5 failed, 106 passed in 2.78s
+   FAILED test_a_revocation_waits_for_the_consented_command_that_read_the_grant
+   FAILED test_consented_records_the_party
+   FAILED test_no_service_statement_writes_a_null_party_to_a_lead
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONSENT_PENDING-CONSENTED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONTACTED-CONSENTED]
+   cause: AssertionError: assert 'party_id = COALESCE(CAST(:p AS uuid), party_id)' in '\n                   SET status = CAST(:s AS turab.external_lead_status),\n                  
+   cause: E   AssertionError: assert 'party_id = COALESCE(CAST(:p AS uuid), party_id)' in '\n                   SET status = CAST(:s AS turab.external_lead_status),\n              
+   cause: E   psycopg.errors.RaiseException: CONSENTED requires party_id
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) CONSENTED requires party_id
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) CONSENTED requires party_id
+== S29 the reason not recorded [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 437901fc6f6f3ee3 identical
+   17 failed, 94 passed in 3.11s
+   FAILED test_a_closure_records_its_reason
+   FAILED test_a_revocation_waits_for_the_consented_command_that_read_the_grant
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONSENTED-CLOSED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONSENTED-DECLINED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONSENT_PENDING-CLOSED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONSENT_PENDING-DECLINED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONTACTED-CLOSED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONTACTED-DECLINED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONTACT_ATTEMPTED-CLOSED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[CONTACT_ATTEMPTED-DECLINED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[DISCOVERED-CLOSED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[DISCOVERED-DECLINED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[PENDING_INFO-CLOSED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[PENDING_INFO-DECLINED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[UNREACHABLE-CLOSED]
+   FAILED test_the_command_moves_exactly_as_the_table_says[UNREACHABLE-DECLINED]
+   FAILED test_two_attempts_at_once_derive_from_the_committed_status
+   cause: E   psycopg.errors.RaiseException: CLOSED requires a LEAD_CLOSURE reason code
+   cause: E   psycopg.errors.RaiseException: DECLINED requires a LEAD_CLOSURE reason code
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) CLOSED requires a LEAD_CLOSURE reason code
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) DECLINED requires a LEAD_CLOSURE reason code
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) CLOSED requires a LEAD_CLOSURE reason code
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) DECLINED requires a LEAD_CLOSURE reason code
+
+SURVIVING MUTATIONS: none
