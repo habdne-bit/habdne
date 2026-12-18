@@ -1,0 +1,386 @@
+TURAB — Slice 8 step 2: which test refuses which weakening of the four operations
+============================================================
+Base commit       : 06f91e00b88e2c6fbfa3bafd398f376a6654b1d2
+Source fingerprint: c35c2cd86004c0cd09d414d6272a04157c9559d39e757a019b6e4a5f33e7431b
+Working tree      : CLEAN
+Recorded          : 2026-12-18 10:35:00 UTC
+Test file         : tests/test_slice8_step2.py
+
+=== baseline (no mutation) ===
+   160 passed, 2 warnings in 30.89s
+== T1 the attempt without its role check [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   3 failed, 157 passed, 2 warnings in 32.11s
+   FAILED test_a_customer_is_refused_at_the_role_stage[postExternalLeadsLeadIdContactAttempts]
+   FAILED test_a_reviewer_on_a_command_is_refused_before_any_lead_is_read[postExternalLeadsLeadIdContactAttempts]
+   FAILED test_the_command_routes_check_role_then_staff_then_the_lead
+   cause: AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: AssertionError: record_contact_attempt
+   cause: AssertionError: {"attempt_id":"9824e99d-10de-4e06-b6b1-c727dc11a19b","lead_id":"5f2d0d3b-2866-4486-a721-5b4d5962334d","lead_status":"CONTACT_ATTEMPTED"}
+   cause: E   AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: E   AssertionError: record_contact_attempt
+   cause: E   AssertionError: {"attempt_id":"9824e99d-10de-4e06-b6b1-c727dc11a19b","lead_id":"5f2d0d3b-2866-4486-a721-5b4d5962334d","lead_status":"CONTACT_ATTEMPTED"}
+== T2 the status move without its role check [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   3 failed, 157 passed, 2 warnings in 32.53s
+   FAILED test_a_customer_is_refused_at_the_role_stage[postExternalLeadsLeadIdStatus]
+   FAILED test_a_reviewer_on_a_command_is_refused_before_any_lead_is_read[postExternalLeadsLeadIdStatus]
+   FAILED test_the_command_routes_check_role_then_staff_then_the_lead
+   cause: AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: AssertionError: change_lead_status
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"1581eabfa7a74b57a90ab4a
+   cause: E   AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: E   AssertionError: change_lead_status
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"1581eabfa7a74b57a90
+== T3 the attempt without its lead check [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   4 failed, 156 passed, 2 warnings in 32.97s
+   FAILED test_a_lead_deleted_by_hand_after_the_check_is_not_404[postExternalLeadsLeadIdContactAttempts]
+   FAILED test_an_unknown_lead_is_403_recorded_and_writes_nothing[ACC_ADMIN-postExternalLeadsLeadIdContactAttempts]
+   FAILED test_an_unknown_lead_is_403_recorded_and_writes_nothing[ACC_OPERATOR-postExternalLeadsLeadIdContactAttempts]
+   FAILED test_the_command_routes_check_role_then_staff_then_the_lead
+   cause: AssertionError: record_contact_attempt
+   cause: E   AssertionError: record_contact_attempt
+   cause: E   KeyError: 'code'
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: KeyError: 'code'
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== T4 the status move without its lead check [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   4 failed, 156 passed, 2 warnings in 30.58s
+   FAILED test_a_lead_deleted_by_hand_after_the_check_is_not_404[postExternalLeadsLeadIdStatus]
+   FAILED test_an_unknown_lead_is_403_recorded_and_writes_nothing[ACC_ADMIN-postExternalLeadsLeadIdStatus]
+   FAILED test_an_unknown_lead_is_403_recorded_and_writes_nothing[ACC_OPERATOR-postExternalLeadsLeadIdStatus]
+   FAILED test_the_command_routes_check_role_then_staff_then_the_lead
+   cause: AssertionError: assert (409, 'EXTERN..._NOT_ALLOWED') == (403, 'OBJECT_NOT_AUTHORIZED')
+   cause: AssertionError: change_lead_status
+   cause: E   AssertionError: assert (409, 'EXTERN..._NOT_ALLOWED') == (403, 'OBJECT_NOT_AUTHORIZED')
+   cause: E   AssertionError: change_lead_status
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== T5 every check evaluated before any answer [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   2 failed, 158 passed, 2 warnings in 31.35s
+   FAILED test_a_reviewer_on_a_command_is_refused_before_any_lead_is_read[postExternalLeadsLeadIdContactAttempts]
+   FAILED test_a_reviewer_on_a_command_is_refused_before_any_lead_is_read[postExternalLeadsLeadIdStatus]
+   cause: AssertionError: assert ['ROLE_NOT_PE...T_AUTHORIZED'] == ['ROLE_NOT_PERMITTED']
+   cause: E   AssertionError: assert ['ROLE_NOT_PE...T_AUTHORIZED'] == ['ROLE_NOT_PERMITTED']
+== T6 a lead gone at the attempt's lock answered 404 [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   1 failed, 159 passed, 2 warnings in 33.29s
+   FAILED test_a_lead_deleted_by_hand_after_the_check_is_not_404[postExternalLeadsLeadIdContactAttempts]
+   cause: AssertionError: assert (404, 'NOT_FOUND') == (403, 'OBJECT_NOT_AUTHORIZED')
+   cause: E   AssertionError: assert (404, 'NOT_FOUND') == (403, 'OBJECT_NOT_AUTHORIZED')
+== T7 a lead gone at the status move's lock answered 404 [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   1 failed, 159 passed, 2 warnings in 34.72s
+   FAILED test_a_lead_deleted_by_hand_after_the_check_is_not_404[postExternalLeadsLeadIdStatus]
+   cause: AssertionError: assert (404, 'NOT_FOUND') == (403, 'OBJECT_NOT_AUTHORIZED')
+   cause: E   AssertionError: assert (404, 'NOT_FOUND') == (403, 'OBJECT_NOT_AUTHORIZED')
+== T8 occurred_at taken in any form the parser takes [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   3 failed, 157 passed, 2 warnings in 34.58s
+   FAILED test_an_attempt_outside_the_schema_is_422_and_writes_nothing[a-number]
+   FAILED test_an_attempt_outside_the_schema_is_422_and_writes_nothing[no-offset]
+   FAILED test_the_attempt_body_is_judged_as_the_addendum_judges_it
+   cause: AssertionError: [({'channel': 'PHONE', 'outcome_code': 'LEAD_NO_ANSWER', 'occurred_at': '2026-12-01T10:00:00'}, 422, 403), ({'channel'...00}, 422, 403), ({'channel': 'PHO
+   cause: AssertionError: {"attempt_id":"e8869167-1e49-49fc-9980-228d2439669f","lead_id":"3b4e401a-7d32-494d-bc10-33188629037a","lead_status":"CONTACTED"}
+   cause: E   AssertionError: [({'channel': 'PHONE', 'outcome_code': 'LEAD_NO_ANSWER', 'occurred_at': '2026-12-01T10:00:00'}, 422, 403), ({'channel'...00}, 422, 403), ({'channel': 
+   cause: E   AssertionError: {"attempt_id":"e8869167-1e49-49fc-9980-228d2439669f","lead_id":"3b4e401a-7d32-494d-bc10-33188629037a","lead_status":"CONTACTED"}
+   cause: E   TypeError: can't compare offset-naive and offset-aware datetimes
+   cause: TypeError: can't compare offset-naive and offset-aware datetimes
+== T9 the offset optional in occurred_at [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   2 failed, 158 passed, 2 warnings in 34.75s
+   FAILED test_an_attempt_outside_the_schema_is_422_and_writes_nothing[no-offset]
+   FAILED test_the_attempt_body_is_judged_as_the_addendum_judges_it
+   cause: AssertionError: [({'channel': 'PHONE', 'outcome_code': 'LEAD_NO_ANSWER', 'occurred_at': '2026-12-01T10:00:00'}, 422, 403), ({'channel'...422, 403), ({'channel': 'WHATSAPP
+   cause: E   AssertionError: [({'channel': 'PHONE', 'outcome_code': 'LEAD_NO_ANSWER', 'occurred_at': '2026-12-01T10:00:00'}, 422, 403), ({'channel'...422, 403), ({'channel': 'WHAT
+   cause: E   TypeError: can't compare offset-naive and offset-aware datetimes
+   cause: TypeError: can't compare offset-naive and offset-aware datetimes
+== T10 the bodies open to unknown fields [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   1 failed, 159 passed, 2 warnings in 34.31s
+   FAILED test_an_attempt_outside_the_schema_is_422_and_writes_nothing[free-text]
+   cause: AssertionError: {"attempt_id":"30ddfc42-a840-4d55-bbc0-54f69cc11d4b","lead_id":"d9fec95a-36a6-46d8-a0a4-5a367d959540","lead_status":"CONTACTED"}
+   cause: E   AssertionError: {"attempt_id":"30ddfc42-a840-4d55-bbc0-54f69cc11d4b","lead_id":"d9fec95a-36a6-46d8-a0a4-5a367d959540","lead_status":"CONTACTED"}
+== T11 CONSENTED without its party and grant passes the schema [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   1 failed, 159 passed, 2 warnings in 34.24s
+   FAILED test_the_status_body_is_judged_as_the_addendum_judges_it
+   cause: AssertionError: [({'to': 'CONSENTED'}, 422, 403), ({'to': 'CONSENTED', 'consent_id': '3d37d8ba-95d8-4b74-b4c7-134b5c0f0edc'}, 422, 403), ({'to': 'CONSENTED', 'party_id': 
+   cause: E   AssertionError: [({'to': 'CONSENTED'}, 422, 403), ({'to': 'CONSENTED', 'consent_id': '3d37d8ba-95d8-4b74-b4c7-134b5c0f0edc'}, 422, 403), ({'to': 'CONSENTED', 'party_i
+== T12 a party and a grant beside another status [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   1 failed, 159 passed, 2 warnings in 34.49s
+   FAILED test_the_status_body_is_judged_as_the_addendum_judges_it
+   cause: AssertionError: [({'to': 'CONSENT_PENDING', 'consent_id': '1cc9ef4f-a233-419e-bedf-ac36ee924df4'}, 422, 403), ({'to': 'CONSENT_PENDING...bedf-ac36ee924df4'}, 422, 403), (
+   cause: E   AssertionError: [({'to': 'CONSENT_PENDING', 'consent_id': '1cc9ef4f-a233-419e-bedf-ac36ee924df4'}, 422, 403), ({'to': 'CONSENT_PENDING...bedf-ac36ee924df4'}, 422, 403
+== T13 a closure without a reason passes the schema [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   1 failed, 159 passed, 2 warnings in 33.98s
+   FAILED test_the_status_body_is_judged_as_the_addendum_judges_it
+   cause: AssertionError: [({'to': 'DECLINED'}, 422, 403), ({'to': 'CLOSED'}, 422, 403)]
+   cause: E   AssertionError: [({'to': 'DECLINED'}, 422, 403), ({'to': 'CLOSED'}, 422, 403)]
+== T14 a reason beside another status [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   1 failed, 159 passed, 2 warnings in 33.35s
+   FAILED test_the_status_body_is_judged_as_the_addendum_judges_it
+   cause: AssertionError: [({'to': 'CONSENT_PENDING', 'reason_code': 'LEAD_STALE'}, 422, 403), ({'to': 'CONSENTED', 'party_id': 'b24562c9-179b-4...2118e117bbe', 'reason_code': 'LEA
+   cause: E   AssertionError: [({'to': 'CONSENT_PENDING', 'reason_code': 'LEAD_STALE'}, 422, 403), ({'to': 'CONSENTED', 'party_id': 'b24562c9-179b-4...2118e117bbe', 'reason_code': 
+== T15 the limit's default 100 [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 34.51s
+   FAILED test_the_limit_bounds_the_page[None-50]
+   cause: AssertionError: assert (100 == 50)
+   cause: E   AssertionError: assert (100 == 50)
+== T16 a limit of 201 accepted [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 34.65s
+   FAILED test_a_limit_outside_1_to_200_is_422[201]
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== T17 a limit of 0 accepted [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 33.81s
+   FAILED test_a_limit_outside_1_to_200_is_422[0]
+   cause: E   IndexError: list index out of range
+   cause: IndexError: list index out of range
+== T18 a limit's form not checked [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   3 failed, 157 passed, 2 warnings in 34.60s
+   FAILED test_a_limit_outside_1_to_200_is_422[1.5]
+   FAILED test_a_limit_outside_1_to_200_is_422[1e2]
+   FAILED test_a_limit_outside_1_to_200_is_422[abc]
+   cause: E   ValueError: invalid literal for int() with base 10: '1.5'
+   cause: E   ValueError: invalid literal for int() with base 10: '1e2'
+   cause: E   ValueError: invalid literal for int() with base 10: 'abc'
+   cause: ValueError: invalid literal for int() with base 10: '1.5'
+   cause: ValueError: invalid literal for int() with base 10: '1e2'
+   cause: ValueError: invalid literal for int() with base 10: 'abc'
+== T19 a cursor of any length [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 34.83s
+   FAILED test_a_malformed_cursor_is_422[too-long-but-valid]
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== T20 a cursor with more keys than the three [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 33.57s
+   FAILED test_a_malformed_cursor_is_422[extra-key]
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== T21 a cursor of any version [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 35.10s
+   FAILED test_a_malformed_cursor_is_422[version-2]
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== T22 a cursor whose version is true [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 35.96s
+   FAILED test_a_malformed_cursor_is_422[version-true]
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== T23 a cursor without an offset [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 33.91s
+   FAILED test_a_malformed_cursor_is_422[naive-at]
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== T24 the page after a cursor includes the cursor's own row [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 33.05s
+   FAILED test_a_walk_returns_each_open_lead_once_in_order
+   cause: AssertionError: no lead twice in one walk
+   cause: E   AssertionError: no lead twice in one walk
+== T25 the page after a cursor ordered by time alone [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   2 failed, 158 passed, 2 warnings in 32.89s
+   FAILED test_a_lead_closed_between_pages_is_absent_and_a_moved_one_keeps_its_place
+   FAILED test_a_walk_returns_each_open_lead_once_in_order
+   cause: AssertionError: assert 1 < 0
+   cause: AssertionError: no lead twice in one walk
+   cause: E   AssertionError: assert 1 < 0
+   cause: E   AssertionError: no lead twice in one walk
+== T26 the first page includes the terminal leads [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   3 failed, 157 passed, 2 warnings in 33.24s
+   FAILED test_a_lead_closed_between_pages_is_absent_and_a_moved_one_keeps_its_place
+   FAILED test_a_lead_created_after_the_cursor_is_on_a_later_page
+   FAILED test_m6_a_lead_committed_behind_the_cursor_is_not_in_this_walk
+   cause: AssertionError: assert ('0edc24a1-0eb...-e91d9320404a' == '6a5a1fb3-7a5...-2f3dfe8b214c'
+   cause: AssertionError: assert ('6a214b8d-07d...-78ea1aa363a7' == '996abdd6-3d5...-5092af174717'
+   cause: AssertionError: assert ('faca24e0-7ab...-a2f56f52ceac' == 'b7130023-0aa...-b86bb5e34085'
+   cause: E   AssertionError: assert ('0edc24a1-0eb...-e91d9320404a' == '6a5a1fb3-7a5...-2f3dfe8b214c'
+   cause: E   AssertionError: assert ('6a214b8d-07d...-78ea1aa363a7' == '996abdd6-3d5...-5092af174717'
+   cause: E   AssertionError: assert ('faca24e0-7ab...-a2f56f52ceac' == 'b7130023-0aa...-b86bb5e34085'
+== T27 the later pages include the terminal leads [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   2 failed, 158 passed, 2 warnings in 35.10s
+   FAILED test_a_lead_closed_between_pages_is_absent_and_a_moved_one_keeps_its_place
+   FAILED test_a_walk_returns_each_open_lead_once_in_order
+   cause: AssertionError: assert 'b025ebf8-4e82-4186-af5e-c56c070f71df' not in {'b025ebf8-4e82-4186-af5e-c56c070f71df': {'id': 'b025ebf8-4e82-4186-af5e-c56c070f71df', 'kind': 'EXTE
+   cause: AssertionError: every open lead, in order
+   cause: E   AssertionError: assert 'b025ebf8-4e82-4186-af5e-c56c070f71df' not in {'b025ebf8-4e82-4186-af5e-c56c070f71df': {'id': 'b025ebf8-4e82-4186-af5e-c56c070f71df', 'kind': '
+   cause: E   AssertionError: every open lead, in order
+== T28 no next page seen: LIMIT n [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 34.10s
+   FAILED test_a_walk_returns_each_open_lead_once_in_order
+   cause: AssertionError: every open lead, in order
+   cause: E   AssertionError: every open lead, in order
+== T29 the next cursor from the page's first item [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   2 failed, 158 passed, 2 warnings in 35.06s
+   FAILED test_a_walk_returns_each_open_lead_once_in_order
+   FAILED test_m6_a_lead_committed_behind_the_cursor_is_not_in_this_walk
+   cause: AssertionError: assert ('31d5d800-ab96-49eb-9276-ecbf644c81eb' in ['c8fcb440-1f6b-46e9-93bf-62f1e1b5e91f', 'c9090d17-2fb5-43bf-a44a-70b0d491472d', 'cbee2cc7-67f3-441f-a36
+   cause: AssertionError: no lead twice in one walk
+   cause: E   AssertionError: assert ('31d5d800-ab96-49eb-9276-ecbf644c81eb' in ['c8fcb440-1f6b-46e9-93bf-62f1e1b5e91f', 'c9090d17-2fb5-43bf-a44a-70b0d491472d', 'cbee2cc7-67f3-441f
+   cause: E   AssertionError: no lead twice in one walk
+== T30 the cursor's time to the second [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   3 failed, 157 passed, 2 warnings in 77.67s (0:01:17)
+   FAILED test_a_cursor_is_the_last_items_key_and_nothing_more
+   FAILED test_a_walk_returns_each_open_lead_once_in_order
+   FAILED test_m6_a_lead_committed_behind_the_cursor_is_not_in_this_walk
+   cause: AssertionError: assert ('7db2bfc5-847f-4cb6-8d34-d0de59c44c89' in ['68a93eb5-3302-4961-975b-4528cb46e94c', '0a5b1d3b-7edd-4498-a116-8702c5920669', '9dccfe19-6fb5-4a51-a67
+   cause: AssertionError: assert datetime.datetime(2026, 12, 18, 10, 54, 53, tzinfo=datetime.timezone.utc) == datetime.datetime(2026, 12, 18, 10, 54, 53, 280428, tzinfo=zoneinfo.Zo
+   cause: AssertionError: the walk did not end
+   cause: E   AssertionError: assert ('7db2bfc5-847f-4cb6-8d34-d0de59c44c89' in ['68a93eb5-3302-4961-975b-4528cb46e94c', '0a5b1d3b-7edd-4498-a116-8702c5920669', '9dccfe19-6fb5-4a51
+   cause: E   AssertionError: assert datetime.datetime(2026, 12, 18, 10, 54, 53, tzinfo=datetime.timezone.utc) == datetime.datetime(2026, 12, 18, 10, 54, 53, 280428, tzinfo=zoneinf
+   cause: E   AssertionError: the walk did not end
+== T31 a revoked grant is current [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 34.06s
+   FAILED test_what_is_not_held_is_missing[revoked]
+   cause: AssertionError: assert (['PARTY_IDEN..._intent'], []) == (['PARTY_IDEN...ISTED_ENTRY'])
+   cause: E   AssertionError: assert (['PARTY_IDEN..._intent'], []) == (['PARTY_IDEN...ISTED_ENTRY'])
+== T32 a grant of any status is current [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 33.49s
+   FAILED test_what_is_not_held_is_missing[status-revoked]
+   cause: AssertionError: assert (['PARTY_IDEN..._intent'], []) == (['PARTY_IDEN...ISTED_ENTRY'])
+   cause: E   AssertionError: assert (['PARTY_IDEN..._intent'], []) == (['PARTY_IDEN...ISTED_ENTRY'])
+== T33 a grant of any scope is current [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 34.30s
+   FAILED test_what_is_not_held_is_missing[other-scope]
+   cause: AssertionError: assert (['PARTY_IDEN..._intent'], []) == (['PARTY_IDEN...ISTED_ENTRY'])
+   cause: E   AssertionError: assert (['PARTY_IDEN..._intent'], []) == (['PARTY_IDEN...ISTED_ENTRY'])
+== T34 a grant of any party is current [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   8 failed, 152 passed, 2 warnings in 33.07s
+   FAILED test_a_lead_without_a_party_knows_nothing
+   FAILED test_a_point_of_another_party_is_not_the_leads
+   FAILED test_a_property_lead_says_its_conversion_is_not_available
+   FAILED test_the_brief_is_computed_at_the_read
+   FAILED test_what_is_not_held_is_missing[nothing]
+   FAILED test_what_is_not_held_is_missing[other-scope]
+   FAILED test_what_is_not_held_is_missing[revoked]
+   FAILED test_what_is_not_held_is_missing[status-revoked]
+   cause: AssertionError: assert ('CONSENT_CURRENT' in ['PARTY_IDENTIFIED', 'CONSENT_CURRENT'] and 'CONSENT_CURRENT' not in ['PARTY_IDENTIFIED', 'CONSENT_CURRENT'])
+   cause: AssertionError: assert (['CONSENT_CU...T_AVAILABLE']) == ([], ['PARTY_...T_AVAILABLE'])
+   cause: AssertionError: assert (['CONSENT_CU..._intent'], []) == ([], ['PARTY_...ISTED_ENTRY'])
+   cause: AssertionError: assert (['PARTY_IDEN..._intent'], []) == (['PARTY_IDEN...ISTED_ENTRY'])
+   cause: E   AssertionError: assert ('CONSENT_CURRENT' in ['PARTY_IDENTIFIED', 'CONSENT_CURRENT'] and 'CONSENT_CURRENT' not in ['PARTY_IDENTIFIED', 'CONSENT_CURRENT'])
+   cause: E   AssertionError: assert (['CONSENT_CU...T_AVAILABLE']) == ([], ['PARTY_...T_AVAILABLE'])
+== T35 an unverified point is verified [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 34.61s
+   FAILED test_what_is_not_held_is_missing[unverified-point]
+   cause: AssertionError: assert (['PARTY_IDEN..._intent'], []) == (['PARTY_IDEN..._intent'], [])
+   cause: E   AssertionError: assert (['PARTY_IDEN..._intent'], []) == (['PARTY_IDEN..._intent'], [])
+== T36 a point of any party is the lead's [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   4 failed, 156 passed, 2 warnings in 33.62s
+   FAILED test_a_lead_without_a_party_knows_nothing
+   FAILED test_a_point_of_another_party_is_not_the_leads
+   FAILED test_a_property_lead_says_its_conversion_is_not_available
+   FAILED test_what_is_not_held_is_missing[unverified-point]
+   cause: AssertionError: assert (['CONTACT_PO...ISTED_ENTRY']) == ([], ['PARTY_...ISTED_ENTRY'])
+   cause: AssertionError: assert (['CONTACT_PO...T_AVAILABLE']) == ([], ['PARTY_...T_AVAILABLE'])
+   cause: AssertionError: assert (['PARTY_IDEN...ISTED_ENTRY']) == (['PARTY_IDEN...ISTED_ENTRY'])
+   cause: AssertionError: assert (['PARTY_IDEN..._intent'], []) == (['PARTY_IDEN..._intent'], [])
+   cause: E   AssertionError: assert (['CONTACT_PO...ISTED_ENTRY']) == ([], ['PARTY_...ISTED_ENTRY'])
+   cause: E   AssertionError: assert (['CONTACT_PO...T_AVAILABLE']) == ([], ['PARTY_...T_AVAILABLE'])
+== T37 the last attempt is the last recorded [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 32.70s
+   FAILED test_the_attempts_summary_names_the_latest_occurrence
+   cause: AssertionError: assert (2, 'LEAD_NO_ANSWER') == (2, 'LEAD_REACHED')
+   cause: E   AssertionError: assert (2, 'LEAD_NO_ANSWER') == (2, 'LEAD_REACHED')
+== T38 a REQUEST lead's payload fields not missing [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   8 failed, 152 passed, 2 warnings in 33.61s
+   FAILED test_a_lead_without_a_party_knows_nothing
+   FAILED test_a_party_with_a_verified_point_and_a_current_grant_is_known
+   FAILED test_a_point_of_another_party_is_not_the_leads
+   FAILED test_what_is_not_held_is_missing[nothing]
+   FAILED test_what_is_not_held_is_missing[other-scope]
+   FAILED test_what_is_not_held_is_missing[revoked]
+   FAILED test_what_is_not_held_is_missing[status-revoked]
+   FAILED test_what_is_not_held_is_missing[unverified-point]
+   cause: AssertionError: assert (['PARTY_IDEN...ENT'], [], []) == (['PARTY_IDEN..._intent'], [])
+   cause: AssertionError: assert (['PARTY_IDEN...ERIFIED'], []) == (['PARTY_IDEN..._intent'], [])
+   cause: AssertionError: assert (['PARTY_IDEN...ISTED_ENTRY']) == (['PARTY_IDEN...ISTED_ENTRY'])
+   cause: AssertionError: assert ([], ['PARTY_...ISTED_ENTRY']) == ([], ['PARTY_...ISTED_ENTRY'])
+   cause: E   AssertionError: assert (['PARTY_IDEN...ENT'], [], []) == (['PARTY_IDEN..._intent'], [])
+   cause: E   AssertionError: assert (['PARTY_IDEN...ERIFIED'], []) == (['PARTY_IDEN..._intent'], [])
+== T39 a PROPERTY lead's conversion not said unavailable [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 32.84s
+   FAILED test_a_property_lead_says_its_conversion_is_not_available
+   cause: AssertionError: assert (['PARTY_IDEN...ENT'], [], []) == (['PARTY_IDEN...T_AVAILABLE'])
+   cause: E   AssertionError: assert (['PARTY_IDEN...ENT'], [], []) == (['PARTY_IDEN...T_AVAILABLE'])
+== T40 ASSISTED_ENTRY never needed [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   7 failed, 153 passed, 2 warnings in 33.24s
+   FAILED test_a_lead_without_a_party_knows_nothing
+   FAILED test_a_point_of_another_party_is_not_the_leads
+   FAILED test_a_property_lead_says_its_conversion_is_not_available
+   FAILED test_what_is_not_held_is_missing[nothing]
+   FAILED test_what_is_not_held_is_missing[other-scope]
+   FAILED test_what_is_not_held_is_missing[revoked]
+   FAILED test_what_is_not_held_is_missing[status-revoked]
+   cause: AssertionError: assert (['PARTY_IDEN..._intent'], []) == (['PARTY_IDEN...ISTED_ENTRY'])
+   cause: AssertionError: assert ([], ['PARTY_...T_AVAILABLE']) == ([], ['PARTY_...T_AVAILABLE'])
+   cause: AssertionError: assert ([], ['PARTY_..._intent'], []) == ([], ['PARTY_...ISTED_ENTRY'])
+   cause: E   AssertionError: assert (['PARTY_IDEN..._intent'], []) == (['PARTY_IDEN...ISTED_ENTRY'])
+   cause: E   AssertionError: assert ([], ['PARTY_...T_AVAILABLE']) == ([], ['PARTY_...T_AVAILABLE'])
+   cause: E   AssertionError: assert ([], ['PARTY_..._intent'], []) == ([], ['PARTY_...ISTED_ENTRY'])
+== T41 the attempt's lead update not audited [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 34.17s
+   FAILED test_an_attempt_is_audited_once_by_the_trigger_and_the_lead_update_once
+   cause: AssertionError: assert [('external_l...s', 'INSERT')] == [('external_l...s', 'UPDATE')]
+   cause: E   AssertionError: assert [('external_l...s', 'INSERT')] == [('external_l...s', 'UPDATE')]
+== T42 the status move not audited [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 a7b977bd21495f8e identical
+   1 failed, 159 passed, 2 warnings in 32.99s
+   FAILED test_a_move_is_audited_with_the_row_before_and_after
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== T43 the unknown lead's command denial not recorded [src/turab/services/command.py, 1 site(s)]  restored: sha256 4b0cd7f1224751da identical
+   8 passed, 2 warnings, 152 errors in 4.25s
+   cause: E     File "/home/user/habdne/src/turab/services/command.py", line 369
+== T44 the lead check allows every id [src/turab/services/command.py, 1 site(s)]  restored: sha256 4b0cd7f1224751da identical
+   4 failed, 156 passed, 2 warnings in 33.62s
+   FAILED test_an_unknown_lead_is_403_recorded_and_writes_nothing[ACC_ADMIN-postExternalLeadsLeadIdContactAttempts]
+   FAILED test_an_unknown_lead_is_403_recorded_and_writes_nothing[ACC_ADMIN-postExternalLeadsLeadIdStatus]
+   FAILED test_an_unknown_lead_is_403_recorded_and_writes_nothing[ACC_OPERATOR-postExternalLeadsLeadIdContactAttempts]
+   FAILED test_an_unknown_lead_is_403_recorded_and_writes_nothing[ACC_OPERATOR-postExternalLeadsLeadIdStatus]
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== T45 the unknown lead's brief denial not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 1cd632c80f77e1e7 identical
+   1 failed, 159 passed, 2 warnings in 32.76s
+   FAILED test_an_unknown_lead_has_no_brief_and_the_denial_is_recorded
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== T46 the brief's read not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 1cd632c80f77e1e7 identical
+   1 failed, 159 passed, 2 warnings in 33.48s
+   FAILED test_the_brief_is_audited_once_and_writes_nothing
+   cause: AssertionError: assert [] == [('EXTERNAL_L...80c3cf96b9'))]
+   cause: E   AssertionError: assert [] == [('EXTERNAL_L...80c3cf96b9'))]
+== T47 the page's list access not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 1cd632c80f77e1e7 identical
+   1 failed, 159 passed, 2 warnings in 31.24s
+   FAILED test_each_page_is_audited_once_without_the_cursor
+   cause: AssertionError: assert [] == [('getBackoff...NAL_LEAD', 1)]
+   cause: E   AssertionError: assert [] == [('getBackoff...NAL_LEAD', 1)]
+== T48 the brief's denial without its detail [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   2 failed, 158 passed, 2 warnings in 30.02s
+   FAILED test_an_unknown_lead_has_no_brief_and_the_denial_is_recorded
+   FAILED test_the_unknown_lead_answers_alike_on_the_three_operations
+   cause: AssertionError: assert {'type': 'abo...HORIZED', ...} == {'type': 'abo...T_AUTHORIZED'}
+   cause: E   AssertionError: assert {'type': 'abo...HORIZED', ...} == {'type': 'abo...T_AUTHORIZED'}
+   cause: E   KeyError: 'detail'
+   cause: KeyError: 'detail'
+== T49 a terminal lead's attempt answered 422 [src/turab/api/problems.py, 1 site(s)]  restored: sha256 6d401ae6924b55bd identical
+   4 failed, 156 passed, 2 warnings in 30.53s
+   FAILED test_an_attempt_on_a_terminal_lead_is_409_and_writes_nothing[CLOSED]
+   FAILED test_an_attempt_on_a_terminal_lead_is_409_and_writes_nothing[CONVERTED]
+   FAILED test_an_attempt_on_a_terminal_lead_is_409_and_writes_nothing[DECLINED]
+   FAILED test_the_three_codes_are_409
+   cause: AssertionError: assert {'EXTERNAL_LE...CURRENT': 409} == {'EXTERNAL_LE...CURRENT': 409}
+   cause: AssertionError: {"type":"about:blank","title":"External lead closed","status":422,"code":"EXTERNAL_LEAD_TERMINAL","trace_id":"5067d973b83549199b59456d8ad761e8","detail":"
+   cause: AssertionError: {"type":"about:blank","title":"External lead closed","status":422,"code":"EXTERNAL_LEAD_TERMINAL","trace_id":"70abec53074d40a1a6d4adb600a7d0b5","detail":"
+   cause: AssertionError: {"type":"about:blank","title":"External lead closed","status":422,"code":"EXTERNAL_LEAD_TERMINAL","trace_id":"8ea4897fd6964c709976ad0e292d27bc","detail":"
+   cause: E   AssertionError: assert {'EXTERNAL_LE...CURRENT': 409} == {'EXTERNAL_LE...CURRENT': 409}
+   cause: E   AssertionError: {"type":"about:blank","title":"External lead closed","status":422,"code":"EXTERNAL_LEAD_TERMINAL","trace_id":"5067d973b83549199b59456d8ad761e8","detai
+== T50 the status move open to REVIEWER [docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml, 1 site(s)]  restored: sha256 fbb0ae9826a3a3e7 identical
+   3 failed, 157 passed, 2 warnings in 32.61s
+   FAILED test_a_reviewer_on_a_command_is_refused_before_any_lead_is_read[postExternalLeadsLeadIdStatus]
+   FAILED test_the_addendum_carries_the_drafts_operations_and_components_unchanged
+   FAILED test_the_policy_table_enforces_the_four_operations_with_their_roles
+   cause: AssertionError: assert {'/external-l...: []}], ...}}} == {'/external-l...: []}], ...}}}
+   cause: AssertionError: assert {'postExterna..., 'REVIEWER']} == {'postExterna..., 'REVIEWER']}
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"e277c4b6ccf24f59903c375
+   cause: E   AssertionError: assert {'/external-l...: []}], ...}}} == {'/external-l...: []}], ...}}}
+   cause: E   AssertionError: assert {'postExterna..., 'REVIEWER']} == {'postExterna..., 'REVIEWER']}
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"e277c4b6ccf24f59903
+== T51 the attempt without its staff lock [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   1 failed, 159 passed, 2 warnings in 31.96s
+   FAILED test_the_command_routes_check_role_then_staff_then_the_lead
+   cause: AssertionError: record_contact_attempt
+   cause: E   AssertionError: record_contact_attempt
+
+SURVIVING MUTATIONS: T43 the unknown lead's command denial not recorded

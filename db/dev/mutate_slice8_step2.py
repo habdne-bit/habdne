@@ -163,9 +163,13 @@ MUTATIONS = [
   "    _audit_update(session, lead_id, before)\n",
   "        {\"s\": to, \"p\": party_id, \"r\": reason_code, \"l\": lead_id})\n"),
  ("T43 the unknown lead's command denial not recorded", COMMAND,
-  "                resource_kind=EXTERNAL_LEAD_KIND, resource_id=lead_id)\n"
-  "            return deny(DenyReason.OBJECT_NOT_AUTHORIZED, \"not an available lead\")",
-  "            return deny(DenyReason.OBJECT_NOT_AUTHORIZED, \"not an available lead\")"),
+  "        if exists is None:\n"
+  "            self._auditor.denied(\n"
+  "                subject=self._subject, operation_id=operation_id,\n"
+  "                trace_id=self._trace_id,\n"
+  "                reason_code=DenyReason.OBJECT_NOT_AUTHORIZED.value,\n"
+  "                resource_kind=EXTERNAL_LEAD_KIND, resource_id=lead_id)\n",
+  "        if exists is None:\n"),
  ("T44 the lead check allows every id", COMMAND,
   "            {\"l\": lead_id}).scalar_one_or_none()\n        if exists is None:\n"
   "            self._auditor.denied(\n"
