@@ -1,9 +1,23 @@
 # Slice 8 — External Acquisition / Assisted Entry / Self-service
-## Implementation plan — **revision 12**
+## Implementation plan — **revision 13**
 
-**Status: revision 12. The work proceeds under the delegation of
+**Status: revision 13. The work proceeds under the delegation of
 2026-12-18** (below): steps 1 to 5, then Q-C3, each delivered with its full
 evidence. **Nothing under the standing conditions changes.**
+- **Revision 13 records step 1, delivered** (`SLICE_8_STEP1_DELIVERY.md`):
+  - **`0009` applied,** byte for byte the approved draft below its
+    docstring;
+  - **the lead workflow service:** the attempt and its derived status, the
+    status command with the grant read `FOR SHARE`;
+  - **§6.6's tests.** Two results were measured for the first time:
+    - a `CLOSED` lead's party deletion is **accepted**, as expected;
+    - a NULL party written by hand on a `CONVERTED` lead **passes** the
+      guard, as Q-B1 (a) declares;
+  - **M5 repeated on the target database** (§6.5);
+  - **the evidence:** the before record, the mutation pairs, the bound run
+    `2a8b1c3`.
+  - **Accepted under the delegation, not independently reviewed.** Step 2
+    is next.
 - **Revision 11 measures what Q-C3 had only read** (M17,
   `evidence/SLICE8-JSONINTEGER-ROUTES-MEASUREMENTS.txt`): the offers'
   creation and patch, and `PATCH /requests`, store the same wrong numbers
@@ -89,6 +103,7 @@ evidence. **Nothing under the standing conditions changes.**
 
 | rev | commit | what changed |
 |---|---|---|
+| 13 | REV13_COMMIT | step 1 delivered under the delegation (`SLICE_8_STEP1_DELIVERY.md`): `0009` applied, the lead workflow service, §6.6's tests (`CLOSED` and the `CONVERTED` NULL measured), M5 on the target database; sequence row 1 updated |
 | 12 | `dd98fd8` | the delegation of 2026-12-18 recorded: P2 accepted, CORRECTION-009 approved as in the row `0b` package, Q-C3 decided, steps 1 to 5 authorized; what the delegation does not cover |
 | 11 | `2301d03` | M17 measures Q-C3 on `PATCH /requests` and the offers' prices: the same wrong numbers stored as `POST /requests` |
 | 10 | `3af9ebb` | the package of row `0b` put together (`SLICE_8_0B_PACKAGE.md`): CORRECTION-009 in final form (`runtime_rule`: exact parsing, the storage bound F-3), the expected effective contract regenerated at `1129990`; the Delta and `0009` unchanged; row `0b` updated |
@@ -1389,6 +1404,12 @@ revised for revision 4: the same results, line for line):
 | M11 | the downgrade | refused with an attempt or a `LEAD_*` reason; with neither, run; the upgrade again |
 
 ### 6.6 Tests of `0009`'s consequences (when it is applied)
+
+**Applied in step 1** (`SLICE_8_STEP1_DELIVERY.md` §3, item by item).
+- **`CLOSED`:** the party's deletion is accepted, as expected.
+- **`CONVERTED`:** a NULL party written by hand passes the guard.
+- **M5 on the target database:**
+  `evidence/SLICE8-STEP1-M5-TARGET.txt`.
 - the migration test comparing the applied text with the approved text,
   statement by statement, as `0008`'s;
 - **through Alembic** (M12): upgrade from `0008`, downgrade refused with
@@ -1468,7 +1489,7 @@ revised for revision 4: the same results, line for line):
 | P | **the preparatory step (Q-B3):** `add_all_of` in the loader, the generator and their tests; a runtime validator of the effective body | **CLOSED** (review of `f77f8aa`), at `f77f8aa`: `0c54875` and its two addenda (bound runs `9100a70`, `d071cdf`, `699706f`); activates nothing. Its known limit: the number the judge sees (Q-C1) |
 | P2 | **the numbers preparatory step (Q-C1 (a)):** the body parsed exactly, the judge exact, classified refusals, storage through the real parts | **accepted as closed under the delegation** (`1da86d1`, `39b3796`, `7e7ed36`; bound run `0eece56`); not independently reviewed |
 | 0b | CORRECTION-009's literal YAML and the generator's diff; the correction, the Delta and the migration in final form | **done:** the three texts approved (revision 12) |
-| 1 | `0009` as approved; the attempts record and the status machine (service); tests | step 0 |
+| 1 | `0009` as approved; the attempts record and the status machine (service); tests | **delivered under the delegation** (`a903973` to `fb5556a`; bound run `2a8b1c3`; `SLICE_8_STEP1_DELIVERY.md`); not independently reviewed |
 | 2 | the addendum's operations: contact attempts, status, Call Brief; tests | step 1 |
 | 3 | REQUEST conversion (G8-5 (i)), lineage, claim after conversion; tests. **With P2's parts** (`ExactJsonBody`, `validated`, budgets bounded by `BIGINT_MAX`) and P2's delivery §6 obligations; **Q-C2:** the unknown lead's `404` pinned, then `403`, recorded | step 2 |
 | 4 | Direct Interest (G8-7); tests | step 0 (independent of 1 to 3) |
