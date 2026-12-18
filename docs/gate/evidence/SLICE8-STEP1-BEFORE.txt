@@ -1,0 +1,562 @@
+TURAB — Slice 8 step 1: its tests, run BEFORE its code exists
+=============================================================
+Recorded : 2026-12-18 08:41:24 UTC (measurement 1) and 08:42:23 UTC (measurement 2)
+Base     : commit 26ac905 (plan revision 12; no 0009, no services/lead_workflow.py),
+           in an ISOLATED worktree (git worktree, detached at 26ac905), into which
+           only the two new test files were copied; PYTHONPATH set to the
+           worktree's src, so the base's code is what is imported.
+Tests    : tests/test_migration_0009_external_lead_workflow.py
+             sha256 b64fddcf3a0d0561fd5ab116be5744ba3e41d8e246c4721661a8a79835497bcf
+           tests/test_slice8_step1.py
+             sha256 3257f4d93c57f75fc4b7966e5ee3f951d9ef60efd7a72622c6198f9f1dceb53f
+           (as committed in a903973)
+Database : turab_s81_before, built by the suite's own conftest (frozen schema,
+           seed, fixtures, stamp 0001, upgrade head), dropped after; and
+           turab_s81_before_scratch, built by db/dev/reset_db.sh, dropped after.
+Server   : PostgreSQL 16.15
+Result   : measurement 1, the base as it is:          213 failed, 17 passed
+           measurement 2, the base + the eight codes:  196 failed, 34 passed
+
+What this measures. The base has no 0009 and no service, so every test of
+what step 1 adds must fail, and every test of what stays accepted must pass.
+These are our runs; nobody else has re-run them.
+
+Why two measurements. The review of the P2 delivery asked that a before
+record be made with a valid setup, so that its failures are assertions. Many
+fixtures write a lead closed with a LEAD_* reason. At the base these codes do
+not exist (they are 0009's part A), so in measurement 1 those fixtures fail
+on the reason code's foreign key before the test's own assertion is reached.
+Measurement 2 adds the eight codes as rows, and nothing else, by a migration
+written in the worktree only (never committed to the tree; its text is
+below): no table, no trigger, no guard. Every failure of measurement 2 is a
+missing guard, a missing table or the missing module. Measurement 2 is the
+record of this step.
+
+Measurement 2, read:
+  FAILED because the guard is absent ("DID NOT RAISE DBAPIError", 71):
+    the matrix, 63 (the 63 refused pairs of the 90; the 27 allowed pass);
+    the closure reasons, 3; CONSENTED without a party, 1; the frozen terminal
+    columns, 4 (the reason; re-pointing the party; re-pointing a converted
+    request; setting a closed PROPERTY lead's property).
+  FAILED because the attempts table does not exist (11): the clock (M13);
+    the two future occurrences and the two outcome codes (the refusal is "no
+    such relation", not the guard's message: "Regex pattern did not match");
+    append-only (2); the audit; the delete refused by the key; the index;
+    the guarded downgrade (its fixture writes an attempt).
+  FAILED on the catalogue (1): the attempts' columns and keys are absent
+    ("assert {} == {...}").
+  FAILED because no migration file exists (2): the approved text compared;
+    the eight codes read from the migration (FileNotFoundError).
+  FAILED on the version (1): the scratch database is at
+    0009_before_codes_only, not 0009_external_lead_workflow (the upgrade's
+    pre-check).
+  FAILED because the service does not exist (110): every test of
+    test_slice8_step1.py; the lazy import fails in each test on its own
+    ("cannot import name 'lead_workflow'").
+  PASSED, as they must at the base too (34): the 27 allowed pairs (the base
+    has no transition guard, so every update passes, the allowed ones
+    included); the closed leads' party deletion keeping raw_payload and
+    raw_text (DECLINED, CLOSED; 2); a terminal lead's party becoming NULL;
+    the CONVERTED lead's party and target (the frozen schema's request key
+    and conversion CHECK; 2); the pure checks (the draft's sha256; the
+    oracle's 27 pairs; 2).
+
+Measurement 1 differs from measurement 2 in 17 tests, each PASSED in 2 and
+FAILED in 1: the 14 allowed pairs into DECLINED or CLOSED, the two closed
+leads' party deletion and the party becoming NULL. Each fails on the reason
+code's foreign key ("ForeignKeyViolation" appears 154 times in its
+output), in its fixture or its update. Other tests that fail in both fail in
+1 for that reason too, before the guard's absence is reached.
+
+The worktree-only setup (db/migrations/versions/0009_before_codes_only.py):
+  | """BEFORE-RECORD SETUP ONLY, never committed to the tree: the base plus part A's
+  | eight LEAD_* codes as rows, so that the tests' fixtures (a lead closed with a
+  | LEAD_* reason, an attempt's outcome) can be written. No table, no trigger, no
+  | guard of 0009. The codes are read from the approved draft, not restated."""
+  | import importlib.util
+  | from pathlib import Path
+  | 
+  | from alembic import op
+  | 
+  | revision = "0009_before_codes_only"
+  | down_revision = "0008_communication_records"
+  | branch_labels = None
+  | depends_on = None
+  | 
+  | _DRAFT = Path(__file__).resolve().parents[3] / "docs/gate/drafts/0009_external_lead_workflow.DRAFT.py"
+  | 
+  | 
+  | def upgrade() -> None:
+  |     spec = importlib.util.spec_from_file_location("draft_0009_codes", _DRAFT)
+  |     draft = importlib.util.module_from_spec(spec)
+  |     spec.loader.exec_module(draft)
+  |     op.execute("SET LOCAL search_path TO turab, public")
+  |     op.execute(draft.UPGRADE[1])  # part A's INSERT of the eight codes, as approved
+  | 
+  | 
+  | def downgrade() -> None:
+  |     raise RuntimeError("before-record setup only")
+
+Per test, measurement 2:
+PASSED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_party_may_become_null
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_table_has_twenty_seven_pairs_and_no_way_out_of_a_terminal
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CLOSED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CONVERTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->DECLINED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->PENDING_INFO]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CLOSED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CONSENTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->DECLINED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->CLOSED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->CONSENTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->CONSENT_PENDING]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->DECLINED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CLOSED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CONTACTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->DECLINED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->UNREACHABLE]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CLOSED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CONTACTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CONTACT_ATTEMPTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->DECLINED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->UNREACHABLE]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CLOSED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONVERTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->DECLINED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CLOSED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONTACTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONTACT_ATTEMPTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->DECLINED]
+PASSED test_migration_0009_external_lead_workflow.py::test_qb1_a_closed_leads_party_can_be_deleted_and_nothing_captured_goes[CLOSED]
+PASSED test_migration_0009_external_lead_workflow.py::test_qb1_a_closed_leads_party_can_be_deleted_and_nothing_captured_goes[DECLINED]
+PASSED test_migration_0009_external_lead_workflow.py::test_qb1_a_converted_leads_party_cannot_be_deleted
+PASSED test_migration_0009_external_lead_workflow.py::test_qb1_a_converted_leads_target_cannot_become_null
+PASSED test_migration_0009_external_lead_workflow.py::test_the_approved_draft_is_the_one_reviewed
+FAILED test_migration_0009_external_lead_workflow.py::test_a_the_eight_codes_are_in_their_categories
+FAILED test_migration_0009_external_lead_workflow.py::test_b_a_future_occurrence_is_refused_whatever_recorded_at_says[2099]
+FAILED test_migration_0009_external_lead_workflow.py::test_b_a_future_occurrence_is_refused_whatever_recorded_at_says[none]
+FAILED test_migration_0009_external_lead_workflow.py::test_b_a_lead_with_attempts_cannot_be_deleted
+FAILED test_migration_0009_external_lead_workflow.py::test_b_an_attempt_cannot_be_changed_or_deleted[delete]
+FAILED test_migration_0009_external_lead_workflow.py::test_b_an_attempt_cannot_be_changed_or_deleted[update]
+FAILED test_migration_0009_external_lead_workflow.py::test_b_an_attempt_is_audited_whole_on_insert
+FAILED test_migration_0009_external_lead_workflow.py::test_b_recorded_at_is_the_servers_clock_whatever_is_supplied
+FAILED test_migration_0009_external_lead_workflow.py::test_b_the_attempts_are_indexed_by_lead_then_time
+FAILED test_migration_0009_external_lead_workflow.py::test_b_the_outcome_must_be_a_lead_contact_code[a LEAD_CLOSURE code]
+FAILED test_migration_0009_external_lead_workflow.py::test_b_the_outcome_must_be_a_lead_contact_code[a code of another category]
+FAILED test_migration_0009_external_lead_workflow.py::test_b_the_table_holds_no_free_text
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_converted_leads_request_cannot_be_repointed
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[re-pointing the party]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[the reason]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_property_leads_target_cannot_be_set
+FAILED test_migration_0009_external_lead_workflow.py::test_c_closure_reasons_are_the_closures_and_only_theirs[a reason elsewhere]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_closure_reasons_are_the_closures_and_only_theirs[closed with a contact code]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_closure_reasons_are_the_closures_and_only_theirs[declined without]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_consented_requires_a_party
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONSENTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONSENT_PENDING]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONTACTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONTACT_ATTEMPTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONVERTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->DECLINED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->PENDING_INFO]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->UNREACHABLE]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CONSENT_PENDING]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CONTACTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CONTACT_ATTEMPTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->UNREACHABLE]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CONTACTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CONTACT_ATTEMPTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CONVERTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->PENDING_INFO]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->UNREACHABLE]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->CONTACT_ATTEMPTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->CONVERTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->PENDING_INFO]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->UNREACHABLE]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CONSENTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CONSENT_PENDING]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CONVERTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->PENDING_INFO]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CLOSED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CONSENTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CONSENT_PENDING]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CONTACTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CONTACT_ATTEMPTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->DECLINED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->PENDING_INFO]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->UNREACHABLE]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CLOSED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONSENTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONSENT_PENDING]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONTACTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONTACT_ATTEMPTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONVERTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->PENDING_INFO]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->UNREACHABLE]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CONSENTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CONSENT_PENDING]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CONVERTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->PENDING_INFO]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONSENTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONSENT_PENDING]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONTACTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONTACT_ATTEMPTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->UNREACHABLE]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONSENTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONSENT_PENDING]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONVERTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->PENDING_INFO]
+FAILED test_migration_0009_external_lead_workflow.py::test_the_downgrade_is_refused_with_data_and_runs_without
+FAILED test_migration_0009_external_lead_workflow.py::test_the_migration_executes_the_approved_text
+FAILED test_migration_0009_external_lead_workflow.py::test_the_upgrade_refuses_if_a_lead_code_already_exists
+FAILED test_slice8_step1.py::test_a_closure_records_its_reason
+FAILED test_slice8_step1.py::test_a_revocation_waits_for_the_consented_command_that_read_the_grant
+FAILED test_slice8_step1.py::test_a_status_the_command_does_not_set_is_refused[CONTACTED]
+FAILED test_slice8_step1.py::test_a_status_the_command_does_not_set_is_refused[CONVERTED]
+FAILED test_slice8_step1.py::test_a_status_the_command_does_not_set_is_refused[DISCOVERED]
+FAILED test_slice8_step1.py::test_a_status_the_command_does_not_set_is_refused[UNREACHABLE]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_NO_ANSWER-CONTACT_ATTEMPTED]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_NO_ANSWER-DISCOVERED]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_NO_ANSWER-UNREACHABLE]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_NUMBER_NOT_IN_SERVICE-CONTACT_ATTEMPTED]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_NUMBER_NOT_IN_SERVICE-DISCOVERED]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_NUMBER_NOT_IN_SERVICE-UNREACHABLE]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_REACHED-CONTACT_ATTEMPTED]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_REACHED-DISCOVERED]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_REACHED-UNREACHABLE]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_WRONG_NUMBER-CONTACT_ATTEMPTED]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_WRONG_NUMBER-DISCOVERED]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_WRONG_NUMBER-UNREACHABLE]
+FAILED test_slice8_step1.py::test_an_attempt_on_a_terminal_lead_is_refused_and_writes_nothing[CLOSED]
+FAILED test_slice8_step1.py::test_an_attempt_on_a_terminal_lead_is_refused_and_writes_nothing[CONVERTED]
+FAILED test_slice8_step1.py::test_an_attempt_on_a_terminal_lead_is_refused_and_writes_nothing[DECLINED]
+FAILED test_slice8_step1.py::test_an_invalid_attempt_is_refused_and_writes_nothing[EMAIL]
+FAILED test_slice8_step1.py::test_an_invalid_attempt_is_refused_and_writes_nothing[WEB]
+FAILED test_slice8_step1.py::test_an_invalid_attempt_is_refused_and_writes_nothing[a closure code]
+FAILED test_slice8_step1.py::test_an_invalid_attempt_is_refused_and_writes_nothing[future]
+FAILED test_slice8_step1.py::test_an_invalid_attempt_is_refused_and_writes_nothing[unknown code]
+FAILED test_slice8_step1.py::test_an_unknown_lead_is_refused
+FAILED test_slice8_step1.py::test_consented_needs_a_current_assisted_entry_grant_of_that_party[REVOKED without revoked_at]
+FAILED test_slice8_step1.py::test_consented_needs_a_current_assisted_entry_grant_of_that_party[another party]
+FAILED test_slice8_step1.py::test_consented_needs_a_current_assisted_entry_grant_of_that_party[another scope]
+FAILED test_slice8_step1.py::test_consented_needs_a_current_assisted_entry_grant_of_that_party[no such grant]
+FAILED test_slice8_step1.py::test_consented_needs_a_current_assisted_entry_grant_of_that_party[revoked]
+FAILED test_slice8_step1.py::test_consented_needs_a_current_assisted_entry_grant_of_that_party[revoked_at set]
+FAILED test_slice8_step1.py::test_consented_records_the_party
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NO_ANSWER-CONSENTED]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NO_ANSWER-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NO_ANSWER-CONTACTED]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NO_ANSWER-PENDING_INFO]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NUMBER_NOT_IN_SERVICE-CONSENTED]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NUMBER_NOT_IN_SERVICE-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NUMBER_NOT_IN_SERVICE-CONTACTED]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NUMBER_NOT_IN_SERVICE-PENDING_INFO]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_REACHED-CONSENTED]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_REACHED-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_REACHED-CONTACTED]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_REACHED-PENDING_INFO]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_WRONG_NUMBER-CONSENTED]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_WRONG_NUMBER-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_WRONG_NUMBER-CONTACTED]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_WRONG_NUMBER-PENDING_INFO]
+FAILED test_slice8_step1.py::test_last_contact_at_keeps_the_latest_occurrence
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CLOSED-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CLOSED-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CLOSED-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CLOSED-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CLOSED-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENTED-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENTED-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENTED-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENTED-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENTED-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENT_PENDING-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENT_PENDING-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENT_PENDING-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENT_PENDING-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENT_PENDING-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACTED-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACTED-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACTED-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACTED-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACTED-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACT_ATTEMPTED-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACT_ATTEMPTED-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACT_ATTEMPTED-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACT_ATTEMPTED-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACT_ATTEMPTED-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONVERTED-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONVERTED-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONVERTED-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONVERTED-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONVERTED-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DECLINED-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DECLINED-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DECLINED-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DECLINED-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DECLINED-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DISCOVERED-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DISCOVERED-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DISCOVERED-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DISCOVERED-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DISCOVERED-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[PENDING_INFO-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[PENDING_INFO-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[PENDING_INFO-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[PENDING_INFO-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[PENDING_INFO-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[UNREACHABLE-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[UNREACHABLE-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[UNREACHABLE-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[UNREACHABLE-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[UNREACHABLE-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_commands_inputs_are_refused_before_any_write[a contact code]
+FAILED test_slice8_step1.py::test_the_commands_inputs_are_refused_before_any_write[a party elsewhere]
+FAILED test_slice8_step1.py::test_the_commands_inputs_are_refused_before_any_write[a reason elsewhere]
+FAILED test_slice8_step1.py::test_the_commands_inputs_are_refused_before_any_write[an unknown code]
+FAILED test_slice8_step1.py::test_the_commands_inputs_are_refused_before_any_write[consented, no grant]
+FAILED test_slice8_step1.py::test_the_commands_inputs_are_refused_before_any_write[consented, nothing]
+FAILED test_slice8_step1.py::test_the_commands_inputs_are_refused_before_any_write[declined, no reason]
+FAILED test_slice8_step1.py::test_the_table_has_eighteen_command_moves
+FAILED test_slice8_step1.py::test_two_attempts_at_once_derive_from_the_committed_status
+
+Per test, measurement 1:
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_table_has_twenty_seven_pairs_and_no_way_out_of_a_terminal
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CONVERTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->PENDING_INFO]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CONSENTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->CONSENTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->CONSENT_PENDING]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CONTACTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->UNREACHABLE]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CONTACTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CONTACT_ATTEMPTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->UNREACHABLE]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONVERTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONTACTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONTACT_ATTEMPTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_qb1_a_converted_leads_party_cannot_be_deleted
+PASSED test_migration_0009_external_lead_workflow.py::test_qb1_a_converted_leads_target_cannot_become_null
+PASSED test_migration_0009_external_lead_workflow.py::test_the_approved_draft_is_the_one_reviewed
+FAILED test_migration_0009_external_lead_workflow.py::test_a_the_eight_codes_are_in_their_categories
+FAILED test_migration_0009_external_lead_workflow.py::test_b_a_future_occurrence_is_refused_whatever_recorded_at_says[2099]
+FAILED test_migration_0009_external_lead_workflow.py::test_b_a_future_occurrence_is_refused_whatever_recorded_at_says[none]
+FAILED test_migration_0009_external_lead_workflow.py::test_b_a_lead_with_attempts_cannot_be_deleted
+FAILED test_migration_0009_external_lead_workflow.py::test_b_an_attempt_cannot_be_changed_or_deleted[delete]
+FAILED test_migration_0009_external_lead_workflow.py::test_b_an_attempt_cannot_be_changed_or_deleted[update]
+FAILED test_migration_0009_external_lead_workflow.py::test_b_an_attempt_is_audited_whole_on_insert
+FAILED test_migration_0009_external_lead_workflow.py::test_b_recorded_at_is_the_servers_clock_whatever_is_supplied
+FAILED test_migration_0009_external_lead_workflow.py::test_b_the_attempts_are_indexed_by_lead_then_time
+FAILED test_migration_0009_external_lead_workflow.py::test_b_the_outcome_must_be_a_lead_contact_code[a LEAD_CLOSURE code]
+FAILED test_migration_0009_external_lead_workflow.py::test_b_the_outcome_must_be_a_lead_contact_code[a code of another category]
+FAILED test_migration_0009_external_lead_workflow.py::test_b_the_table_holds_no_free_text
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_converted_leads_request_cannot_be_repointed
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_party_may_become_null
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[re-pointing the party]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[the reason]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_property_leads_target_cannot_be_set
+FAILED test_migration_0009_external_lead_workflow.py::test_c_closure_reasons_are_the_closures_and_only_theirs[a reason elsewhere]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_closure_reasons_are_the_closures_and_only_theirs[closed with a contact code]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_closure_reasons_are_the_closures_and_only_theirs[declined without]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_consented_requires_a_party
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONSENTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONSENT_PENDING]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONTACTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONTACT_ATTEMPTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->CONVERTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->DECLINED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->PENDING_INFO]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CLOSED->UNREACHABLE]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CLOSED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CONSENT_PENDING]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CONTACTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CONTACT_ATTEMPTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->DECLINED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->UNREACHABLE]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CLOSED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CONTACTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CONTACT_ATTEMPTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->CONVERTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->DECLINED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->PENDING_INFO]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENT_PENDING->UNREACHABLE]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->CLOSED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->CONTACT_ATTEMPTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->CONVERTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->DECLINED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->PENDING_INFO]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACTED->UNREACHABLE]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CLOSED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CONSENTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CONSENT_PENDING]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->CONVERTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->DECLINED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONTACT_ATTEMPTED->PENDING_INFO]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CLOSED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CONSENTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CONSENT_PENDING]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CONTACTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->CONTACT_ATTEMPTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->DECLINED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->PENDING_INFO]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONVERTED->UNREACHABLE]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CLOSED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONSENTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONSENT_PENDING]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONTACTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONTACT_ATTEMPTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->CONVERTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->PENDING_INFO]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DECLINED->UNREACHABLE]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CLOSED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CONSENTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CONSENT_PENDING]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->CONVERTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->DECLINED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[DISCOVERED->PENDING_INFO]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CLOSED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONSENTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONSENT_PENDING]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONTACTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->CONTACT_ATTEMPTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->DECLINED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[PENDING_INFO->UNREACHABLE]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CLOSED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONSENTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONSENT_PENDING]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONVERTED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->DECLINED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->DISCOVERED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->PENDING_INFO]
+FAILED test_migration_0009_external_lead_workflow.py::test_qb1_a_closed_leads_party_can_be_deleted_and_nothing_captured_goes[CLOSED]
+FAILED test_migration_0009_external_lead_workflow.py::test_qb1_a_closed_leads_party_can_be_deleted_and_nothing_captured_goes[DECLINED]
+FAILED test_migration_0009_external_lead_workflow.py::test_the_downgrade_is_refused_with_data_and_runs_without
+FAILED test_migration_0009_external_lead_workflow.py::test_the_migration_executes_the_approved_text
+FAILED test_migration_0009_external_lead_workflow.py::test_the_upgrade_refuses_if_a_lead_code_already_exists
+FAILED test_slice8_step1.py::test_a_closure_records_its_reason
+FAILED test_slice8_step1.py::test_a_revocation_waits_for_the_consented_command_that_read_the_grant
+FAILED test_slice8_step1.py::test_a_status_the_command_does_not_set_is_refused[CONTACTED]
+FAILED test_slice8_step1.py::test_a_status_the_command_does_not_set_is_refused[CONVERTED]
+FAILED test_slice8_step1.py::test_a_status_the_command_does_not_set_is_refused[DISCOVERED]
+FAILED test_slice8_step1.py::test_a_status_the_command_does_not_set_is_refused[UNREACHABLE]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_NO_ANSWER-CONTACT_ATTEMPTED]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_NO_ANSWER-DISCOVERED]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_NO_ANSWER-UNREACHABLE]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_NUMBER_NOT_IN_SERVICE-CONTACT_ATTEMPTED]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_NUMBER_NOT_IN_SERVICE-DISCOVERED]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_NUMBER_NOT_IN_SERVICE-UNREACHABLE]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_REACHED-CONTACT_ATTEMPTED]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_REACHED-DISCOVERED]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_REACHED-UNREACHABLE]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_WRONG_NUMBER-CONTACT_ATTEMPTED]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_WRONG_NUMBER-DISCOVERED]
+FAILED test_slice8_step1.py::test_an_attempt_derives_the_status_from_its_outcome[LEAD_WRONG_NUMBER-UNREACHABLE]
+FAILED test_slice8_step1.py::test_an_attempt_on_a_terminal_lead_is_refused_and_writes_nothing[CLOSED]
+FAILED test_slice8_step1.py::test_an_attempt_on_a_terminal_lead_is_refused_and_writes_nothing[CONVERTED]
+FAILED test_slice8_step1.py::test_an_attempt_on_a_terminal_lead_is_refused_and_writes_nothing[DECLINED]
+FAILED test_slice8_step1.py::test_an_invalid_attempt_is_refused_and_writes_nothing[EMAIL]
+FAILED test_slice8_step1.py::test_an_invalid_attempt_is_refused_and_writes_nothing[WEB]
+FAILED test_slice8_step1.py::test_an_invalid_attempt_is_refused_and_writes_nothing[a closure code]
+FAILED test_slice8_step1.py::test_an_invalid_attempt_is_refused_and_writes_nothing[future]
+FAILED test_slice8_step1.py::test_an_invalid_attempt_is_refused_and_writes_nothing[unknown code]
+FAILED test_slice8_step1.py::test_an_unknown_lead_is_refused
+FAILED test_slice8_step1.py::test_consented_needs_a_current_assisted_entry_grant_of_that_party[REVOKED without revoked_at]
+FAILED test_slice8_step1.py::test_consented_needs_a_current_assisted_entry_grant_of_that_party[another party]
+FAILED test_slice8_step1.py::test_consented_needs_a_current_assisted_entry_grant_of_that_party[another scope]
+FAILED test_slice8_step1.py::test_consented_needs_a_current_assisted_entry_grant_of_that_party[no such grant]
+FAILED test_slice8_step1.py::test_consented_needs_a_current_assisted_entry_grant_of_that_party[revoked]
+FAILED test_slice8_step1.py::test_consented_needs_a_current_assisted_entry_grant_of_that_party[revoked_at set]
+FAILED test_slice8_step1.py::test_consented_records_the_party
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NO_ANSWER-CONSENTED]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NO_ANSWER-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NO_ANSWER-CONTACTED]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NO_ANSWER-PENDING_INFO]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NUMBER_NOT_IN_SERVICE-CONSENTED]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NUMBER_NOT_IN_SERVICE-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NUMBER_NOT_IN_SERVICE-CONTACTED]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_NUMBER_NOT_IN_SERVICE-PENDING_INFO]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_REACHED-CONSENTED]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_REACHED-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_REACHED-CONTACTED]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_REACHED-PENDING_INFO]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_WRONG_NUMBER-CONSENTED]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_WRONG_NUMBER-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_WRONG_NUMBER-CONTACTED]
+FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_WRONG_NUMBER-PENDING_INFO]
+FAILED test_slice8_step1.py::test_last_contact_at_keeps_the_latest_occurrence
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CLOSED-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CLOSED-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CLOSED-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CLOSED-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CLOSED-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENTED-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENTED-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENTED-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENTED-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENTED-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENT_PENDING-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENT_PENDING-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENT_PENDING-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENT_PENDING-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONSENT_PENDING-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACTED-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACTED-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACTED-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACTED-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACTED-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACT_ATTEMPTED-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACT_ATTEMPTED-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACT_ATTEMPTED-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACT_ATTEMPTED-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONTACT_ATTEMPTED-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONVERTED-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONVERTED-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONVERTED-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONVERTED-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CONVERTED-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DECLINED-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DECLINED-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DECLINED-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DECLINED-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DECLINED-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DISCOVERED-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DISCOVERED-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DISCOVERED-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DISCOVERED-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[DISCOVERED-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[PENDING_INFO-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[PENDING_INFO-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[PENDING_INFO-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[PENDING_INFO-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[PENDING_INFO-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[UNREACHABLE-CLOSED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[UNREACHABLE-CONSENTED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[UNREACHABLE-CONSENT_PENDING]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[UNREACHABLE-DECLINED]
+FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[UNREACHABLE-PENDING_INFO]
+FAILED test_slice8_step1.py::test_the_commands_inputs_are_refused_before_any_write[a contact code]
+FAILED test_slice8_step1.py::test_the_commands_inputs_are_refused_before_any_write[a party elsewhere]
+FAILED test_slice8_step1.py::test_the_commands_inputs_are_refused_before_any_write[a reason elsewhere]
+FAILED test_slice8_step1.py::test_the_commands_inputs_are_refused_before_any_write[an unknown code]
+FAILED test_slice8_step1.py::test_the_commands_inputs_are_refused_before_any_write[consented, no grant]
+FAILED test_slice8_step1.py::test_the_commands_inputs_are_refused_before_any_write[consented, nothing]
+FAILED test_slice8_step1.py::test_the_commands_inputs_are_refused_before_any_write[declined, no reason]
+FAILED test_slice8_step1.py::test_the_table_has_eighteen_command_moves
+FAILED test_slice8_step1.py::test_two_attempts_at_once_derive_from_the_committed_status
