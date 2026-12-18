@@ -89,7 +89,7 @@ evidence. **Nothing under the standing conditions changes.**
 
 | rev | commit | what changed |
 |---|---|---|
-| 12 | REV12_COMMIT | the delegation of 2026-12-18 recorded: P2 accepted, CORRECTION-009 approved as in the row `0b` package, Q-C3 decided, steps 1 to 5 authorized; what the delegation does not cover |
+| 12 | `dd98fd8` | the delegation of 2026-12-18 recorded: P2 accepted, CORRECTION-009 approved as in the row `0b` package, Q-C3 decided, steps 1 to 5 authorized; what the delegation does not cover |
 | 11 | `2301d03` | M17 measures Q-C3 on `PATCH /requests` and the offers' prices: the same wrong numbers stored as `POST /requests` |
 | 10 | `3af9ebb` | the package of row `0b` put together (`SLICE_8_0B_PACKAGE.md`): CORRECTION-009 in final form (`runtime_rule`: exact parsing, the storage bound F-3), the expected effective contract regenerated at `1129990`; the Delta and `0009` unchanged; row `0b` updated |
 | 9 | `1fbeede` | the review of `5054bd0` recorded: the Delta and `0009` approved to proceed, not activated (identified by sha256); Q-C1 (a) and Q-C2 decided; the numbers preparatory step P2 delivered; M16; Q-C3 put for decision; sequence rows 0, P2, 0b and 3 updated |

@@ -1371,3 +1371,4 @@ docs/gate/evidence/SLICE8-JSONINTEGER-ROUTES-MEASUREMENTS.py   new   a7c9a5b8684
 docs/gate/evidence/SLICE8-JSONINTEGER-ROUTES-MEASUREMENTS.txt  new   8c4b6c7b6e3e3f6ba9274a6f27aaaaf0344642728a57b2deb2039f7b741544fb
 docs/gate/SLICE_8_PLAN.md                                      rev11 f297eabb0af33cc7fa5862cd89c7b4653c65936ea23f645ae019b680b644cfb7
 docs/gate/SLICE_8_PLAN.md                                      rev11 998113a3480fe399a3aa2612314a247b9a80c293ad4d3ef6217fbfbdd2802e43
+docs/gate/SLICE_8_PLAN.md                                      rev12 ee251e835e69541894671cd3c3ea40b540d4006edca4c3f548898c7229a75494
