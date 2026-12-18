@@ -1,10 +1,10 @@
 TURAB — PostgreSQL execution gate, recorded AT RUN TIME
 =======================================================
-Recorded    : 2026-11-07 18:23:52 UTC
-Commit      : 65adf09957177dc0d3047f2c0a1261550708624c
+Recorded    : 2026-12-18 09:54:58 UTC
+Commit      : fb0536d848aad58e171587d3e162215d7dd345a3
 Working tree: clean when this run started
 Source fingerprint (db/dev/source_fingerprint.py):
-              1baf5b74072089f9a23795c4cab66f259700e4ac846c87d32006f3d6a5da50bb
+              0a815d5eddf92b40118c6c7d48421100c582f1760730da76938e4a1aa65a0ea9
 Server      : 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 
 The gate output below is deterministic, but not of the frozen package
@@ -56,6 +56,7 @@ PASS: verified 36 handoff files
 }
 
 [1m==> 2/8  Rebuild a clean database from zero[0m
+NOTICE:  database "turab_contract_test" does not exist, skipping
 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 
 [1m==> 3/8  Apply schema_v0.2.3.sql[0m
