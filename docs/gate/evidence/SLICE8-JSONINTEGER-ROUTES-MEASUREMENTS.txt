@@ -1,0 +1,20 @@
+M17.1 POST /properties/{id}/offers, asking_price_dzd: the answer and the value held
+  1e-400                   201                    held=0
+  9007199254740993.0       201                    held=9007199254740992
+  9223372036854775807.0    422 VALIDATION_FAILED  held=None
+  9007199254740993         201                    held=9007199254740993
+  1.0                      201                    held=1
+
+M17.2 PATCH /offers/{id}, asking_price_dzd: the answer and the value held
+  1e-400                   200                    held=0
+  9007199254740993.0       200                    held=9007199254740992
+  9223372036854775807.0    422 VALIDATION_FAILED  held=None
+  9007199254740993         200                    held=9007199254740993
+  1.0                      200                    held=1
+
+M17.3 PATCH /requests/{id}, budget_max_dzd: the answer and the value held
+  1e-400                   200                    held=0
+  9007199254740993.0       200                    held=9007199254740992
+  9223372036854775807.0    422 VALIDATION_FAILED  held=None
+  9007199254740993         200                    held=9007199254740993
+  1.0                      200                    held=1

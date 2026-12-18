@@ -1,7 +1,11 @@
 # Slice 8 — External Acquisition / Assisted Entry / Self-service
-## Implementation plan — **revision 10**
+## Implementation plan — **revision 11**
 
-**Status: revision 10 submitted for review (planning only).**
+**Status: revision 11 submitted for review (planning only).**
+- **Revision 11 measures what Q-C3 had only read** (M17,
+  `evidence/SLICE8-JSONINTEGER-ROUTES-MEASUREMENTS.txt`): the offers'
+  creation and patch, and `PATCH /requests`, store the same wrong numbers
+  as `POST /requests`. No code changed.
 - **Revision 10 puts together the package of row `0b`**
   (`SLICE_8_0B_PACKAGE.md`), as the review of `5054bd0` asked once the
   numbers fix was delivered:
@@ -83,6 +87,7 @@
 
 | rev | commit | what changed |
 |---|---|---|
+| 11 | REV11_COMMIT | M17 measures Q-C3 on `PATCH /requests` and the offers' prices: the same wrong numbers stored as `POST /requests` |
 | 10 | `3af9ebb` | the package of row `0b` put together (`SLICE_8_0B_PACKAGE.md`): CORRECTION-009 in final form (`runtime_rule`: exact parsing, the storage bound F-3), the expected effective contract regenerated at `1129990`; the Delta and `0009` unchanged; row `0b` updated |
 | 9 | `1fbeede` | the review of `5054bd0` recorded: the Delta and `0009` approved to proceed, not activated (identified by sha256); Q-C1 (a) and Q-C2 decided; the numbers preparatory step P2 delivered; M16; Q-C3 put for decision; sequence rows 0, P2, 0b and 3 updated |
 | 8 | `f5560fc` | the review of `f77f8aa` recorded: P CLOSED; the three operations by `lead_id` answer `403 OBJECT_NOT_AUTHORIZED` (an unknown id stated from RFC-001 §10, Delta §3.0, addendum without `404`); M15 measures the number the judge sees, Q-C1 put for decision; Q-C2 (the frozen conversion's `404`); the expected effective contract regenerated |
@@ -184,7 +189,15 @@ decision.**
   - `9007199254740993.0` is stored as **`9007199254740992`**;
   - `9223372036854775807.0` is refused.
 - **The same parsing serves** `PATCH /requests` and the offers' prices,
-  also `JsonInteger`. This is read from the code, not measured.
+  also `JsonInteger`. **Measured since (M17, revision 11, run twice,
+  identical)**, on each of `POST /properties/{id}/offers` and `PATCH
+  /offers/{id}` (`asking_price_dzd`), and `PATCH /requests/{id}`
+  (`budget_max_dzd`):
+  - `1e-400` is stored as **0**;
+  - `9007199254740993.0` is stored as **`9007199254740992`**;
+  - `9223372036854775807.0` is refused.
+
+  This is the same as `POST /requests` (M16.3).
 - **The question:** apply `ExactJsonBody` and `validated` to those routes?
   That changes production routes outside P2.
 - **Recommended:** yes, as a step of its own, each route's tests pinned
