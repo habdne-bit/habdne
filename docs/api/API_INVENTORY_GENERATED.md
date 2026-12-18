@@ -3,8 +3,8 @@
 **Do not edit.** Regenerate with `db/gate/generate_api_inventory.py`.
 
 - Source: `docs/api/openapi_effective_v0.2.3.yaml`
-- Source SHA-256: `5a0391b71218d40bc3204c60c97a2551a2114425bfb509a356590fbcbe975f43`
-- Operations: 67 · role-annotated: 60 · unauthenticated: 6
+- Source SHA-256: `319ab2aafc7a761b2feab25245b9165999012f524487a2d89f6759f213380488`
+- Operations: 71 · role-annotated: 64 · unauthenticated: 6
 
 ## Unauthenticated operations
 
@@ -35,10 +35,12 @@ Each needs an explicit policy decision before implementation.
 | `attachPartyPhoneContactPoint` | POST | `/parties/{party_id}/contact-points/phone` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
 | `getAudit` | GET | `/audit` | `ADMIN`, `REVIEWER` | — |
 | `getBackofficeQueuesExternalLeads` | GET | `/backoffice/queues/external-leads` | `ADMIN`, `OPERATOR`, `REVIEWER` | Internal queue. Filters and sorting must be deterministic and role-aware. |
+| `getBackofficeQueuesExternalLeadsPage` | GET | `/backoffice/queues/external-leads/page` | `ADMIN`, `OPERATOR`, `REVIEWER` | Staff-only, audited once per page. The operation for operational volume; its guarantee is Delta §3.4, exactly as stated there. |
 | `getBackofficeQueuesMatches` | GET | `/backoffice/queues/matches` | `ADMIN`, `OPERATOR`, `REVIEWER` | Internal queue. Filters and sorting must be deterministic and role-aware. |
 | `getBackofficeQueuesOpportunities` | GET | `/backoffice/queues/opportunities` | `ADMIN`, `OPERATOR`, `REVIEWER` | Internal queue. Filters and sorting must be deterministic and role-aware. |
 | `getBackofficeQueuesProperties` | GET | `/backoffice/queues/properties` | `ADMIN`, `OPERATOR`, `REVIEWER` | Internal queue. Filters and sorting must be deterministic and role-aware. |
 | `getBackofficeQueuesRequests` | GET | `/backoffice/queues/requests` | `ADMIN`, `OPERATOR`, `REVIEWER` | Internal queue. Filters and sorting must be deterministic and role-aware. |
+| `getExternalLeadsLeadIdCallBrief` | GET | `/external-leads/{lead_id}/call-brief` | `ADMIN`, `OPERATOR`, `REVIEWER` | Staff-only, audited read. Never carries raw text, a URL, the raw payload or a contact point's value. CONSENT_CURRENT is computed at the read and authorizes nothing (Delta §3.3). A lead_id that names no lead, or a lead the caller may not act on, is refused 403 OBJECT_NOT_AUTHORIZED and the denial recorded (RFC-001 R5.3b and section 10 stage 5; Delta section 3.0); never 404. |
 | `getIdentityCandidates` | GET | `/identity/candidates` | `ADMIN`, `OPERATOR`, `REVIEWER` | — |
 | `getLocations` | GET | `/locations` | — | — |
 | `getMasterCriterionDefinitions` | GET | `/master/criterion-definitions` | — | — |
@@ -70,7 +72,9 @@ Each needs an explicit policy decision before implementation.
 | `postConsentsBindings` | POST | `/consents/bindings` | `ADMIN`, `OPERATOR` | Server validates consent party, scope, status and resource-party consistency. |
 | `postConsentsConsentIdRevoke` | POST | `/consents/{consent_id}/revoke` | `ADMIN`, `OPERATOR`, `CUSTOMER` | CUSTOMER may revoke only consent belonging to own party; staff require operational authority. |
 | `postExternalLeads` | POST | `/external-leads` | `ADMIN`, `OPERATOR` | — |
+| `postExternalLeadsLeadIdContactAttempts` | POST | `/external-leads/{lead_id}/contact-attempts` | `ADMIN`, `OPERATOR` | Staff-only. Records an attempt made outside TURAB; sends nothing. The lead's contact status is derived from the outcome (Delta §3.1). A lead_id that names no lead, or a lead the caller may not act on, is refused 403 OBJECT_NOT_AUTHORIZED and the denial recorded (RFC-001 R5.3b and section 10 stage 5; Delta section 3.0); never 404. |
 | `postExternalLeadsLeadIdConvert` | POST | `/external-leads/{lead_id}/convert` | `ADMIN`, `OPERATOR` | — |
+| `postExternalLeadsLeadIdStatus` | POST | `/external-leads/{lead_id}/status` | `ADMIN`, `OPERATOR` | Staff-only. CONSENTED re-checks the grant under a FOR SHARE lock (Delta §3.2); CONVERTED is never set here. A lead_id that names no lead, or a lead the caller may not act on, is refused 403 OBJECT_NOT_AUTHORIZED and the denial recorded (RFC-001 R5.3b and section 10 stage 5; Delta section 3.0); never 404. |
 | `postIdentityCandidatesCandidateIdReview` | POST | `/identity/candidates/{candidate_id}/review` | `ADMIN`, `REVIEWER` | — |
 | `postIdentityCandidatesGenerate` | POST | `/identity/candidates/generate` | `ADMIN`, `OPERATOR` | — |
 | `postInterests` | POST | `/interests` | `CUSTOMER`, `ADMIN`, `OPERATOR` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |

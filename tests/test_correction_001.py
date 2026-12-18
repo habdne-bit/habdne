@@ -383,12 +383,14 @@ def test_every_added_operation_carries_its_addendum_identity():
 
     added = {op["operationId"]: op for _, _, op in _operations(_effective())
              if "x-turab-addendum" in op}
-    expected = {op["operationId"] for a in load_addenda()
-                for _, _, op in _operations(a)}
-    assert set(added) == expected and len(expected) == 3
-    for op in added.values():
+    declared_by = {op["operationId"]: a["addendum"]["id"] for a in load_addenda()
+                   for _, _, op in _operations(a)}
+    # ADD-G3-6's three, and the Slice 8 addendum's four (step 2).
+    assert set(added) == set(declared_by) and len(declared_by) == 7
+    assert sorted(set(declared_by.values())) == ["ADD-G3-6", "ADD-SLICE8"]
+    for oid, op in added.items():
         identity = op["x-turab-addendum"]
-        assert identity["id"] == "ADD-G3-6" and identity["kind"] == "ADDITION"
+        assert identity["id"] == declared_by[oid] and identity["kind"] == "ADDITION"
         delta = ROOT / identity["delta_document"]
         assert hashlib.sha256(delta.read_bytes()).hexdigest() == identity["delta_sha256"]
 

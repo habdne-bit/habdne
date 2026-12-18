@@ -1,0 +1,243 @@
+# Approved contract ADDITION — not a correction. Slice 8, step 2.
+#
+# The correction overlay (../CONTRACT_CORRECTIONS.yaml) may only NARROW what the
+# frozen contract declares; it cannot introduce an operation. This file carries
+# the four operations of the Slice 8 Contract Delta as a standalone addendum,
+# as ADD-G3-6 does. The frozen openapi_v0.2.3.yaml is not modified.
+#
+# Origin: docs/gate/drafts/ADD-SLICE8_external_lead_workflow.DRAFT.yaml (sha256
+# b8d8a58a106f954ca3027eebcf34b2e0bdab088f7940dd7d8c0dfafd660dca66), as its
+# own header directs: its `paths` and `components` copied unchanged; only this
+# comment, `decision`, `delta_document` (unchanged) and `delta_sha256` written
+# here. tests/test_slice8_step2.py holds the two to that.
+#
+# Binding: `delta_sha256` is the sha256 of the approved Delta text, which stays
+# where it was approved, byte for byte (Slice 8 plan, review of 5054bd0).
+# src/turab/auth/contract.py refuses to start if the Delta changes without this
+# addendum being re-bound.
+#
+# Rules enforced on every addendum (contract.load_addenda):
+#   * every operation is NEW: its operationId and its METHOD+PATH are absent
+#     from the frozen contract;
+#   * every operation is authenticated and carries x-roles;
+#   * no correction may target an addendum operation.
+addendum:
+  id: ADD-SLICE8
+  kind: ADDITION
+  decision: >-
+    Slice 8 plan G8-4. The Contract Delta and migration 0009 approved in the
+    review of 5054bd0 (identified by sha256); this addendum activated in
+    step 2 under the delegation of 2026-12-18 (plan revision 12), accepted
+    under the delegation, not independently reviewed.
+  delta_document: docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md
+  delta_sha256: 7cc9eabe5bdf5896cbc0050e6f3215e9e7d5f0c97fa06ac7b32c23c552496b90
+
+paths:
+  /external-leads/{lead_id}/contact-attempts:
+    post:
+      operationId: postExternalLeadsLeadIdContactAttempts
+      summary: Record one contact attempt on an external lead and its outcome
+      tags: [External Leads]
+      security: [{BearerAuth: []}]
+      x-roles: [ADMIN, OPERATOR]
+      x-authorization: >-
+        Staff-only. Records an attempt made outside TURAB; sends nothing. The
+        lead's contact status is derived from the outcome (Delta §3.1).
+        A lead_id that names no lead, or a lead the caller may not act on, is
+        refused 403 OBJECT_NOT_AUTHORIZED and the denial recorded (RFC-001
+        R5.3b and section 10 stage 5; Delta section 3.0); never 404.
+      parameters:
+        - {name: lead_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LeadContactAttemptInput'}
+      responses:
+        '201':
+          description: Recorded
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LeadContactAttemptRecorded'}
+        '400': {$ref: '#/components/responses/LeadWorkflowProblem'}
+        '401': {$ref: '#/components/responses/LeadWorkflowProblem'}
+        '403': {$ref: '#/components/responses/LeadWorkflowProblem'}
+        '409': {$ref: '#/components/responses/LeadWorkflowProblem'}
+        '422': {$ref: '#/components/responses/LeadWorkflowProblem'}
+  /external-leads/{lead_id}/status:
+    post:
+      operationId: postExternalLeadsLeadIdStatus
+      summary: Move an external lead to a status the workflow allows
+      tags: [External Leads]
+      security: [{BearerAuth: []}]
+      x-roles: [ADMIN, OPERATOR]
+      x-authorization: >-
+        Staff-only. CONSENTED re-checks the grant under a FOR SHARE lock
+        (Delta §3.2); CONVERTED is never set here.
+        A lead_id that names no lead, or a lead the caller may not act on, is
+        refused 403 OBJECT_NOT_AUTHORIZED and the denial recorded (RFC-001
+        R5.3b and section 10 stage 5; Delta section 3.0); never 404.
+      parameters:
+        - {name: lead_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LeadStatusChangeInput'}
+      responses:
+        '200':
+          description: Moved
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LeadStatusChanged'}
+        '400': {$ref: '#/components/responses/LeadWorkflowProblem'}
+        '401': {$ref: '#/components/responses/LeadWorkflowProblem'}
+        '403': {$ref: '#/components/responses/LeadWorkflowProblem'}
+        '409': {$ref: '#/components/responses/LeadWorkflowProblem'}
+        '422': {$ref: '#/components/responses/LeadWorkflowProblem'}
+  /external-leads/{lead_id}/call-brief:
+    get:
+      operationId: getExternalLeadsLeadIdCallBrief
+      summary: A computed brief of what is known, missing and needed for a lead
+      tags: [External Leads]
+      security: [{BearerAuth: []}]
+      x-roles: [ADMIN, OPERATOR, REVIEWER]
+      x-authorization: >-
+        Staff-only, audited read. Never carries raw text, a URL, the raw
+        payload or a contact point's value. CONSENT_CURRENT is computed at the
+        read and authorizes nothing (Delta §3.3).
+        A lead_id that names no lead, or a lead the caller may not act on, is
+        refused 403 OBJECT_NOT_AUTHORIZED and the denial recorded (RFC-001
+        R5.3b and section 10 stage 5; Delta section 3.0); never 404.
+      parameters:
+        - {name: lead_id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: The brief
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LeadCallBrief'}
+        '401': {$ref: '#/components/responses/LeadWorkflowProblem'}
+        '403': {$ref: '#/components/responses/LeadWorkflowProblem'}
+  /backoffice/queues/external-leads/page:
+    get:
+      operationId: getBackofficeQueuesExternalLeadsPage
+      summary: The external-lead queue, one page at a time
+      tags: [Backoffice]
+      security: [{BearerAuth: []}]
+      x-roles: [ADMIN, OPERATOR, REVIEWER]
+      x-authorization: >-
+        Staff-only, audited once per page. The operation for operational
+        volume; its guarantee is Delta §3.4, exactly as stated there.
+      parameters:
+        - {name: cursor, in: query, required: false, schema: {type: string, maxLength: 512}}
+        - {name: limit, in: query, required: false,
+           schema: {type: integer, minimum: 1, maximum: 200, default: 50}}
+      responses:
+        '200':
+          description: One page, oldest first
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LeadQueuePage'}
+        '401': {$ref: '#/components/responses/LeadWorkflowProblem'}
+        '403': {$ref: '#/components/responses/LeadWorkflowProblem'}
+        '422': {$ref: '#/components/responses/LeadWorkflowProblem'}
+
+components:
+  responses:
+    LeadWorkflowProblem:
+      description: Request rejected
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+  schemas:
+    LeadContactAttemptInput:
+      type: object
+      additionalProperties: false
+      required: [channel, outcome_code, occurred_at]
+      properties:
+        channel: {type: string, enum: [PHONE, WHATSAPP, SMS, IN_PERSON, OTHER]}
+        outcome_code:
+          type: string
+          enum: [LEAD_NO_ANSWER, LEAD_REACHED, LEAD_WRONG_NUMBER, LEAD_NUMBER_NOT_IN_SERVICE]
+        occurred_at: {type: string, format: date-time}
+    LeadContactAttemptRecorded:
+      type: object
+      additionalProperties: false
+      required: [attempt_id, lead_id, lead_status]
+      properties:
+        attempt_id: {type: string, format: uuid}
+        lead_id: {type: string, format: uuid}
+        lead_status: {$ref: '#/components/schemas/LeadWorkflowStatus'}
+    LeadStatusChangeInput:
+      type: object
+      additionalProperties: false
+      required: [to]
+      properties:
+        to: {type: string, enum: [CONSENT_PENDING, CONSENTED, PENDING_INFO, DECLINED, CLOSED]}
+        party_id: {type: string, format: uuid}
+        consent_id: {type: string, format: uuid}
+        reason_code:
+          type: string
+          enum: [LEAD_DECLINED_BY_PERSON, LEAD_DUPLICATE, LEAD_NOT_RELEVANT, LEAD_STALE]
+      allOf:
+        - if: {properties: {to: {const: CONSENTED}}, required: [to]}
+          then: {required: [party_id, consent_id], not: {required: [reason_code]}}
+          else: {not: {anyOf: [{required: [party_id]}, {required: [consent_id]}]}}
+        - if: {properties: {to: {enum: [DECLINED, CLOSED]}}, required: [to]}
+          then: {required: [reason_code]}
+          else: {not: {required: [reason_code]}}
+    LeadStatusChanged:
+      type: object
+      additionalProperties: false
+      required: [lead_id, status]
+      properties:
+        lead_id: {type: string, format: uuid}
+        status: {$ref: '#/components/schemas/LeadWorkflowStatus'}
+    LeadWorkflowStatus:
+      type: string
+      enum: [DISCOVERED, CONTACT_ATTEMPTED, CONTACTED, CONSENT_PENDING, CONSENTED,
+             PENDING_INFO, CONVERTED, DECLINED, UNREACHABLE, CLOSED]
+    LeadCallBrief:
+      type: object
+      additionalProperties: false
+      required: [lead_id, lead_kind, status, source_kind, discovered_at, attempts, known,
+                 missing, permission_needed, as_of]
+      properties:
+        lead_id: {type: string, format: uuid}
+        lead_kind: {type: string, enum: [PROPERTY, REQUEST]}
+        status: {$ref: '#/components/schemas/LeadWorkflowStatus'}
+        source_kind: {type: string}
+        discovered_at: {type: string, format: date-time}
+        attempts:
+          type: object
+          additionalProperties: false
+          required: [count]
+          properties:
+            count: {type: integer, minimum: 0}
+            last_outcome_code: {type: [string, 'null']}
+            last_occurred_at: {type: [string, 'null'], format: date-time}
+        known:
+          type: array
+          uniqueItems: true
+          items: {type: string, enum: [PARTY_IDENTIFIED, CONTACT_POINT_VERIFIED, CONSENT_CURRENT]}
+        missing:
+          type: array
+          uniqueItems: true
+          items: {type: string}
+        permission_needed:
+          type: array
+          uniqueItems: true
+          items: {type: string, enum: [ASSISTED_ENTRY, PROPERTY_CONVERSION_NOT_AVAILABLE]}
+        as_of: {type: string, format: date-time}
+    LeadQueuePage:
+      type: object
+      additionalProperties: false
+      required: [items, next_cursor]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/QueueItem'}
+        next_cursor: {type: [string, 'null']}

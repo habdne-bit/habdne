@@ -351,6 +351,29 @@ class CommandService:
             return deny(DenyReason.OBJECT_NOT_AUTHORIZED, "not an available thread")
         return ALLOW_DECISION
 
+    def authorize_lead_exists(self, lead_id: uuid.UUID, operation_id: str) -> Decision:
+        """Slice 8 step 2, the approved Delta §3.0: a staff command on an
+        external lead. A lead_id naming no lead is refused as
+        `OBJECT_NOT_AUTHORIZED` and RECORDED with the kind and the id (RFC-001
+        R5.3b; §10 stage 5), never 404, as `authorize_thread_exists`. It runs
+        before the command's transaction: nothing is written and no key is
+        consumed. No application path deletes a lead; a lead deleted by hand
+        between this read and the command's lock is answered alike by the
+        route (`LeadVanished`)."""
+        from .access import EXTERNAL_LEAD_KIND
+
+        exists = self._read_session.execute(
+            text("SELECT 1 FROM turab.external_leads WHERE external_lead_id = :l"),
+            {"l": lead_id}).scalar_one_or_none()
+        if exists is None:
+            self._auditor.denied(
+                subject=self._subject, operation_id=operation_id,
+                trace_id=self._trace_id,
+                reason_code=DenyReason.OBJECT_NOT_AUTHORIZED.value,
+                resource_kind=EXTERNAL_LEAD_KIND, resource_id=lead_id)
+            return deny(DenyReason.OBJECT_NOT_AUTHORIZED, "not an available lead")
+        return ALLOW_DECISION
+
     def authorize_staff_only(self, operation_id: str, reason: str) -> Decision:
         """For commands whose object does not exist yet.
 

@@ -38,6 +38,9 @@ DIAGNOSTIC_KIND = "MATCH_DIAGNOSTIC_RUN"
 TASK_KIND = "TASK"
 #: Slice 7 step 2: a communication thread, the object of a staff message.
 THREAD_KIND = "COMMUNICATION_THREAD"
+#: Slice 8 step 2: an external lead, the object of the Delta's three
+#: operations by `lead_id` (§3.0), and the kind the queue's list access names.
+EXTERNAL_LEAD_KIND = "EXTERNAL_LEAD"
 
 
 @dataclass(frozen=True, slots=True)
@@ -288,6 +291,42 @@ class AccessService:
             query_shape={"excluded_statuses": sorted(lead_service.CLOSED_STATUSES)},
         )
         return rows
+
+    def external_lead_page(self, *, operation_id: str, limit: int, after):
+        """Slice 8 step 2, Delta §3.4: one page of the open leads, on the READ
+        session, audited once per page. The cursor's value is not recorded;
+        whether the page followed one is."""
+        from . import lead_workflow
+
+        rows, next_cursor = lead_workflow.queue_page(self._session, limit=limit, after=after)
+        self.record_list_access(
+            operation_id=operation_id, resource_kind=EXTERNAL_LEAD_KIND,
+            result_count=len(rows),
+            query_shape={"excluded_statuses": sorted(lead_workflow.TERMINAL),
+                         "limit": limit, "after_cursor": after is not None},
+        )
+        return rows, next_cursor
+
+    def read_call_brief(self, lead_id: uuid.UUID, operation_id: str):
+        """Slice 8 step 2, Delta §3.3 and §3.0: the brief of one lead, staff-only
+        by role, RECORDED as `read_opportunity` records its read. A lead_id
+        naming no lead is refused `OBJECT_NOT_AUTHORIZED`, the denial recorded
+        with the kind and the id, and no brief is computed beyond that lookup.
+        Returns the contract's `LeadCallBrief`, or an `AccessDenied`."""
+        from . import lead_workflow
+
+        brief = lead_workflow.call_brief(self._session, lead_id)
+        if brief is None:
+            self._auditor.denied(
+                subject=self._subject, operation_id=operation_id,
+                trace_id=self._trace_id,
+                reason_code=DenyReason.OBJECT_NOT_AUTHORIZED.value,
+                resource_kind=EXTERNAL_LEAD_KIND, resource_id=lead_id)
+            return AccessDenied(DenyReason.OBJECT_NOT_AUTHORIZED)
+        self._auditor.read(subject=self._subject, operation_id=operation_id,
+                           trace_id=self._trace_id, resource_kind=EXTERNAL_LEAD_KIND,
+                           resource_id=lead_id)
+        return brief
 
     def evaluate_request_freshness(self, last_confirmed_at):
         """Freshness as a DERIVED value, computed on the read session.

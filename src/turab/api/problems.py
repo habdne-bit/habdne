@@ -171,6 +171,16 @@ class ProblemCode(StrEnum):
     DECISION_NOT_LINKABLE = "DECISION_NOT_LINKABLE"
     OBSERVATION_NOT_LINKABLE = "OBSERVATION_NOT_LINKABLE"
     CONTENT_NOT_ARCHIVABLE = "CONTENT_NOT_ARCHIVABLE"
+    #: Slice 8 step 2, the external-lead workflow (the approved Contract Delta
+    #: §3.1, §3.2; plan §5A.1). 409, state; each named by the Delta. Nothing
+    #: is written and no key consumed. The lead is CONVERTED, DECLINED or
+    #: CLOSED (an attempt on it):
+    EXTERNAL_LEAD_TERMINAL = "EXTERNAL_LEAD_TERMINAL"
+    #: The status table does not move the lead from its status to `to`:
+    EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED = "EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED"
+    #: CONSENTED: no ASSISTED_ENTRY grant of that party, GRANTED and
+    #: unrevoked, under that id, read FOR SHARE in the command's transaction:
+    CONSENT_NOT_CURRENT = "CONSENT_NOT_CURRENT"
     #: Slice 7 step 3, the webhook (G7-15, G7-17). None echoes the body, a
     #: reference or the signature. The body is larger than 64 KiB (G7-15), or
     #: its envelope or a known type's keys are not valid (G7-17 (iii)): 400,
@@ -254,6 +264,9 @@ _CATALOGUE: dict[ProblemCode, tuple[int, str]] = {
     ProblemCode.CONTENT_NOT_ARCHIVABLE: (422, "Content not archivable"),
     ProblemCode.MATCHING_POLICY_NOT_ACTIVE: (500, "No active matching policy"),
     ProblemCode.MATCHING_POLICY_NOT_SUPPORTED: (500, "Matching policy not supported"),
+    ProblemCode.EXTERNAL_LEAD_TERMINAL: (409, "External lead closed"),
+    ProblemCode.EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED: (409, "Lead transition not allowed"),
+    ProblemCode.CONSENT_NOT_CURRENT: (409, "Consent not current"),
     ProblemCode.WEBHOOK_BODY_TOO_LARGE: (400, "Request rejected"),
     ProblemCode.WEBHOOK_ENVELOPE_NOT_VALID: (400, "Request rejected"),
     ProblemCode.WEBHOOK_PROCESSING_FAILED: (500, "Webhook event not processed"),
