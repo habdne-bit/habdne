@@ -10,10 +10,12 @@ exists yet (step 2).
 """
 from __future__ import annotations
 
+import re
 import threading
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 from sqlalchemy import text
@@ -268,6 +270,28 @@ def test_a_closure_records_its_reason(session, ids):
     lead = _lead(session, ids, "UNREACHABLE")
     W.change_lead_status(session, lead_id=lead, to="DECLINED", reason_code="LEAD_DECLINED_BY_PERSON")
     assert _row(session, lead)["close_reason_code"] == "LEAD_DECLINED_BY_PERSON"
+
+
+# --- the inventory (§6.6, Q-B1 (a)): no service statement writes a NULL party ---------------
+
+def test_no_service_statement_writes_a_null_party_to_a_lead():
+    """§6.6: "No service path writes a NULL to a terminal lead: an inventory
+    of the statements, as G7-19 (ii)". Every statement of `src/` that writes
+    `external_leads`, by file; the capture's INSERT starts a lead at
+    DISCOVERED; the attempt's UPDATE does not name party_id; the command's
+    keeps the lead's party unless a party is given (COALESCE)."""
+    root = Path(__file__).resolve().parents[1] / "src" / "turab"
+    found = {}
+    for path in sorted(root.rglob("*.py")):
+        for m in re.finditer(r"\b(INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+(?:turab\.)?external_leads\b",
+                             path.read_text(encoding="utf-8")):
+            found.setdefault(path.relative_to(root).as_posix(), []).append(m.group(1).split()[0])
+    assert found == {"services/external_leads.py": ["INSERT"],
+                     "services/lead_workflow.py": ["UPDATE", "UPDATE"]}
+    source = (root / "services" / "lead_workflow.py").read_text(encoding="utf-8")
+    attempt, command = re.findall(r"UPDATE turab\.external_leads(.*?)WHERE", source, re.S)
+    assert "party_id" not in attempt
+    assert "party_id = COALESCE(CAST(:p AS uuid), party_id)" in command
 
 
 # --- the locks (§6.2a) ---------------------------------------------------------------------

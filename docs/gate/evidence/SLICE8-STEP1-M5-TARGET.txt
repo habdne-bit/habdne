@@ -1,0 +1,38 @@
+TURAB — Slice 8 step 1: M5 repeated on the database 0009 is applied to
+======================================================================
+Plan §6.5 ("Before 0009 is applied: M5 repeated on the target database, its
+counts recorded") and §6.6. Script: docs/gate/evidence/SLICE8-STEP1-M5-TARGET.py.
+
+The target. There is no deployed database (R-1 UNMET); none is measured or
+claimed. The target here is the development database as a real one is built
+before 0009 exists: commit 26ac905's own db/dev/reset_db.sh --fixtures, run in
+a worktree of 26ac905 (frozen schema, seed, structure-verified stamp, upgrade
+to that commit's head, 0008, dev fixtures), database turab_s81_target. The
+script counts M5's rows (SLICE8-PLAN-MEASUREMENTS.py's queries, unchanged),
+applies 0009 through Alembic from this tree, and counts again. The database
+is dropped after each run. Counts only.
+
+Run twice, each on a freshly built database; the two outputs are identical
+but for the time line (compared with diff). Server: PostgreSQL 16.15.
+Run 2: 2026-12-18 08:45:45 UTC
+
+Run 1:
+2026-12-18 08:45:41 UTC
+M5 on turab_s81_target, before 0009:
+    alembic version: 0008_communication_records
+    leads by status: none
+    leads with any workflow column set: 0
+    interests by status: none
+    ACTIVE interest pairs held twice: 0
+    reason codes named LEAD_*: 0
+    table external_lead_contact_attempts: none
+alembic upgrade head: exit 0
+    Running upgrade 0008_communication_records -> 0009_external_lead_workflow, External-lead workflow: contact attempts, the lead's transitions, reason codes.
+M5 on turab_s81_target, after 0009:
+    alembic version: 0009_external_lead_workflow
+    leads by status: none
+    leads with any workflow column set: 0
+    interests by status: none
+    ACTIVE interest pairs held twice: 0
+    reason codes named LEAD_*: 8
+    table external_lead_contact_attempts: external_lead_contact_attempts

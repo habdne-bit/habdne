@@ -300,11 +300,16 @@ def test_c_closure_reasons_are_the_closures_and_only_theirs(session, ids, status
              {"s": status, "r": reason, "l": lead}, match)
 
 
-@pytest.mark.parametrize("assignment", [
-    "close_reason_code = 'LEAD_STALE'", "party_id = :other",
-], ids=["the reason", "re-pointing the party"])
-def test_c_a_terminal_leads_workflow_columns_are_frozen(session, ids, assignment):
-    lead = _lead(session, ids, "DECLINED", party=ids.AMINA)
+@pytest.mark.parametrize("status, assignment", [
+    ("DECLINED", "close_reason_code = 'LEAD_STALE'"), ("CLOSED", "close_reason_code = 'LEAD_STALE'"),
+    ("DECLINED", "party_id = :other"), ("CLOSED", "party_id = :other"),
+    ("CONVERTED", "party_id = :other"),
+], ids=["DECLINED, the reason", "CLOSED, the reason", "DECLINED, re-pointing the party",
+        "CLOSED, re-pointing the party", "CONVERTED, re-pointing the party"])
+def test_c_a_terminal_leads_workflow_columns_are_frozen(session, ids, status, assignment):
+    """§6.6, Q-B1 (a), "in each": re-pointing the party is refused for every
+    terminal status; so is changing a closed lead's reason."""
+    lead = _lead(session, ids, status, party=ids.AMINA)
     _refused(session, f"UPDATE turab.external_leads SET {assignment} WHERE external_lead_id = :l",
              {"l": lead, "other": ids.BRAHIM}, "frozen")
 
@@ -328,12 +333,17 @@ def test_c_a_terminal_property_leads_target_cannot_be_set(session, ids):
              {"l": lead, "p": ids.VILLA_SELF_MANAGED}, "frozen")
 
 
-def test_c_a_terminal_leads_party_may_become_null(session, ids):
+@pytest.mark.parametrize("status", ["DECLINED", "CLOSED", "CONVERTED"])
+def test_c_a_terminal_leads_party_may_become_null(session, ids, status):
     """Q-B1 (a): the frozen ON DELETE SET NULL keeps working; a NULL written
-    by hand passes too (declared; the service never writes one)."""
-    lead = _lead(session, ids, "DECLINED", party=ids.AMINA)
+    by hand passes too, for every terminal status, CONVERTED included (§6.6:
+    measured here for CONVERTED for the first time). Declared, not wanted:
+    no service statement writes one (`test_slice8_step1.py`'s inventory)."""
+    lead = _lead(session, ids, status, party=ids.AMINA)
     session.execute(text("UPDATE turab.external_leads SET party_id = NULL "
                          "WHERE external_lead_id = :l"), {"l": lead})
+    assert session.execute(text("SELECT party_id FROM turab.external_leads "
+                                "WHERE external_lead_id = :l"), {"l": lead}).scalar_one() is None
 
 
 # ======================================================================================
@@ -364,6 +374,15 @@ def test_qb1_a_converted_leads_party_cannot_be_deleted(session, ids):
     _lead(session, ids, "CONVERTED", party=party)
     _refused(session, "DELETE FROM turab.parties WHERE party_id = :p", {"p": party},
              "requests_party_id_fkey")
+
+
+def test_qb1_a_converted_leads_request_cannot_be_deleted(session, ids):
+    """M14: the frozen schema's prevent_core_delete keeps the target."""
+    lead = _lead(session, ids, "CONVERTED")
+    request = session.execute(text("SELECT converted_request_id FROM turab.external_leads "
+                                   "WHERE external_lead_id = :l"), {"l": lead}).scalar_one()
+    _refused(session, "DELETE FROM turab.requests WHERE request_id = :q", {"q": request},
+             "Hard delete prohibited")
 
 
 def test_qb1_a_converted_leads_target_cannot_become_null(session, ids):
