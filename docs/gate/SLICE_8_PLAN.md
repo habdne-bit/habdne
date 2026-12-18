@@ -1,9 +1,23 @@
 # Slice 8 — External Acquisition / Assisted Entry / Self-service
-## Implementation plan — **revision 13**
+## Implementation plan — **revision 14**
 
-**Status: revision 13. The work proceeds under the delegation of
+**Status: revision 14. The work proceeds under the delegation of
 2026-12-18** (below): steps 1 to 5, then Q-C3, each delivered with its full
 evidence. **Nothing under the standing conditions changes.**
+- **Revision 14 records step 2, delivered** (`SLICE_8_STEP2_DELIVERY.md`):
+  - **the addendum activated,** its operations and components the draft's
+    byte for byte, bound to the approved Delta by `7cc9eabe…`; the
+    effective contract and the inventory regenerated (71 operations), and
+    compared line by line with the expected file: what differs is
+    CORRECTION-009 (step 3), the digests and the `decision` text;
+  - **the four operations:** the contact attempt, the status, the Call
+    Brief, the paged queue; the unknown lead `403 OBJECT_NOT_AUTHORIZED`,
+    recorded, never `404`, nothing written and the key free (§6.3);
+  - **§6.3's and §6.8's tests,** M6 among them;
+  - **the evidence:** the before record, the mutation pair, the bound run
+    `49ddeac`.
+  - **Accepted under the delegation, not independently reviewed.** Step 3
+    is next.
 - **Revision 13 records step 1, delivered** (`SLICE_8_STEP1_DELIVERY.md`):
   - **`0009` applied,** byte for byte the approved draft below its
     docstring;
@@ -103,6 +117,7 @@ evidence. **Nothing under the standing conditions changes.**
 
 | rev | commit | what changed |
 |---|---|---|
+| 14 | REV14_COMMIT | step 2 delivered under the delegation (`SLICE_8_STEP2_DELIVERY.md`): the addendum activated, the four operations, §6.3's and §6.8's tests, the contract compared with the expected file; sequence row 2 updated |
 | 13 | `879cc5e` | step 1 delivered under the delegation (`SLICE_8_STEP1_DELIVERY.md`): `0009` applied, the lead workflow service, §6.6's tests (`CLOSED` and the `CONVERTED` NULL measured), M5 on the target database; sequence row 1 updated |
 | 12 | `dd98fd8` | the delegation of 2026-12-18 recorded: P2 accepted, CORRECTION-009 approved as in the row `0b` package, Q-C3 decided, steps 1 to 5 authorized; what the delegation does not cover |
 | 11 | `2301d03` | M17 measures Q-C3 on `PATCH /requests` and the offers' prices: the same wrong numbers stored as `POST /requests` |
@@ -1454,6 +1469,8 @@ revised for revision 4: the same results, line for line):
 - the BUY case writes the same and nothing more.
 
 ### 6.8 Queue paging (Delta §3.4)
+
+**Applied in step 2** (`SLICE_8_STEP2_DELIVERY.md` §5, item by item).
 - a walk over committed open leads returns each once, in order, with
   `next_cursor` null at the end;
 - **M6's case as a test:** a lead whose transaction began before the
@@ -1490,7 +1507,7 @@ revised for revision 4: the same results, line for line):
 | P2 | **the numbers preparatory step (Q-C1 (a)):** the body parsed exactly, the judge exact, classified refusals, storage through the real parts | **accepted as closed under the delegation** (`1da86d1`, `39b3796`, `7e7ed36`; bound run `0eece56`); not independently reviewed |
 | 0b | CORRECTION-009's literal YAML and the generator's diff; the correction, the Delta and the migration in final form | **done:** the three texts approved (revision 12) |
 | 1 | `0009` as approved; the attempts record and the status machine (service); tests | **delivered under the delegation** (`a903973` to `fb5556a`; bound run `2a8b1c3`; `SLICE_8_STEP1_DELIVERY.md`); not independently reviewed |
-| 2 | the addendum's operations: contact attempts, status, Call Brief; tests | step 1 |
+| 2 | the addendum's operations: contact attempts, status, Call Brief; tests | **delivered under the delegation** (`422035a` to `d85da61`; bound run `49ddeac`; `SLICE_8_STEP2_DELIVERY.md`); not independently reviewed |
 | 3 | REQUEST conversion (G8-5 (i)), lineage, claim after conversion; tests. **With P2's parts** (`ExactJsonBody`, `validated`, budgets bounded by `BIGINT_MAX`) and P2's delivery §6 obligations; **Q-C2:** the unknown lead's `404` pinned, then `403`, recorded | step 2 |
 | 4 | Direct Interest (G8-7); tests | step 0 (independent of 1 to 3) |
 | 5 | mandatory tests end to end, closure evidence | 1 to 4 |
