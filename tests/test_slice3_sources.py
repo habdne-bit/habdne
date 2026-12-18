@@ -225,7 +225,10 @@ def test_the_queue_lists_open_leads_oldest_first_and_omits_closed_ones(client, i
     first, second, closed = _capture(client, ids), _capture(client, ids), \
         _capture(client, ids)
     with Session(bind=engine, future=True) as s:
-        s.execute(text("""UPDATE turab.external_leads SET status = 'DECLINED'
+        # Q-A1 (Slice 8, review of b39ad10): since 0009, DECLINED carries a
+        # LEAD_CLOSURE reason; the guard stays as it is.
+        s.execute(text("""UPDATE turab.external_leads SET status = 'DECLINED',
+                                  close_reason_code = 'LEAD_DUPLICATE'
                            WHERE external_lead_id = :l"""),
                   {"l": closed["external_lead_id"]})
         s.commit()

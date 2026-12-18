@@ -43,7 +43,7 @@ VERSIONS = REPO_ROOT / "db" / "migrations" / "versions"
 sys.path.insert(0, str(REPO_ROOT / "db" / "gate"))
 from migration_deltas import DELTAS, for_revision, split_row  # noqa: E402
 BASELINE = "0001_frozen_baseline_v0_2_3"
-HEAD = "0008_communication_records"
+HEAD = "0009_external_lead_workflow"
 
 PGHOST = os.environ.get("PGHOST", "127.0.0.1")
 PGUSER = os.environ.get("PGUSER", "turab")
@@ -146,6 +146,18 @@ def test_the_migrated_catalog_matches_the_static_audit(migrated, audit, metric, 
     section = {"functions": "functions", "triggers": "triggers"}.get(metric)
     added = sum(1 for d in DELTAS if d.section == section and d.digest_before is None)
     removed = sum(1 for d in DELTAS if d.section == section and d.digest_after is None)
+    # 0009 is the first revision to add a table and foreign keys. A new table
+    # is counted once, from its columns declared "column of a new table"; a
+    # foreign key from its constraint declared FOREIGN KEY with no digest
+    # before (added) or after (removed). A changed key (0008) counts neither.
+    if metric == "tables":
+        added = len({d.object_name.split(".")[0] for d in DELTAS
+                     if d.section == "columns" and d.kind == "column of a new table"})
+    if metric == "foreign_key_refs":
+        keys = [d for d in DELTAS if d.section == "constraints"
+                and d.kind.startswith("FOREIGN KEY")]
+        added = sum(1 for d in keys if d.digest_before is None)
+        removed = sum(1 for d in keys if d.digest_after is None)
     with migrated.connect() as c:
         assert c.execute(text(query)).scalar_one() == audit[metric] + added - removed, (
             f"{metric}: the migrated database disagrees with the static audit "

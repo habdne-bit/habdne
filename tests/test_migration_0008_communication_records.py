@@ -641,13 +641,17 @@ def _alembic(*args):
 @pytest.fixture(scope="module")
 def scratch():
     """A scratch database rebuilt the way a real one is (`db/dev/reset_db.sh`:
-    the frozen schema, the seed, stamped, then upgraded to head), dropped
-    afterwards. Every test below leaves it at head."""
+    the frozen schema, the seed, stamped, then upgraded to head), brought
+    down to this revision (a later migration, 0009 on, is not what these
+    tests measure; its own tests measure it), dropped afterwards. Every test
+    below leaves it at this revision."""
     env = {**os.environ, "PGDATABASE": SCRATCH, "PGHOST": PGHOST, "PGUSER": PGUSER,
            "PGPASSWORD": PGPASSWORD, "PATH": f"{ROOT / '.venv' / 'bin'}:{os.environ['PATH']}"}
     built = subprocess.run([str(ROOT / "db" / "dev" / "reset_db.sh")], env=env,
                            capture_output=True, text=True)
     assert built.returncode == 0, built.stdout + built.stderr
+    down = _alembic("downgrade", REVISION)
+    assert down.returncode == 0, (down.stdout + down.stderr)[-800:]
     eng = create_engine(SCRATCH_URL, future=True)
     yield eng
     eng.dispose()
@@ -679,9 +683,9 @@ def test_e_the_precheck_refuses_unscoped_and_shared_references(scratch, whatsapp
     every case and are counted by neither. Once the WHATSAPP rows are
     resolved, the migration applies.
 
-    The rows are removed and the database brought back to head even when an
+    The rows are removed and the database brought back to 0008 even when an
     assertion fails, so that each case, and the downgrade test, starts from
-    head: a failure here is this case's, not a consequence of the one before."""
+    0008: a failure here is this case's, not a consequence of the one before."""
     assert _alembic("downgrade", PREVIOUS).returncode == 0
     assert _version(scratch) == PREVIOUS
     rows = [("WHATSAPP", r) for r in whatsapp_refs] + [("PHONE", "shared:ref"),
@@ -693,7 +697,7 @@ def test_e_the_precheck_refuses_unscoped_and_shared_references(scratch, whatsapp
                                "external_thread_ref) VALUES "
                                "(CAST(:c AS turab.communication_channel), :r)"),
                           {"c": channel, "r": ref})
-        refused = _alembic("upgrade", "head")
+        refused = _alembic("upgrade", REVISION)
         output = refused.stdout + refused.stderr
         assert refused.returncode != 0, "the upgrade was accepted"
         assert (f"0008: {unscoped} WHATSAPP thread reference(s) not scoped, "
@@ -705,7 +709,7 @@ def test_e_the_precheck_refuses_unscoped_and_shared_references(scratch, whatsapp
                 c.execute(text("DELETE FROM turab.communication_threads "
                                "WHERE external_thread_ref IN ('unscoped-ref', "
                                "'shared:ref', 'one:ref')"))
-        applied = _alembic("upgrade", "head")
+        applied = _alembic("upgrade", REVISION)
     assert applied.returncode == 0, _error(applied.stdout + applied.stderr)
     assert _version(scratch) == REVISION
 
@@ -730,8 +734,8 @@ def _digests(eng) -> dict[tuple[str, str], str | None]:
 def test_the_downgrade_restores_the_frozen_definitions_and_keeps_the_rows(scratch):
     """Down to 0007, every object of 0008 is back to its digest before 0008
     (absent if it is new, the frozen SET NULL definition for the six keys), and
-    the rows written at head are kept. Up again, every object is as it was at
-    head. That head matches the ledger's `digest_after` is proven by
+    the rows written at 0008 are kept. Up again, every object is as it was at
+    0008. That head matches the ledger's `digest_after` is proven by
     `test_head_is_the_baseline_plus_exactly_the_declared_deltas`, not here."""
     sys.path.insert(0, str(ROOT / "db" / "gate"))
     from migration_deltas import for_revision
@@ -749,8 +753,8 @@ def test_the_downgrade_restores_the_frozen_definitions_and_keeps_the_rows(scratc
                                  external_message_ref, direction, occurred_at)
                           VALUES (:t, 'whatsapp', 'wamid.down', 'INBOUND', now())"""),
                   {"t": thread})
-    # Brought back to head even when an assertion fails, so that a failure
-    # here is this test's and the tests after it start from head.
+    # Brought back to 0008 even when an assertion fails, so that a failure
+    # here is this test's and the tests after it start from 0008.
     try:
         down = _alembic("downgrade", PREVIOUS)
         assert down.returncode == 0, _error(down.stdout + down.stderr)
@@ -763,19 +767,19 @@ def test_the_downgrade_restores_the_frozen_definitions_and_keeps_the_rows(scratc
                                       WHERE conname = 'communication_threads_party_id_fkey'""")
                              ).scalar_one() == "n"
     finally:
-        up = _alembic("upgrade", "head")
+        up = _alembic("upgrade", REVISION)
     assert up.returncode == 0, _error(up.stdout + up.stderr)
     assert _version(scratch) == REVISION
     assert _digests(scratch) == at_head
 
 
 def test_a_downgrade_refused_by_0007_leaves_0008_whole(scratch):
-    """`alembic downgrade 0006` from head runs 0008's downgrade FIRST (alembic
+    """`alembic downgrade 0006` from 0008 runs 0008's downgrade FIRST (alembic
     announces it), then reaches 0007, which refuses. Every revision runs in one
     transaction (`db/migrations/env.py`), so 0008's downgrade is rolled back
     with the refusal. Asserted on the database, not on the version alone:
-    every object of 0008 keeps its head digest, the six keys stay RESTRICT,
-    the guards still refuse, and the rows written at head are kept."""
+    every object of 0008 keeps its digest, the six keys stay RESTRICT,
+    the guards still refuse, and the rows written at 0008 are kept."""
     assert _version(scratch) == REVISION
     at_head = _digests(scratch)
     with scratch.begin() as c:
