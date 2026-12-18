@@ -1,0 +1,244 @@
+TURAB - Slice 8 step 2: the regenerated contract against the expected
+========================================================================
+expected file  docs/gate/drafts/SLICE8_EFFECTIVE_CONTRACT_EXPECTED.txt
+  sha256 at 422035a: 85b34cde4b8207ea0e2e1e1c2d4abf7f5c509816361257e8a213ac20f6996795
+actual diff    git diff a529611 422035a -- <file>
+
+1. docs/api/API_INVENTORY_GENERATED.md
+--------------------------------------
+changed lines: expected 8, actual 8, common 7
+only in the expected diff: 1
+  E +- Source SHA-256: `1e357926ebae71857f7b1bccdd8013625531a703d55148929a3a050fbb6a9cef`
+only in the actual diff: 1
+  A +- Source SHA-256: `319ab2aafc7a761b2feab25245b9165999012f524487a2d89f6759f213380488`
+lines only in the actual diff that are neither the addendum's digest,
+a source digest, nor its decision text: 0
+
+2. docs/api/openapi_effective_v0.2.3.yaml
+-----------------------------------------
+changed lines: expected 622, actual 427, common 414
+only in the expected diff: 208
+  E +                            $ref: '#/components/schemas/RequestCriterion'
+  E +                            - AGRICULTURAL_PROPERTY
+  E +                            - APARTMENT
+  E +                            - BUILDING
+  E +                            - HOUSE_VILLA
+  E +                            - LAND
+  E +                            - OTHER
+  E +                            - SHOP_COMMERCIAL
+  E +                            enum:
+  E +                            format: uuid
+  E +                          - ACTIVE_SEARCH
+  E +                          - BANK_FINANCING
+  E +                          - BUY
+  E +                          - CASH
+  E +                          - EXPLORING
+  E +                          - FLEXIBLE
+  E +                          - FLEXIBLE
+  E +                          - FLEXIBLE
+  E +                          - HIGH
+  E +                          - LOW
+  E +                          - MIXED
+  E +                          - MODERATE
+  E +                          - PREFERRED
+  E +                          - PREFERRED
+  E +                          - PREFERRED
+  E +                          - READY_TO_ACT
+  E +                          - RENT
+  E +                          - REQUIRED
+  E +                          - REQUIRED
+  E +                          - REQUIRED
+  E +                          - STRICT
+  E +                          - UNDECIDED
+  E +                          - UNSPECIFIED
+  E +                          - type: 'null'
+  E +                          - type: 'null'
+  E +                          - type: string
+  E +                          - type: string
+  E +                          anyOf:
+  E +                          anyOf:
+  E +                          enum:
+  E +                          enum:
+  E +                          enum:
+  E +                          enum:
+  E +                          enum:
+  E +                          enum:
+  E +                          enum:
+  E +                          items:
+  E +                          minimum: 0
+  E +                          minimum: 0
+  E +                          type: array
+  E +                          type: integer
+  E +                          type: integer
+  E +                          type: string
+  E +                          type: string
+  E +                          type: string
+  E +                          type: string
+  E +                          type: string
+  E +                          type: string
+  E +                          type: string
+  E +                          type: string
+  E +                        budget_flexibility:
+  E +                        budget_importance:
+  E +                        budget_max_dzd:
+  E +                        budget_target_dzd:
+  E +                        criteria:
+  E +                        desired_property_type:
+  E +                        intent:
+  E +                        local_location_detail:
+  E +                        location_importance:
+  E +                        payment:
+  E +                        primary_location_id:
+  E +                        property_type_importance:
+  E +                        transaction_intent:
+  E +                      $ref: '#/components/schemas/RequestCriterion'
+  E +                      - AGRICULTURAL_PROPERTY
+  E +                      - APARTMENT
+  E +                      - BUILDING
+  E +                      - HOUSE_VILLA
+  E +                      - LAND
+  E +                      - OTHER
+  E +                      - SHOP_COMMERCIAL
+  E +                      - intent
+  E +                      - transaction_intent
+  E +                      additionalProperties: false
+  E +                      const: REQUEST
+  E +                      enum:
+  E +                      format: uuid
+  E +                      properties:
+  E +                      required:
+  E +                      type: object
+  E +                    - ACTIVE_SEARCH
+  E +                    - BANK_FINANCING
+  E +                    - BUY
+  E +                    - CASH
+  E +                    - EXPLORING
+  E +                    - FLEXIBLE
+  E +                    - FLEXIBLE
+  E +                    - FLEXIBLE
+  E +                    - HIGH
+  E +                    - LOW
+  E +                    - MIXED
+  E +                    - MODERATE
+  E +                    - PREFERRED
+  E +                    - PREFERRED
+  E +                    - PREFERRED
+  E +                    - READY_TO_ACT
+  E +                    - RENT
+  E +                    - REQUIRED
+  E +                    - REQUIRED
+  E +                    - REQUIRED
+  E +                    - STRICT
+  E +                    - UNDECIDED
+  E +                    - UNSPECIFIED
+  E +                    - type: 'null'
+  E +                    - type: 'null'
+  E +                    - type: string
+  E +                    - type: string
+  E +                    anyOf:
+  E +                    anyOf:
+  E +                    enum:
+  E +                    enum:
+  E +                    enum:
+  E +                    enum:
+  E +                    enum:
+  E +                    enum:
+  E +                    enum:
+  E +                    items:
+  E +                    minimum: 0
+  E +                    minimum: 0
+  E +                    payload:
+  E +                    target:
+  E +                    type: array
+  E +                    type: integer
+  E +                    type: integer
+  E +                    type: string
+  E +                    type: string
+  E +                    type: string
+  E +                    type: string
+  E +                    type: string
+  E +                    type: string
+  E +                    type: string
+  E +                    type: string
+  E +                  - target
+  E +                  budget_flexibility:
+  E +                  budget_importance:
+  E +                  budget_max_dzd:
+  E +                  budget_target_dzd:
+  E +                  criteria:
+  E +                  desired_property_type:
+  E +                  intent:
+  E +                  local_location_detail:
+  E +                  location_importance:
+  E +                  payment:
+  E +                  primary_location_id:
+  E +                  properties:
+  E +                  properties:
+  E +                  property_type_importance:
+  E +                  required:
+  E +                  transaction_intent:
+  E +                - intent
+  E +                - transaction_intent
+  E +                additionalProperties: false
+  E +                const: REQUEST
+  E +                properties:
+  E +                required:
+  E +                then:
+  E +                type: object
+  E +              - if:
+  E +              - payload
+  E +              - target
+  E +              allOf:
+  E +              payload:
+  E +              target:
+  E +            - target
+  E +            properties:
+  E +            properties:
+  E +            required:
+  E +          F-3), though the schema admits it. A refusal writes nothing and consumes no idempotency key.
+  E +          a budget the bigint column cannot hold is refused 422 VALIDATION_FAILED as not storable (decision
+  E +          approval pending.'
+  E +          body without target or payload, or a REQUEST payload outside the schema, is refused 422 VALIDATION_FAILED;
+  E +          in the review of b39ad10; not approved.'
+  E +          in the review of b39ad10; not approved.'
+  E +          in the review of b39ad10; not approved.'
+  E +          in the review of b39ad10; not approved.'
+  E +          then:
+  E +        - consent_id
+  E +        - if:
+  E +        - party_id
+  E +        add-all-of:
+  E +        approved: None
+  E +        decision: 'DRAFT. Slice 8 plan (docs/gate/SLICE_8_PLAN.md) G8-4: preparing the text authorized
+  E +        decision: 'DRAFT. Slice 8 plan (docs/gate/SLICE_8_PLAN.md) G8-4: preparing the text authorized
+  E +        decision: 'DRAFT. Slice 8 plan (docs/gate/SLICE_8_PLAN.md) G8-4: preparing the text authorized
+  E +        decision: 'DRAFT. Slice 8 plan (docs/gate/SLICE_8_PLAN.md) G8-4: preparing the text authorized
+  E +        decision: 'G3-10 Q-3 (b); Slice 8 plan G8-5 (REQUEST conversion only), Q-A5 and Q-B3 (a). DRAFT:
+  E +        frozen-defaults: {}
+  E +        frozen-required:
+  E +        id: CORRECTION-009
+  E +        kind: REQUEST_BODY_NARROWING
+  E +        reference: docs/contract/CORRECTION-009-lead-conversion-payload.md
+  E +        runtime-rule: The body is parsed from its bytes, its numbers exact (Slice 8 plan Q-C1 (a)). A
+  E +      x-turab-correction:
+  E +#   CONTRACT_CORRECTIONS.yaml    1bba8011a6c6a2c56e711f88f6c4cbc139689ec2a665a1cb47f055c2ce1d48b9
+  E +#   addenda/ADD-SLICE8_external_lead_workflow.yaml   15f64e6cc9f3749ede406eb4b9f385c4254e911208c9151e97917fc1d140b809
+  E +# Corrections applied: CORRECTION-001 (postParties), CORRECTION-009 (postExternalLeadsLeadIdConvert), CORRECTION-004 (postRequestsRequestIdMatchingRu
+  E -#   CONTRACT_CORRECTIONS.yaml    91f30c7fbd37a0eec74d71b5cfd8b6e2c725cbad81f0c8ead69c35e02183f671
+  E -# Corrections applied: CORRECTION-001 (postParties), CORRECTION-004 (postRequestsRequestIdMatchingRun), CORRECTION-005 (postTasksTaskIdComplete), COR
+only in the actual diff: 13
+  A +          (identified by sha256); this addendum activated in step 2 under the delegation of 2026-12-18
+  A +          (identified by sha256); this addendum activated in step 2 under the delegation of 2026-12-18
+  A +          (identified by sha256); this addendum activated in step 2 under the delegation of 2026-12-18
+  A +          (identified by sha256); this addendum activated in step 2 under the delegation of 2026-12-18
+  A +          (plan revision 12), accepted under the delegation, not independently reviewed.
+  A +          (plan revision 12), accepted under the delegation, not independently reviewed.
+  A +          (plan revision 12), accepted under the delegation, not independently reviewed.
+  A +          (plan revision 12), accepted under the delegation, not independently reviewed.
+  A +        decision: Slice 8 plan G8-4. The Contract Delta and migration 0009 approved in the review of 5054bd0
+  A +        decision: Slice 8 plan G8-4. The Contract Delta and migration 0009 approved in the review of 5054bd0
+  A +        decision: Slice 8 plan G8-4. The Contract Delta and migration 0009 approved in the review of 5054bd0
+  A +        decision: Slice 8 plan G8-4. The Contract Delta and migration 0009 approved in the review of 5054bd0
+  A +#   addenda/ADD-SLICE8_external_lead_workflow.yaml   fbb0ae9826a3a3e7e88dc06e44079e5da88f69c2f7e5ed1c51451c033a8d7de6
+lines only in the actual diff that are neither the addendum's digest,
+a source digest, nor its decision text: 0
