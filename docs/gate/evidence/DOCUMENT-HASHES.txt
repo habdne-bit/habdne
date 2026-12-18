@@ -1408,4 +1408,4 @@ docs/gate/evidence/SLICE8-STEP2-MUTATIONS-REPEAT.txt           new   dc43a1d0321
 docs/gate/evidence/SLICE8-STEP2-EFFECTIVE-COMPARISON.py        new   5f6d0eec2ea7868fbc21dace2814584ee4a513bf2323a19b045c7e4b99ffae5a
 docs/gate/evidence/SLICE8-STEP2-EFFECTIVE-COMPARISON.txt       new   8ad93e0c71f6a5151b57cbfe1c2033dcd6ada066e9a66d4e92de93af69b41bf2
 docs/gate/SLICE_8_STEP2_DELIVERY.md                            new   671bbeafc0e251b643b30f6eef9b28c58ee1e4f61f8fc5234d670da224781ae1
-docs/gate/SLICE_8_PLAN.md                                      rev14 446943f110013ad9f80b90d06a11808296622820a1ce5afb9bde47b6f08efe81
+docs/gate/SLICE_8_PLAN.md                                      rev14 262d1d1fb1daa28cf431adf4d6dc1122f5908c0c5924601b04317521b8ec5977
