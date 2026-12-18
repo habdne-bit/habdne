@@ -87,7 +87,7 @@
 
 | rev | commit | what changed |
 |---|---|---|
-| 11 | REV11_COMMIT | M17 measures Q-C3 on `PATCH /requests` and the offers' prices: the same wrong numbers stored as `POST /requests` |
+| 11 | `2301d03` | M17 measures Q-C3 on `PATCH /requests` and the offers' prices: the same wrong numbers stored as `POST /requests` |
 | 10 | `3af9ebb` | the package of row `0b` put together (`SLICE_8_0B_PACKAGE.md`): CORRECTION-009 in final form (`runtime_rule`: exact parsing, the storage bound F-3), the expected effective contract regenerated at `1129990`; the Delta and `0009` unchanged; row `0b` updated |
 | 9 | `1fbeede` | the review of `5054bd0` recorded: the Delta and `0009` approved to proceed, not activated (identified by sha256); Q-C1 (a) and Q-C2 decided; the numbers preparatory step P2 delivered; M16; Q-C3 put for decision; sequence rows 0, P2, 0b and 3 updated |
 | 8 | `f5560fc` | the review of `f77f8aa` recorded: P CLOSED; the three operations by `lead_id` answer `403 OBJECT_NOT_AUTHORIZED` (an unknown id stated from RFC-001 §10, Delta §3.0, addendum without `404`); M15 measures the number the judge sees, Q-C1 put for decision; Q-C2 (the frozen conversion's `404`); the expected effective contract regenerated |
