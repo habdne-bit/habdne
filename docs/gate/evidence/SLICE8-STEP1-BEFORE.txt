@@ -1,21 +1,21 @@
 TURAB — Slice 8 step 1: its tests, run BEFORE its code exists
 =============================================================
-Recorded : 2026-12-18 08:41:24 UTC (measurement 1) and 08:42:23 UTC (measurement 2)
+Recorded : 2026-12-18 08:46:08 UTC (measurement 1) and 2026-12-18 08:46:26 UTC (measurement 2)
 Base     : commit 26ac905 (plan revision 12; no 0009, no services/lead_workflow.py),
            in an ISOLATED worktree (git worktree, detached at 26ac905), into which
            only the two new test files were copied; PYTHONPATH set to the
            worktree's src, so the base's code is what is imported.
 Tests    : tests/test_migration_0009_external_lead_workflow.py
-             sha256 b64fddcf3a0d0561fd5ab116be5744ba3e41d8e246c4721661a8a79835497bcf
+             sha256 03b2401eb935f23a639b56bdd70c9c1159dff4bb647ccc5fe8a2c788ea940084
            tests/test_slice8_step1.py
-             sha256 3257f4d93c57f75fc4b7966e5ee3f951d9ef60efd7a72622c6198f9f1dceb53f
-           (as committed in a903973)
+             sha256 818a811c3ab1ae866693180547c880791444e00940e61ef764456d45475c105f
+           (as committed in ef4d614)
 Database : turab_s81_before, built by the suite's own conftest (frozen schema,
            seed, fixtures, stamp 0001, upgrade head), dropped after; and
            turab_s81_before_scratch, built by db/dev/reset_db.sh, dropped after.
 Server   : PostgreSQL 16.15
-Result   : measurement 1, the base as it is:          213 failed, 17 passed
-           measurement 2, the base + the eight codes:  196 failed, 34 passed
+Result   : measurement 1, the base as it is:          218 failed, 19 passed
+           measurement 2, the base + the eight codes:  200 failed, 37 passed
 
 What this measures. The base has no 0009 and no service, so every test of
 what step 1 adds must fail, and every test of what stays accepted must pass.
@@ -29,20 +29,21 @@ on the reason code's foreign key before the test's own assertion is reached.
 Measurement 2 adds the eight codes as rows, and nothing else, by a migration
 written in the worktree only (never committed to the tree; its text is
 below): no table, no trigger, no guard. Every failure of measurement 2 is a
-missing guard, a missing table or the missing module. Measurement 2 is the
-record of this step.
+missing guard, a missing table, a missing file or the missing module.
+Measurement 2 is the record of this step.
 
-Measurement 2, read:
-  FAILED because the guard is absent ("DID NOT RAISE DBAPIError", 71):
+Measurement 2, read (counted from the output, by message):
+  FAILED because the guard is absent ("DID NOT RAISE DBAPIError", 74):
     the matrix, 63 (the 63 refused pairs of the 90; the 27 allowed pass);
     the closure reasons, 3; CONSENTED without a party, 1; the frozen terminal
-    columns, 4 (the reason; re-pointing the party; re-pointing a converted
-    request; setting a closed PROPERTY lead's property).
-  FAILED because the attempts table does not exist (11): the clock (M13);
-    the two future occurrences and the two outcome codes (the refusal is "no
-    such relation", not the guard's message: "Regex pattern did not match");
-    append-only (2); the audit; the delete refused by the key; the index;
-    the guarded downgrade (its fixture writes an attempt).
+    columns, 7 (the reason of a DECLINED and of a CLOSED lead; re-pointing the
+    party of a DECLINED, a CLOSED and a CONVERTED lead; re-pointing a
+    converted request; setting a closed PROPERTY lead's property).
+  FAILED because the attempts table or its index does not exist (11): the
+    clock (M13); the two future occurrences and the two outcome codes (the
+    refusal is "no such relation", not the guard's message: "Regex pattern
+    did not match"); append-only (2); the audit; the delete refused by the
+    key; the index; the guarded downgrade (its fixture writes an attempt).
   FAILED on the catalogue (1): the attempts' columns and keys are absent
     ("assert {} == {...}").
   FAILED because no migration file exists (2): the approved text compared;
@@ -50,23 +51,34 @@ Measurement 2, read:
   FAILED on the version (1): the scratch database is at
     0009_before_codes_only, not 0009_external_lead_workflow (the upgrade's
     pre-check).
-  FAILED because the service does not exist (110): every test of
-    test_slice8_step1.py; the lazy import fails in each test on its own
-    ("cannot import name 'lead_workflow'").
-  PASSED, as they must at the base too (34): the 27 allowed pairs (the base
+  FAILED because the service does not exist (111): 110 tests of
+    test_slice8_step1.py fail on the lazy import, each on its own ("cannot
+    import name 'lead_workflow'"); the inventory fails on its assertion (the
+    base's src writes external_leads by the capture's INSERT only).
+  PASSED, as they must at the base too (37): the 27 allowed pairs (the base
     has no transition guard, so every update passes, the allowed ones
-    included); the closed leads' party deletion keeping raw_payload and
-    raw_text (DECLINED, CLOSED; 2); a terminal lead's party becoming NULL;
-    the CONVERTED lead's party and target (the frozen schema's request key
-    and conversion CHECK; 2); the pure checks (the draft's sha256; the
-    oracle's 27 pairs; 2).
+    included); a terminal lead's party becoming NULL (DECLINED, CLOSED,
+    CONVERTED; 3); the closed leads' party deletion keeping raw_payload and
+    raw_text (DECLINED, CLOSED; 2); the CONVERTED lead's party, request and
+    target (the frozen schema's request key, prevent_core_delete and the
+    conversion CHECK; 3); the pure checks (the draft's sha256; the oracle's
+    27 pairs; 2).
 
-Measurement 1 differs from measurement 2 in 17 tests, each PASSED in 2 and
+Measurement 1 differs from measurement 2 in 18 tests, each PASSED in 2 and
 FAILED in 1: the 14 allowed pairs into DECLINED or CLOSED, the two closed
-leads' party deletion and the party becoming NULL. Each fails on the reason
-code's foreign key ("ForeignKeyViolation" appears 154 times in its
-output), in its fixture or its update. Other tests that fail in both fail in
-1 for that reason too, before the guard's absence is reached.
+leads' party deletion, and a DECLINED and a CLOSED lead's party becoming
+NULL. Each fails on the reason code's foreign key ("ForeignKeyViolation"
+appears 216 times in its output), in its fixture or its update. Other tests
+that fail in both fail in 1 for that reason too, before the guard's absence
+is reached.
+
+An earlier measurement, on the test files of a903973 (230 tests), at
+08:41:24 and 08:42:23 UTC: 213 failed, 17 passed; 196 failed, 34 passed.
+The files changed in ef4d614 (§6.6's cases for each terminal status, the
+CONVERTED request, the inventory): three tests were parametrized, so their
+ids changed, and ten ids are new (237 = 230 - 3 + 10). Each of the 227 ids
+present in both versions has the same result in both, in each measurement
+(compared id by id).
 
 The worktree-only setup (db/migrations/versions/0009_before_codes_only.py):
   | """BEFORE-RECORD SETUP ONLY, never committed to the tree: the base plus part A's
@@ -98,7 +110,9 @@ The worktree-only setup (db/migrations/versions/0009_before_codes_only.py):
   |     raise RuntimeError("before-record setup only")
 
 Per test, measurement 2:
-PASSED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_party_may_become_null
+PASSED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_party_may_become_null[CLOSED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_party_may_become_null[CONVERTED]
+PASSED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_party_may_become_null[DECLINED]
 PASSED test_migration_0009_external_lead_workflow.py::test_c_the_table_has_twenty_seven_pairs_and_no_way_out_of_a_terminal
 PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CLOSED]
 PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CONVERTED]
@@ -130,6 +144,7 @@ PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_
 PASSED test_migration_0009_external_lead_workflow.py::test_qb1_a_closed_leads_party_can_be_deleted_and_nothing_captured_goes[CLOSED]
 PASSED test_migration_0009_external_lead_workflow.py::test_qb1_a_closed_leads_party_can_be_deleted_and_nothing_captured_goes[DECLINED]
 PASSED test_migration_0009_external_lead_workflow.py::test_qb1_a_converted_leads_party_cannot_be_deleted
+PASSED test_migration_0009_external_lead_workflow.py::test_qb1_a_converted_leads_request_cannot_be_deleted
 PASSED test_migration_0009_external_lead_workflow.py::test_qb1_a_converted_leads_target_cannot_become_null
 PASSED test_migration_0009_external_lead_workflow.py::test_the_approved_draft_is_the_one_reviewed
 FAILED test_migration_0009_external_lead_workflow.py::test_a_the_eight_codes_are_in_their_categories
@@ -145,8 +160,11 @@ FAILED test_migration_0009_external_lead_workflow.py::test_b_the_outcome_must_be
 FAILED test_migration_0009_external_lead_workflow.py::test_b_the_outcome_must_be_a_lead_contact_code[a code of another category]
 FAILED test_migration_0009_external_lead_workflow.py::test_b_the_table_holds_no_free_text
 FAILED test_migration_0009_external_lead_workflow.py::test_c_a_converted_leads_request_cannot_be_repointed
-FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[re-pointing the party]
-FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[the reason]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[CLOSED, re-pointing the party]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[CLOSED, the reason]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[CONVERTED, re-pointing the party]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[DECLINED, re-pointing the party]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[DECLINED, the reason]
 FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_property_leads_target_cannot_be_set
 FAILED test_migration_0009_external_lead_workflow.py::test_c_closure_reasons_are_the_closures_and_only_theirs[a reason elsewhere]
 FAILED test_migration_0009_external_lead_workflow.py::test_c_closure_reasons_are_the_closures_and_only_theirs[closed with a contact code]
@@ -269,6 +287,7 @@ FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_st
 FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_WRONG_NUMBER-CONTACTED]
 FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_WRONG_NUMBER-PENDING_INFO]
 FAILED test_slice8_step1.py::test_last_contact_at_keeps_the_latest_occurrence
+FAILED test_slice8_step1.py::test_no_service_statement_writes_a_null_party_to_a_lead
 FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CLOSED-CLOSED]
 FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CLOSED-CONSENTED]
 FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CLOSED-CONSENT_PENDING]
@@ -330,6 +349,7 @@ FAILED test_slice8_step1.py::test_the_table_has_eighteen_command_moves
 FAILED test_slice8_step1.py::test_two_attempts_at_once_derive_from_the_committed_status
 
 Per test, measurement 1:
+PASSED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_party_may_become_null[CONVERTED]
 PASSED test_migration_0009_external_lead_workflow.py::test_c_the_table_has_twenty_seven_pairs_and_no_way_out_of_a_terminal
 PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->CONVERTED]
 PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[CONSENTED->PENDING_INFO]
@@ -345,6 +365,7 @@ PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_
 PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONTACTED]
 PASSED test_migration_0009_external_lead_workflow.py::test_c_the_trigger_allows_exactly_the_decided_transitions[UNREACHABLE->CONTACT_ATTEMPTED]
 PASSED test_migration_0009_external_lead_workflow.py::test_qb1_a_converted_leads_party_cannot_be_deleted
+PASSED test_migration_0009_external_lead_workflow.py::test_qb1_a_converted_leads_request_cannot_be_deleted
 PASSED test_migration_0009_external_lead_workflow.py::test_qb1_a_converted_leads_target_cannot_become_null
 PASSED test_migration_0009_external_lead_workflow.py::test_the_approved_draft_is_the_one_reviewed
 FAILED test_migration_0009_external_lead_workflow.py::test_a_the_eight_codes_are_in_their_categories
@@ -360,9 +381,13 @@ FAILED test_migration_0009_external_lead_workflow.py::test_b_the_outcome_must_be
 FAILED test_migration_0009_external_lead_workflow.py::test_b_the_outcome_must_be_a_lead_contact_code[a code of another category]
 FAILED test_migration_0009_external_lead_workflow.py::test_b_the_table_holds_no_free_text
 FAILED test_migration_0009_external_lead_workflow.py::test_c_a_converted_leads_request_cannot_be_repointed
-FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_party_may_become_null
-FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[re-pointing the party]
-FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[the reason]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_party_may_become_null[CLOSED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_party_may_become_null[DECLINED]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[CLOSED, re-pointing the party]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[CLOSED, the reason]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[CONVERTED, re-pointing the party]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[DECLINED, re-pointing the party]
+FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_leads_workflow_columns_are_frozen[DECLINED, the reason]
 FAILED test_migration_0009_external_lead_workflow.py::test_c_a_terminal_property_leads_target_cannot_be_set
 FAILED test_migration_0009_external_lead_workflow.py::test_c_closure_reasons_are_the_closures_and_only_theirs[a reason elsewhere]
 FAILED test_migration_0009_external_lead_workflow.py::test_c_closure_reasons_are_the_closures_and_only_theirs[closed with a contact code]
@@ -501,6 +526,7 @@ FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_st
 FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_WRONG_NUMBER-CONTACTED]
 FAILED test_slice8_step1.py::test_from_contacted_onward_an_attempt_leaves_the_status[LEAD_WRONG_NUMBER-PENDING_INFO]
 FAILED test_slice8_step1.py::test_last_contact_at_keeps_the_latest_occurrence
+FAILED test_slice8_step1.py::test_no_service_statement_writes_a_null_party_to_a_lead
 FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CLOSED-CLOSED]
 FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CLOSED-CONSENTED]
 FAILED test_slice8_step1.py::test_the_command_moves_exactly_as_the_table_says[CLOSED-CONSENT_PENDING]
