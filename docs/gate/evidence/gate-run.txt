@@ -1,10 +1,10 @@
 TURAB — PostgreSQL execution gate, recorded AT RUN TIME
 =======================================================
-Recorded    : 2026-12-18 09:54:58 UTC
-Commit      : fb0536d848aad58e171587d3e162215d7dd345a3
+Recorded    : 2026-12-18 16:22:14 UTC
+Commit      : 2f468ba384a9b35da11b96376bfb70017fab330a
 Working tree: clean when this run started
 Source fingerprint (db/dev/source_fingerprint.py):
-              0a815d5eddf92b40118c6c7d48421100c582f1760730da76938e4a1aa65a0ea9
+              4b12e68b10510be7dd7f45598f7abef70091654efd4a407add251ab57f4bb4a3
 Server      : 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 
 The gate output below is deterministic, but not of the frozen package
@@ -56,7 +56,6 @@ PASS: verified 36 handoff files
 }
 
 [1m==> 2/8  Rebuild a clean database from zero[0m
-NOTICE:  database "turab_contract_test" does not exist, skipping
 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 
 [1m==> 3/8  Apply schema_v0.2.3.sql[0m
@@ -550,9 +549,9 @@ psql:/home/user/habdne/db/gate/postgres_execution_gate_tests.sql:561: NOTICE:  P
 }
 
 [1m==> 7/8  Effective contract (frozen package + approved corrections + approved additions)[0m
-PASS: docs/api/openapi_effective_v0.2.3.yaml is current (10 correction(s), adoption(s) and addition(s))
+PASS: docs/api/openapi_effective_v0.2.3.yaml is current (14 correction(s), adoption(s) and addition(s))
 PASS: docs/api/API_INVENTORY_GENERATED.md matches /home/user/habdne/docs/api/openapi_effective_v0.2.3.yaml
-PASS: effective contract, inventory and policy table hold the same 67 operations; the effective contract's roles equal the policy table's
+PASS: effective contract, inventory and policy table hold the same 71 operations; the effective contract's roles equal the policy table's
 
 [1m==> 8/8  Baseline version consistency[0m
     schema filename                      0.2.3
