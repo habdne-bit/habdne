@@ -1,0 +1,249 @@
+TURAB — Slice 8 step 2: its tests, run BEFORE its code exists
+=============================================================
+Recorded : 2026-12-18 10:32:40 UTC (run 1) and 2026-12-18 10:33:41 UTC (run 2)
+Base     : commit a529611 (plan revision 13; step 1 delivered: 0009 applied,
+           services/lead_workflow.py's two commands; no addendum, no route,
+           no Call Brief, no paged queue), in an ISOLATED worktree (git
+           worktree, detached at a529611), into which only the step's test
+           files were copied, as committed in 422035a; PYTHONPATH set to the
+           worktree's src, so the base's code is what is imported.
+Tests    : tests/test_slice8_step2.py (160 tests)
+             sha256 23aebb8f185d23de35badd3aae9e5fd930b7defbab204b3f43f28a01edfcb348
+           and the three existing tests step 2 changes, each run alone:
+           tests/test_http_endpoints.py::test_health_and_ready_are_outside_the_contract
+             (file sha256 c752c13f533c26b04f96765330820aacbed9ffbabd59a1dee291d1298b76537a)
+           tests/test_correction_001.py::test_every_added_operation_carries_its_addendum_identity
+             (file sha256 93d325ffb62fd77b6b2d208d8810aaa3147a3ffe2c3c8ef1698ace9ca52b2b39)
+           tests/test_observability.py::test_readiness_checks_the_database
+             (file sha256 c169d097ce7087d7f31119da436df85dffa023c2284741f6e4e2ad4473753a08)
+Database : turab_s82_before, built by the suite's own conftest (frozen schema,
+           seed, fixtures, stamp 0001, upgrade head = 0009), dropped after.
+Server   : PostgreSQL 16.15
+Result   : run 1: 161 failed, 2 passed;  run 2: 161 failed, 2 passed;
+           the same 161 tests failed in both (the FAILED lists compared).
+
+What this measures. The base has 0009 and step 1's service, so the setup is
+valid as it stands: every fixture (a lead at any status, a grant, a contact
+point, a closed lead with its LEAD_* reason) is written without error, and
+no test errors in its setup ("0 errors"). Every failure is an assertion on
+what step 2 adds. These are our runs; nobody else has re-run them.
+
+Read (counted from the --tb=line output, by message):
+  FAILED because the routes do not exist (148): the route answers 404
+    NOT_FOUND where the test expects its answer:
+      108 where a 201, 200, 403 or 409 body was expected (the response's
+          text is the assertion message);
+       25 where 422 VALIDATION_FAILED was expected (bodies, cursors,
+          limits);
+        4 where 403 ROLE_NOT_PERMITTED was expected (a customer);
+        4 where 401 UNAUTHENTICATED was expected;
+        4 where 200 was expected (a reviewer's reads; a well-formed cursor);
+        1 where 403 OBJECT_NOT_AUTHORIZED was expected (the brief);
+        1 where 400 IDEMPOTENCY_KEY_REQUIRED was expected;
+        1 where three 403s were expected ([404, 404, 404]).
+  FAILED because the addendum or the routes' file does not exist (5): four
+    tests read docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml
+    (FileNotFoundError): the binding, the copy of the draft, and the two
+    agreement tests (status and attempt bodies), which read the schemas from
+    it; the architecture test reads src/turab/api/routes/lead_workflow.py.
+  FAILED because step 2's names do not exist (5): `authorize_lead_exists`
+    (2, the lead deleted after the check), `queue_page` (1, one statement
+    per page), the policy table has no such operation ('NoneType' object
+    has no attribute 'roles', 1), the catalogue has no
+    EXTERNAL_LEAD_TERMINAL (KeyError, 1).
+  FAILED on the counts (3, the existing tests step 2 changes): the policy
+    table holds 67 operations, not 71 (2); the addenda's operations are
+    ADD-G3-6's three, not seven (1).
+  PASSED, as they must at the base too (2):
+    test_the_frozen_unpaged_queue_keeps_its_roles (Q-B2 (b): the frozen
+    queue's roles, unchanged by step 2);
+    test_the_tables_are_the_deltas (the test's own transcription of the
+    Delta's moves: 18 allowed, 32 refused).
+
+The causes, as counted by the command below (uuid and trace_id normalized):
+  grep -E "^/.*:[0-9]+: " | sed (path, uuid, trace_id) | sort | uniq -c
+      108 tests/test_slice8_step2.py: AssertionError: {"type":"about:blank","title":"Not found","status":404,"code":"NOT_FOUND","trace_id":"<t>"}
+       25 tests/test_slice8_step2.py: AssertionError: assert (404, 'NOT_FOUND') == (422, 'VALIDATION_FAILED')
+        4 tests/test_slice8_step2.py: AssertionError: assert (404, 'NOT_FOUND') == (403, 'ROLE_NOT_PERMITTED')
+        4 tests/test_slice8_step2.py: AssertionError: assert (404, 'NOT_FOUND') == (401, 'UNAUTHENTICATED')
+        4 /usr/lib/python3.12/pathlib.py:1015: FileNotFoundError: [Errno 2] No such file or directory: '<worktree>/docs/contract/addenda/ADD-SLICE8_external_lea
+        3 tests/test_slice8_step2.py: assert 404 == 200
+        2 tests/test_slice8_step2.py: AttributeError: type object 'CommandService' has no attribute 'authorize_lead_exists'. Did you mean: 'authorize_thread_exi
+        1 tests/test_slice8_step2.py: assert [404, 404, 404] == [403, 403, 403]
+        1 tests/test_slice8_step2.py: AttributeError: module 'turab.services.lead_workflow' has no attribute 'queue_page'
+        1 tests/test_slice8_step2.py: AttributeError: 'NoneType' object has no attribute 'roles'
+        1 tests/test_slice8_step2.py: AssertionError: assert 404 == 200
+        1 tests/test_slice8_step2.py: AssertionError: assert (404, 'NOT_FOUND') == (403, 'OBJECT_NOT_AUTHORIZED')
+        1 tests/test_slice8_step2.py: AssertionError: assert (404, 'NOT_FOUND') == (400, 'IDEMPO...KEY_REQUIRED')
+        1 tests/test_observability.py: assert 67 == 71
+        1 tests/test_http_endpoints.py: assert 67 == 71
+        1 tests/test_correction_001.py: AssertionError: assert ({'getProperti...yRelationEnd'} == {'getProperti...yRelationEnd'}
+        1 /usr/lib/python3.12/pathlib.py:1015: FileNotFoundError: [Errno 2] No such file or directory: '<worktree>/src/turab/api/routes/lead_workflow.py'
+        1 /usr/lib/python3.12/enum.py:814: KeyError: 'EXTERNAL_LEAD_TERMINAL'
+
+The 161 failed (run 1; run 2 identical), as pytest lists them:
+  FAILED tests/test_slice8_step2.py::test_the_delta_is_the_approved_text_and_the_addendum_is_bound_to_it
+  FAILED tests/test_slice8_step2.py::test_the_addendum_carries_the_drafts_operations_and_components_unchanged
+  FAILED tests/test_slice8_step2.py::test_the_policy_table_enforces_the_four_operations_with_their_roles
+  FAILED tests/test_slice8_step2.py::test_the_three_codes_are_409
+  FAILED tests/test_slice8_step2.py::test_without_a_token_every_operation_is_401[postExternalLeadsLeadIdContactAttempts]
+  FAILED tests/test_slice8_step2.py::test_without_a_token_every_operation_is_401[postExternalLeadsLeadIdStatus]
+  FAILED tests/test_slice8_step2.py::test_without_a_token_every_operation_is_401[getExternalLeadsLeadIdCallBrief]
+  FAILED tests/test_slice8_step2.py::test_without_a_token_every_operation_is_401[getBackofficeQueuesExternalLeadsPage]
+  FAILED tests/test_slice8_step2.py::test_a_customer_is_refused_at_the_role_stage[postExternalLeadsLeadIdContactAttempts]
+  FAILED tests/test_slice8_step2.py::test_a_customer_is_refused_at_the_role_stage[postExternalLeadsLeadIdStatus]
+  FAILED tests/test_slice8_step2.py::test_a_customer_is_refused_at_the_role_stage[getExternalLeadsLeadIdCallBrief]
+  FAILED tests/test_slice8_step2.py::test_a_customer_is_refused_at_the_role_stage[getBackofficeQueuesExternalLeadsPage]
+  FAILED tests/test_slice8_step2.py::test_a_reviewer_on_a_command_is_refused_before_any_lead_is_read[postExternalLeadsLeadIdContactAttempts]
+  FAILED tests/test_slice8_step2.py::test_a_reviewer_on_a_command_is_refused_before_any_lead_is_read[postExternalLeadsLeadIdStatus]
+  FAILED tests/test_slice8_step2.py::test_a_reviewer_reads_the_brief_and_the_page[getExternalLeadsLeadIdCallBrief]
+  FAILED tests/test_slice8_step2.py::test_a_reviewer_reads_the_brief_and_the_page[getBackofficeQueuesExternalLeadsPage]
+  FAILED tests/test_slice8_step2.py::test_an_unknown_lead_is_403_recorded_and_writes_nothing[ACC_OPERATOR-postExternalLeadsLeadIdContactAttempts]
+  FAILED tests/test_slice8_step2.py::test_an_unknown_lead_is_403_recorded_and_writes_nothing[ACC_OPERATOR-postExternalLeadsLeadIdStatus]
+  FAILED tests/test_slice8_step2.py::test_an_unknown_lead_is_403_recorded_and_writes_nothing[ACC_ADMIN-postExternalLeadsLeadIdContactAttempts]
+  FAILED tests/test_slice8_step2.py::test_an_unknown_lead_is_403_recorded_and_writes_nothing[ACC_ADMIN-postExternalLeadsLeadIdStatus]
+  FAILED tests/test_slice8_step2.py::test_an_unknown_lead_has_no_brief_and_the_denial_is_recorded
+  FAILED tests/test_slice8_step2.py::test_the_unknown_lead_answers_alike_on_the_three_operations
+  FAILED tests/test_slice8_step2.py::test_a_lead_deleted_by_hand_after_the_check_is_not_404[postExternalLeadsLeadIdContactAttempts]
+  FAILED tests/test_slice8_step2.py::test_a_lead_deleted_by_hand_after_the_check_is_not_404[postExternalLeadsLeadIdStatus]
+  FAILED tests/test_slice8_step2.py::test_the_command_routes_check_role_then_staff_then_the_lead
+  FAILED tests/test_slice8_step2.py::test_an_attempt_is_recorded_and_the_status_derived[LEAD_NO_ANSWER]
+  FAILED tests/test_slice8_step2.py::test_an_attempt_is_recorded_and_the_status_derived[LEAD_REACHED]
+  FAILED tests/test_slice8_step2.py::test_an_attempt_is_recorded_and_the_status_derived[LEAD_WRONG_NUMBER]
+  FAILED tests/test_slice8_step2.py::test_an_attempt_is_recorded_and_the_status_derived[LEAD_NUMBER_NOT_IN_SERVICE]
+  FAILED tests/test_slice8_step2.py::test_from_contacted_onward_an_attempt_leaves_the_status[CONTACTED]
+  FAILED tests/test_slice8_step2.py::test_from_contacted_onward_an_attempt_leaves_the_status[CONSENT_PENDING]
+  FAILED tests/test_slice8_step2.py::test_from_contacted_onward_an_attempt_leaves_the_status[CONSENTED]
+  FAILED tests/test_slice8_step2.py::test_from_contacted_onward_an_attempt_leaves_the_status[PENDING_INFO]
+  FAILED tests/test_slice8_step2.py::test_an_attempt_on_a_terminal_lead_is_409_and_writes_nothing[CONVERTED]
+  FAILED tests/test_slice8_step2.py::test_an_attempt_on_a_terminal_lead_is_409_and_writes_nothing[DECLINED]
+  FAILED tests/test_slice8_step2.py::test_an_attempt_on_a_terminal_lead_is_409_and_writes_nothing[CLOSED]
+  FAILED tests/test_slice8_step2.py::test_an_attempt_in_the_future_is_422_and_writes_nothing
+  FAILED tests/test_slice8_step2.py::test_an_attempt_outside_the_schema_is_422_and_writes_nothing[email]
+  FAILED tests/test_slice8_step2.py::test_an_attempt_outside_the_schema_is_422_and_writes_nothing[web]
+  FAILED tests/test_slice8_step2.py::test_an_attempt_outside_the_schema_is_422_and_writes_nothing[closure-code]
+  FAILED tests/test_slice8_step2.py::test_an_attempt_outside_the_schema_is_422_and_writes_nothing[no-offset]
+  FAILED tests/test_slice8_step2.py::test_an_attempt_outside_the_schema_is_422_and_writes_nothing[a-number]
+  FAILED tests/test_slice8_step2.py::test_an_attempt_outside_the_schema_is_422_and_writes_nothing[no-time]
+  FAILED tests/test_slice8_step2.py::test_an_attempt_outside_the_schema_is_422_and_writes_nothing[free-text]
+  FAILED tests/test_slice8_step2.py::test_an_attempt_without_a_key_is_400
+  FAILED tests/test_slice8_step2.py::test_an_attempt_replays_with_its_key_and_conflicts_with_another_body
+  FAILED tests/test_slice8_step2.py::test_an_attempt_is_audited_once_by_the_trigger_and_the_lead_update_once
+  FAILED tests/test_slice8_step2.py::test_an_attempt_sends_nothing
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[CONSENTED-CLOSED]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[CONSENTED-DECLINED]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[CONSENTED-PENDING_INFO]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[CONSENT_PENDING-CLOSED]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[CONSENT_PENDING-CONSENTED]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[CONSENT_PENDING-DECLINED]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[CONTACTED-CLOSED]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[CONTACTED-CONSENTED]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[CONTACTED-CONSENT_PENDING]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[CONTACTED-DECLINED]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[CONTACT_ATTEMPTED-CLOSED]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[CONTACT_ATTEMPTED-DECLINED]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[DISCOVERED-CLOSED]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[DISCOVERED-DECLINED]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[PENDING_INFO-CLOSED]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[PENDING_INFO-DECLINED]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[UNREACHABLE-CLOSED]
+  FAILED tests/test_slice8_step2.py::test_an_allowed_move_is_200[UNREACHABLE-DECLINED]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CLOSED-CLOSED]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CLOSED-CONSENTED]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CLOSED-CONSENT_PENDING]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CLOSED-DECLINED]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CLOSED-PENDING_INFO]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CONSENTED-CONSENTED]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CONSENTED-CONSENT_PENDING]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CONSENT_PENDING-CONSENT_PENDING]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CONSENT_PENDING-PENDING_INFO]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CONTACTED-PENDING_INFO]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CONTACT_ATTEMPTED-CONSENTED]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CONTACT_ATTEMPTED-CONSENT_PENDING]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CONTACT_ATTEMPTED-PENDING_INFO]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CONVERTED-CLOSED]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CONVERTED-CONSENTED]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CONVERTED-CONSENT_PENDING]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CONVERTED-DECLINED]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[CONVERTED-PENDING_INFO]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[DECLINED-CLOSED]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[DECLINED-CONSENTED]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[DECLINED-CONSENT_PENDING]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[DECLINED-DECLINED]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[DECLINED-PENDING_INFO]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[DISCOVERED-CONSENTED]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[DISCOVERED-CONSENT_PENDING]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[DISCOVERED-PENDING_INFO]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[PENDING_INFO-CONSENTED]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[PENDING_INFO-CONSENT_PENDING]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[PENDING_INFO-PENDING_INFO]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[UNREACHABLE-CONSENTED]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[UNREACHABLE-CONSENT_PENDING]
+  FAILED tests/test_slice8_step2.py::test_a_move_the_table_refuses_is_409_and_writes_nothing[UNREACHABLE-PENDING_INFO]
+  FAILED tests/test_slice8_step2.py::test_converted_is_never_set_here
+  FAILED tests/test_slice8_step2.py::test_consented_without_a_current_grant_is_409_and_writes_nothing[revoked]
+  FAILED tests/test_slice8_step2.py::test_consented_without_a_current_grant_is_409_and_writes_nothing[status-revoked]
+  FAILED tests/test_slice8_step2.py::test_consented_without_a_current_grant_is_409_and_writes_nothing[other-scope]
+  FAILED tests/test_slice8_step2.py::test_consented_without_a_current_grant_is_409_and_writes_nothing[other-party]
+  FAILED tests/test_slice8_step2.py::test_consented_without_a_current_grant_is_409_and_writes_nothing[no-such-grant]
+  FAILED tests/test_slice8_step2.py::test_a_move_is_audited_with_the_row_before_and_after
+  FAILED tests/test_slice8_step2.py::test_a_move_replays_with_its_key
+  FAILED tests/test_slice8_step2.py::test_the_status_body_is_judged_as_the_addendum_judges_it
+  FAILED tests/test_slice8_step2.py::test_the_attempt_body_is_judged_as_the_addendum_judges_it
+  FAILED tests/test_slice8_step2.py::test_the_brief_has_exactly_the_schemas_fields
+  FAILED tests/test_slice8_step2.py::test_the_brief_never_carries_the_floor
+  FAILED tests/test_slice8_step2.py::test_a_lead_without_a_party_knows_nothing
+  FAILED tests/test_slice8_step2.py::test_a_party_with_a_verified_point_and_a_current_grant_is_known
+  FAILED tests/test_slice8_step2.py::test_what_is_not_held_is_missing[unverified-point]
+  FAILED tests/test_slice8_step2.py::test_what_is_not_held_is_missing[revoked]
+  FAILED tests/test_slice8_step2.py::test_what_is_not_held_is_missing[status-revoked]
+  FAILED tests/test_slice8_step2.py::test_what_is_not_held_is_missing[other-scope]
+  FAILED tests/test_slice8_step2.py::test_what_is_not_held_is_missing[nothing]
+  FAILED tests/test_slice8_step2.py::test_a_point_of_another_party_is_not_the_leads
+  FAILED tests/test_slice8_step2.py::test_a_property_lead_says_its_conversion_is_not_available
+  FAILED tests/test_slice8_step2.py::test_the_brief_is_computed_at_the_read
+  FAILED tests/test_slice8_step2.py::test_the_attempts_summary_names_the_latest_occurrence
+  FAILED tests/test_slice8_step2.py::test_the_brief_is_audited_once_and_writes_nothing
+  FAILED tests/test_slice8_step2.py::test_a_walk_returns_each_open_lead_once_in_order
+  FAILED tests/test_slice8_step2.py::test_a_cursor_is_the_last_items_key_and_nothing_more
+  FAILED tests/test_slice8_step2.py::test_m6_a_lead_committed_behind_the_cursor_is_not_in_this_walk
+  FAILED tests/test_slice8_step2.py::test_a_lead_closed_between_pages_is_absent_and_a_moved_one_keeps_its_place
+  FAILED tests/test_slice8_step2.py::test_a_lead_created_after_the_cursor_is_on_a_later_page
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[empty]
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[alphabet]
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[too-long]
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[too-long-but-valid]
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[not-json]
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[not-object]
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[no-id]
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[extra-key]
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[version-2]
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[version-true]
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[version-string]
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[naive-at]
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[words-at]
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[number-at]
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[id-not-uuid]
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[id-number]
+  FAILED tests/test_slice8_step2.py::test_a_malformed_cursor_is_422[not-ascii]
+  FAILED tests/test_slice8_step2.py::test_a_well_formed_cursor_is_accepted
+  FAILED tests/test_slice8_step2.py::test_a_limit_outside_1_to_200_is_422[0]
+  FAILED tests/test_slice8_step2.py::test_a_limit_outside_1_to_200_is_422[201]
+  FAILED tests/test_slice8_step2.py::test_a_limit_outside_1_to_200_is_422[-1]
+  FAILED tests/test_slice8_step2.py::test_a_limit_outside_1_to_200_is_422[abc]
+  FAILED tests/test_slice8_step2.py::test_a_limit_outside_1_to_200_is_422[1.5]
+  FAILED tests/test_slice8_step2.py::test_a_limit_outside_1_to_200_is_422[]
+  FAILED tests/test_slice8_step2.py::test_a_limit_outside_1_to_200_is_422[1e2]
+  FAILED tests/test_slice8_step2.py::test_a_limit_outside_1_to_200_is_422[9999999999999999999999999999999999999999]
+  FAILED tests/test_slice8_step2.py::test_the_limit_bounds_the_page[1-1]
+  FAILED tests/test_slice8_step2.py::test_the_limit_bounds_the_page[200-200]
+  FAILED tests/test_slice8_step2.py::test_the_limit_bounds_the_page[None-50]
+  FAILED tests/test_slice8_step2.py::test_each_page_is_audited_once_without_the_cursor
+  FAILED tests/test_slice8_step2.py::test_the_page_is_one_statement
+  FAILED tests/test_http_endpoints.py::test_health_and_ready_are_outside_the_contract
+  FAILED tests/test_correction_001.py::test_every_added_operation_carries_its_addendum_identity
+  FAILED tests/test_observability.py::test_readiness_checks_the_database
+
+Summary lines:
+  run 1: 161 failed, 2 passed, 2 warnings in 28.99s
+  run 2: 161 failed, 2 passed, 2 warnings in 30.24s
