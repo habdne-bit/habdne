@@ -1,9 +1,31 @@
 # Slice 8 — External Acquisition / Assisted Entry / Self-service
-## Implementation plan — **revision 14**
+## Implementation plan — **revision 15**
 
-**Status: revision 14. The work proceeds under the delegation of
+**Status: revision 15. The work proceeds under the delegation of
 2026-12-18** (below): steps 1 to 5, then Q-C3, each delivered with its full
 evidence. **Nothing under the standing conditions changes.**
+- **Revision 15 records step 3, delivered** (`SLICE_8_STEP3_DELIVERY.md`):
+  - **CORRECTION-009 applied,** the row `0b` package's entry with its
+    `decision` and `approved` set; the effective contract and the
+    inventory regenerated (71 operations, 15 corrections), and compared
+    line by line with the expected file: what differs is the digests and
+    the decision/approval texts written at activation;
+  - **the REQUEST conversion:** one `RAW` assisted request of the lead's
+    party, the grant bound under `FOR SHARE`, the lineage to the lead's
+    source, the lead marked `CONVERTED` and audited; the claim after
+    conversion in place; the PROPERTY conversion still refused;
+  - **P2's parts and its delivery §6:** the body parsed exactly, judged by
+    the contract, then by the models (budgets bounded by `BIGINT_MAX`); the
+    fingerprint and the `jsonb` written exactly;
+  - **Q-C2:** the unknown lead's `404` pinned (`c418dc7`), then `403
+    OBJECT_NOT_AUTHORIZED`, recorded;
+  - **§6.7 measured otherwise:** a converted request is `RAW`, so the
+    matching run answers `409 REQUEST_NOT_MATCHABLE` first; G4-5R's `422`
+    once it is `ACTIVE` (below, §6.7);
+  - **the evidence:** the before record, the mutation pair, the bound run
+    `c4a3a80`.
+  - **Accepted under the delegation, not independently reviewed.** Step 4
+    is next.
 - **Revision 14 records step 2, delivered** (`SLICE_8_STEP2_DELIVERY.md`):
   - **the addendum activated,** its operations and components the draft's
     byte for byte, bound to the approved Delta by `7cc9eabe…`; the
@@ -117,6 +139,7 @@ evidence. **Nothing under the standing conditions changes.**
 
 | rev | commit | what changed |
 |---|---|---|
+| 15 | REV15_COMMIT | step 3 delivered under the delegation (`SLICE_8_STEP3_DELIVERY.md`): CORRECTION-009 applied, the REQUEST conversion with P2's parts, Q-C2 (`404` pinned, then `403` recorded), the claim after conversion, the contract compared with the expected file; §6.7's matching answer measured; sequence row 3 updated |
 | 14 | `99fc143` | step 2 delivered under the delegation (`SLICE_8_STEP2_DELIVERY.md`): the addendum activated, the four operations, §6.3's and §6.8's tests, the contract compared with the expected file; sequence row 2 updated |
 | 13 | `879cc5e` | step 1 delivered under the delegation (`SLICE_8_STEP1_DELIVERY.md`): `0009` applied, the lead workflow service, §6.6's tests (`CLOSED` and the `CONVERTED` NULL measured), M5 on the target database; sequence row 1 updated |
 | 12 | `dd98fd8` | the delegation of 2026-12-18 recorded: P2 accepted, CORRECTION-009 approved as in the row `0b` package, Q-C3 decided, steps 1 to 5 authorized; what the delegation does not cover |
@@ -1462,6 +1485,12 @@ revised for revision 4: the same results, line for line):
   targets, its counts recorded before applying.
 
 ### 6.7 RENT through the conversion (Q-A6)
+
+**Applied in step 3** (`SLICE_8_STEP3_DELIVERY.md` §6). **Measured
+otherwise:** the converted request is `RAW`, and the matching run reads only
+`ACTIVE` and `NEEDS_CONFIRMATION` requests, so it answers `409
+REQUEST_NOT_MATCHABLE` first; G4-5R's `422 MATCHING_INPUT_REFUSED` is
+reached once the request is `ACTIVE`. Both are tested; nothing is matched.
 - a RENT payload converts to a `RAW` request, `ASSISTED`/`UNCLAIMED`;
 - in the same test, nothing else is written: no `match_runs`, no candidate,
   no opportunity, no task, no thread (rows of each table before and after);
@@ -1508,7 +1537,7 @@ revised for revision 4: the same results, line for line):
 | 0b | CORRECTION-009's literal YAML and the generator's diff; the correction, the Delta and the migration in final form | **done:** the three texts approved (revision 12) |
 | 1 | `0009` as approved; the attempts record and the status machine (service); tests | **delivered under the delegation** (`a903973` to `fb5556a`; bound run `2a8b1c3`; `SLICE_8_STEP1_DELIVERY.md`); not independently reviewed |
 | 2 | the addendum's operations: contact attempts, status, Call Brief; tests | **delivered under the delegation** (`422035a` to `d85da61`; bound run `49ddeac`; `SLICE_8_STEP2_DELIVERY.md`); not independently reviewed |
-| 3 | REQUEST conversion (G8-5 (i)), lineage, claim after conversion; tests. **With P2's parts** (`ExactJsonBody`, `validated`, budgets bounded by `BIGINT_MAX`) and P2's delivery §6 obligations; **Q-C2:** the unknown lead's `404` pinned, then `403`, recorded | step 2 |
+| 3 | REQUEST conversion (G8-5 (i)), lineage, claim after conversion; tests. **With P2's parts** (`ExactJsonBody`, `validated`, budgets bounded by `BIGINT_MAX`) and P2's delivery §6 obligations; **Q-C2:** the unknown lead's `404` pinned, then `403`, recorded | **delivered under the delegation** (`c418dc7` to `c4a3a80`; bound run `c4a3a80`; `SLICE_8_STEP3_DELIVERY.md`); not independently reviewed |
 | 4 | Direct Interest (G8-7); tests | step 0 (independent of 1 to 3) |
 | 5 | mandatory tests end to end, closure evidence | 1 to 4 |
 | 6 | **Q-C3:** `ExactJsonBody` and `validated` on the four `JsonInteger` routes, each route's tests pinned first | 3 |
