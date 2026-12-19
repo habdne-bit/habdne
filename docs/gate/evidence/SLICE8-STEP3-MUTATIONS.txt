@@ -1,0 +1,320 @@
+TURAB — Slice 8 step 3: which test refuses which weakening of the REQUEST conversion
+============================================================
+Base commit       : 0ad12dec10d123b981114e766769968dc931e3cf
+Source fingerprint: 485e36aa6502392441e87235b4d4ac024706635085819d7ac0c5643360db80df
+Working tree      : CLEAN
+Recorded          : 2026-12-19 11:09:37 UTC
+Test file         : tests/test_slice8_step3.py
+
+=== baseline (no mutation) ===
+   94 passed, 2 warnings in 17.14s
+== T1 the body not judged by the contract [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 c915518990ec132a identical
+   5 failed, 89 passed, 2 warnings in 17.21s
+   FAILED test_a_budget_that_is_not_an_integer_is_refused_as_the_schema_refuses_it[0.99999999999999999]
+   FAILED test_a_budget_that_is_not_an_integer_is_refused_as_the_schema_refuses_it[1.0000000000000001]
+   FAILED test_a_budget_that_is_not_an_integer_is_refused_as_the_schema_refuses_it[1.5]
+   FAILED test_a_budget_that_is_not_an_integer_is_refused_as_the_schema_refuses_it[1e-400]
+   FAILED test_the_route_refuses_what_the_contract_refuses[payload
+   cause: AssertionError: ('payload not an object', ['body.payload: not of type object', 'body.payload: not of type object'])
+   cause: AssertionError: assert [{'field': 'p...SON integer'}] == [{'field': 'p...ype integer'}]
+   cause: E   AssertionError: ('payload not an object', ['body.payload: not of type object', 'body.payload: not of type object'])
+   cause: E   AssertionError: assert [{'field': 'p...SON integer'}] == [{'field': 'p...ype integer'}]
+== T2 a REQUEST payload not validated by its model [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 c915518990ec132a identical
+   8 failed, 86 passed, 2 warnings in 17.34s
+   FAILED test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[1e400]
+   FAILED test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[5000
+   FAILED test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[BIGINT_MAX
+   FAILED test_incoherent_budgets_are_422
+   FAILED test_where_the_route_is_stricter_than_the_contract_it_says_why[a
+   FAILED test_where_the_route_is_stricter_than_the_contract_it_says_why[an
+   cause: AssertionError: a budget the bigint column cannot hold (F-3)
+   cause: AssertionError: a sort_order the smallint column cannot hold
+   cause: AssertionError: a target budget above the maximum (CHECK budget_target_dzd <= budget_max_dzd)
+   cause: AssertionError: an unknown criterion key: RequestCriterionInput is closed
+   cause: E   AssertionError: a budget the bigint column cannot hold (F-3)
+   cause: E   AssertionError: a sort_order the smallint column cannot hold
+== T3 the payload's errors not located under payload [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 c915518990ec132a identical
+   3 failed, 91 passed, 2 warnings in 16.60s
+   FAILED test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[1e400]
+   FAILED test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[5000
+   FAILED test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[BIGINT_MAX
+   cause: AssertionError: assert ['budget_max_dzd'] == ['payload.budget_max_dzd']
+   cause: E   AssertionError: assert ['budget_max_dzd'] == ['payload.budget_max_dzd']
+== T4 an unknown key judged not UNKNOWN_FIELD [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 c915518990ec132a identical
+   4 failed, 90 passed, 2 warnings in 17.93s
+   FAILED test_a_request_payload_with_a_field_it_does_not_declare_is_422[anything]
+   FAILED test_a_request_payload_with_a_field_it_does_not_declare_is_422[claim_status]
+   FAILED test_a_request_payload_with_a_field_it_does_not_declare_is_422[management_mode]
+   FAILED test_a_request_payload_with_a_field_it_does_not_declare_is_422[party_id]
+   cause: AssertionError: assert [('payload.an...TION_FAILED')] == [('payload.an...KNOWN_FIELD')]
+   cause: AssertionError: assert [('payload.cl...TION_FAILED')] == [('payload.cl...KNOWN_FIELD')]
+   cause: AssertionError: assert [('payload.ma...TION_FAILED')] == [('payload.ma...KNOWN_FIELD')]
+   cause: AssertionError: assert [('payload.pa...TION_FAILED')] == [('payload.pa...KNOWN_FIELD')]
+   cause: E   AssertionError: assert [('payload.an...TION_FAILED')] == [('payload.an...KNOWN_FIELD')]
+   cause: E   AssertionError: assert [('payload.cl...TION_FAILED')] == [('payload.cl...KNOWN_FIELD')]
+== T5 the top level open to unknown keys [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 c915518990ec132a identical
+   1 failed, 93 passed, 2 warnings in 18.13s
+   FAILED test_where_the_route_is_stricter_than_the_contract_it_says_why[an
+   cause: AssertionError: an unknown top-level key: every body here is closed
+   cause: E   AssertionError: an unknown top-level key: every body here is closed
+== T6 the maximum budget without its storage bound [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 c915518990ec132a identical
+   4 failed, 90 passed, 2 warnings in 18.42s
+   FAILED test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[1e400]
+   FAILED test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[BIGINT_MAX
+   FAILED test_the_payload_model_is_request_create_without_the_three_fields
+   FAILED test_where_the_route_is_stricter_than_the_contract_it_says_why[a
+   cause: AssertionError: a budget the bigint column cannot hold (F-3)
+   cause: AssertionError: budget_max_dzd
+   cause: E   AssertionError: a budget the bigint column cannot hold (F-3)
+   cause: E   AssertionError: budget_max_dzd
+   cause: E   psycopg.errors.NumericValueOutOfRange: bigint out of range
+   cause: E   sqlalchemy.exc.DataError: (psycopg.errors.NumericValueOutOfRange) bigint out of range
+== T7 incoherent budgets passed to the column [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 c915518990ec132a identical
+   2 failed, 92 passed, 2 warnings in 15.14s
+   FAILED test_incoherent_budgets_are_422
+   FAILED test_where_the_route_is_stricter_than_the_contract_it_says_why[a
+   cause: AssertionError: a target budget above the maximum (CHECK budget_target_dzd <= budget_max_dzd)
+   cause: E   AssertionError: a target budget above the maximum (CHECK budget_target_dzd <= budget_max_dzd)
+   cause: E   psycopg.errors.CheckViolation: new row for relation "requests" violates check constraint "requests_check"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "requests" violates check constraint "requests_check"
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "requests" violates check constraint "requests_check"
+== T8 the conversion without its role check [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 c915518990ec132a identical
+   2 failed, 92 passed, 2 warnings in 15.05s
+   FAILED test_a_customer_or_reviewer_is_refused_before_any_lead_is_read[ACC_AMINA]
+   FAILED test_a_customer_or_reviewer_is_refused_before_any_lead_is_read[ACC_REVIEWER]
+   cause: AssertionError: {"request_id":"4fdaa76b-6f84-49c6-b3e0-9176c484d886","property_id":null,"status":"CONVERTED"}
+   cause: AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"ba85bbf9cfa4463db1e26a5d56d4ce32","detail":"converti
+   cause: E   AssertionError: {"request_id":"4fdaa76b-6f84-49c6-b3e0-9176c484d886","property_id":null,"status":"CONVERTED"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"ba85bbf9cfa4463db1e26a5d56d4ce32","detail":"conv
+== T9 the conversion without its lead check [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 c915518990ec132a identical
+   2 failed, 92 passed, 2 warnings in 14.96s
+   FAILED test_an_unknown_lead_is_403_recorded_before_any_write_or_key[ACC_ADMIN]
+   FAILED test_an_unknown_lead_is_403_recorded_before_any_write_or_key[ACC_OPERATOR]
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== T10 every check evaluated before any answer [src/turab/api/routes/lead_workflow.py, 1 site(s)]  restored: sha256 672a2fd37987094e identical
+   2 failed, 92 passed, 2 warnings in 15.04s
+   FAILED test_a_customer_or_reviewer_is_refused_before_any_lead_is_read[ACC_AMINA]
+   FAILED test_a_customer_or_reviewer_is_refused_before_any_lead_is_read[ACC_REVIEWER]
+   cause: AssertionError: assert ['ROLE_NOT_PE...T_AUTHORIZED'] == ['ROLE_NOT_PERMITTED']
+   cause: E   AssertionError: assert ['ROLE_NOT_PE...T_AUTHORIZED'] == ['ROLE_NOT_PERMITTED']
+== T11 a lead gone at the lock answered 404 [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 c915518990ec132a identical
+   1 failed, 93 passed, 2 warnings in 15.84s
+   FAILED test_a_lead_gone_at_the_lock_is_answered_as_an_unknown_lead
+   cause: AssertionError: {"type":"about:blank","title":"Not found","status":404,"code":"NOT_FOUND","trace_id":"d2fab6612c8e4f659990f90b10c7227d","detail":"no such external lead"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Not found","status":404,"code":"NOT_FOUND","trace_id":"d2fab6612c8e4f659990f90b10c7227d","detail":"no such external lea
+== T12 the answer's status the request's [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 c915518990ec132a identical
+   2 failed, 92 passed, 2 warnings in 16.10s
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[CONSENTED]
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[PENDING_INFO]
+   cause: AssertionError: assert (None, 'RAW') == (None, 'CONVERTED')
+   cause: E   AssertionError: assert (None, 'RAW') == (None, 'CONVERTED')
+== T13 the lead read without its lock [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   1 failed, 93 passed, 2 warnings in 15.92s
+   FAILED test_two_conversions_of_one_lead_at_once_make_one_request
+   cause: AssertionError: {'error': ProgrammingError("(psycopg.errors.RaiseException) a terminal lead's workflow columns are frozen (a link may only become NULL)
+   cause: E   AssertionError: {'error': ProgrammingError("(psycopg.errors.RaiseException) a terminal lead's workflow columns are frozen (a link may only become NULL)
+== T14 a PROPERTY target converted [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   1 failed, 93 passed, 2 warnings in 17.34s
+   FAILED test_a_property_conversion_stays_refused
+   cause: E   TypeError: create_request() missing 2 required keyword-only arguments: 'transaction_intent' and 'intent'
+   cause: TypeError: create_request() missing 2 required keyword-only arguments: 'transaction_intent' and 'intent'
+== T15 a PROPERTY lead converted [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   1 failed, 93 passed, 2 warnings in 15.93s
+   FAILED test_a_property_lead_is_not_converted_to_a_request
+   cause: E   psycopg.errors.CheckViolation: new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+== T16 a terminal lead not answered as terminal [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   4 failed, 90 passed, 2 warnings in 17.34s
+   FAILED test_a_terminal_lead_is_not_converted[CLOSED]
+   FAILED test_a_terminal_lead_is_not_converted[CONVERTED]
+   FAILED test_a_terminal_lead_is_not_converted[DECLINED]
+   FAILED test_two_conversions_of_one_lead_at_once_make_one_request
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"1192a5a43b694041b3f72e7
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"7115fd6a2c6c46fc87c523a
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"d26d64e679ef402395f1528
+   cause: AssertionError: {'error': TransitionNotAllowed('a lead does not move from CONVERTED to CONVERTED')}
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"1192a5a43b694041b3f
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"7115fd6a2c6c46fc87c
+== T17 a lead converted from CONTACTED [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   1 failed, 93 passed, 2 warnings in 17.43s
+   FAILED test_nothing_is_converted_before_consented[CONTACTED]
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"616f37f1fba24a3a933f5b666c27007d","detail":"no c
+   cause: E   AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"616f37f1fba24a3a933f5b666c27007d","detail":"
+== T18 a lead converted from PENDING_INFO refused [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   1 failed, 93 passed, 2 warnings in 21.45s
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[PENDING_INFO]
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"24c31e507581491eaa1a862
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"24c31e507581491eaa1
+== T19 the body's party not compared with the lead's [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   1 failed, 93 passed, 2 warnings in 17.87s
+   FAILED test_without_a_current_grant_of_the_leads_party_nothing_is_converted[the
+   cause: AssertionError: {"request_id":"52a3ac4a-5d48-428a-b904-1e016756af43","property_id":null,"status":"CONVERTED"}
+   cause: E   AssertionError: {"request_id":"52a3ac4a-5d48-428a-b904-1e016756af43","property_id":null,"status":"CONVERTED"}
+== T20 the grant read without FOR SHARE [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   2 failed, 92 passed, 2 warnings in 21.07s
+   FAILED test_a_conversion_waits_for_a_revocation_in_progress_then_refuses
+   FAILED test_a_revocation_waits_for_the_conversion_that_read_the_grant
+   cause: AssertionError: no backend waited on a lock
+   cause: E   AssertionError: no backend waited on a lock
+   cause: E   Failed: DID NOT RAISE any of (OperationalError, DBAPIError)
+   cause: Failed: DID NOT RAISE any of (OperationalError, DBAPIError)
+== T21 a revoked grant accepted [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   2 failed, 92 passed, 2 warnings in 16.67s
+   FAILED test_a_conversion_waits_for_a_revocation_in_progress_then_refuses
+   FAILED test_without_a_current_grant_of_the_leads_party_nothing_is_converted[revoked
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"5cdb5ee3dcc2446eac17e3a11740a643","detail":"Consent 
+   cause: AssertionError: {'error': ConsentBindingRejected('Consent grant must exist and be GRANTED')}
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"5cdb5ee3dcc2446eac17e3a11740a643","detail":"Cons
+   cause: E   AssertionError: {'error': ConsentBindingRejected('Consent grant must exist and be GRANTED')}
+== T22 a grant of another scope accepted [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   1 failed, 93 passed, 2 warnings in 15.62s
+   FAILED test_without_a_current_grant_of_the_leads_party_nothing_is_converted[another
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"38dba13afb004f359f29abc0528f9159","detail":"Consent 
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"38dba13afb004f359f29abc0528f9159","detail":"Cons
+== T23 a grant of another party accepted [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   1 failed, 93 passed, 2 warnings in 15.85s
+   FAILED test_without_a_current_grant_of_the_leads_party_nothing_is_converted[another
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"6810b1e1b7dd429eaeb1e34a3a22af97","detail":"Request 
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"6810b1e1b7dd429eaeb1e34a3a22af97","detail":"Requ
+== T24 the request self-managed [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   5 failed, 89 passed, 2 warnings in 18.32s
+   FAILED test_a_conversion_activates_nothing_and_matches_nothing[BUY]
+   FAILED test_a_conversion_activates_nothing_and_matches_nothing[RENT]
+   FAILED test_a_converted_request_is_claimed_in_place
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[CONSENTED]
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[PENDING_INFO]
+   cause: AssertionError: assert ('RAW', 'SELF...AIMED', 'BUY') == ('RAW', 'ASSI...AIMED', 'BUY')
+   cause: AssertionError: assert ('RAW', 'SELF...IMED', 'RENT') == ('RAW', 'ASSI...IMED', 'RENT')
+   cause: AssertionError: assert {'party_id': ...CLAIMED', ...} == {'party_id': ...CLAIMED', ...}
+   cause: AssertionError: {"type":"about:blank","title":"Not claimable","status":409,"code":"RESOURCE_NOT_CLAIMABLE","trace_id":"9aa19788c78241e6944fc5e7fa1d2257","detail":"REQUEST
+   cause: E   AssertionError: assert ('RAW', 'SELF...AIMED', 'BUY') == ('RAW', 'ASSI...AIMED', 'BUY')
+   cause: E   AssertionError: assert ('RAW', 'SELF...IMED', 'RENT') == ('RAW', 'ASSI...IMED', 'RENT')
+== T25 the payload's fields not written [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   6 failed, 88 passed, 2 warnings in 17.58s
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[CONSENTED]
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[PENDING_INFO]
+   FAILED test_an_integral_budget_is_converted_and_stored_exactly[1.0-1]
+   FAILED test_an_integral_budget_is_converted_and_stored_exactly[1E+3-1000]
+   FAILED test_an_integral_budget_is_converted_and_stored_exactly[9007199254740993.0-9007199254740993]
+   FAILED test_an_integral_budget_is_converted_and_stored_exactly[9223372036854775807.0-9223372036854775807]
+   cause: AssertionError: assert {'party_id': ...CLAIMED', ...} == {'party_id': ...CLAIMED', ...}
+   cause: E   AssertionError: assert {'party_id': ...CLAIMED', ...} == {'party_id': ...CLAIMED', ...}
+   cause: E   assert None == 1
+   cause: E   assert None == 1000
+   cause: E   assert None == 9007199254740993
+   cause: E   assert None == 9223372036854775807
+== T26 the grant not bound to the request [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   5 failed, 89 passed, 2 warnings in 18.11s
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[CONSENTED]
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[PENDING_INFO]
+   FAILED test_a_revocation_waits_for_the_conversion_that_read_the_grant
+   FAILED test_the_grant_is_bound_to_the_request_for_assisted_entry
+   FAILED test_two_conversions_of_one_lead_at_once_make_one_request
+   cause: AssertionError: assert 0 == 1
+   cause: AssertionError: assert [] == [{'consent_id...': None, ...}]
+   cause: E   AssertionError: assert 0 == 1
+   cause: E   AssertionError: assert [] == [{'consent_id...': None, ...}]
+   cause: E   assert 4 == (4 + 1)
+   cause: assert 4 == (4 + 1)
+== T27 the request's provenance not recorded [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   1 failed, 93 passed, 2 warnings in 17.02s
+   FAILED test_every_provenance_row_carries_the_leads_source
+   cause: AssertionError: assert ['criterion.BEDROOMS_MIN'] == ['budget_max_...ction_intent']
+   cause: E   AssertionError: assert ['criterion.BEDROOMS_MIN'] == ['budget_max_...ction_intent']
+== T28 the request's provenance without the lead's source [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   1 failed, 93 passed, 2 warnings in 18.53s
+   FAILED test_every_provenance_row_carries_the_leads_source
+   cause: AssertionError: assert {None, UUID('...6b9be8ca36b')} == {UUID('b497c5...6b9be8ca36b')}
+   cause: E   AssertionError: assert {None, UUID('...6b9be8ca36b')} == {UUID('b497c5...6b9be8ca36b')}
+== T29 the criteria dropped [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   3 failed, 91 passed, 2 warnings in 17.92s
+   FAILED test_a_criterions_value_is_stored_exactly_in_jsonb
+   FAILED test_a_failure_after_the_first_write_leaves_nothing
+   FAILED test_every_provenance_row_carries_the_leads_source
+   cause: AssertionError: assert ['budget_max_...ction_intent'] == ['budget_max_...ction_intent']
+   cause: AssertionError: {"request_id":"e2b4a1a6-9ab1-4091-a424-8a3d4c6f78ca","property_id":null,"status":"CONVERTED"}
+   cause: E   AssertionError: assert ['budget_max_...ction_intent'] == ['budget_max_...ction_intent']
+   cause: E   AssertionError: {"request_id":"e2b4a1a6-9ab1-4091-a424-8a3d4c6f78ca","property_id":null,"status":"CONVERTED"}
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== T30 the criteria's provenance without the lead's source [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   1 failed, 93 passed, 2 warnings in 17.21s
+   FAILED test_every_provenance_row_carries_the_leads_source
+   cause: AssertionError: assert {None, UUID('...08c4c5de220')} == {UUID('9de9df...08c4c5de220')}
+   cause: E   AssertionError: assert {None, UUID('...08c4c5de220')} == {UUID('9de9df...08c4c5de220')}
+== T31 the lead's UPDATE not audited [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   1 failed, 93 passed, 2 warnings in 18.10s
+   FAILED test_the_command_is_audited_with_the_produced_request
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== T32 the lead left at its status [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   4 failed, 90 passed, 2 warnings in 17.85s
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[CONSENTED]
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[PENDING_INFO]
+   FAILED test_the_command_is_audited_with_the_produced_request
+   FAILED test_two_conversions_of_one_lead_at_once_make_one_request
+   cause: AssertionError: a second request from one lead
+   cause: AssertionError: assert {'old': 'CONS...000002'), ...} == {'old': 'CONS...000002'), ...}
+   cause: AssertionError: assert {'status': 'C...rty_id': None} == {'status': 'C...rty_id': None}
+   cause: AssertionError: assert {'status': 'P...rty_id': None} == {'status': 'C...rty_id': None}
+   cause: E   AssertionError: a second request from one lead
+   cause: E   AssertionError: assert {'old': 'CONS...000002'), ...} == {'old': 'CONS...000002'), ...}
+== T33 a Decimal fingerprinted as a string [src/turab/services/idempotency.py, 1 site(s)]  restored: sha256 931c190ceea17b04 identical
+   2 failed, 92 passed, 2 warnings in 17.98s
+   FAILED test_a_key_reused_with_a_number_and_then_its_string_is_a_conflict
+   FAILED test_the_fingerprint_of_a_body_with_a_decimal_is_exact
+   cause: AssertionError: assert '7081a1dea95c330cf9a799aa3cd4741b8173357f464ee7dafd1bbefb27d699b8' != '7081a1dea95c330cf9a799aa3cd4741b8173357f464ee7dafd1bbefb27d699b8'
+   cause: E   AssertionError: assert '7081a1dea95c330cf9a799aa3cd4741b8173357f464ee7dafd1bbefb27d699b8' != '7081a1dea95c330cf9a799aa3cd4741b8173357f464ee7dafd1bbefb27d699b8'
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== T34 every body fingerprinted by the exact writer [src/turab/services/idempotency.py, 1 site(s)]  restored: sha256 931c190ceea17b04 identical
+   2 failed, 92 passed, 2 warnings in 17.29s
+   FAILED test_the_fingerprint_of_a_body_without_a_decimal_is_unchanged[a
+   FAILED test_the_fingerprint_of_a_body_without_a_decimal_is_unchanged[an
+   cause: E   TypeError: JSON object keys are strings, not int
+   cause: E   ValueError: a non-finite number has no JSON form
+   cause: TypeError: JSON object keys are strings, not int
+   cause: ValueError: a non-finite number has no JSON form
+== T35 sort_keys ignored [src/turab/exact_json.py, 1 site(s)]  restored: sha256 677d8755d2a169b5 identical
+   1 failed, 93 passed, 2 warnings in 18.11s
+   FAILED test_the_exact_writer_keeps_its_output_without_the_options
+   cause: E   assert '{"b":[1,2.50,null],"a":"é"}' == '{"a":"é","b":[1,2.50,null]}'
+   cause: assert '{"b":[1,2.50,null],"a":"é"}' == '{"a":"é","b":[1,2.50,null]}'
+== T36 default ignored [src/turab/exact_json.py, 1 site(s)]  restored: sha256 677d8755d2a169b5 identical
+   3 failed, 91 passed, 2 warnings in 16.39s
+   FAILED test_a_criterions_value_is_stored_exactly_in_jsonb
+   FAILED test_a_key_reused_with_a_number_and_then_its_string_is_a_conflict
+   FAILED test_the_exact_writer_keeps_its_output_without_the_options
+   cause: E   TypeError: UUID is not JSON
+   cause: TypeError: UUID is not JSON
+== T37 a criterion's value written by json.dumps [src/turab/services/requests.py, 1 site(s)]  restored: sha256 4f8ec09545ab8ee3 identical
+   1 failed, 93 passed, 2 warnings in 16.60s
+   FAILED test_a_criterions_value_is_stored_exactly_in_jsonb
+   cause: E   assert {'v': '"0.100...'t': 'string'} == {'v': '0.1000...'t': 'number'}
+   cause: assert {'v': '"0.100...'t': 'string'} == {'v': '0.1000...'t': 'number'}
+== T38 a claim's value written by json.dumps [src/turab/services/provenance.py, 1 site(s)]  restored: sha256 f37665420303ef4f identical
+   1 failed, 93 passed, 2 warnings in 15.85s
+   FAILED test_a_criterions_value_is_stored_exactly_in_jsonb
+   cause: E   assert {'v': '"0.100...'t': 'string'} == {'v': '0.1000...'t': 'number'}
+   cause: assert {'v': '"0.100...'t': 'string'} == {'v': '0.1000...'t': 'number'}
+== T39 an observation's payload written by json.dumps [src/turab/services/provenance.py, 1 site(s)]  restored: sha256 f37665420303ef4f identical
+   1 failed, 93 passed, 2 warnings in 15.42s
+   FAILED test_a_criterions_value_is_stored_exactly_in_jsonb
+   cause: E   assert {'v': '"0.100...'t': 'string'} == {'v': '0.1000...'t': 'number'}
+   cause: assert {'v': '"0.100...'t': 'string'} == {'v': '0.1000...'t': 'number'}
+== T40 CORRECTION-009 without payload required [docs/contract/CONTRACT_CORRECTIONS.yaml, 1 site(s)]  restored: sha256 5281c8ed5cc9a10f identical
+   4 failed, 90 passed, 2 warnings in 15.75s
+   FAILED test_correction_009_is_the_drafts_entry_with_its_decision_and_approval_set
+   FAILED test_the_effective_contract_carries_the_narrowed_body_the_runtime_reads
+   FAILED test_the_reference_document_carries_the_applied_entry_literally
+   FAILED test_the_route_refuses_what_the_contract_refuses[payload
+   cause: AssertionError: assert {'id': 'CORRE.....}}}}}], ...} == {'id': 'CORRE.....}}}}}], ...}
+   cause: AssertionError: assert {'id': 'CORRE...Convert', ...} == {'id': 'CORRE...Convert', ...}
+   cause: AssertionError: assert {'type': 'obj...': {...}}}}}]} == {'type': 'obj...': {...}}}}}]}
+   cause: E   AssertionError: assert {'id': 'CORRE.....}}}}}], ...} == {'id': 'CORRE.....}}}}}], ...}
+   cause: E   AssertionError: assert {'id': 'CORRE...Convert', ...} == {'id': 'CORRE...Convert', ...}
+   cause: E   AssertionError: assert {'type': 'obj...': {...}}}}}]} == {'type': 'obj...': {...}}}}}]}
+
+SURVIVING MUTATIONS: none
