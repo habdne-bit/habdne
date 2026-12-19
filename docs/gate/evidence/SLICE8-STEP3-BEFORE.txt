@@ -1,0 +1,189 @@
+TURAB — Slice 8 step 3: its tests, run BEFORE its code exists
+=============================================================
+Recorded : 2026-12-19 11:06:27 UTC (run 1) and 2026-12-19 11:07:09 UTC (run 2)
+Base     : commit c418dc7 (plan revision 14; steps 1 and 2 delivered; the
+           unknown lead's conversion answer pinned at 404 (Q-C2, first
+           half); no CORRECTION-009, no conversion, no ExactJsonBody on the
+           conversion, no exact fingerprint), in an ISOLATED worktree (git
+           worktree, detached at c418dc7), into which only the step's test
+           files were copied, as committed in db300ae; PYTHONPATH set to the
+           worktree's src, so the base's code is what is imported.
+Tests    : tests/test_slice8_step3.py (94 tests)
+             sha256 d14e170e5300c99ee477b57fd6da25a7452ba3a35751c4bc4ae706f38390b34e
+           and the four existing files step 3 changes, each run whole:
+           tests/test_contract_add_all_of.py
+             sha256 f4cb5a7372a9bd38b57cad1d6a62aeefe9bd20cd5a58ae5c040b91da7df5453e
+           tests/test_correction_001.py
+             sha256 10e586895f9321a1e055d8fdb7f377418d438c67650fb90a588c6d41daa33399
+           tests/test_slice3_sources.py
+             sha256 62a376556d2c043585686b4dc80d96cca42600a61e6cb0538427e90a3d8e6b0a
+           tests/test_slice8_step1.py
+             sha256 dd72bc562a02b02ade9681f20574b1057acb290a9f097b56e429057c1d3eb300
+Command  : pytest -p no:cacheprovider -q -rfE --tb=line <the five files>
+Database : turab_s83_before, built by the suite's own conftest (frozen schema,
+           seed, fixtures, stamp 0001, upgrade head = 0009), dropped after.
+Server   : PostgreSQL 16.15
+Result   : run 1: 83 failed, 249 passed;  run 2: 83 failed, 249 passed;
+           the same 83 tests failed in both (the FAILED lists compared).
+           0 errors.
+
+What this measures. The base has 0009, step 1's service and step 2's
+operations, so the setup is valid as it stands: a lead at any status, a
+party, a grant, a source are written without error, and no test errors in
+its setup ("0 errors"). Every failure is an assertion on what step 3 adds,
+or the absence of a name, a file or a contract body step 3 adds. These are
+our runs; nobody else has re-run them.
+
+Read (counted from the --tb=line output, by message):
+  FAILED because the conversion is the frozen refusal (43): the route
+    answers 409 EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE (G3-10) where the
+    test expects a conversion (201), a typed refusal of the service (409
+    EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED / _TERMINAL, CONSENT_NOT_CURRENT,
+    422 VALIDATION_FAILED for an unknown criterion), or a body refusal
+    (422 on target, payload, closure, budgets, exact budgets, a key reused);
+    the downstream tests (RENT/BUY, G4-5R) never get a request to examine.
+  FAILED because the contract declares no conversion body (23): at the
+    base `effective_request_body("postExternalLeadsLeadIdConvert")` is None
+    (CORRECTION-009 is not applied), so the judge the agreement tests call
+    raises ContractError "body: None is not a schema object": the 15
+    agreement bodies, the 5 known differences, the 3 bodies the column
+    cannot hold.
+  FAILED on Q-C2 (5): the unknown lead is 404 NOT_FOUND at the base (pinned
+    at c418dc7) where 403 OBJECT_NOT_AUTHORIZED, recorded, is expected: the
+    two roles, the lead gone at the lock, the agreement with the other lead
+    operations, and the renamed Slice 3 test.
+  FAILED because step 3's names or files do not exist (5):
+    `lead_workflow.convert_to_request` (2: the revocation waits, two
+    conversions at once); `RequestConversionPayload` (1: the payload model
+    against RequestCreate); `exact_json.dumps(..., sort_keys=...)` (1: the
+    writer's options); docs/contract/CORRECTION-009-lead-conversion-payload.md
+    (1: the reference document).
+  FAILED on what step 3 changes in the contract or the code (5):
+    CORRECTION-009 not in request_body_narrowings (1); the effective body
+    is the frozen one, without target and payload (1); no correction uses
+    add_all_of at the base (1, tests/test_contract_add_all_of.py); the
+    fingerprint of a body holding a Decimal equals that of its string (1);
+    no conversion UPDATE of a lead among the service's statements (1,
+    tests/test_slice8_step1.py: two UPDATEs, not three).
+  FAILED on the parse classification (1): a body that is not UTF-8 is 422
+    "JSON decode error" from the frozen body, not 400 from ExactJsonBody.
+  FAILED on the lock (1): the conversion refuses at once and waits on no
+    revocation in progress ("no backend waited on a lock").
+
+  PASSED at the base too, as they must (14 of tests/test_slice8_step3.py):
+    a PROPERTY conversion refused; a PROPERTY lead not converted to a
+    REQUEST (2: the frozen refusal answers 409 NOT_AVAILABLE, and still
+    must); a customer and a reviewer refused at the role stage (2); the
+    body that is not JSON, holds NaN or nests too deeply (3: refused before
+    the key by the base's parsing, P2); the fingerprint of a body without a
+    Decimal (7: unchanged by step 3, which is what the test holds).
+  PASSED in the four existing files: every test but the three listed
+    above. tests/test_correction_001.py's change applies an add_all_of
+    entry only where one exists, so it passes at the base unchanged in
+    outcome; tests/test_slice8_step1.py's "future" case (a day ahead)
+    passes at the base as it does after.
+
+The causes, as counted by the command below (uuid, trace_id and sha256
+normalized):
+  grep -E "^/.*:[0-9]+: " | sed (path, uuid, trace_id, sha256) | sort | uniq -c
+     43 tests/test_slice8_step3.py: AssertionError: {"type":"about:blank","title":"Conversion not available","status":409,"code":"EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE
+     23 src/turab/auth/contract.py:613: turab.auth.contract.ContractError: body: None is not a schema object
+      3 tests/test_slice8_step3.py: AssertionError: {"type":"about:blank","title":"Not found","status":404,"code":"NOT_FOUND","trace_id":"<t>","detail":"no such externa
+      2 tests/test_slice8_step3.py: AttributeError: module 'turab.services.lead_workflow' has no attribute 'convert_to_request'
+      1 tests/test_slice8_step3.py: TypeError: dumps() got an unexpected keyword argument 'sort_keys'
+      1 tests/test_slice8_step3.py: ImportError: cannot import name 'RequestConversionPayload' from 'turab.api.routes.external_leads' (/tmp/claude-0/s/546874383627/scra
+      1 tests/test_slice8_step3.py: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"<t>","detail":
+      1 tests/test_slice8_step3.py: AssertionError: no backend waited on a lock
+      1 tests/test_slice8_step3.py: AssertionError: assert {'type': 'object', 'required': ['party_id', 'consent_id'], 'properties': {'party_id': {'type': 'string', 'for
+      1 tests/test_slice8_step3.py: AssertionError: assert (404, {'type'..._FOUND', ...}) == (403, {'type'...ORIZED', ...})
+      1 tests/test_slice8_step3.py: AssertionError: assert '<sha256>' != '<sha256>'
+      1 tests/test_slice8_step3.py: AssertionError: CORRECTION-009 is in request_body_narrowings once
+      1 tests/test_slice8_step1.py: AssertionError: assert {'services/ex...E', 'UPDATE']} == {'services/ex...E', 'UPDATE']}
+      1 tests/test_slice3_sources.py: AssertionError: {"type":"about:blank","title":"Not found","status":404,"code":"NOT_FOUND","trace_id":"<t>","detail":"no such exter
+      1 tests/test_contract_add_all_of.py: AssertionError: assert [] == ['CORRECTION-009']
+      1 /usr/lib/python3.12/pathlib.py:1015: FileNotFoundError: [Errno 2] No such file or directory: 'docs/contract/CORRECTION-009-lead-conversion-payload.md'
+
+The 83 failed (run 1; run 2 identical), as pytest lists them:
+  FAILED tests/test_slice8_step3.py::test_correction_009_is_the_drafts_entry_with_its_decision_and_approval_set
+  FAILED tests/test_slice8_step3.py::test_the_reference_document_carries_the_applied_entry_literally
+  FAILED tests/test_slice8_step3.py::test_the_effective_contract_carries_the_narrowed_body_the_runtime_reads
+  FAILED tests/test_slice8_step3.py::test_the_payload_model_is_request_create_without_the_three_fields
+  FAILED tests/test_slice8_step3.py::test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[CONSENTED]
+  FAILED tests/test_slice8_step3.py::test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[PENDING_INFO]
+  FAILED tests/test_slice8_step3.py::test_the_grant_is_bound_to_the_request_for_assisted_entry
+  FAILED tests/test_slice8_step3.py::test_every_provenance_row_carries_the_leads_source
+  FAILED tests/test_slice8_step3.py::test_the_command_is_audited_with_the_produced_request
+  FAILED tests/test_slice8_step3.py::test_a_replay_answers_the_first_conversion_and_writes_nothing_more
+  FAILED tests/test_slice8_step3.py::test_a_converted_request_is_claimed_in_place
+  FAILED tests/test_slice8_step3.py::test_nothing_is_converted_before_consented[DISCOVERED]
+  FAILED tests/test_slice8_step3.py::test_nothing_is_converted_before_consented[CONTACT_ATTEMPTED]
+  FAILED tests/test_slice8_step3.py::test_nothing_is_converted_before_consented[UNREACHABLE]
+  FAILED tests/test_slice8_step3.py::test_nothing_is_converted_before_consented[CONTACTED]
+  FAILED tests/test_slice8_step3.py::test_nothing_is_converted_before_consented[CONSENT_PENDING]
+  FAILED tests/test_slice8_step3.py::test_a_terminal_lead_is_not_converted[CONVERTED]
+  FAILED tests/test_slice8_step3.py::test_a_terminal_lead_is_not_converted[DECLINED]
+  FAILED tests/test_slice8_step3.py::test_a_terminal_lead_is_not_converted[CLOSED]
+  FAILED tests/test_slice8_step3.py::test_without_a_current_grant_of_the_leads_party_nothing_is_converted[no such grant]
+  FAILED tests/test_slice8_step3.py::test_without_a_current_grant_of_the_leads_party_nothing_is_converted[revoked after CONSENTED]
+  FAILED tests/test_slice8_step3.py::test_without_a_current_grant_of_the_leads_party_nothing_is_converted[another scope]
+  FAILED tests/test_slice8_step3.py::test_without_a_current_grant_of_the_leads_party_nothing_is_converted[another party's grant]
+  FAILED tests/test_slice8_step3.py::test_without_a_current_grant_of_the_leads_party_nothing_is_converted[the body names another party]
+  FAILED tests/test_slice8_step3.py::test_a_failure_after_the_first_write_leaves_nothing
+  FAILED tests/test_slice8_step3.py::test_an_unknown_lead_is_403_recorded_before_any_write_or_key[ACC_OPERATOR]
+  FAILED tests/test_slice8_step3.py::test_an_unknown_lead_is_403_recorded_before_any_write_or_key[ACC_ADMIN]
+  FAILED tests/test_slice8_step3.py::test_a_lead_gone_at_the_lock_is_answered_as_an_unknown_lead
+  FAILED tests/test_slice8_step3.py::test_the_unknown_lead_answers_as_on_the_other_lead_operations
+  FAILED tests/test_slice8_step3.py::test_a_body_without_target_or_payload_is_422[target]
+  FAILED tests/test_slice8_step3.py::test_a_body_without_target_or_payload_is_422[payload]
+  FAILED tests/test_slice8_step3.py::test_a_request_payload_with_a_field_it_does_not_declare_is_422[party_id]
+  FAILED tests/test_slice8_step3.py::test_a_request_payload_with_a_field_it_does_not_declare_is_422[management_mode]
+  FAILED tests/test_slice8_step3.py::test_a_request_payload_with_a_field_it_does_not_declare_is_422[claim_status]
+  FAILED tests/test_slice8_step3.py::test_a_request_payload_with_a_field_it_does_not_declare_is_422[anything]
+  FAILED tests/test_slice8_step3.py::test_a_request_payload_without_a_required_field_is_422[intent]
+  FAILED tests/test_slice8_step3.py::test_a_request_payload_without_a_required_field_is_422[transaction_intent]
+  FAILED tests/test_slice8_step3.py::test_incoherent_budgets_are_422
+  FAILED tests/test_slice8_step3.py::test_the_route_refuses_what_the_contract_refuses[minimal REQUEST]
+  FAILED tests/test_slice8_step3.py::test_the_route_refuses_what_the_contract_refuses[RENT]
+  FAILED tests/test_slice8_step3.py::test_the_route_refuses_what_the_contract_refuses[PROPERTY, any payload]
+  FAILED tests/test_slice8_step3.py::test_the_route_refuses_what_the_contract_refuses[every field]
+  FAILED tests/test_slice8_step3.py::test_the_route_refuses_what_the_contract_refuses[a body that is not an object]
+  FAILED tests/test_slice8_step3.py::test_the_route_refuses_what_the_contract_refuses[target absent]
+  FAILED tests/test_slice8_step3.py::test_the_route_refuses_what_the_contract_refuses[payload absent]
+  FAILED tests/test_slice8_step3.py::test_the_route_refuses_what_the_contract_refuses[target unknown]
+  FAILED tests/test_slice8_step3.py::test_the_route_refuses_what_the_contract_refuses[party_id not a uuid]
+  FAILED tests/test_slice8_step3.py::test_the_route_refuses_what_the_contract_refuses[payload not an object]
+  FAILED tests/test_slice8_step3.py::test_the_route_refuses_what_the_contract_refuses[intent unknown]
+  FAILED tests/test_slice8_step3.py::test_the_route_refuses_what_the_contract_refuses[negative budget]
+  FAILED tests/test_slice8_step3.py::test_the_route_refuses_what_the_contract_refuses[a budget that is a string]
+  FAILED tests/test_slice8_step3.py::test_the_route_refuses_what_the_contract_refuses[a criterion without its value]
+  FAILED tests/test_slice8_step3.py::test_the_route_refuses_what_the_contract_refuses[payload carries claim_status]
+  FAILED tests/test_slice8_step3.py::test_where_the_route_is_stricter_than_the_contract_it_says_why[an unknown top-level key: every body here is closed]
+  FAILED tests/test_slice8_step3.py::test_where_the_route_is_stricter_than_the_contract_it_says_why[an unknown criterion key: RequestCriterionInput is closed]
+  FAILED tests/test_slice8_step3.py::test_where_the_route_is_stricter_than_the_contract_it_says_why[a budget the bigint column cannot hold (F-3)]
+  FAILED tests/test_slice8_step3.py::test_where_the_route_is_stricter_than_the_contract_it_says_why[a sort_order the smallint column cannot hold]
+  FAILED tests/test_slice8_step3.py::test_where_the_route_is_stricter_than_the_contract_it_says_why[a target budget above the maximum (CHECK budget_target_dzd <= budget_max_dzd)]
+  FAILED tests/test_slice8_step3.py::test_an_integral_budget_is_converted_and_stored_exactly[1.0-1]
+  FAILED tests/test_slice8_step3.py::test_an_integral_budget_is_converted_and_stored_exactly[1E+3-1000]
+  FAILED tests/test_slice8_step3.py::test_an_integral_budget_is_converted_and_stored_exactly[9007199254740993.0-9007199254740993]
+  FAILED tests/test_slice8_step3.py::test_an_integral_budget_is_converted_and_stored_exactly[9223372036854775807.0-9223372036854775807]
+  FAILED tests/test_slice8_step3.py::test_a_budget_that_is_not_an_integer_is_refused_as_the_schema_refuses_it[1e-400]
+  FAILED tests/test_slice8_step3.py::test_a_budget_that_is_not_an_integer_is_refused_as_the_schema_refuses_it[1.0000000000000001]
+  FAILED tests/test_slice8_step3.py::test_a_budget_that_is_not_an_integer_is_refused_as_the_schema_refuses_it[0.99999999999999999]
+  FAILED tests/test_slice8_step3.py::test_a_budget_that_is_not_an_integer_is_refused_as_the_schema_refuses_it[1.5]
+  FAILED tests/test_slice8_step3.py::test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[1e400]
+  FAILED tests/test_slice8_step3.py::test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[5000 digits]
+  FAILED tests/test_slice8_step3.py::test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[BIGINT_MAX + 1]
+  FAILED tests/test_slice8_step3.py::test_a_body_that_does_not_parse_is_a_classified_refusal_before_the_key[not UTF-8]
+  FAILED tests/test_slice8_step3.py::test_the_fingerprint_of_a_body_with_a_decimal_is_exact
+  FAILED tests/test_slice8_step3.py::test_a_key_reused_with_a_number_and_then_its_string_is_a_conflict
+  FAILED tests/test_slice8_step3.py::test_a_criterions_value_is_stored_exactly_in_jsonb
+  FAILED tests/test_slice8_step3.py::test_the_exact_writer_keeps_its_output_without_the_options
+  FAILED tests/test_slice8_step3.py::test_a_revocation_waits_for_the_conversion_that_read_the_grant
+  FAILED tests/test_slice8_step3.py::test_two_conversions_of_one_lead_at_once_make_one_request
+  FAILED tests/test_slice8_step3.py::test_a_conversion_waits_for_a_revocation_in_progress_then_refuses
+  FAILED tests/test_slice8_step3.py::test_a_conversion_activates_nothing_and_matches_nothing[RENT]
+  FAILED tests/test_slice8_step3.py::test_a_conversion_activates_nothing_and_matches_nothing[BUY]
+  FAILED tests/test_slice8_step3.py::test_a_converted_rent_request_activated_later_is_still_refused_by_g4_5r
+  FAILED tests/test_contract_add_all_of.py::test_only_correction_009_uses_add_all_of_and_it_is_the_effective_body
+  FAILED tests/test_slice3_sources.py::test_converting_an_unknown_lead_is_403_recorded_and_writes_nothing
+  FAILED tests/test_slice8_step1.py::test_no_service_statement_writes_a_null_party_to_a_lead
