@@ -139,7 +139,7 @@ evidence. **Nothing under the standing conditions changes.**
 
 | rev | commit | what changed |
 |---|---|---|
-| 15 | REV15_COMMIT | step 3 delivered under the delegation (`SLICE_8_STEP3_DELIVERY.md`): CORRECTION-009 applied, the REQUEST conversion with P2's parts, Q-C2 (`404` pinned, then `403` recorded), the claim after conversion, the contract compared with the expected file; §6.7's matching answer measured; sequence row 3 updated |
+| 15 | `93b3ede` | step 3 delivered under the delegation (`SLICE_8_STEP3_DELIVERY.md`): CORRECTION-009 applied, the REQUEST conversion with P2's parts, Q-C2 (`404` pinned, then `403` recorded), the claim after conversion, the contract compared with the expected file; §6.7's matching answer measured; sequence row 3 updated |
 | 14 | `99fc143` | step 2 delivered under the delegation (`SLICE_8_STEP2_DELIVERY.md`): the addendum activated, the four operations, §6.3's and §6.8's tests, the contract compared with the expected file; sequence row 2 updated |
 | 13 | `879cc5e` | step 1 delivered under the delegation (`SLICE_8_STEP1_DELIVERY.md`): `0009` applied, the lead workflow service, §6.6's tests (`CLOSED` and the `CONVERTED` NULL measured), M5 on the target database; sequence row 1 updated |
 | 12 | `dd98fd8` | the delegation of 2026-12-18 recorded: P2 accepted, CORRECTION-009 approved as in the row `0b` package, Q-C3 decided, steps 1 to 5 authorized; what the delegation does not cover |
