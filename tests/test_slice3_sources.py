@@ -208,24 +208,29 @@ def test_conversion_is_refused_with_a_typed_409_and_changes_nothing(client, ids,
                            "WHERE idempotency_key = :k", k=k["Idempotency-Key"])
 
 
-def test_converting_an_unknown_lead_is_404(client, ids, engine, sink):
-    """Slice 8 Q-C2, first half: the current answer pinned in full before step 3
-    changes it (to 403 OBJECT_NOT_AUTHORIZED, recorded). Today: 404 NOT_FOUND
-    from `refuse_conversion`, after the role and staff checks; no object denial
-    recorded; nothing written; the key free."""
+def test_converting_an_unknown_lead_is_403_recorded_and_writes_nothing(client, ids, engine,
+                                                                       sink):
+    """Slice 8 Q-C2. The answer pinned at c418dc7 was 404 NOT_FOUND, no denial
+    recorded. Since step 3: 403 OBJECT_NOT_AUTHORIZED, "not an available lead",
+    as every operation by lead_id (Delta §3.0); one denial recorded with the
+    kind and the id; nothing written; the key free. The frozen 404 stays in
+    the contract (it is not removed)."""
     counts = ("SELECT (SELECT count(*) FROM turab.requests) AS r, "
               "(SELECT count(*) FROM turab.external_leads) AS l, "
               "(SELECT count(*) FROM turab.audit_log) AS a")
     before = _db(engine, counts)[0]
+    unknown = uuid.uuid4()
     k = {**as_(ids.ACC_OPERATOR), **key()}
-    r = _convert(client, ids, uuid.uuid4(), headers=k)
+    r = _convert(client, ids, unknown, headers=k)
     assert (r.status_code, r.json()["code"], r.json()["detail"]) == (
-        404, "NOT_FOUND", "no such external lead"), r.text
+        403, "OBJECT_NOT_AUTHORIZED", "not an available lead"), r.text
     assert _db(engine, counts)[0] == before
     assert not _db(engine, "SELECT 1 FROM turab.idempotency_records "
                            "WHERE idempotency_key = :k", k=k["Idempotency-Key"])
-    assert not [rec for rec in sink.records if rec.event == AccessEvent.DENIED
+    [denied] = [rec for rec in sink.records if rec.event == AccessEvent.DENIED
                 and rec.operation_id == "postExternalLeadsLeadIdConvert"]
+    assert (denied.reason_code, denied.resource_kind, denied.resource_id) == (
+        "OBJECT_NOT_AUTHORIZED", "EXTERNAL_LEAD", unknown)
 
 
 def test_a_customer_cannot_convert(client, ids):

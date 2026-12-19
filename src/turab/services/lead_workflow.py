@@ -33,8 +33,18 @@ COMMITTED, PostgreSQL 16 §13.2.1):
 * **`queue_page`** (Delta §3.4): the open leads after a cursor, oldest first;
   the cursor is the key of the page's last item, nothing more.
 
-The routes are `api/routes/lead_workflow.py`; each refuses an unknown lead
-`403 OBJECT_NOT_AUTHORIZED` before calling these (Delta §3.0).
+Step 3 adds the conversion:
+
+* **`convert_to_request`** (plan §5A.6, CORRECTION-009): a REQUEST lead,
+  `CONSENTED` or `PENDING_INFO`, becomes one `RAW` assisted request of its
+  party, the grant re-checked `FOR SHARE` and bound to it, its provenance
+  carrying the lead's source, the lead `CONVERTED`. A PROPERTY conversion
+  stays refused (G3-10 Q-2 (b)).
+
+The routes are `api/routes/lead_workflow.py` and, for the conversion,
+`api/routes/external_leads.py`; each refuses an unknown lead `403
+OBJECT_NOT_AUTHORIZED` before calling these (Delta §3.0; Q-C2 for the
+conversion).
 """
 from __future__ import annotations
 
@@ -365,3 +375,111 @@ def queue_page(session: Session, *, limit: int,
     page = list(rows[:limit])
     last = page[-1]
     return page, encode_cursor(last["discovered_at"], last["external_lead_id"])
+
+
+# --- step 3: the REQUEST conversion (plan §5A.6; CORRECTION-009) -------------------------
+
+#: The statuses a lead is converted from (§5A.1's second table; `0009`'s
+#: transition pairs).
+CONVERTIBLE = frozenset({"CONSENTED", "PENDING_INFO"})
+
+#: The request's scalar fields a conversion payload may carry (CORRECTION-009:
+#: the frozen `RequestCreate` without `party_id`, `management_mode`,
+#: `claim_status`; `criteria` apart). Each one given is recorded through
+#: `provenance`, carrying the lead's `source_id`.
+REQUEST_FIELDS = ("transaction_intent", "intent", "payment", "desired_property_type",
+                  "property_type_importance", "primary_location_id", "location_importance",
+                  "local_location_detail", "budget_target_dzd", "budget_max_dzd",
+                  "budget_importance", "budget_flexibility")
+
+
+def convert_to_request(session: Session, *, lead_id: uuid.UUID, target: str,
+                       party_id: uuid.UUID, consent_id: uuid.UUID,
+                       payload: Mapping[str, Any],
+                       account_id: uuid.UUID) -> Mapping[str, Any]:
+    """Plan §5A.6, in its order, inside the caller's transaction. Every
+    refusal is raised before the first write, so it writes nothing and, the
+    transaction rolled back, consumes no idempotency key.
+
+    `payload` is the conversion payload as validated by the route (its
+    budgets exact integers, its criteria values exact). Returns
+    `{request_id, status}`, `status` the lead's, `CONVERTED`.
+
+    1. The lead, locked `FOR UPDATE`: a PROPERTY target or a PROPERTY lead is
+       `409 EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE` (G3-10 Q-2 (b)); a terminal
+       lead `EXTERNAL_LEAD_TERMINAL`; any status but `CONSENTED` /
+       `PENDING_INFO` `EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED`.
+    2. The grant, locked `FOR SHARE` (F8-13, M4): `GRANTED`, not revoked,
+       `ASSISTED_ENTRY`, its party the lead's party and the body's
+       `party_id`; otherwise `409 CONSENT_NOT_CURRENT`. The lead's
+       `CONSENTED` is not evidence (§5A.1). A revocation committed before
+       the lock is seen; one attempted after it waits for this transaction.
+    3. The request: the lead's party, `ASSISTED` / `UNCLAIMED`, `RAW` (the
+       column's default); nothing moves it further (never activated).
+    4. The grant bound to the request, purpose `ASSISTED_ENTRY`.
+    5. Provenance: one observation and a claim per field given, then each
+       criterion through `requests.add_criterion`; every row carries the
+       lead's `source_id` (G3-10 Q-4 (c)).
+    6. The lead: `CONVERTED`, `converted_request_id` set; its UPDATE audited
+       here as the other commands audit it (Delta §4).
+    """
+    from . import consent as consent_service
+    from . import requests as request_service
+    from .external_leads import ConversionNotAvailable
+
+    lead = session.execute(
+        text("""SELECT lead_kind::text AS lead_kind, status::text AS status, party_id,
+                       source_id
+                  FROM turab.external_leads WHERE external_lead_id = :l FOR UPDATE"""),
+        {"l": lead_id}).mappings().first()
+    if lead is None:
+        raise LeadNotFound()
+    if target != "REQUEST" or lead["lead_kind"] != "REQUEST":
+        raise ConversionNotAvailable()
+    if lead["status"] in TERMINAL:
+        raise LeadTerminal()
+    if lead["status"] not in CONVERTIBLE:
+        raise TransitionNotAllowed(lead["status"], "CONVERTED")
+    if lead["party_id"] is None or lead["party_id"] != party_id:
+        raise ConsentNotCurrent()
+    grant = session.execute(
+        text("""SELECT party_id, scope::text AS scope, status::text AS status, revoked_at
+                  FROM turab.consent_grants WHERE consent_id = :c FOR SHARE"""),
+        {"c": consent_id}).mappings().first()
+    if (grant is None or grant["status"] != "GRANTED" or grant["revoked_at"] is not None
+            or grant["scope"] != "ASSISTED_ENTRY" or grant["party_id"] != party_id):
+        raise ConsentNotCurrent()
+
+    given = {name: payload[name] for name in REQUEST_FIELDS
+             if payload.get(name) is not None}
+    row = request_service.create_request(
+        session, party_id=party_id, management_mode="ASSISTED", claim_status="UNCLAIMED",
+        created_by_account_id=account_id, **given)
+    request_id = row["request_id"]
+    consent_service.bind_consent(
+        session, consent_id=consent_id, purpose="ASSISTED_ENTRY", resource_type="REQUEST",
+        resource_id=request_id, bound_by_account_id=account_id)
+    request_service.record_provenance(
+        session, request_id=request_id, party_id=party_id, changes=given, previous=None,
+        recorded_by_account_id=account_id, channel=request_service.UpdateChannel.STAFF_RECORDED,
+        source_reference=lead["source_id"])
+    for criterion in payload.get("criteria") or ():
+        request_service.add_criterion(
+            session, request_id=request_id, criterion_code=criterion["criterion_code"],
+            importance=criterion["importance"], operator=criterion["operator"],
+            value=criterion["value"], unit=criterion.get("unit"),
+            blocking_if_unknown=criterion.get("blocking_if_unknown", False),
+            sort_order=criterion.get("sort_order", 100),
+            request_criterion_id=criterion.get("request_criterion_id"),
+            recorded_by_account_id=account_id,
+            channel=request_service.UpdateChannel.STAFF_RECORDED,
+            source_reference=lead["source_id"])
+
+    before = audit_rows.row_json(session, "external_leads", lead_id)
+    session.execute(
+        text("""UPDATE turab.external_leads
+                   SET status = 'CONVERTED', converted_request_id = :r
+                 WHERE external_lead_id = :l"""),
+        {"r": request_id, "l": lead_id})
+    _audit_update(session, lead_id, before)
+    return {"request_id": request_id, "status": "CONVERTED"}

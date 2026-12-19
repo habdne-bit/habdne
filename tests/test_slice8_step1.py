@@ -145,7 +145,9 @@ def test_last_contact_at_keeps_the_latest_occurrence(session, ids):
 
 
 @pytest.mark.parametrize("over, why", [
-    ({"occurred_at": NOW + timedelta(minutes=10)}, "future"),
+    # A day ahead of the module's import, not ten minutes: the full suite runs
+    # longer than ten minutes, after which NOW + 10 min is no longer future.
+    ({"occurred_at": NOW + timedelta(days=1)}, "future"),
     ({"outcome_code": "LEAD_DUPLICATE"}, "LEAD_CONTACT"),
     ({"outcome_code": "NOT_A_CODE"}, "LEAD_CONTACT"),
     ({"channel": "EMAIL"}, "channel"),
@@ -279,7 +281,9 @@ def test_no_service_statement_writes_a_null_party_to_a_lead():
     of the statements, as G7-19 (ii)". Every statement of `src/` that writes
     `external_leads`, by file; the capture's INSERT starts a lead at
     DISCOVERED; the attempt's UPDATE does not name party_id; the command's
-    keeps the lead's party unless a party is given (COALESCE)."""
+    keeps the lead's party unless a party is given (COALESCE). Since Slice 8
+    step 3, a third UPDATE: the conversion's, which does not name party_id
+    either (it sets the status and converted_request_id only)."""
     root = Path(__file__).resolve().parents[1] / "src" / "turab"
     found = {}
     for path in sorted(root.rglob("*.py")):
@@ -287,10 +291,12 @@ def test_no_service_statement_writes_a_null_party_to_a_lead():
                              path.read_text(encoding="utf-8")):
             found.setdefault(path.relative_to(root).as_posix(), []).append(m.group(1).split()[0])
     assert found == {"services/external_leads.py": ["INSERT"],
-                     "services/lead_workflow.py": ["UPDATE", "UPDATE"]}
+                     "services/lead_workflow.py": ["UPDATE", "UPDATE", "UPDATE"]}
     source = (root / "services" / "lead_workflow.py").read_text(encoding="utf-8")
-    attempt, command = re.findall(r"UPDATE turab\.external_leads(.*?)WHERE", source, re.S)
+    attempt, command, conversion = re.findall(r"UPDATE turab\.external_leads(.*?)WHERE",
+                                              source, re.S)
     assert "party_id" not in attempt
+    assert "party_id" not in conversion
     assert "party_id = COALESCE(CAST(:p AS uuid), party_id)" in command
 
 

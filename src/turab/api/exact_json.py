@@ -30,10 +30,9 @@ command claims an idempotency key.
 included, to an exact body (the review of 5054bd0: a budget beyond
 `BIGINT_MAX` is refused as not storable, a classified 422, before the key).
 
-**It activates nothing:** no production route uses it yet; the conversion
-(Slice 8 step 3) will. Its tests drive a route built for them from the real
-parts: the application, the command plumbing that claims the key, the request
-model with its bounds, and the request service that writes the row.
+**Used by the conversion** (`postExternalLeadsLeadIdConvert`, Slice 8 step
+3), the first production route to parse its body exactly. P2's tests drive a
+route built for them from the real parts; step 3's drive the conversion.
 """
 from __future__ import annotations
 
@@ -101,7 +100,7 @@ async def exact_json_body(request: Request) -> Any:
 ExactJsonBody = Annotated[Any, Depends(exact_json_body)]
 
 
-def validated(model: type[BaseModel], value: Any) -> BaseModel:
+def validated(model: type[BaseModel], value: Any, at: tuple = ()) -> BaseModel:
     """`value`, an exact body, validated by a route's own body model, with the
     model's storage bounds (`json_types`: `le=BIGINT_MAX` and the like, decision
     F-3). A refusal is the `RequestValidationError` FastAPI raises for a body
@@ -110,11 +109,14 @@ def validated(model: type[BaseModel], value: Any) -> BaseModel:
 
     The schema's verdict and the column's are distinct (review of 5054bd0): a
     budget above `BIGINT_MAX` is an `integer` the contract accepts, and is
-    refused here as not storable, not as invalid JSON Schema."""
+    refused here as not storable, not as invalid JSON Schema.
+
+    `at` is where `value` sits in the body (`("payload",)` for a nested
+    object validated by its own model): each error is located under it."""
     try:
         return model.model_validate(value)
     except ValidationError as refused:
         raise RequestValidationError([
-            {**error, "loc": ("body", *error.get("loc", ()))}
+            {**error, "loc": ("body", *at, *error.get("loc", ()))}
             for error in refused.errors(include_input=False, include_url=False)
         ]) from None

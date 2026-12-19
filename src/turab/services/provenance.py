@@ -26,10 +26,11 @@ retyping a value is not a verification of it.
 """
 from __future__ import annotations
 
-import json
 import uuid
 from enum import StrEnum
 from typing import Any, Mapping
+
+from .. import exact_json
 
 
 #: How a recorded change reached TURAB. Distinct from WHO recorded it.
@@ -98,7 +99,9 @@ def record(
             "kind": observation_kind,
             "party_id": party_id,
             "note": note,
-            "payload": json.dumps(payload, default=str),
+            # Exact (Slice 8 step 3): a Decimal stays a JSON number; the jsonb
+            # value of anything else is what `json.dumps(default=str)` gave.
+            "payload": exact_json.dumps(payload, default=str),
             "account": recorded_by_account_id,
             "source": source_reference,
         },
@@ -118,7 +121,7 @@ def record(
             {
                 "subject_id": subject_id,
                 "code": attribute_code,
-                "value": json.dumps(value, default=str),
+                "value": exact_json.dumps(value, default=str),
                 # Attributed to the party ONLY when the party's own account
                 # submitted it. A staff-recorded change asserts nothing about
                 # what the party said, so it names no asserting party.

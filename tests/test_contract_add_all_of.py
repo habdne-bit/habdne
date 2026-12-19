@@ -2,9 +2,10 @@
 
 Ref: Slice 8 plan (`docs/gate/SLICE_8_PLAN.md`) Q-B3 (a), decided in the
 review of `0a78e91`: "a separate, limited preparatory step: `add_all_of` in
-the corrections loader, the contract generator and their tests". **It
-activates nothing:** no entry of `docs/contract/CONTRACT_CORRECTIONS.yaml`
-uses the key, and CORRECTION-009 stays a draft.
+the corrections loader, the contract generator and their tests". That step
+activated nothing; **Slice 8 step 3 activated CORRECTION-009** (approved under
+the delegation of 2026-12-18), the one entry of
+`docs/contract/CONTRACT_CORRECTIONS.yaml` that uses the key.
 
 What the review asked this file to prove:
 - the addition applies to an **operation-local copy** of the body; the frozen
@@ -23,7 +24,9 @@ to its stated bound or not admitted. Its cases are pinned below
 (`INVALID_VALUES`, the judge's own refusals, `date-time` not admitted).
 
 The narrowing used here is a TEST entry, `TEST-ADD-ALL-OF`, in a temporary
-copy of the corrections file. It is not CORRECTION-009.
+copy of the corrections file. It is not CORRECTION-009: since step 3 it
+REPLACES CORRECTION-009 in that copy, because the loader admits one narrowing
+per operation.
 """
 from __future__ import annotations
 
@@ -71,8 +74,12 @@ def _entry(**changes):
 
 
 def _corrections_with(tmp_path, entry) -> pathlib.Path:
+    """A temporary copy of the corrections file, `entry` in the place of any
+    narrowing of the same operation (CORRECTION-009 since Slice 8 step 3)."""
     doc = yaml.safe_load(C.CORRECTIONS_PATH.read_text(encoding="utf-8"))
-    doc["request_body_narrowings"] = list(doc.get("request_body_narrowings") or []) + [entry]
+    doc["request_body_narrowings"] = [
+        e for e in doc.get("request_body_narrowings") or []
+        if e["operation_id"] != entry.get("operation_id")] + [entry]
     path = tmp_path / "CONTRACT_CORRECTIONS.yaml"
     path.write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True), encoding="utf-8")
     return path
@@ -132,12 +139,18 @@ def test_the_generator_writes_that_body_and_changes_no_other_operation(tmp_path,
     assert set(narrowed["paths"]) == set(baseline["paths"])
 
 
-def test_no_approved_correction_uses_add_all_of():
-    """CORRECTION-009 is not activated by this step (review of 0a78e91)."""
+def test_only_correction_009_uses_add_all_of_and_it_is_the_effective_body():
+    """The preparatory step activated nothing (review of 0a78e91); Slice 8
+    step 3 activated CORRECTION-009, and only it uses the key. The runtime's
+    effective body is the loader's narrowed body of that entry."""
     doc = yaml.safe_load(C.CORRECTIONS_PATH.read_text(encoding="utf-8"))
-    assert not [e["id"] for e in doc.get("request_body_narrowings") or ()
-                if "add_all_of" in e]
-    assert C.effective_request_body(OPERATION) is None
+    assert [e["id"] for e in doc.get("request_body_narrowings") or ()
+            if "add_all_of" in e] == ["CORRECTION-009"]
+    [entry] = [e for e in C.load_request_body_narrowings(C.CORRECTIONS_PATH,
+                                                         C.load_contract())
+               if e["id"] == "CORRECTION-009"]
+    assert C.effective_request_body(OPERATION) == C.narrowed_body_schema(
+        entry, C.load_contract())
 
 
 # --- the effective contract and the runtime refuse the same payload -------------------------
@@ -431,7 +444,8 @@ def test_the_runtime_refuses_to_judge_a_malformed_keyword_value(label, schema, v
 
 def test_the_draft_correction_009_entry_is_accepted_by_the_loader(tmp_path):
     """The literal entry of the draft (its §3), loaded as it stands: the
-    stricter checks refuse nothing it needs. It stays a draft."""
+    stricter checks refuse nothing it needs. The draft file stays as it was;
+    the applied entry is checked against it in tests/test_slice8_step3.py."""
     import re
 
     text = (ROOT / "docs" / "gate" / "drafts"

@@ -68,11 +68,21 @@ def canonical_request_hash(payload: Any) -> str:
     Canonicalised so that key order and insignificant whitespace do not make
     an identical request look like a different one — a replay that failed for
     that reason would push a client into retrying a command it already ran.
+
+    **A body holding a `Decimal`** (an exact body, `api.exact_json`; Slice 8
+    step 3, P2's delivery §6) is written by `exact_json.dumps`: the `Decimal`
+    as its digits, a JSON number. `json.dumps(default=str)` wrote it as a
+    string, so `{"v": 1.5}` and `{"v": "1.5"}` had one fingerprint. Every
+    other body takes the unchanged `json.dumps` path, byte for byte, so no
+    stored fingerprint changes.
     """
-    canonical = json.dumps(
-        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
-        default=str,
-    )
+    if exact_json.holds_decimal(payload):
+        canonical = exact_json.dumps(payload, sort_keys=True, default=str)
+    else:
+        canonical = json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+            default=str,
+        )
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 

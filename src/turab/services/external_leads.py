@@ -17,8 +17,10 @@ What that means for each operation:
 
   * **capture** is fully determined: a discovery record, never inventory
     (§4.3 "It is not an active REQUEST or PROPERTY");
-  * **convert** is REFUSED by decision G3-10 until its preconditions
-    exist. See `ConversionNotAvailable`;
+  * **convert** was REFUSED by decision G3-10 until its preconditions
+    existed. Since Slice 8 step 3 a REQUEST lead is converted
+    (`lead_workflow.convert_to_request`, CORRECTION-009); a PROPERTY
+    conversion stays refused (`ConversionNotAvailable`);
   * **the queue** lists leads with the choices recorded in G3-10 §3, each of
     which is reversible and none of which writes anything.
 """
@@ -57,16 +59,17 @@ class LeadNotFound(LeadError):
 
 
 class ConversionNotAvailable(LeadError):
-    """Conversion is refused BY DECISION (G3-10, answered), until its
-    preconditions exist. Each clause below is a decision, not a gap:
+    """A PROPERTY conversion is refused BY DECISION (G3-10 Q-2 (b)). Until
+    Slice 8 step 3 every conversion was; each clause below is a decision:
 
-      * Q-1 (b): a consent is not evidence of a contact attempt. Conversion
-        stays refused until a path that records contact exists (Slice 8).
+      * Q-1 (b): a consent is not evidence of a contact attempt. Met since
+        Slice 8: attempts are recorded, and a lead reaches CONSENTED only
+        through the status command.
       * Q-2 (b): a PROPERTY conversion is refused until an explicit path for
         the party–property relation and the consent binding is defined; no
         relation is inferred from a conversion.
       * Q-3 (b): the conversion payload needs a schema declared by an approved
-        contract change before anything is implemented.
+        contract change. Met for REQUEST by CORRECTION-009.
       * Q-4 (c), for when it IS implemented: the lead records the produced
         resource id, and the produced resource's provenance carries the lead's
         `source_id`, both inside the conversion's transaction.
@@ -75,11 +78,9 @@ class ConversionNotAvailable(LeadError):
     def __init__(self) -> None:
         super().__init__(
             "EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE",
-            "converting an external lead is not available (decision G3-10): it "
-            "needs a recorded contact path (Slice 8) and a conversion payload "
-            "schema declared by an approved contract change; a PROPERTY "
-            "conversion also needs an explicit relation and consent-binding "
-            "path",
+            "converting to a PROPERTY is not available (decision G3-10 Q-2 (b)): "
+            "it needs an explicit relation and consent-binding path; only a "
+            "REQUEST lead is converted, to a REQUEST",
         )
 
 
@@ -145,12 +146,6 @@ def read(session: Session, lead_id: uuid.UUID) -> Mapping[str, Any]:
     if row is None:
         raise LeadNotFound()
     return row
-
-
-def refuse_conversion(session: Session, lead_id: uuid.UUID) -> None:
-    """404 for an unknown lead; otherwise the refusal decided in G3-10."""
-    read(session, lead_id)
-    raise ConversionNotAvailable()
 
 
 def queue(session: Session) -> list[Mapping[str, Any]]:

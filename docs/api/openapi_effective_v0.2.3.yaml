@@ -23,11 +23,11 @@
 #
 # Source digests at generation time:
 #   openapi_v0.2.3.yaml          b3b1eb864836d14e275d58e312f960e0e45c7e5b80d2170b54c0e8b39c1f7b72
-#   CONTRACT_CORRECTIONS.yaml    91f30c7fbd37a0eec74d71b5cfd8b6e2c725cbad81f0c8ead69c35e02183f671
+#   CONTRACT_CORRECTIONS.yaml    5281c8ed5cc9a10f7006fd4d2cc1a155c91f9f979be4de4b69b198f874e6af52
 #   addenda/ADD-G3-6_party_property_relations.yaml   21ecc93aed0d1a5ad5b34e5e49faf1157f68566f6293bf15fd0c98ec4952d83a
 #   addenda/ADD-SLICE8_external_lead_workflow.yaml   fbb0ae9826a3a3e7e88dc06e44079e5da88f69c2f7e5ed1c51451c033a8d7de6
 #
-# Corrections applied: CORRECTION-001 (postParties), CORRECTION-004 (postRequestsRequestIdMatchingRun), CORRECTION-005 (postTasksTaskIdComplete), CORRECTION-006 (postCommunicationThreads), CORRECTION-007 (postWebhooksWhatsapp 500), CORRECTION-008 (postWebhooksWhatsapp 503), CORRECTION-002 (postRequestsRequestIdState)
+# Corrections applied: CORRECTION-001 (postParties), CORRECTION-009 (postExternalLeadsLeadIdConvert), CORRECTION-004 (postRequestsRequestIdMatchingRun), CORRECTION-005 (postTasksTaskIdComplete), CORRECTION-006 (postCommunicationThreads), CORRECTION-007 (postWebhooksWhatsapp 500), CORRECTION-008 (postWebhooksWhatsapp 503), CORRECTION-002 (postRequestsRequestIdState)
 # Additions merged: ADD-G3-6 (getPropertiesPropertyIdRelations), ADD-G3-6 (postPropertiesPropertyIdRelations), ADD-G3-6 (postPropertyRelationEnd), ADD-SLICE8 (postExternalLeadsLeadIdContactAttempts), ADD-SLICE8 (postExternalLeadsLeadIdStatus), ADD-SLICE8 (getExternalLeadsLeadIdCallBrief), ADD-SLICE8 (getBackofficeQueuesExternalLeadsPage)
 # =============================================================================
 openapi: 3.1.0
@@ -472,6 +472,8 @@ paths:
               required:
               - party_id
               - consent_id
+              - target
+              - payload
               properties:
                 party_id: *id002
                 consent_id: *id002
@@ -483,6 +485,95 @@ paths:
                 payload:
                   type: object
                   additionalProperties: true
+              allOf:
+              - if:
+                  properties:
+                    target:
+                      const: REQUEST
+                  required:
+                  - target
+                then:
+                  properties:
+                    payload:
+                      type: object
+                      additionalProperties: false
+                      required:
+                      - intent
+                      - transaction_intent
+                      properties:
+                        intent:
+                          type: string
+                          enum:
+                          - EXPLORING
+                          - ACTIVE_SEARCH
+                          - READY_TO_ACT
+                        payment:
+                          type: string
+                          enum:
+                          - CASH
+                          - BANK_FINANCING
+                          - MIXED
+                          - UNDECIDED
+                        desired_property_type:
+                          anyOf:
+                          - type: string
+                            enum:
+                            - HOUSE_VILLA
+                            - APARTMENT
+                            - LAND
+                            - SHOP_COMMERCIAL
+                            - AGRICULTURAL_PROPERTY
+                            - BUILDING
+                            - OTHER
+                          - type: 'null'
+                        property_type_importance:
+                          type: string
+                          enum:
+                          - REQUIRED
+                          - PREFERRED
+                          - FLEXIBLE
+                        primary_location_id:
+                          anyOf:
+                          - type: string
+                            format: uuid
+                          - type: 'null'
+                        location_importance:
+                          type: string
+                          enum:
+                          - REQUIRED
+                          - PREFERRED
+                          - FLEXIBLE
+                        local_location_detail:
+                          type: string
+                        budget_target_dzd:
+                          type: integer
+                          minimum: 0
+                        budget_max_dzd:
+                          type: integer
+                          minimum: 0
+                        budget_importance:
+                          type: string
+                          enum:
+                          - REQUIRED
+                          - PREFERRED
+                          - FLEXIBLE
+                        budget_flexibility:
+                          type: string
+                          enum:
+                          - STRICT
+                          - LOW
+                          - MODERATE
+                          - HIGH
+                          - UNSPECIFIED
+                        criteria:
+                          type: array
+                          items:
+                            $ref: '#/components/schemas/RequestCriterion'
+                        transaction_intent:
+                          type: string
+                          enum:
+                          - BUY
+                          - RENT
       responses:
         '201':
           description: Converted
@@ -511,6 +602,111 @@ paths:
       - ADMIN
       - OPERATOR
       operationId: postExternalLeadsLeadIdConvert
+      x-turab-correction:
+        id: CORRECTION-009
+        kind: REQUEST_BODY_NARROWING
+        decision: G3-10 Q-3 (b); Slice 8 plan G8-5 (REQUEST conversion only), Q-A5 and Q-B3 (a). Approved
+          as in the row 0b package under the delegation of 2026-12-18 (Slice 8 plan revision 12), applied
+          in step 3; not independently reviewed.
+        approved: '2026-12-18'
+        frozen-required:
+        - party_id
+        - consent_id
+        frozen-defaults: {}
+        add-all-of:
+        - if:
+            properties:
+              target:
+                const: REQUEST
+            required:
+            - target
+          then:
+            properties:
+              payload:
+                type: object
+                additionalProperties: false
+                required:
+                - intent
+                - transaction_intent
+                properties:
+                  intent:
+                    type: string
+                    enum:
+                    - EXPLORING
+                    - ACTIVE_SEARCH
+                    - READY_TO_ACT
+                  payment:
+                    type: string
+                    enum:
+                    - CASH
+                    - BANK_FINANCING
+                    - MIXED
+                    - UNDECIDED
+                  desired_property_type:
+                    anyOf:
+                    - type: string
+                      enum:
+                      - HOUSE_VILLA
+                      - APARTMENT
+                      - LAND
+                      - SHOP_COMMERCIAL
+                      - AGRICULTURAL_PROPERTY
+                      - BUILDING
+                      - OTHER
+                    - type: 'null'
+                  property_type_importance:
+                    type: string
+                    enum:
+                    - REQUIRED
+                    - PREFERRED
+                    - FLEXIBLE
+                  primary_location_id:
+                    anyOf:
+                    - type: string
+                      format: uuid
+                    - type: 'null'
+                  location_importance:
+                    type: string
+                    enum:
+                    - REQUIRED
+                    - PREFERRED
+                    - FLEXIBLE
+                  local_location_detail:
+                    type: string
+                  budget_target_dzd:
+                    type: integer
+                    minimum: 0
+                  budget_max_dzd:
+                    type: integer
+                    minimum: 0
+                  budget_importance:
+                    type: string
+                    enum:
+                    - REQUIRED
+                    - PREFERRED
+                    - FLEXIBLE
+                  budget_flexibility:
+                    type: string
+                    enum:
+                    - STRICT
+                    - LOW
+                    - MODERATE
+                    - HIGH
+                    - UNSPECIFIED
+                  criteria:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RequestCriterion'
+                  transaction_intent:
+                    type: string
+                    enum:
+                    - BUY
+                    - RENT
+        runtime-rule: The body is parsed from its bytes, its numbers exact (Slice 8 plan Q-C1 (a)). A
+          body without target or payload, or a REQUEST payload outside the schema, is refused 422 VALIDATION_FAILED;
+          a budget the bigint column cannot hold is refused 422 VALIDATION_FAILED as not storable (decision
+          F-3), though the schema admits it. A refusal writes nothing and consumes no idempotency key.
+        reference: docs/contract/CORRECTION-009-lead-conversion-payload.md
   /requests:
     post:
       summary: Create request

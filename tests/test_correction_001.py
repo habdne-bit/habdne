@@ -517,6 +517,11 @@ def test_the_effective_contract_changes_nothing_else():
                 declared["type"] = kept[0] if len(kept) == 1 else kept
             for field, values in (entry.get("enum") or {}).items():
                 schema["properties"][field]["enum"] = list(values)
+            if entry.get("add_all_of"):
+                # CORRECTION-009 kind (Slice 8 Q-B3 (a); in force since Slice 8
+                # step 3): the entry's branches appended to the body's allOf.
+                schema["allOf"] = (list(schema.get("allOf") or [])
+                                   + copy.deepcopy(entry["add_all_of"]))
             assert other == expected, f"{op['operationId']} changed beyond its narrowing"
         elif op["operationId"] in role_corrected:
             # Only x-roles may differ, and it is asserted exactly elsewhere.

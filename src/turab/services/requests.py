@@ -19,7 +19,6 @@ and none of them silently performs another's job.
 """
 from __future__ import annotations
 
-import json
 import uuid
 from datetime import datetime
 from enum import StrEnum
@@ -28,6 +27,7 @@ from typing import Any, Mapping
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from .. import exact_json
 from . import freshness, provenance
 
 # --- the documented state machine -----------------------------------------
@@ -552,7 +552,10 @@ def add_criterion(
     params = {
         "request_id": request_id, "code": criterion_code,
         "importance": importance, "operator": operator,
-        "value": json.dumps(value, default=str), "unit": unit,
+        # Exact (P2's delivery §6): a Decimal stays a JSON number in the jsonb,
+        # where `json.dumps(default=str)` made it a string. The jsonb value of
+        # any other criterion is unchanged.
+        "value": exact_json.dumps(value, default=str), "unit": unit,
         "blocking": blocking_if_unknown, "sort_order": sort_order,
     }
     def _write(run):
