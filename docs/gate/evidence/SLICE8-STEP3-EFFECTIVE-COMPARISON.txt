@@ -1,0 +1,56 @@
+TURAB - Slice 8 step 3: the regenerated contract against the expected
+========================================================================
+expected file  docs/gate/drafts/SLICE8_EFFECTIVE_CONTRACT_EXPECTED.txt
+  sha256 at db300ae: 85b34cde4b8207ea0e2e1e1c2d4abf7f5c509816361257e8a213ac20f6996795
+actual diff    git diff a529611 db300ae -- <file>
+
+1. docs/api/API_INVENTORY_GENERATED.md
+--------------------------------------
+changed lines: expected 8, actual 8, common 7
+only in the expected diff: 1
+  E +- Source SHA-256: `1e357926ebae71857f7b1bccdd8013625531a703d55148929a3a050fbb6a9cef`
+only in the actual diff: 1
+  A +- Source SHA-256: `e469f0b4ef791261df0145669154650d4a00bc20d256206ea2815ebeb7d28172`
+lines only in the actual diff that are neither a digest (source,
+CONTRACT_CORRECTIONS, addendum) nor a decision/approval text written
+at activation (the addendum's, CORRECTION-009's): 0
+
+2. docs/api/openapi_effective_v0.2.3.yaml
+-----------------------------------------
+changed lines: expected 622, actual 627, common 609
+only in the expected diff: 13
+  E +          approval pending.'
+  E +          in the review of b39ad10; not approved.'
+  E +          in the review of b39ad10; not approved.'
+  E +          in the review of b39ad10; not approved.'
+  E +          in the review of b39ad10; not approved.'
+  E +        approved: None
+  E +        decision: 'DRAFT. Slice 8 plan (docs/gate/SLICE_8_PLAN.md) G8-4: preparing the text authorized
+  E +        decision: 'DRAFT. Slice 8 plan (docs/gate/SLICE_8_PLAN.md) G8-4: preparing the text authorized
+  E +        decision: 'DRAFT. Slice 8 plan (docs/gate/SLICE_8_PLAN.md) G8-4: preparing the text authorized
+  E +        decision: 'DRAFT. Slice 8 plan (docs/gate/SLICE_8_PLAN.md) G8-4: preparing the text authorized
+  E +        decision: 'G3-10 Q-3 (b); Slice 8 plan G8-5 (REQUEST conversion only), Q-A5 and Q-B3 (a). DRAFT:
+  E +#   CONTRACT_CORRECTIONS.yaml    1bba8011a6c6a2c56e711f88f6c4cbc139689ec2a665a1cb47f055c2ce1d48b9
+  E +#   addenda/ADD-SLICE8_external_lead_workflow.yaml   15f64e6cc9f3749ede406eb4b9f385c4254e911208c9151e97917fc1d140b809
+only in the actual diff: 18
+  A +          (identified by sha256); this addendum activated in step 2 under the delegation of 2026-12-18
+  A +          (identified by sha256); this addendum activated in step 2 under the delegation of 2026-12-18
+  A +          (identified by sha256); this addendum activated in step 2 under the delegation of 2026-12-18
+  A +          (identified by sha256); this addendum activated in step 2 under the delegation of 2026-12-18
+  A +          (plan revision 12), accepted under the delegation, not independently reviewed.
+  A +          (plan revision 12), accepted under the delegation, not independently reviewed.
+  A +          (plan revision 12), accepted under the delegation, not independently reviewed.
+  A +          (plan revision 12), accepted under the delegation, not independently reviewed.
+  A +          as in the row 0b package under the delegation of 2026-12-18 (Slice 8 plan revision 12), applied
+  A +          in step 3; not independently reviewed.
+  A +        approved: '2026-12-18'
+  A +        decision: G3-10 Q-3 (b); Slice 8 plan G8-5 (REQUEST conversion only), Q-A5 and Q-B3 (a). Approved
+  A +        decision: Slice 8 plan G8-4. The Contract Delta and migration 0009 approved in the review of 5054bd0
+  A +        decision: Slice 8 plan G8-4. The Contract Delta and migration 0009 approved in the review of 5054bd0
+  A +        decision: Slice 8 plan G8-4. The Contract Delta and migration 0009 approved in the review of 5054bd0
+  A +        decision: Slice 8 plan G8-4. The Contract Delta and migration 0009 approved in the review of 5054bd0
+  A +#   CONTRACT_CORRECTIONS.yaml    5281c8ed5cc9a10f7006fd4d2cc1a155c91f9f979be4de4b69b198f874e6af52
+  A +#   addenda/ADD-SLICE8_external_lead_workflow.yaml   fbb0ae9826a3a3e7e88dc06e44079e5da88f69c2f7e5ed1c51451c033a8d7de6
+lines only in the actual diff that are neither a digest (source,
+CONTRACT_CORRECTIONS, addendum) nor a decision/approval text written
+at activation (the addendum's, CORRECTION-009's): 0
