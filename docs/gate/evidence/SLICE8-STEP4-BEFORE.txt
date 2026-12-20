@@ -1,0 +1,55 @@
+TURAB — Slice 8 step 4: its tests, run BEFORE its code exists
+=============================================================
+Recorded : 2026-12-20 10:39:54 UTC (run 1) and 2026-12-20 10:40:11 UTC (run 2)
+Base     : commit 9936dde (plan revision 15; steps 1 to 3 delivered; no
+           `POST /interests` route, no `services/interests.py`, no
+           `public_listing.is_listed`, no INTEREST_ALREADY_ACTIVE, `interests`
+           not audited by the command layer), in an ISOLATED worktree (git
+           worktree, detached at 9936dde), into which only the step's test
+           file was copied, as committed in 095981d; PYTHONPATH set to the
+           worktree's src, so the base's code is what is imported.
+Tests    : tests/test_slice8_step4.py (48 tests)
+             sha256 a204afef189363b7dd2dec67b9e67f20c26da62f606f1343dfba06a4625afb42
+           Step 4 changes no existing test file.
+Command  : pytest -p no:cacheprovider -q -rfE --tb=line tests/test_slice8_step4.py
+Database : turab_s84_before, built by the suite's own conftest (frozen schema,
+           seed, fixtures, stamp 0001, upgrade head = 0009), dropped after.
+Server   : PostgreSQL 16.15
+Result   : run 1: 48 failed, 0 passed;  run 2: 48 failed, 0 passed;
+           the same 48 tests failed in both (the FAILED lists compared).
+           0 errors.
+
+What this measures. The base has every table step 4 writes and reads
+(`interests` is in the frozen schema), so the setup is valid as it stands: a
+location, a property, an offer, a grant, a binding, an alias are written
+without error, and no test errors in its setup ("0 errors"). Every failure is
+an assertion on what step 4 adds, or the absence of a name step 4 adds. These
+are our runs; nobody else has re-run them.
+
+A first run of an earlier version of the file, before delivery, passed 15
+tests at this base: the 14 ineligibility cases and the unknown party. At the
+base the route does not exist, and the application's 404 for an unknown path
+is the same NOT_FOUND body as the rule's: those tests compared two 404s and
+could not fail. Each now ends with a positive control (a twin world, left
+listed, or a party that exists: 201 for the same caller), so each fails here.
+The file was changed before the code commit was amended to 095981d; the
+version measured above is the committed one.
+
+Read (counted from the --tb=line output, by message; per test function):
+  FAILED because the route does not exist (34): the call is answered 404
+    NOT_FOUND where 201 (a customer's own party, staff for any party, the
+    positive controls of the 14 ineligibility cases and the unknown party,
+    the replay, a closed interest, an interest that survives delisting, an
+    offer listed by another offer, the one-write footprint), 401, 403, 409
+    (a new key, the same key with another body), 422 (the 5 closed-body
+    cases) or a recorded party-scope denial is expected; in the race test
+    no call waits on the uncommitted row ("no backend waited on a lock").
+  FAILED because services/interests.py does not exist (11): ImportError
+    where the service is reached: the 7 agreement cases of `is_listed`, the
+    two concurrent inserts, and the three guard tests (`prepare`'s party
+    read, `record`'s two foreign keys), where the raised class is
+    ImportError, not PartyNotFound or PropertyNotListed.
+  FAILED because step 4's other names do not exist (3): the code
+    INTEREST_ALREADY_ACTIVE in the catalogue (KeyError), the path
+    `/interests` in the application's OpenAPI document (KeyError),
+    `interests` in AUDITED_BY_COMMAND (None).
