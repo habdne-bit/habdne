@@ -158,7 +158,7 @@ evidence. **Nothing under the standing conditions changes.**
 
 | rev | commit | what changed |
 |---|---|---|
-| 16 | REV16_COMMIT | step 4 delivered under the delegation (`SLICE_8_STEP4_DELIVERY.md`): the Direct Interest (G8-7, §5A.5), eligibility for every caller, absent and not eligible one answer, `INTEREST_ALREADY_ACTIVE`; §5A.5 and §6.1 rows 2 and 4 marked applied; sequence row 4 updated |
+| 16 | `7595856` | step 4 delivered under the delegation (`SLICE_8_STEP4_DELIVERY.md`): the Direct Interest (G8-7, §5A.5), eligibility for every caller, absent and not eligible one answer, `INTEREST_ALREADY_ACTIVE`; §5A.5 and §6.1 rows 2 and 4 marked applied; sequence row 4 updated |
 | 15 | `93b3ede` | step 3 delivered under the delegation (`SLICE_8_STEP3_DELIVERY.md`): CORRECTION-009 applied, the REQUEST conversion with P2's parts, Q-C2 (`404` pinned, then `403` recorded), the claim after conversion, the contract compared with the expected file; §6.7's matching answer measured; sequence row 3 updated |
 | 14 | `99fc143` | step 2 delivered under the delegation (`SLICE_8_STEP2_DELIVERY.md`): the addendum activated, the four operations, §6.3's and §6.8's tests, the contract compared with the expected file; sequence row 2 updated |
 | 13 | `879cc5e` | step 1 delivered under the delegation (`SLICE_8_STEP1_DELIVERY.md`): `0009` applied, the lead workflow service, §6.6's tests (`CLOSED` and the `CONVERTED` NULL measured), M5 on the target database; sequence row 1 updated |

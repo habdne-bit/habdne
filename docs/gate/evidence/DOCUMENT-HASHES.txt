@@ -1431,3 +1431,17 @@ docs/gate/evidence/SLICE8-STEP3-EFFECTIVE-COMPARISON.py        new   dc91a0fe748
 docs/gate/evidence/SLICE8-STEP3-EFFECTIVE-COMPARISON.txt       new   16f439a28faf7e45b7301847748f19f7837fde03414503afa67673c5ab66cd93
 docs/gate/SLICE_8_STEP3_DELIVERY.md                            new   dea7eef7cd7ff1e6ed19e816be4df4b3d9282e0caa14530235b58bdc34c81d0b
 docs/gate/SLICE_8_PLAN.md                                      rev15 3b06b4b3e05233f9552e58b9d96894132204da0735e7fa7ddf591bda2574b02b
+--- Slice 8 step 4: the Direct Interest; Slice 8 plan revision 16 ---
+src/turab/services/public_listing.py                           --    735965e590dade83677e7ccfc726d24e0f34d4589a3e41dabc5530cc33b92f14
+src/turab/services/interests.py                                new   b89f5027d70fc96da61e6cbef28b744bce1028060a66362c56c027a41cbf3c82
+src/turab/api/routes/interests.py                              new   03574baaecfc2a5ebee47cd4bf181e00393ae34fbf12459d6604cca52501616f
+src/turab/services/audit_rows.py                               --    3c1e7eae157dbf6cb13965432f43b25d118fb4e26d9808b8f151bca16b5e6452
+src/turab/api/problems.py                                      --    0e9a208bce364fafa92d5c88003805ea47bdb46e44a7af0c36820120113f8cd6
+src/turab/app.py                                               --    a99a580a5b1c69922927e1e8c3555a00578f9c5e44edd045f73a9dd8cdac2629
+tests/test_slice8_step4.py                                     new   a204afef189363b7dd2dec67b9e67f20c26da62f606f1343dfba06a4625afb42
+db/dev/mutate_slice8_step4.py                                  new   cab906e364ac1bd81364d7f01d51fa891579f54e29390fc0347b2e6662b8a581
+docs/gate/evidence/SLICE8-STEP4-BEFORE.txt                     new   abe3bed0daf27417c3454503145adc2989eb48f72472bdd2b96b43a04df3f9f2
+docs/gate/evidence/SLICE8-STEP4-MUTATIONS.txt                  new   de8a56af2632f44476099c718c23441bf56210984568d5fa868829d892be569e
+docs/gate/evidence/SLICE8-STEP4-MUTATIONS-REPEAT.txt           new   66ec09b1c9afd6ad6000b015eb45c396e94bdb8609afe59c92e371d7855f9987
+docs/gate/SLICE_8_STEP4_DELIVERY.md                            new   9a8a704720588d47dbea47b909e8ddf18c1e29c4e27d6049c856106f7e039c70
+docs/gate/SLICE_8_PLAN.md                                      rev16 70a959325e8e7799044f0432991c8bb8d304869874b783385a68d2b96cdfd2a6
