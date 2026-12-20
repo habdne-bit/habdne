@@ -1,9 +1,28 @@
 # Slice 8 — External Acquisition / Assisted Entry / Self-service
-## Implementation plan — **revision 15**
+## Implementation plan — **revision 16**
 
-**Status: revision 15. The work proceeds under the delegation of
+**Status: revision 16. The work proceeds under the delegation of
 2026-12-18** (below): steps 1 to 5, then Q-C3, each delivered with its full
 evidence. **Nothing under the standing conditions changes.**
+- **Revision 16 records step 4, delivered** (`SLICE_8_STEP4_DELIVERY.md`):
+  - **the Direct Interest,** `POST /interests` (G8-7, §5A.5): one `ACTIVE`
+    interest of a party in a property eligible at the moment of writing,
+    by the public list's whole rule, read inside the command's transaction
+    (`public_listing.is_listed`), for every caller, staff included (G8-7's
+    recommendation, applied under the delegation);
+  - **absent and not eligible are one answer:** `404 NOT_FOUND`, the same
+    body but `trace_id`, every table unchanged, the key free, the same
+    access audit; seven cases (the five of §6.1 row 4 and the grant
+    revoked or re-scoped), each for a customer and for staff, each with a
+    positive control;
+  - **one per pair:** the key replays; a new key is `409
+    INTEREST_ALREADY_ACTIVE`; concurrent inserts serialized by
+    `ux_active_interest_per_pair`; one row, its command-layer audit row,
+    nothing else;
+  - **the evidence:** the before record, the mutation pair, the bound run
+    `2aa0773`.
+  - **Accepted under the delegation, not independently reviewed.** Step 5
+    is next.
 - **Revision 15 records step 3, delivered** (`SLICE_8_STEP3_DELIVERY.md`):
   - **CORRECTION-009 applied,** the row `0b` package's entry with its
     `decision` and `approved` set; the effective contract and the
@@ -139,6 +158,7 @@ evidence. **Nothing under the standing conditions changes.**
 
 | rev | commit | what changed |
 |---|---|---|
+| 16 | REV16_COMMIT | step 4 delivered under the delegation (`SLICE_8_STEP4_DELIVERY.md`): the Direct Interest (G8-7, §5A.5), eligibility for every caller, absent and not eligible one answer, `INTEREST_ALREADY_ACTIVE`; §5A.5 and §6.1 rows 2 and 4 marked applied; sequence row 4 updated |
 | 15 | `93b3ede` | step 3 delivered under the delegation (`SLICE_8_STEP3_DELIVERY.md`): CORRECTION-009 applied, the REQUEST conversion with P2's parts, Q-C2 (`404` pinned, then `403` recorded), the claim after conversion, the contract compared with the expected file; §6.7's matching answer measured; sequence row 3 updated |
 | 14 | `99fc143` | step 2 delivered under the delegation (`SLICE_8_STEP2_DELIVERY.md`): the addendum activated, the four operations, §6.3's and §6.8's tests, the contract compared with the expected file; sequence row 2 updated |
 | 13 | `879cc5e` | step 1 delivered under the delegation (`SLICE_8_STEP1_DELIVERY.md`): `0009` applied, the lead workflow service, §6.6's tests (`CLOSED` and the `CONVERTED` NULL measured), M5 on the target database; sequence row 1 updated |
@@ -1274,6 +1294,12 @@ CORRECTION-009's literal YAML and the generator's diff follow it.
 6. **Never** a REQUEST, a match, a task, an opportunity or a thread.
 7. **Response:** `201` `{interest_id, status: "ACTIVE"}`, as declared.
 
+**Applied in step 4** (`SLICE_8_STEP4_DELIVERY.md` §1 to §4), items 1 to 7
+as written; item 1 for staff as recommended, under the delegation. Two
+readings are recorded there (§9): eligibility is read before the pair's
+uniqueness, so a delisted property with an `ACTIVE` interest answers the
+absent `404`; the party is read before the property.
+
 ### 5A.6 REQUEST conversion (G8-5)
 
 **One transaction, in this order:**
@@ -1359,6 +1385,13 @@ commit, and could change what the discovery time means.
 | 2 | Direct Interest remains INTEREST | none (no route) | an interest writes one `interests` row and no `requests` row, no match, no task, no opportunity, no thread; replay with the same key; `409` with a new key; two concurrent inserts (one row, one `409`) |
 | 3 | assisted record claim reuses the domain id | `test_the_rightful_claimant_converts_the_record_in_place`; `test_two_concurrent_claims_produce_one_claim_and_no_ambiguity` | a REQUEST converted from a lead, then claimed: same id, one claim event, no copy |
 | 4 | publication eligibility, not `supply_mode` alone | `test_d04_…`, `test_a_property_that_is_not_public_is_absent`, the alias exclusion | rerun, R6-P1 included; **an interest on a property not eligible (each of: not `PUBLIC`, no `ACTIVE` offer, the binding revoked, R6-P1, an alias) answers exactly as one on a property that does not exist: the same status, `code`, `title`, `detail` and fields (`trace_id` aside), the same rows in every table before and after, and the idempotency key still free** (§5A.5, the review's direction) |
+
+**Applied in step 4** (`SLICE_8_STEP4_DELIVERY.md` §4, §5): row 2 for the
+interest (one row, nothing downstream; the replay; `409` with a new key; two
+concurrent inserts, one row and one refusal), and row 4's interest part,
+with the grant revoked or re-scoped added to the five cases named. Row 3
+was applied in step 3 (`SLICE_8_STEP3_DELIVERY.md` §6); step 5 runs the
+four end to end, row 1 included.
 
 ### 6.2 Red-team cases
 A03 (assisted party without login), C02 (interest is not request), C05
@@ -1538,7 +1571,7 @@ reached once the request is `ACTIVE`. Both are tested; nothing is matched.
 | 1 | `0009` as approved; the attempts record and the status machine (service); tests | **delivered under the delegation** (`a903973` to `fb5556a`; bound run `2a8b1c3`; `SLICE_8_STEP1_DELIVERY.md`); not independently reviewed |
 | 2 | the addendum's operations: contact attempts, status, Call Brief; tests | **delivered under the delegation** (`422035a` to `d85da61`; bound run `49ddeac`; `SLICE_8_STEP2_DELIVERY.md`); not independently reviewed |
 | 3 | REQUEST conversion (G8-5 (i)), lineage, claim after conversion; tests. **With P2's parts** (`ExactJsonBody`, `validated`, budgets bounded by `BIGINT_MAX`) and P2's delivery §6 obligations; **Q-C2:** the unknown lead's `404` pinned, then `403`, recorded | **delivered under the delegation** (`c418dc7` to `c4a3a80`; bound run `c4a3a80`; `SLICE_8_STEP3_DELIVERY.md`); not independently reviewed |
-| 4 | Direct Interest (G8-7); tests | step 0 (independent of 1 to 3) |
+| 4 | Direct Interest (G8-7); tests | **delivered under the delegation** (`095981d` to `2aa0773`; bound run `2aa0773`; `SLICE_8_STEP4_DELIVERY.md`); not independently reviewed |
 | 5 | mandatory tests end to end, closure evidence | 1 to 4 |
 | 6 | **Q-C3:** `ExactJsonBody` and `validated` on the four `JsonInteger` routes, each route's tests pinned first | 3 |
 
