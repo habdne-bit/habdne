@@ -1,0 +1,189 @@
+TURAB — Slice 8 step 4: which test refuses which weakening of the Direct Interest
+============================================================
+Base commit       : 28f67d19923dbed36ecddc60d23d1c1b72aea96c
+Source fingerprint: 32f60593722109470beabf994f18262dc69f33896f6601649bcd1067d2f44f5f
+Working tree      : CLEAN
+Recorded          : 2026-12-20 10:41:00 UTC
+Test file         : tests/test_slice8_step4.py
+
+=== baseline (no mutation) ===
+   48 passed, 2 warnings in 11.27s
+== I1 the role not checked [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 03574baaecfc2a5e identical
+   1 failed, 47 passed, 2 warnings in 11.02s
+   FAILED test_a_role_outside_x_roles_is_403_and_nothing_is_written
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: a refusal writes nothing, in any table
+== I2 the party scope not checked [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 03574baaecfc2a5e identical
+   1 failed, 47 passed, 2 warnings in 10.76s
+   FAILED test_a_customer_naming_another_party_is_concealed_as_absent
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: a refusal writes nothing, in any table
+== I3 another party answered 403, not concealed [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 03574baaecfc2a5e identical
+   1 failed, 47 passed, 2 warnings in 9.29s
+   FAILED test_a_customer_naming_another_party_is_concealed_as_absent
+   cause: E   assert 403 == 404
+   cause: assert 403 == 404
+== I4 the body open [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 03574baaecfc2a5e identical
+   1 failed, 47 passed, 2 warnings in 10.64s
+   FAILED test_the_body_is_closed_and_both_ids_are_required[unknown
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== I5 the party not read [src/turab/services/interests.py, 1 site(s)]  restored: sha256 b89f5027d70fc96d identical
+   1 failed, 47 passed, 2 warnings in 9.01s
+   FAILED test_prepare_refuses_a_party_that_does_not_exist
+   cause: E   Failed: DID NOT RAISE Exception
+   cause: Failed: DID NOT RAISE Exception
+== I6 the eligibility not read [src/turab/services/interests.py, 1 site(s)]  restored: sha256 b89f5027d70fc96d identical
+   15 failed, 33 passed, 2 warnings in 9.00s
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_AMINA]
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_OPERATOR]
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[binding
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[grant
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[identity
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[no
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[not
+   FAILED test_an_interest_written_while_eligible_stays_after_delisting
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: AssertionError: assert (409, 'INTERE...READY_ACTIVE') == (404, 'NOT_FOUND')
+   cause: E   AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: assert (409, 'INTERE...READY_ACTIVE') == (404, 'NOT_FOUND')
+== I7 the active-pair index not mapped [src/turab/services/interests.py, 1 site(s)]  restored: sha256 b89f5027d70fc96d identical
+   3 failed, 45 passed, 3 warnings in 10.42s
+   FAILED test_a_new_key_on_an_active_pair_is_409_and_writes_nothing
+   FAILED test_over_http_an_insert_racing_an_uncommitted_one_is_409
+   FAILED test_two_concurrent_inserts_make_one_row_and_one_already_active
+   cause: AssertionError: {'error': IntegrityError('(psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "ux_active_i...(party_id, property_id)=(f1000000
+   cause: E   AssertionError: {'error': IntegrityError('(psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "ux_active_i...(party_id, property_id)=(f100
+   cause: E   KeyError: 'response'
+   cause: E   psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "ux_active_interest_per_pair"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "ux_active_interest_per_pair"
+   cause: KeyError: 'response'
+== I8 the property's foreign key not mapped [src/turab/services/interests.py, 1 site(s)]  restored: sha256 b89f5027d70fc96d identical
+   1 failed, 47 passed, 2 warnings in 10.63s
+   FAILED test_record_maps_a_row_removed_after_prepare_to_the_absent_answer[property]
+   cause: AssertionError: assert 'IntegrityError' == 'PropertyNotListed'
+   cause: E   AssertionError: assert 'IntegrityError' == 'PropertyNotListed'
+== I9 the party's foreign key not mapped [src/turab/services/interests.py, 1 site(s)]  restored: sha256 b89f5027d70fc96d identical
+   1 failed, 47 passed, 2 warnings in 11.19s
+   FAILED test_record_maps_a_row_removed_after_prepare_to_the_absent_answer[party]
+   cause: AssertionError: assert 'IntegrityError' == 'PartyNotFound'
+   cause: E   AssertionError: assert 'IntegrityError' == 'PartyNotFound'
+== I10 no audit row [src/turab/services/interests.py, 1 site(s)]  restored: sha256 b89f5027d70fc96d identical
+   1 failed, 47 passed, 2 warnings in 10.06s
+   FAILED test_one_interest_row_its_audit_row_and_the_key_nothing_else
+   cause: AssertionError: assert {'idempotency..., 'interests'} == {'audit_log',..., 'interests'}
+   cause: E   AssertionError: assert {'idempotency..., 'interests'} == {'audit_log',..., 'interests'}
+== I11 interests not audited by the command layer [src/turab/services/audit_rows.py, 1 site(s)]  restored: sha256 3c1e7eae157dbf6c identical
+   27 failed, 21 passed, 2 warnings in 9.19s
+   FAILED test_a_closed_interest_does_not_block_a_new_one
+   FAILED test_a_customer_records_an_interest_for_their_own_party
+   FAILED test_a_new_key_on_an_active_pair_is_409_and_writes_nothing
+   FAILED test_a_party_that_does_not_exist_is_404_for_staff
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_AMINA]
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_OPERATOR]
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[binding
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[grant
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[identity
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[no
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[not
+   FAILED test_an_interest_written_while_eligible_stays_after_delisting
+   FAILED test_an_offer_listed_by_another_offer_of_the_property_is_eligible
+   FAILED test_one_interest_row_its_audit_row_and_the_key_nothing_else
+   FAILED test_staff_record_an_interest_for_any_party[ACC_ADMIN]
+   FAILED test_staff_record_an_interest_for_any_party[ACC_OPERATOR]
+   FAILED test_the_interests_table_is_audited_by_the_command_layer
+   FAILED test_the_same_key_replays_the_first_result
+   FAILED test_the_same_key_with_another_body_is_a_conflict
+   FAILED test_two_concurrent_inserts_make_one_row_and_one_already_active
+   cause: AssertionError: assert None == 'interest_id'
+   cause: E   AssertionError: assert None == 'interest_id'
+   cause: E   KeyError: 'interests'
+   cause: KeyError: 'interests'
+== I12 not the named property [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 735965e590dade83 identical
+   22 failed, 26 passed, 2 warnings in 8.38s
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_AMINA]
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_OPERATOR]
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[binding
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[grant
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[identity
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[no
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[not
+   FAILED test_an_interest_written_while_eligible_stays_after_delisting
+   FAILED test_is_listed_agrees_with_the_public_list[R6-P1]
+   FAILED test_is_listed_agrees_with_the_public_list[binding
+   FAILED test_is_listed_agrees_with_the_public_list[grant
+   FAILED test_is_listed_agrees_with_the_public_list[identity
+   FAILED test_is_listed_agrees_with_the_public_list[no
+   FAILED test_is_listed_agrees_with_the_public_list[not
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: AssertionError: assert (409, 'INTERE...READY_ACTIVE') == (404, 'NOT_FOUND')
+   cause: E   AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: assert (409, 'INTERE...READY_ACTIVE') == (404, 'NOT_FOUND')
+   cause: E   assert (True, False) == (False, False)
+   cause: assert (True, False) == (False, False)
+== I13 supply_mode = PUBLIC dropped [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 735965e590dade83 identical
+   3 failed, 45 passed, 2 warnings in 9.86s
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[not
+   FAILED test_is_listed_agrees_with_the_public_list[not
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: a refusal writes nothing, in any table
+   cause: E   assert (True, False) == (False, False)
+   cause: assert (True, False) == (False, False)
+== I14 no listable offer required [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 735965e590dade83 identical
+   13 failed, 35 passed, 2 warnings in 8.72s
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[binding
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[grant
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[no
+   FAILED test_an_interest_written_while_eligible_stays_after_delisting
+   FAILED test_is_listed_agrees_with_the_public_list[binding
+   FAILED test_is_listed_agrees_with_the_public_list[grant
+   FAILED test_is_listed_agrees_with_the_public_list[no
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: AssertionError: assert (409, 'INTERE...READY_ACTIVE') == (404, 'NOT_FOUND')
+   cause: E   AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: assert (409, 'INTERE...READY_ACTIVE') == (404, 'NOT_FOUND')
+   cause: E   assert (True, False) == (False, False)
+   cause: assert (True, False) == (False, False)
+== I15 any listable offer, of any property [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 735965e590dade83 identical
+   13 failed, 35 passed, 2 warnings in 10.56s
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[binding
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[grant
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[no
+   FAILED test_an_interest_written_while_eligible_stays_after_delisting
+   FAILED test_is_listed_agrees_with_the_public_list[binding
+   FAILED test_is_listed_agrees_with_the_public_list[grant
+   FAILED test_is_listed_agrees_with_the_public_list[no
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: AssertionError: assert (409, 'INTERE...READY_ACTIVE') == (404, 'NOT_FOUND')
+   cause: E   AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: assert (409, 'INTERE...READY_ACTIVE') == (404, 'NOT_FOUND')
+   cause: E   assert (True, False) == (False, False)
+   cause: assert (True, False) == (False, False)
+== I16 R6-P1 dropped [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 735965e590dade83 identical
+   3 failed, 45 passed, 2 warnings in 9.34s
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_AMINA]
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_OPERATOR]
+   FAILED test_is_listed_agrees_with_the_public_list[R6-P1]
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: a refusal writes nothing, in any table
+   cause: E   assert (True, False) == (False, False)
+   cause: assert (True, False) == (False, False)
+== I17 aliases eligible [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 735965e590dade83 identical
+   3 failed, 45 passed, 2 warnings in 10.95s
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[identity
+   FAILED test_is_listed_agrees_with_the_public_list[identity
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: a refusal writes nothing, in any table
+   cause: E   assert (True, False) == (False, False)
+   cause: assert (True, False) == (False, False)
+== I18 INTEREST_ALREADY_ACTIVE a 422 [src/turab/api/problems.py, 1 site(s)]  restored: sha256 0e9a208bce364faf identical
+   3 failed, 45 passed, 2 warnings in 10.07s
+   FAILED test_a_new_key_on_an_active_pair_is_409_and_writes_nothing
+   FAILED test_interest_already_active_is_a_409_in_the_catalogue
+   FAILED test_over_http_an_insert_racing_an_uncommitted_one_is_409
+   cause: AssertionError: assert (422, 'INTERE...READY_ACTIVE') == (409, 'INTERE...READY_ACTIVE')
+   cause: AssertionError: assert (422, 'Intere...ready active') == (409, 'Intere...ready active')
+   cause: E   AssertionError: assert (422, 'INTERE...READY_ACTIVE') == (409, 'INTERE...READY_ACTIVE')
+   cause: E   AssertionError: assert (422, 'Intere...ready active') == (409, 'Intere...ready active')
+
+SURVIVING MUTATIONS: none
