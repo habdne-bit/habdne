@@ -49,6 +49,9 @@ AUDITED_BY_COMMAND = {
     # an audit trigger in the frozen schema.
     "communication_threads": "thread_id",
     "communication_messages": "message_id",
+    # Slice 8 step 4 (plan §5A.7): the Direct Interest. `interests` has no
+    # audit trigger in the frozen schema.
+    "interests": "interest_id",
 }
 
 #: Columns a command-layer audit row leaves out. The review of 6c6e614

@@ -196,3 +196,36 @@ class PublicReads:
 
     def list_properties(self, **criteria: Any) -> list[ListedProperty]:
         return list_public_properties(self._session, **criteria)
+
+
+#: Slice 8 step 4 (plan §5A.5): the same rule for ONE property, read inside a
+#: command's transaction. Every predicate of `_PAGE`'s WHERE clause, less the
+#: two optional filters; `tests/test_slice8_step4.py` checks that it agrees
+#: with `list_public_properties` on every delisting case of the list's tests.
+#: The property is aliased `q`, not `p`, so that no line repeats one of
+#: `_PAGE`'s: Slice 3's mutations (`db/dev/mutate_public_list.py`) anchor on
+#: those lines and must still reach `_PAGE` alone.
+_LISTED = f"""
+    WITH listable AS ({_LISTABLE_OFFERS})
+    SELECT EXISTS (
+        SELECT 1
+          FROM turab.properties q
+         WHERE q.property_id = :property_id
+           AND q.supply_mode = 'PUBLIC'
+           AND EXISTS (SELECT 1 FROM listable l WHERE l.property_id = q.property_id)
+           AND q.current_availability::text = ANY(:listable_availability)
+           AND NOT EXISTS (SELECT 1 FROM turab.property_identity_aliases a
+                            WHERE a.alias_property_id = q.property_id))
+"""
+
+
+def is_listed(session: Session, property_id: uuid.UUID) -> bool:
+    """Whether the property is publicly listed NOW, on `session`'s snapshot.
+
+    One statement. A property that does not exist is not listed: the caller
+    cannot tell the two apart, and that is the point (plan §5A.5, item 3).
+    """
+    return bool(session.execute(text(_LISTED), {
+        "property_id": property_id,
+        "listable_availability": list(LISTABLE_AVAILABILITY),
+    }).scalar_one())

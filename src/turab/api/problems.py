@@ -181,6 +181,10 @@ class ProblemCode(StrEnum):
     #: CONSENTED: no ASSISTED_ENTRY grant of that party, GRANTED and
     #: unrevoked, under that id, read FOR SHARE in the command's transaction:
     CONSENT_NOT_CURRENT = "CONSENT_NOT_CURRENT"
+    #: Slice 8 step 4, the Direct Interest (plan §5A.5 item 5). 409, state:
+    #: the party already has an ACTIVE interest in the property. Nothing is
+    #: written and no key consumed.
+    INTEREST_ALREADY_ACTIVE = "INTEREST_ALREADY_ACTIVE"
     #: Slice 7 step 3, the webhook (G7-15, G7-17). None echoes the body, a
     #: reference or the signature. The body is larger than 64 KiB (G7-15), or
     #: its envelope or a known type's keys are not valid (G7-17 (iii)): 400,
@@ -267,6 +271,7 @@ _CATALOGUE: dict[ProblemCode, tuple[int, str]] = {
     ProblemCode.EXTERNAL_LEAD_TERMINAL: (409, "External lead closed"),
     ProblemCode.EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED: (409, "Lead transition not allowed"),
     ProblemCode.CONSENT_NOT_CURRENT: (409, "Consent not current"),
+    ProblemCode.INTEREST_ALREADY_ACTIVE: (409, "Interest already active"),
     ProblemCode.WEBHOOK_BODY_TOO_LARGE: (400, "Request rejected"),
     ProblemCode.WEBHOOK_ENVELOPE_NOT_VALID: (400, "Request rejected"),
     ProblemCode.WEBHOOK_PROCESSING_FAILED: (500, "Webhook event not processed"),
