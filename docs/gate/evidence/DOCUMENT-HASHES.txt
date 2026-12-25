@@ -1445,3 +1445,14 @@ docs/gate/evidence/SLICE8-STEP4-MUTATIONS.txt                  new   de8a56af263
 docs/gate/evidence/SLICE8-STEP4-MUTATIONS-REPEAT.txt           new   66ec09b1c9afd6ad6000b015eb45c396e94bdb8609afe59c92e371d7855f9987
 docs/gate/SLICE_8_STEP4_DELIVERY.md                            new   9a8a704720588d47dbea47b909e8ddf18c1e29c4e27d6049c856106f7e039c70
 docs/gate/SLICE_8_PLAN.md                                      rev16 70a959325e8e7799044f0432991c8bb8d304869874b783385a68d2b96cdfd2a6
+--- Slice 8 step 5: the mandatory tests end to end, the closure evidence; Slice 8 plan revision 17 ---
+tests/test_slice8_step5.py                                     new   1d96f6dc86289192ecf82cddff8930398d98c0e103512bd1d006d6629f7d42de
+tests/test_slice8_evidence.py                                  new   729260819c27a7bea68732a1a83bbe0c00de6bcb8308361b1010e996a9fec4fc
+db/gate/slice8_evidence.py                                     new   b73fe907a7098ad8334f4bf2c52061096e7305d7fc56a457f466758ec21177cb
+db/gate/authorization_evidence.py                              --    b71e4df015237cb69c328403c67e009489f4d08fef3c187c5b9eb2acbbf7174e
+db/dev/mutate_slice8_step5.py                                  new   49f1e4a9b8f8461dd0c7f8ca3db5fa3a905c31d184fcc9a6b1ef1d8c25ba2cd1
+docs/gate/evidence/SLICE8-STEP5-MUTATIONS.txt                  new   8eb712b0798154f8ef7b1c4ccab787d66d1a4fd07824d3c8f2ff6e1c6148d698
+docs/gate/evidence/SLICE8-STEP5-MUTATIONS-REPEAT.txt           new   26bba6f0114242ac0036de62e33a87168fa236a564e9029c5aacbb51736d3adc
+docs/gate/SLICE_8_EVIDENCE.md                                  new   f8a134d50057f14d42c785d4fb8c61637b07009ff5c9056243b036447112e863
+docs/gate/SLICE_8_STEP5_DELIVERY.md                            new   6c982c6c3ed52fc41765d7660df0b4148faf2855e06760d094d0e27cbd03d2d0
+docs/gate/SLICE_8_PLAN.md                                      rev17 cad4e7dd85c74b0672f47e8bb71ff128d4e4e008339366d4be911b0a655d8f61
