@@ -33,7 +33,7 @@ TESTS = "tests/test_exact_numbers.py"
 MUTATIONS = [
  # --- P: the parser and the dependency -------------------------------------------------------
  ("P1 a non-integer number parsed as a float", PARSER,
-  "json.loads(text_, parse_float=decimal.Decimal, parse_int=_integer,",
+  "json.loads(text_, parse_float=_fraction, parse_int=_integer,",
   "json.loads(text_, parse_int=_integer,"),
  ("P2 an integer beyond 4300 digits refused", PARSER,
   "    except ValueError:\n        # Beyond sys.int_max_str_digits: kept exactly, not refused.\n"

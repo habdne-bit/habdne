@@ -158,11 +158,42 @@ def _finite_tree(value: Any) -> Any:
     return value
 
 
+#: The most decimals PostgreSQL's `numeric`, so a number inside a `jsonb`, can
+#: hold: "up to 131072 digits before the decimal point; up to 16383 digits
+#: after the decimal point" (PostgreSQL 16 documentation, 8.1 Numeric Types).
+NUMERIC_MAX_SCALE = 16383
+
+
+def _storable_tree(value: Any) -> Any:
+    """Refuse an exact number (`api.exact_json`) a `jsonb` cannot hold, or
+    that cannot be read back from it (Slice 8 step 6).
+
+    Before the decimal point the bound is Python's own `int_max_str_digits`
+    (4300 by default), below PostgreSQL's 131072: a `jsonb` prints `1e5000` as
+    5001 digits, and Python's `json` refuses to read that integer. Read from
+    the Decimal's exponent, so no huge number is ever built. Iterative and
+    silent about the path and the value, as `_finite_tree`."""
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, Decimal):
+            if ((item and item.adjusted() >= sys.get_int_max_str_digits())
+                    or item.as_tuple().exponent < -NUMERIC_MAX_SCALE):
+                raise ValueError("must contain only numbers a jsonb value can store")
+        elif isinstance(item, dict):
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
+    return value
+
+
 JsonInteger = Annotated[int, BeforeValidator(_json_integer)]
 JsonNumber = Annotated[float, BeforeValidator(_json_number)]
 #: `land_area_m2` / `built_area_m2`. The contract's `exclusiveMinimum: 0` is
 #: implied: every accepted value is at least 0.005.
 PositiveArea = Annotated[float, BeforeValidator(_json_number),
                          AfterValidator(_positive_area)]
-FiniteJson = Annotated[Any, AfterValidator(_finite_tree)]
+#: A value stored as `jsonb`: finite, and, for an exact number, storable. A
+#: body FastAPI parses holds no Decimal, so only an exact body meets the second.
+FiniteJson = Annotated[Any, AfterValidator(_finite_tree), AfterValidator(_storable_tree)]
 FiniteJsonObject = Annotated[dict[str, Any], AfterValidator(_finite_tree)]

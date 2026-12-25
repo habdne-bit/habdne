@@ -15,6 +15,8 @@ those floats disagrees with it, in both directions (M15).
 - an integer stays an `int`, and one beyond Python's default limit of 4300
   digits (`sys.int_max_str_digits`) becomes an exact `Decimal` rather than a
   refusal: the schema accepts it, so the parser does too;
+- an exponent beyond the `decimal` module's limits (`1e99999999999999999999`)
+  is refused `422` (Slice 8 step 6; until then it escaped as a `500`);
 - `NaN`, `Infinity` and `-Infinity`, which Python accepts and JSON does not
   (RFC 8259 6), are refused.
 
@@ -30,13 +32,26 @@ command claims an idempotency key.
 included, to an exact body (the review of 5054bd0: a budget beyond
 `BIGINT_MAX` is refused as not storable, a classified 422, before the key).
 
-**Used by the conversion** (`postExternalLeadsLeadIdConvert`, Slice 8 step
-3), the first production route to parse its body exactly. P2's tests drive a
-route built for them from the real parts; step 3's drive the conversion.
+**Only a body declared JSON is parsed** (Slice 8 step 6): FastAPI's rule,
+`application/json` or `application/*+json`. Any other, or none, is refused
+`422` here, and an empty body is not JSON: also `422` here. FastAPI hands
+both to the body model instead; this dependency has no model, so handing them
+on would let a route that forgot `validated` accept them. The one visible
+difference is for a caller who is not authenticated: `422`, as for malformed
+JSON, where the model's refusal came after the `401`. Until step 6 any
+`Content-Type` was parsed, so the conversion accepted `text/plain`.
+
+**Used by** the conversion (`postExternalLeadsLeadIdConvert`, Slice 8 step
+3), the first production route to parse its body exactly, and since step 6
+(Q-C3) by `POST /requests`, `PATCH /requests/{id}`, `POST
+/properties/{id}/offers` and `PATCH /offers/{id}`. P2's tests drive a route
+built for them from the real parts; step 3's drive the conversion, step 6's
+the four routes.
 """
 from __future__ import annotations
 
 import decimal
+import email.message
 import json
 from typing import Annotated, Any
 
@@ -63,6 +78,16 @@ def _integer(literal: str) -> int | decimal.Decimal:
         return decimal.Decimal(literal)
 
 
+def _fraction(literal: str) -> decimal.Decimal:
+    try:
+        return decimal.Decimal(literal)
+    except decimal.InvalidOperation:
+        # An exponent beyond the decimal module's own limits (`MAX_EMAX`, about
+        # 10**18): valid JSON, but no number any column or schema bound here
+        # could use. Classified, not a general exception (Slice 8 step 6).
+        raise BodyNotParsed(422, "a number's exponent is too large to be parsed") from None
+
+
 def _constant(name: str) -> Any:
     raise BodyNotParsed(422, "a non-finite number is not JSON")
 
@@ -74,7 +99,7 @@ def parse_exact(raw: bytes) -> Any:
     except UnicodeDecodeError:
         raise BodyNotParsed(400, "the body is not UTF-8") from None
     try:
-        return json.loads(text_, parse_float=decimal.Decimal, parse_int=_integer,
+        return json.loads(text_, parse_float=_fraction, parse_int=_integer,
                           parse_constant=_constant)
     except BodyNotParsed:
         raise
@@ -84,12 +109,29 @@ def parse_exact(raw: bytes) -> Any:
         raise BodyNotParsed(422, "the body is not JSON") from None
 
 
+def declared_json(content_type: str | None) -> bool:
+    """FastAPI's rule (`fastapi.routing`, `strict_content_type` True by
+    default): a body is parsed as JSON only under `application/json` or an
+    `application/*+json` type; without a `Content-Type` it is not."""
+    if not content_type:
+        return False
+    message = email.message.Message()
+    message["content-type"] = content_type
+    if message.get_content_maintype() != "application":
+        return False
+    subtype = message.get_content_subtype()
+    return subtype == "json" or subtype.endswith("+json")
+
+
 async def exact_json_body(request: Request) -> Any:
     """The request's body by `parse_exact`; a refusal is answered as FastAPI
     answers the same body: 400 as an `HTTPException`, 422 as a
     `RequestValidationError`, each a `VALIDATION_FAILED` problem."""
+    raw = await request.body()
     try:
-        return parse_exact(await request.body())
+        if not declared_json(request.headers.get("content-type")):
+            raise BodyNotParsed(422, "the body is not declared JSON")
+        return parse_exact(raw)
     except BodyNotParsed as refused:
         if refused.status == 400:
             raise HTTPException(status_code=400, detail="VALIDATION_FAILED") from None

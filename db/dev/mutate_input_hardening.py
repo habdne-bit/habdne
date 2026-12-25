@@ -39,7 +39,14 @@ M = [
   'if isinstance(value, float) and not math.isfinite(value):\n        raise ValueError("must be a finite JSON number")',
   'if False:\n        pass'),
  ("M9 FiniteJson walk removed", "src/turab/api/json_types.py",
-  '    pending = [value]\n', '    return value\n    pending = [value]\n'),
+  '''names no path and no value: both are the caller's text.
+    """
+    pending = [value]
+''', '''names no path and no value: both are the caller's text.
+    """
+    return value
+    pending = [value]
+'''),
  ("M10 offer bigint bound removed", "src/turab/api/routes/offers.py",
   'le=BIGINT_MAX', 'le=None'),
  ("M11 request bigint bound removed", "src/turab/api/routes/requests.py",

@@ -33,6 +33,7 @@ from ...services import requests as request_service
 from ...services.requests import UpdateChannel
 from ...services.concurrency import HEADER, IfMatchRequired, parse_if_match
 from ..deps import Access, Command
+from ..exact_json import ExactJsonBody, validated
 from ..json_types import (BIGINT_MAX, SMALLINT_MAX, SMALLINT_MIN, FiniteJson,
                           JsonInteger)
 from ..problems import ProblemCode, coded, for_denial, trace_id_of
@@ -304,14 +305,22 @@ def _request_error(exc: request_service.RequestError, trace: str):
 # --- creation --------------------------------------------------------------
 
 @router.post("/requests", operation_id="postRequests", status_code=201)
-def create_request(request: Request, body: RequestCreate, command: Command):
+def create_request(request: Request, raw: ExactJsonBody, command: Command):
     """Self-managed creation by the customer, or assisted creation by staff.
 
     The object rule here is the one the Design Ledger insists on (DL-02): a
     customer may create a request only for THEIR OWN party, established from
     the account's binding — never inferred from a phone number or any other
     shared attribute.
+
+    **The body is parsed exactly** (Slice 8 step 6, Q-C3; M16.3): its numbers
+    keep their value (`ExactJsonBody`), and `validated` applies
+    `RequestCreate` first, at the stage FastAPI applied it (after the
+    authentication, before the role), so a budget that is not an integer
+    (`1e-400`) is refused and one written with a fraction
+    (`9007199254740993.0`) is stored as written.
     """
+    body = validated(RequestCreate, raw)
     decision = command.authorize("postRequests")
     if not decision.allowed:
         return for_denial(decision.reason, trace_id_of(request),
@@ -372,8 +381,11 @@ def create_request(request: Request, body: RequestCreate, command: Command):
             request_service.read_request(session, row["request_id"])
         ))
 
+    # The fingerprint is of the validated body, its numbers exact: a budget an
+    # exact int, a criterion's value as parsed (services.idempotency). A body
+    # without a Decimal keeps the bytes of the `mode="json"` dump it replaces.
     return _run(request, command, "postRequests", "POST /requests",
-                body.model_dump(mode="json"), handler, 201,
+                body.model_dump(), handler, 201,
                 extra_errors=request_service.RequestError)
 
 
@@ -426,11 +438,15 @@ def read_request(request: Request, request_id: uuid.UUID, access: Access):
 def update_request(
     request: Request,
     request_id: uuid.UUID,
-    body: RequestPatch,
+    raw: ExactJsonBody,
     command: Command,
     if_match_version: Annotated[str | None, Header(alias=HEADER)] = None,
 ):
-    """Change what the buyer wants — not the status, not the confirmation."""
+    """Change what the buyer wants — not the status, not the confirmation.
+
+    The body is parsed exactly (Slice 8 step 6, Q-C3; M17.3), as
+    `create_request`'s."""
+    body = validated(RequestPatch, raw)
     decision = command.authorize("patchRequestsRequestId")
     if not decision.allowed:
         return for_denial(decision.reason, trace_id_of(request),
@@ -484,7 +500,7 @@ def update_request(
 
     return _run(request, command, "patchRequestsRequestId",
                 f"PATCH /requests/{request_id}",
-                body.model_dump(mode="json", exclude_unset=True), handler, 200,
+                body.model_dump(exclude_unset=True), handler, 200,
                 version_guard=("requests", request_id, expected),
                 extra_errors=request_service.RequestError)
 

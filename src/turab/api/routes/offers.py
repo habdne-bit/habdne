@@ -34,6 +34,7 @@ from ...services import offers as offer_service
 from ...services.concurrency import HEADER, IfMatchRequired, parse_if_match
 from ...services.provenance import UpdateChannel
 from ..deps import Command
+from ..exact_json import ExactJsonBody, validated
 from ..json_types import BIGINT_MAX, JsonInteger
 from ..problems import ProblemCode, coded, for_denial, trace_id_of
 from .parties import _run
@@ -173,9 +174,14 @@ def _view(row, audience: Audience) -> dict[str, Any]:
 
 @router.post("/properties/{property_id}/offers",
              operation_id="postPropertiesPropertyIdOffers", status_code=201)
-def create_offer(request: Request, property_id: uuid.UUID, body: OfferCreate,
+def create_offer(request: Request, property_id: uuid.UUID, raw: ExactJsonBody,
                  command: Command):
     """Create an offer on a physical property, in `DRAFT`.
+
+    The body is parsed exactly (Slice 8 step 6, Q-C3; M17.1): `validated`
+    applies `OfferCreate` first, at the stage FastAPI applied it, so a price
+    that is not an integer is refused and one written with a fraction is
+    stored as written.
 
     For a CUSTOMER, two object checks, both from the contract's
     `x-authorization` ("may act only on resources owned/managed by
@@ -187,6 +193,7 @@ def create_offer(request: Request, property_id: uuid.UUID, body: OfferCreate,
       2. `party_id` is THEIR party. Otherwise condition 1 of §4.6 would hand
          them creator authority over an offer made in another party's name.
     """
+    body = validated(OfferCreate, raw)
     decision = command.authorize("postPropertiesPropertyIdOffers")
     if not decision.allowed:
         return for_denial(decision.reason, trace_id_of(request),
@@ -220,7 +227,7 @@ def create_offer(request: Request, property_id: uuid.UUID, body: OfferCreate,
 
     return _run(request, command, "postPropertiesPropertyIdOffers",
                 f"POST /properties/{property_id}/offers",
-                body.model_dump(mode="json", exclude_unset=True), handler, 201,
+                body.model_dump(exclude_unset=True), handler, 201,
                 extra_errors=offer_service.OfferError)
 
 
@@ -228,12 +235,16 @@ def create_offer(request: Request, property_id: uuid.UUID, body: OfferCreate,
 def patch_offer(
     request: Request,
     offer_id: uuid.UUID,
-    body: OfferPatch,
+    raw: ExactJsonBody,
     command: Command,
     if_match_version: Annotated[str | None, Header(alias=HEADER)] = None,
 ):
     """Change the terms of an offer. Never its state, party, transaction type
-    or sharing scope — the contract's patch body does not declare them."""
+    or sharing scope — the contract's patch body does not declare them.
+
+    The body is parsed exactly (Slice 8 step 6, Q-C3; M17.2), as
+    `create_offer`'s."""
+    body = validated(OfferPatch, raw)
     decision = command.authorize("patchOffersOfferId")
     if not decision.allowed:
         return for_denial(decision.reason, trace_id_of(request),
@@ -270,7 +281,7 @@ def patch_offer(
         return 200, _view(row, _audience(command))
 
     return _run(request, command, "patchOffersOfferId", f"PATCH /offers/{offer_id}",
-                body.model_dump(mode="json", exclude_unset=True), handler, 200,
+                body.model_dump(exclude_unset=True), handler, 200,
                 version_guard=("property_offers", offer_id, expected),
                 extra_errors=offer_service.OfferError)
 
