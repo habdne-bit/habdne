@@ -189,7 +189,7 @@ changes;** this is not a release authorization.
 
 | rev | commit | what changed |
 |---|---|---|
-| 19 | (named by the next commit) | the slice's closure recorded, under the delegation, not by a review (`SLICE_8_CLOSURE.md`) |
+| 19 | `7c8eb22` | the slice's closure recorded, under the delegation, not by a review (`SLICE_8_CLOSURE.md`) |
 | 18 | `d28a525` | step 6 (Q-C3) delivered under the delegation (`SLICE_8_STEP6_DELIVERY.md`): exact parsing on four routes; three defects of step 3's conversion fixed; Q-C4 put for decision; sequence row 6 updated |
 | 17 | `1dfb226` | step 5 delivered under the delegation (`SLICE_8_STEP5_DELIVERY.md`): the four mandatory tests end to end, the closure evidence generated from the bound run; §6.1 and §6.4 marked applied; sequence row 5 updated |
 | 16 | `7595856` | step 4 delivered under the delegation (`SLICE_8_STEP4_DELIVERY.md`): the Direct Interest (G8-7, §5A.5), eligibility for every caller, absent and not eligible one answer, `INTEREST_ALREADY_ACTIVE`; §5A.5 and §6.1 rows 2 and 4 marked applied; sequence row 4 updated |

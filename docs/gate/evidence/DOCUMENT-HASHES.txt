@@ -1475,3 +1475,6 @@ docs/gate/evidence/SLICE8-STEP6-RERUN-INPUT-HARDENING-MUTATIONS-REPEAT.txt new  
 docs/gate/SLICE_8_EVIDENCE.md                                  --    74b96735fb5b11249743fb1c9e91026a4c8dcc9c1241c0e0a979049884bff47a
 docs/gate/SLICE_8_STEP6_DELIVERY.md                            new   ab3a02daf7fcc8bc8de2142b4ee2754ccc0ec25913828e8883627cfcbd61cd13
 docs/gate/SLICE_8_PLAN.md                                      rev18 2986fe047d52781b0ac85deee264521586f4ed213240378a69eb92f46d47c65f
+--- Slice 8 closure record, under the delegation; Slice 8 plan revision 19 ---
+docs/gate/SLICE_8_CLOSURE.md                                   new   3de362ac3bea2866777ce364c080ace4959b4ca7656cd36afb72e716431bfca8
+docs/gate/SLICE_8_PLAN.md                                      rev19 a10dbaf569be32c9602258a97d06082d9bb7da14d808b2f7fd03e3d7d331e2e3
