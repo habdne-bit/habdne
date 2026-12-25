@@ -1,0 +1,17 @@
+TURAB — Slice 8 step 3: which test refuses which weakening of the REQUEST conversion
+============================================================
+Base commit       : 89c28f450640fa6b9dd35ce05def1fbe3edac8d5
+Source fingerprint: 9840308d10de383dbb2ca9893c4be54176431e462126acb1ba7bc54733f6ea60
+Working tree      : CLEAN
+Recorded          : 2026-12-25 23:27:00 UTC
+Test file         : tests/test_slice8_step3.py
+
+=== baseline (no mutation) ===
+   94 passed, 2 warnings in 16.87s
+== T37 a criterion's value written by json.dumps [src/turab/services/requests.py, 1 site(s)]  restored: sha256 66b808d26e0c3283 identical
+   1 failed, 93 passed, 2 warnings in 19.13s
+   FAILED test_a_criterions_value_is_stored_exactly_in_jsonb
+   cause: E   assert {'v': '"0.100...'t': 'string'} == {'v': '0.1000...'t': 'number'}
+   cause: assert {'v': '"0.100...'t': 'string'} == {'v': '0.1000...'t': 'number'}
+
+SURVIVING MUTATIONS: none

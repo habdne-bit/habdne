@@ -1,0 +1,77 @@
+TURAB — Slice 8 step 7 (Q-C4): exact parsing on the criteria route
+============================================================
+Base commit       : 89c28f450640fa6b9dd35ce05def1fbe3edac8d5
+Source fingerprint: 9840308d10de383dbb2ca9893c4be54176431e462126acb1ba7bc54733f6ea60
+Working tree      : CLEAN
+Recorded          : 2026-12-25 23:22:44 UTC
+Test file         : tests/test_slice8_step7.py
+
+=== baseline (no mutation) ===
+   69 passed, 2 warnings in 13.80s
+== Y1 the body through floats [src/turab/api/routes/requests.py, 1 site(s)]  restored: sha256 79493a994f790df3 identical
+   11 failed, 58 passed, 2 warnings in 12.80s
+   FAILED test_q_c4_a_change_records_both_values_exactly
+   FAILED test_q_c4_a_key_reused_with_another_value_is_a_conflict
+   FAILED test_q_c4_a_sort_order_that_is_not_an_integer_is_refused_before_the_key[0.99999999999999999]
+   FAILED test_q_c4_a_sort_order_that_is_not_an_integer_is_refused_before_the_key[1.0000000000000001]
+   FAILED test_q_c4_a_sort_order_that_is_not_an_integer_is_refused_before_the_key[1e-400]
+   FAILED test_q_c4_a_value_at_the_limits_is_stored_changed_and_read[1e-16383]
+   FAILED test_q_c4_a_value_finer_than_numeric_is_refused_on_its_field[1e-16384]
+   FAILED test_q_c4_a_value_finer_than_numeric_is_refused_on_its_field[{"min":
+   FAILED test_q_c4_a_value_is_stored_answered_and_replayed_exactly[0.10000000000000000001]
+   FAILED test_q_c4_a_value_is_stored_answered_and_replayed_exactly[0.1000000000000000055511151231257827021181583404541015625]
+   FAILED test_q_c4_a_value_is_stored_answered_and_replayed_exactly[9007199254740993.5]
+   cause: AssertionError: assert ('0.0', 'number') == ('0.000000000...01', 'number')
+   cause: AssertionError: assert ('0.1', 'number') == ('0.100000000...01', 'number')
+   cause: AssertionError: assert ('0.1', 'number') == ('0.100000000...25', 'number')
+   cause: AssertionError: assert ('90071992547....0', 'number') == ('90071992547....5', 'number')
+   cause: AssertionError: assert (201, None) == (409, 'IDEMPO...KEY_CONFLICT')
+   cause: AssertionError: {"request_criterion_id":"2929cd79-18a8-4687-9836-644f66c18133","criterion_code":"BUILT_AREA_MIN","importance":"PREFERRED","operator":"GTE","value":{"min":
+== Y2 the model after the role [src/turab/api/routes/requests.py, 1 site(s)]  restored: sha256 79493a994f790df3 identical
+   1 failed, 68 passed, 2 warnings in 13.64s
+   FAILED test_pinned_the_order_parsing_authentication_the_model_the_role_the_scope
+   cause: AssertionError: assert (403, 'ROLE_NOT_PERMITTED') == (422, 'VALIDATION_FAILED')
+   cause: E   AssertionError: assert (403, 'ROLE_NOT_PERMITTED') == (422, 'VALIDATION_FAILED')
+== Y3 the fingerprint in JSON mode [src/turab/api/routes/requests.py, 1 site(s)]  restored: sha256 79493a994f790df3 identical
+   1 failed, 68 passed, 2 warnings in 13.48s
+   FAILED test_pinned_a_key_replays_its_body_and_refuses_another
+   cause: AssertionError: assert (201, None) == (409, 'IDEMPO...KEY_CONFLICT')
+   cause: E   AssertionError: assert (201, None) == (409, 'IDEMPO...KEY_CONFLICT')
+== Y4 the answered value read as a double [src/turab/services/requests.py, 1 site(s)]  restored: sha256 66b808d26e0c3283 identical
+   4 failed, 65 passed, 2 warnings in 12.49s
+   FAILED test_q_c4_a_change_records_both_values_exactly
+   FAILED test_q_c4_a_value_is_stored_answered_and_replayed_exactly[0.10000000000000000001]
+   FAILED test_q_c4_a_value_is_stored_answered_and_replayed_exactly[0.1000000000000000055511151231257827021181583404541015625]
+   FAILED test_q_c4_a_value_is_stored_answered_and_replayed_exactly[9007199254740993.5]
+   cause: AssertionError: assert Decimal('0.1') == Decimal('0.10000000000000000001')
+   cause: AssertionError: assert Decimal('0.1') == Decimal('0.1000000000000000055511151231257827021181583404541015625')
+   cause: AssertionError: assert Decimal('9007199254740994.0') == Decimal('9007199254740993.5')
+   cause: E   AssertionError: assert Decimal('0.1') == Decimal('0.10000000000000000001')
+   cause: E   AssertionError: assert Decimal('0.1') == Decimal('0.1000000000000000055511151231257827021181583404541015625')
+   cause: E   AssertionError: assert Decimal('9007199254740994.0') == Decimal('9007199254740993.5')
+== Y5 the value replaced recorded as a double [src/turab/services/requests.py, 1 site(s)]  restored: sha256 66b808d26e0c3283 identical
+   1 failed, 68 passed, 2 warnings in 12.56s
+   FAILED test_q_c4_a_change_records_both_values_exactly
+   cause: AssertionError: assert {'was': '0.1'...000000000001'} == {'was': '0.10...000000000001'}
+   cause: E   AssertionError: assert {'was': '0.1'...000000000001'} == {'was': '0.10...000000000001'}
+== Y6 a number beyond a double's range stored [src/turab/api/json_types.py, 1 site(s)]  restored: sha256 4f98d76582cddea6 identical
+   11 failed, 58 passed, 2 warnings in 13.89s
+   FAILED test_pinned_a_value_beyond_every_reader_is_refused[-beyond]
+   FAILED test_pinned_a_value_beyond_every_reader_is_refused[1e131072]
+   FAILED test_pinned_a_value_beyond_every_reader_is_refused[1e400]
+   FAILED test_pinned_a_value_beyond_every_reader_is_refused[beyond]
+   FAILED test_range_post_requests_refuses_a_criterion_beyond_a_double[-beyond]
+   FAILED test_range_post_requests_refuses_a_criterion_beyond_a_double[1e309]
+   FAILED test_range_post_requests_refuses_a_criterion_beyond_a_double[1e400]
+   FAILED test_range_post_requests_refuses_a_criterion_beyond_a_double[beyond]
+   FAILED test_range_post_requests_refuses_a_criterion_beyond_a_double[nested]
+   FAILED test_range_the_conversion_refuses_a_criterion_beyond_a_double[1e400]
+   FAILED test_range_the_conversion_refuses_a_criterion_beyond_a_double[beyond]
+   cause: AssertionError: assert (201, None) == (422, 'VALIDATION_FAILED')
+   cause: AssertionError: assert (500, 'INTERNAL_ERROR') == (422, 'VALIDATION_FAILED')
+   cause: AssertionError: {"request_criterion_id":"8b9069c5-2805-4d5b-8b36-037585fdc258","criterion_code":"BUILT_AREA_MIN","importance":"PREFERRED","operator":"GTE","value":-100000
+   cause: AssertionError: {"request_criterion_id":"ccab64c6-d283-4df5-904f-938fd404eeb8","criterion_code":"BUILT_AREA_MIN","importance":"PREFERRED","operator":"GTE","value":1000000
+   cause: AssertionError: {"request_criterion_id":"e3332cf2-1ef1-4bd0-b921-2d48b6734b9f","criterion_code":"BUILT_AREA_MIN","importance":"PREFERRED","operator":"GTE","value":1000000
+   cause: AssertionError: {"request_id":"3415cbda-2adc-48ef-9545-b70f53bd610f","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","intent":
+
+SURVIVING MUTATIONS: none
