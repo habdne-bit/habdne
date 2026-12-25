@@ -1,0 +1,263 @@
+TURAB — preparatory step: exact numbers (Slice 8 plan Q-C1 (a))
+============================================================
+Base commit       : 52a85c03ce4f4b46013d71032cc892508e3be21c
+Source fingerprint: a59518463fdd14ebfed177343ca24e8a350757b599c18e98e4b7bc73e9821dd5
+Working tree      : CLEAN
+Recorded          : 2026-12-25 21:41:03 UTC
+Test file         : tests/test_exact_numbers.py
+
+=== baseline (no mutation) ===
+   58 passed, 2 warnings in 7.83s
+== P1 a non-integer number parsed as a float [src/turab/api/exact_json.py, 1 site(s)]  restored: sha256 c9f58a51011e784c identical
+   20 failed, 38 passed, 2 warnings in 7.01s
+   FAILED test_a_budget_refused_is_classified_before_the_key_and_writes_nothing[not
+   FAILED test_a_budget_with_a_huge_exponent_is_refused_by_the_bound_not_built
+   FAILED test_a_non_integer_literal_keeps_its_exact_value[-0.0]
+   FAILED test_a_non_integer_literal_keeps_its_exact_value[0.99999999999999999]
+   FAILED test_a_non_integer_literal_keeps_its_exact_value[1.0000000000000001]
+   FAILED test_a_non_integer_literal_keeps_its_exact_value[1.0]
+   FAILED test_a_non_integer_literal_keeps_its_exact_value[1e-400]
+   FAILED test_a_non_integer_literal_keeps_its_exact_value[1e400]
+   FAILED test_a_non_integer_literal_keeps_its_exact_value[9007199254740993.0]
+   FAILED test_a_parsed_body_holds_no_float_anywhere
+   FAILED test_an_accepted_budget_reaches_the_column_with_its_exact_value[9007199254740993.0]
+   FAILED test_an_accepted_budget_reaches_the_column_with_its_exact_value[9223372036854775807.0]
+   FAILED test_in_a_conversion_body_the_budget_is_judged_as_the_schema_judges_it[0.99999999999999999]
+   FAILED test_in_a_conversion_body_the_budget_is_judged_as_the_schema_judges_it[1.0000000000000001]
+   FAILED test_in_a_conversion_body_the_budget_is_judged_as_the_schema_judges_it[1e-400]
+   FAILED test_in_a_conversion_body_the_budget_is_judged_as_the_schema_judges_it[1e400]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[0.99999999999999999]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1.0000000000000001]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1e-400]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1e400]
+   cause: AssertionError: ('0.99999999999999999', [])
+   cause: AssertionError: ('1.0000000000000001', [])
+   cause: AssertionError: ('1e-400', [])
+   cause: AssertionError: ('1e400', ['body.payload.budget_max_dzd: not of type integer'])
+   cause: AssertionError: ('1e400', ['body: not of type integer'])
+   cause: AssertionError: ('9007199254740993.0', 9007199254740992)
+== P2 an integer beyond 4300 digits refused [src/turab/api/exact_json.py, 1 site(s)]  restored: sha256 c9f58a51011e784c identical
+   4 failed, 54 passed, 2 warnings in 7.76s
+   FAILED test_a_body_that_parses_reaches_the_command_and_its_key[5000
+   FAILED test_a_budget_refused_is_classified_before_the_key_and_writes_nothing[5000
+   FAILED test_an_integer_beyond_4300_digits_is_kept_exactly
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[777777777777777777777777]
+   cause: AssertionError: 5000 digits
+   cause: E   AssertionError: 5000 digits
+   cause: E   turab.api.exact_json.BodyNotParsed: the body is not JSON
+   cause: HTTP 422 field error: the body is not JSON
+   cause: turab.api.exact_json.BodyNotParsed: the body is not JSON
+== P3 NaN and Infinity accepted [src/turab/api/exact_json.py, 1 site(s)]  restored: sha256 c9f58a51011e784c identical
+   3 failed, 55 passed, 2 warnings in 7.82s
+   FAILED test_a_body_refused_at_parsing_is_classified_and_consumes_no_key[-Infinity]
+   FAILED test_a_body_refused_at_parsing_is_classified_and_consumes_no_key[Infinity]
+   FAILED test_a_body_refused_at_parsing_is_classified_and_consumes_no_key[NaN]
+   cause: AssertionError: ('-Infinity', 201, '{"accepted":true}')
+   cause: AssertionError: ('Infinity', 201, '{"accepted":true}')
+   cause: AssertionError: ('NaN', 201, '{"accepted":true}')
+   cause: E   AssertionError: ('-Infinity', 201, '{"accepted":true}')
+   cause: E   AssertionError: ('Infinity', 201, '{"accepted":true}')
+   cause: E   AssertionError: ('NaN', 201, '{"accepted":true}')
+== P4 a body not UTF-8 decoded anyway [src/turab/api/exact_json.py, 1 site(s)]  restored: sha256 c9f58a51011e784c identical
+   1 failed, 57 passed, 2 warnings in 7.74s
+   FAILED test_a_body_refused_at_parsing_is_classified_and_consumes_no_key[not
+   cause: AssertionError: ('not UTF-8', 201, '{"accepted":true}')
+   cause: E   AssertionError: ('not UTF-8', 201, '{"accepted":true}')
+== P5 a body nested too deeply not classified [src/turab/api/exact_json.py, 1 site(s)]  restored: sha256 c9f58a51011e784c identical
+   1 failed, 57 passed, 2 warnings in 7.48s
+   FAILED test_a_body_refused_at_parsing_is_classified_and_consumes_no_key[nested
+   cause: AssertionError: ('nested 100000 deep', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"fef4328f56ca43ee96159b06e794f
+   cause: E   AssertionError: ('nested 100000 deep', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"fef4328f56ca43ee96159b06e
+== P6 a 400 refusal answered as a 422 [src/turab/api/exact_json.py, 1 site(s)]  restored: sha256 c9f58a51011e784c identical
+   2 failed, 56 passed, 2 warnings in 8.05s
+   FAILED test_a_body_refused_at_parsing_is_classified_and_consumes_no_key[nested
+   FAILED test_a_body_refused_at_parsing_is_classified_and_consumes_no_key[not
+   cause: HTTP 422 field error: the body is not UTF-8
+   cause: HTTP 422 field error: the body nests too deeply to be parsed
+== P7 a 422 refusal raised as a general exception [src/turab/api/exact_json.py, 1 site(s)]  restored: sha256 c9f58a51011e784c identical
+   5 failed, 53 passed, 2 warnings in 7.80s
+   FAILED test_a_body_refused_at_parsing_is_classified_and_consumes_no_key[-Infinity]
+   FAILED test_a_body_refused_at_parsing_is_classified_and_consumes_no_key[Infinity]
+   FAILED test_a_body_refused_at_parsing_is_classified_and_consumes_no_key[NaN]
+   FAILED test_a_body_refused_at_parsing_is_classified_and_consumes_no_key[empty]
+   FAILED test_a_body_refused_at_parsing_is_classified_and_consumes_no_key[not
+   cause: AssertionError: ('-Infinity', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"93d3c813890a45549ed8e97762b0c7d6"}')
+   cause: AssertionError: ('Infinity', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"241c59f3af5f4323b55dbbcad07bc1e2"}')
+   cause: AssertionError: ('NaN', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"5932ea74aab54516a4af28cabb52d9bb"}')
+   cause: AssertionError: ('empty', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"e812a1f05f4a4e10be42885590c0d196"}')
+   cause: AssertionError: ('not JSON', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"74e2a4a7fc214709b3df369f42bd2026"}')
+   cause: E   AssertionError: ('-Infinity', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"93d3c813890a45549ed8e97762b0c7d6"}
+== P8 an invalid body not classified [src/turab/api/exact_json.py, 1 site(s)]  restored: sha256 c9f58a51011e784c identical
+   2 failed, 56 passed, 2 warnings in 7.93s
+   FAILED test_a_body_refused_at_parsing_is_classified_and_consumes_no_key[empty]
+   FAILED test_a_body_refused_at_parsing_is_classified_and_consumes_no_key[not
+   cause: AssertionError: ('empty', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"b5dc4f346296480ba1094bba206664f2"}')
+   cause: AssertionError: ('not JSON', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"a5de00e12e3b48c6acd381b07b1debe7"}')
+   cause: E   AssertionError: ('empty', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"b5dc4f346296480ba1094bba206664f2"}')
+   cause: E   AssertionError: ('not JSON', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"a5de00e12e3b48c6acd381b07b1debe7"}'
+== P9 a refusal at the storage bound raised as a general exception [src/turab/api/exact_json.py, 1 site(s)]  restored: sha256 c9f58a51011e784c identical
+   8 failed, 50 passed, 2 warnings in 7.49s
+   FAILED test_a_budget_refused_is_classified_before_the_key_and_writes_nothing[1e400
+   FAILED test_a_budget_refused_is_classified_before_the_key_and_writes_nothing[5000
+   FAILED test_a_budget_refused_is_classified_before_the_key_and_writes_nothing[below
+   FAILED test_a_budget_refused_is_classified_before_the_key_and_writes_nothing[beyond
+   FAILED test_a_budget_refused_is_classified_before_the_key_and_writes_nothing[not
+   FAILED test_a_budget_with_a_huge_exponent_is_refused_by_the_bound_not_built
+   cause: AssertionError: ('1e400', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"ebfdcf281d224713954b830e204fc473"}')
+   cause: AssertionError: ('5000 digits', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"c392ca599b48438d99c52dffa8ee1fd0"}')
+   cause: AssertionError: ('below 0', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"16119b761ba04288a0ac3aa6b5e9e97e"}')
+   cause: AssertionError: ('beyond bigint', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"25f0fcb0add34f6b95e99cbf6d57ae64"}
+   cause: AssertionError: ('beyond bigint', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"ceb4739aa44440049ec61d5be10def9c"}
+   cause: AssertionError: ('not an integer', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"e189264d16014baeb457772dab51cbb9"
+== P10 the route's body model not applied [src/turab/api/exact_json.py, 1 site(s)]  restored: sha256 c9f58a51011e784c identical
+   8 failed, 50 passed, 15 warnings in 7.78s
+   FAILED test_a_budget_refused_is_classified_before_the_key_and_writes_nothing[1e400
+   FAILED test_a_budget_refused_is_classified_before_the_key_and_writes_nothing[5000
+   FAILED test_a_budget_refused_is_classified_before_the_key_and_writes_nothing[below
+   FAILED test_a_budget_refused_is_classified_before_the_key_and_writes_nothing[beyond
+   FAILED test_a_budget_refused_is_classified_before_the_key_and_writes_nothing[not
+   FAILED test_a_budget_with_a_huge_exponent_is_refused_by_the_bound_not_built
+   cause: AssertionError: ('1e400', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"9ea126a5ecc2456a8d119e3a51758ff3"}')
+   cause: AssertionError: ('5000 digits', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"1e856cea507248e8b17a9eda69dbe3ca"}')
+   cause: AssertionError: ('below 0', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"5bbe5b8894914bc2a60b2ef807e913c7"}')
+   cause: AssertionError: ('beyond bigint', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"10e5d6d071b24a30bd141a345608b6c4"}
+   cause: AssertionError: ('beyond bigint', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"3ee6c44da9034acab8488cfd2a306d45"}
+   cause: AssertionError: ('not an integer', 201, '{"request_id":"797f4936-2738-4fd2-a01e-4d0f3d44e41c"}')
+== T1 a Decimal not read as an integer [src/turab/api/json_types.py, 1 site(s)]  restored: sha256 3d463ad88bd0d2e8 identical
+   6 failed, 52 passed, 2 warnings in 7.87s
+   FAILED test_a_budget_with_a_huge_exponent_is_refused_by_the_bound_not_built
+   FAILED test_an_accepted_budget_reaches_the_column_with_its_exact_value[1.0]
+   FAILED test_an_accepted_budget_reaches_the_column_with_its_exact_value[1E+3]
+   FAILED test_an_accepted_budget_reaches_the_column_with_its_exact_value[9007199254740993.0]
+   FAILED test_an_accepted_budget_reaches_the_column_with_its_exact_value[9223372036854775807.0]
+   FAILED test_json_integer_reads_an_exact_decimal
+   cause: AssertionError: assert ('budget_max_dzd' == 'budget_max_dzd'
+   cause: E   AssertionError: assert ('budget_max_dzd' == 'budget_max_dzd'
+   cause: E   ValueError: must be a JSON integer
+   cause: HTTP 422 field error: Value error, must be a JSON integer
+   cause: ValueError: must be a JSON integer
+== T2 a Decimal's fractional part ignored [src/turab/api/json_types.py, 1 site(s)]  restored: sha256 3d463ad88bd0d2e8 identical
+   3 failed, 55 passed, 2 warnings in 7.99s
+   FAILED test_a_budget_refused_is_classified_before_the_key_and_writes_nothing[not
+   FAILED test_json_integer_reads_an_exact_decimal
+   cause: AssertionError: ('not an integer', 201, '{"request_id":"2d01924d-d75f-4da9-84e2-53f0d7554bec"}')
+   cause: AssertionError: ('not an integer', 201, '{"request_id":"8fad7679-e7f2-4906-939f-994cb1d706ac"}')
+   cause: E   AssertionError: ('not an integer', 201, '{"request_id":"2d01924d-d75f-4da9-84e2-53f0d7554bec"}')
+   cause: E   AssertionError: ('not an integer', 201, '{"request_id":"8fad7679-e7f2-4906-939f-994cb1d706ac"}')
+   cause: E   Failed: DID NOT RAISE ValueError
+   cause: Failed: DID NOT RAISE ValueError
+== T3 the digit count not bounded before int() [src/turab/api/json_types.py, 1 site(s)]  restored: sha256 3d463ad88bd0d2e8 identical
+   2 failed, 56 passed, 2 warnings in 7.58s
+   FAILED test_a_budget_with_a_huge_exponent_is_refused_by_the_bound_not_built
+   FAILED test_json_integer_reads_an_exact_decimal
+   cause: AssertionError: assert ('budget_max_dzd' == 'budget_max_dzd'
+   cause: E   AssertionError: assert ('budget_max_dzd' == 'budget_max_dzd'
+   cause: E   Failed: DID NOT RAISE ValueError
+   cause: Failed: DID NOT RAISE ValueError
+== T4 a non-finite Decimal not refused first [src/turab/api/json_types.py, 1 site(s)]  restored: sha256 3d463ad88bd0d2e8 identical
+   1 failed, 57 passed, 2 warnings in 7.84s
+   FAILED test_json_integer_reads_an_exact_decimal
+   cause: E   TypeError: '<' not supported between instances of 'str' and 'int'
+   cause: TypeError: '<' not supported between instances of 'str' and 'int'
+== T5 a Decimal converted through a float [src/turab/api/json_types.py, 1 site(s)]  restored: sha256 3d463ad88bd0d2e8 identical
+   4 failed, 54 passed, 2 warnings in 8.08s
+   FAILED test_a_budget_refused_is_classified_before_the_key_and_writes_nothing[1e400
+   FAILED test_an_accepted_budget_reaches_the_column_with_its_exact_value[9007199254740993.0]
+   FAILED test_an_accepted_budget_reaches_the_column_with_its_exact_value[9223372036854775807.0]
+   FAILED test_json_integer_reads_an_exact_decimal
+   cause: AssertionError: ('1e400', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"5674fe973f46414a9f3acf384b1cccb1"}')
+   cause: AssertionError: ('9007199254740993.0', 9007199254740992)
+   cause: AssertionError: assert 9007199254740992 == 9007199254740993
+   cause: E   AssertionError: ('1e400', 500, '{"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"5674fe973f46414a9f3acf384b1cccb1"}')
+   cause: E   AssertionError: ('9007199254740993.0', 9007199254740992)
+   cause: E   AssertionError: assert 9007199254740992 == 9007199254740993
+== E1 a Decimal not a number [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 7011d05820233eac identical
+   9 failed, 49 passed, 2 warnings in 7.94s
+   FAILED test_an_integer_beyond_4300_digits_is_kept_exactly
+   FAILED test_in_a_conversion_body_the_budget_is_judged_as_the_schema_judges_it[1.0]
+   FAILED test_in_a_conversion_body_the_budget_is_judged_as_the_schema_judges_it[1e400]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[-0.0]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1.0]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1E+2]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1e400]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[777777777777777777777777]
+   FAILED test_the_judge_reads_a_decimal_as_a_json_number
+   cause: AssertionError: ('-0.0', ['body: not of type integer'])
+   cause: AssertionError: ('1.0', ['body.payload.budget_max_dzd: not of type integer'])
+   cause: AssertionError: ('1.0', ['body: not of type integer'])
+   cause: AssertionError: ('1E+2', ['body: not of type integer'])
+   cause: AssertionError: ('1e400', ['body.payload.budget_max_dzd: not of type integer'])
+   cause: AssertionError: ('1e400', ['body: not of type integer'])
+== E2 a non-finite Decimal a number [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 7011d05820233eac identical
+   1 failed, 57 passed, 2 warnings in 7.97s
+   FAILED test_the_judge_reads_a_decimal_as_a_json_number
+   cause: E   TypeError: '>=' not supported between instances of 'str' and 'int'
+   cause: TypeError: '>=' not supported between instances of 'str' and 'int'
+== E3 a Decimal integral only with a non-negative exponent [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 7011d05820233eac identical
+   4 failed, 54 passed, 2 warnings in 8.01s
+   FAILED test_in_a_conversion_body_the_budget_is_judged_as_the_schema_judges_it[1.0]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[-0.0]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1.0]
+   FAILED test_the_judge_reads_a_decimal_as_a_json_number
+   cause: AssertionError: ('-0.0', ['body: not of type integer'])
+   cause: AssertionError: ('1.0', ['body.payload.budget_max_dzd: not of type integer'])
+   cause: AssertionError: ('1.0', ['body: not of type integer'])
+   cause: AssertionError: assert ['body: not of type integer'] == []
+   cause: E   AssertionError: ('-0.0', ['body: not of type integer'])
+   cause: E   AssertionError: ('1.0', ['body.payload.budget_max_dzd: not of type integer'])
+== E4 every Decimal integral [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 7011d05820233eac identical
+   8 failed, 50 passed, 2 warnings in 8.42s
+   FAILED test_in_a_conversion_body_the_budget_is_judged_as_the_schema_judges_it[0.99999999999999999]
+   FAILED test_in_a_conversion_body_the_budget_is_judged_as_the_schema_judges_it[1.0000000000000001]
+   FAILED test_in_a_conversion_body_the_budget_is_judged_as_the_schema_judges_it[1e-400]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[0.99999999999999999]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1.0000000000000001]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1.5]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1e-400]
+   FAILED test_the_judge_reads_a_decimal_as_a_json_number
+   cause: AssertionError: ('0.99999999999999999', [])
+   cause: AssertionError: ('1.0000000000000001', [])
+   cause: AssertionError: ('1.5', [])
+   cause: AssertionError: ('1e-400', [])
+   cause: AssertionError: assert [] == ['body: not of type integer']
+   cause: E   AssertionError: ('0.99999999999999999', [])
+== E5 the fractional digits read one short [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 7011d05820233eac identical
+   2 failed, 56 passed, 2 warnings in 7.63s
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1.5]
+   FAILED test_the_judge_reads_a_decimal_as_a_json_number
+   cause: AssertionError: ('1.5', [])
+   cause: AssertionError: assert [] == ['body: not of type integer']
+   cause: E   AssertionError: ('1.5', [])
+   cause: E   AssertionError: assert [] == ['body: not of type integer']
+== E6 the schema's inexact numbers admitted [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 7011d05820233eac identical
+   5 failed, 53 passed, 2 warnings in 7.47s
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[const]
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[default]
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[enum]
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[minimum]
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[nested
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== E7 minimum not checked for exactness [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 7011d05820233eac identical
+   1 failed, 57 passed, 2 warnings in 7.51s
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[minimum]
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== E8 a list's numbers not checked [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 7011d05820233eac identical
+   2 failed, 56 passed, 2 warnings in 8.26s
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[enum]
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[nested
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== E9 an object's numbers not checked [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 7011d05820233eac identical
+   1 failed, 57 passed, 2 warnings in 8.42s
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[nested
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== E10 an integral float taken for inexact [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 7011d05820233eac identical
+   1 failed, 57 passed, 2 warnings in 7.70s
+   FAILED test_an_integral_float_in_the_schema_is_exact_and_admitted
+   cause: E   turab.auth.contract.ContractError: TEST-ADD-ALL-OF: add_all_of: 'minimum' holds a non-integral number, which YAML reads as an inexact binary float
+   cause: turab.auth.contract.ContractError: TEST-ADD-ALL-OF: add_all_of: 'minimum' holds a non-integral number, which YAML reads as an inexact binary float
+
+SURVIVING MUTATIONS: none

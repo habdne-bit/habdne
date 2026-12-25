@@ -1,0 +1,144 @@
+TURAB — Slice 8 step 6 (Q-C3): exact parsing on the JsonInteger routes
+============================================================
+Base commit       : 52a85c03ce4f4b46013d71032cc892508e3be21c
+Source fingerprint: a59518463fdd14ebfed177343ca24e8a350757b599c18e98e4b7bc73e9821dd5
+Working tree      : CLEAN
+Recorded          : 2026-12-25 21:10:58 UTC
+Test file         : tests/test_slice8_step6.py
+
+=== baseline (no mutation) ===
+   177 passed, 2 warnings in 34.72s
+== X1 POST /requests through floats [src/turab/api/routes/requests.py, 1 site(s)]  restored: sha256 cef458c6e99a3e80 identical
+   14 failed, 163 passed, 2 warnings in 36.07s
+   FAILED test_q_c3_a_criterion_at_the_limits_is_stored_and_read_back[1e-16383-held1]
+   FAILED test_q_c3_a_criterion_at_the_limits_is_stored_and_read_back[1e4299-held0]
+   FAILED test_q_c3_a_key_reused_with_another_criterion_value_is_a_conflict
+   FAILED test_q_c3_a_number_that_is_not_an_integer_is_refused_before_the_key[POST
+   FAILED test_q_c3_an_integer_written_with_a_fraction_or_exponent_is_stored_as_written[POST
+   FAILED test_q_c3_post_requests_refuses_a_criterion_finer_than_numeric[1.0e-16383]
+   FAILED test_q_c3_post_requests_refuses_a_criterion_finer_than_numeric[1e-16384]
+   FAILED test_q_c3_post_requests_refuses_a_criterion_finer_than_numeric[{"min":
+   FAILED test_q_c3_post_requests_stores_a_criterions_value_exactly
+   cause: AssertionError: assert '0.0' == '0.0000000000...0000000000001'
+   cause: AssertionError: assert (201, None) == (409, 'IDEMPO...KEY_CONFLICT')
+   cause: AssertionError: assert {'v': '0.1', 't': 'number'} == {'v': '0.1000...'t': 'number'}
+   cause: AssertionError: {"request_id":"1ebd84ba-8ba3-4c3c-b143-32207da0a1bd","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","intent":
+   cause: AssertionError: {"request_id":"264b54f1-17d2-4965-953e-1ee8a3a00c94","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","intent":
+   cause: AssertionError: {"request_id":"54414ddf-c056-472e-8e5b-4879e0a06e0a","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","intent":
+== X2 PATCH /requests through floats [src/turab/api/routes/requests.py, 1 site(s)]  restored: sha256 cef458c6e99a3e80 identical
+   7 failed, 170 passed, 2 warnings in 33.92s
+   FAILED test_q_c3_a_number_that_is_not_an_integer_is_refused_before_the_key[PATCH
+   FAILED test_q_c3_an_integer_written_with_a_fraction_or_exponent_is_stored_as_written[PATCH
+   cause: AssertionError: {"request_id":"c0c6730a-1464-4a97-a6d3-3fd66bdbaf7d","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","intent":
+   cause: AssertionError: {"request_id":"ce6fedbd-da30-4768-ac46-b3cd928ab721","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","intent":
+   cause: AssertionError: {"request_id":"ff481b37-02cf-442a-8d78-0df81995f786","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","intent":
+   cause: E   AssertionError: {"request_id":"c0c6730a-1464-4a97-a6d3-3fd66bdbaf7d","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","inte
+   cause: E   AssertionError: {"request_id":"ce6fedbd-da30-4768-ac46-b3cd928ab721","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","inte
+   cause: E   AssertionError: {"request_id":"ff481b37-02cf-442a-8d78-0df81995f786","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","inte
+== X3 POST offers through floats [src/turab/api/routes/offers.py, 1 site(s)]  restored: sha256 688d503a5873eef2 identical
+   7 failed, 170 passed, 2 warnings in 34.59s
+   FAILED test_q_c3_a_number_that_is_not_an_integer_is_refused_before_the_key[POST
+   FAILED test_q_c3_an_integer_written_with_a_fraction_or_exponent_is_stored_as_written[POST
+   cause: AssertionError: {"offer_id":"147b7b17-2fe5-4482-9857-78d644efe221","property_id":"21c9fd26-fe5e-4bc5-8263-6b33cad70253","party_id":"f1000000-0000-4000-8000-000000000002",
+   cause: AssertionError: {"offer_id":"212464bc-df9b-47f7-b7f8-0b9309c4ba25","property_id":"fb09261c-4cea-443c-a795-c619b8b62986","party_id":"f1000000-0000-4000-8000-000000000002",
+   cause: AssertionError: {"offer_id":"7347cc1e-9bb9-499f-b384-90fbe561c11c","property_id":"9e12a642-f876-43c8-94df-8e0e5f1010f1","party_id":"f1000000-0000-4000-8000-000000000002",
+   cause: E   AssertionError: {"offer_id":"147b7b17-2fe5-4482-9857-78d644efe221","property_id":"21c9fd26-fe5e-4bc5-8263-6b33cad70253","party_id":"f1000000-0000-4000-8000-0000000000
+   cause: E   AssertionError: {"offer_id":"212464bc-df9b-47f7-b7f8-0b9309c4ba25","property_id":"fb09261c-4cea-443c-a795-c619b8b62986","party_id":"f1000000-0000-4000-8000-0000000000
+   cause: E   AssertionError: {"offer_id":"7347cc1e-9bb9-499f-b384-90fbe561c11c","property_id":"9e12a642-f876-43c8-94df-8e0e5f1010f1","party_id":"f1000000-0000-4000-8000-0000000000
+== X4 PATCH offers through floats [src/turab/api/routes/offers.py, 1 site(s)]  restored: sha256 688d503a5873eef2 identical
+   7 failed, 170 passed, 2 warnings in 32.58s
+   FAILED test_q_c3_a_number_that_is_not_an_integer_is_refused_before_the_key[PATCH
+   FAILED test_q_c3_an_integer_written_with_a_fraction_or_exponent_is_stored_as_written[PATCH
+   cause: AssertionError: {"offer_id":"05d1375e-198a-4239-876c-50a6fb4091e2","property_id":"bca23e44-7ac3-4d80-805b-d4314417275d","party_id":"f1000000-0000-4000-8000-000000000002",
+   cause: AssertionError: {"offer_id":"acd9f67a-8eb3-4b88-a3a3-1dfc7f04a4f8","property_id":"67504a2d-1578-4fae-a452-f3a6cb33f3b0","party_id":"f1000000-0000-4000-8000-000000000002",
+   cause: AssertionError: {"offer_id":"e9c63b82-83d9-4cb9-ade5-391d977b550f","property_id":"dc4bf4e2-c309-442a-b415-a3a5a1c2add2","party_id":"f1000000-0000-4000-8000-000000000002",
+   cause: E   AssertionError: {"offer_id":"05d1375e-198a-4239-876c-50a6fb4091e2","property_id":"bca23e44-7ac3-4d80-805b-d4314417275d","party_id":"f1000000-0000-4000-8000-0000000000
+   cause: E   AssertionError: {"offer_id":"acd9f67a-8eb3-4b88-a3a3-1dfc7f04a4f8","property_id":"67504a2d-1578-4fae-a452-f3a6cb33f3b0","party_id":"f1000000-0000-4000-8000-0000000000
+   cause: E   AssertionError: {"offer_id":"e9c63b82-83d9-4cb9-ade5-391d977b550f","property_id":"dc4bf4e2-c309-442a-b415-a3a5a1c2add2","party_id":"f1000000-0000-4000-8000-0000000000
+== X5 the offer's model after the role [src/turab/api/routes/offers.py, 1 site(s)]  restored: sha256 688d503a5873eef2 identical
+   1 failed, 176 passed, 2 warnings in 35.42s
+   FAILED test_pinned_the_order_parsing_authentication_the_model_the_role[POST
+   cause: AssertionError: assert (403, 'ROLE_NOT_PERMITTED') == (422, 'VALIDATION_FAILED')
+   cause: E   AssertionError: assert (403, 'ROLE_NOT_PERMITTED') == (422, 'VALIDATION_FAILED')
+== X6 the request patch's model after the version [src/turab/api/routes/requests.py, 1 site(s)]  restored: sha256 cef458c6e99a3e80 identical
+   2 failed, 175 passed, 2 warnings in 32.40s
+   FAILED test_pinned_a_patch_judges_its_body_before_its_version[PATCH
+   FAILED test_pinned_the_order_parsing_authentication_the_model_the_role[PATCH
+   cause: AssertionError: assert (403, 'ROLE_NOT_PERMITTED') == (422, 'VALIDATION_FAILED')
+   cause: AssertionError: assert (428, 'IF_MATCH_REQUIRED', []) == (422, 'VALIDA...ION_FAILED')])
+   cause: E   AssertionError: assert (403, 'ROLE_NOT_PERMITTED') == (422, 'VALIDATION_FAILED')
+   cause: E   AssertionError: assert (428, 'IF_MATCH_REQUIRED', []) == (422, 'VALIDA...ION_FAILED')])
+== X7 POST /requests fingerprinted in JSON mode [src/turab/api/routes/requests.py, 1 site(s)]  restored: sha256 cef458c6e99a3e80 identical
+   1 failed, 176 passed, 2 warnings in 32.89s
+   FAILED test_pinned_a_criterions_number_and_its_string_are_two_bodies
+   cause: AssertionError: assert (201, None) == (409, 'IDEMPO...KEY_CONFLICT')
+   cause: E   AssertionError: assert (201, None) == (409, 'IDEMPO...KEY_CONFLICT')
+== X8 any Content-Type parsed [src/turab/api/exact_json.py, 1 site(s)]  restored: sha256 c9f58a51011e784c identical
+   18 failed, 159 passed, 2 warnings in 30.50s
+   FAILED test_pinned_an_empty_body_or_one_not_declared_json_is_refused_by_the_model[PATCH
+   FAILED test_pinned_an_empty_body_or_one_not_declared_json_is_refused_by_the_model[POST
+   FAILED test_q_c3_a_body_that_is_no_json_is_refused_before_the_authentication[PATCH
+   FAILED test_q_c3_a_body_that_is_no_json_is_refused_before_the_authentication[POST
+   FAILED test_q_c3_the_conversion_again_refuses_a_body_not_declared_json[None]
+   FAILED test_q_c3_the_conversion_again_refuses_a_body_not_declared_json[text/plain]
+   cause: AssertionError: assert (201, None, []) == (422, 'VALIDA...ION_FAILED')])
+   cause: AssertionError: assert (401, 'UNAUTHENTICATED') == (422, 'VALIDATION_FAILED')
+   cause: AssertionError: {"offer_id":"1b5ef79f-a972-4e24-9e17-4ce26fba53c1","property_id":"20bd085f-3ed9-4323-84b0-0e2ec2c5bf9f","party_id":"f1000000-0000-4000-8000-000000000002",
+   cause: AssertionError: {"offer_id":"538b7371-7c9d-4392-a7eb-66cb19edb328","property_id":"99499e34-9992-4c15-9722-4970f67a3a97","party_id":"f1000000-0000-4000-8000-000000000002",
+   cause: AssertionError: {"offer_id":"bbd752f2-05a9-46cf-bfee-d4612a692680","property_id":"12ba1303-7f04-44df-a4db-d727f85955ad","party_id":"f1000000-0000-4000-8000-000000000002",
+   cause: AssertionError: {"offer_id":"e083dcea-14ec-4b25-aa1b-4f5e3dfe2e54","property_id":"28368893-1b31-4c81-b928-d2f84f430644","party_id":"f1000000-0000-4000-8000-000000000002",
+== X9 a body not declared JSON handed on unparsed [src/turab/api/exact_json.py, 1 site(s)]  restored: sha256 c9f58a51011e784c identical
+   4 failed, 173 passed, 2 warnings in 32.70s
+   FAILED test_q_c3_a_body_that_is_no_json_is_refused_before_the_authentication[PATCH
+   FAILED test_q_c3_a_body_that_is_no_json_is_refused_before_the_authentication[POST
+   cause: AssertionError: assert (401, 'UNAUTHENTICATED') == (422, 'VALIDATION_FAILED')
+   cause: E   AssertionError: assert (401, 'UNAUTHENTICATED') == (422, 'VALIDATION_FAILED')
+== X10 application/*+json not parsed [src/turab/api/exact_json.py, 1 site(s)]  restored: sha256 c9f58a51011e784c identical
+   4 failed, 173 passed, 2 warnings in 32.32s
+   FAILED test_pinned_a_json_media_type_is_parsed[PATCH
+   FAILED test_pinned_a_json_media_type_is_parsed[POST
+   cause: HTTP 422 field error: the body is not declared JSON
+== X11 any application/* parsed [src/turab/api/exact_json.py, 1 site(s)]  restored: sha256 c9f58a51011e784c identical
+   4 failed, 173 passed, 2 warnings in 32.36s
+   FAILED test_pinned_an_empty_body_or_one_not_declared_json_is_refused_by_the_model[PATCH
+   FAILED test_pinned_an_empty_body_or_one_not_declared_json_is_refused_by_the_model[POST
+   cause: AssertionError: {"offer_id":"15b5bcd3-62f0-4839-86a8-d05617fa3d67","property_id":"ce3fb645-6983-49b9-ba90-c4d92f518ca4","party_id":"f1000000-0000-4000-8000-000000000002",
+   cause: AssertionError: {"offer_id":"eecf6cea-9365-4887-be84-21cfb4c78be2","property_id":"adf5186d-ebb7-4b46-b5a3-45eed414099f","party_id":"f1000000-0000-4000-8000-000000000002",
+   cause: AssertionError: {"request_id":"7dd92613-5539-4ce4-9be0-6441ddb63423","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","intent":
+   cause: AssertionError: {"request_id":"a80867f8-a1ea-473a-92c4-9fc600a26e46","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","intent":
+   cause: E   AssertionError: {"offer_id":"15b5bcd3-62f0-4839-86a8-d05617fa3d67","property_id":"ce3fb645-6983-49b9-ba90-c4d92f518ca4","party_id":"f1000000-0000-4000-8000-0000000000
+   cause: E   AssertionError: {"offer_id":"eecf6cea-9365-4887-be84-21cfb4c78be2","property_id":"adf5186d-ebb7-4b46-b5a3-45eed414099f","party_id":"f1000000-0000-4000-8000-0000000000
+== X12 an exponent no Decimal holds unclassified [src/turab/api/exact_json.py, 1 site(s)]  restored: sha256 c9f58a51011e784c identical
+   6 failed, 171 passed, 2 warnings in 32.96s
+   FAILED test_pinned_a_budget_whose_exponent_no_decimal_holds_is_refused[PATCH
+   FAILED test_pinned_a_budget_whose_exponent_no_decimal_holds_is_refused[POST
+   FAILED test_pinned_post_requests_refuses_a_criterion_beyond_every_store[1e99999999999999999999]
+   FAILED test_q_c3_the_conversion_refuses_a_criterion_no_jsonb_holds[1e99999999999999999999]
+   cause: AssertionError: assert (500, 'INTERNAL_ERROR') == (422, 'VALIDATION_FAILED')
+   cause: AssertionError: assert (500, 'INTERNAL_ERROR', None) == (422, 'VALIDA... validation.')
+   cause: E   AssertionError: assert (500, 'INTERNAL_ERROR') == (422, 'VALIDATION_FAILED')
+   cause: E   AssertionError: assert (500, 'INTERNAL_ERROR', None) == (422, 'VALIDA... validation.')
+== X13 no bound before the decimal point [src/turab/api/json_types.py, 1 site(s)]  restored: sha256 3d463ad88bd0d2e8 identical
+   4 failed, 173 passed, 2 warnings in 32.78s
+   FAILED test_pinned_post_requests_refuses_a_criterion_beyond_every_store[1e131072]
+   FAILED test_q_c3_the_conversion_refuses_a_criterion_no_jsonb_holds[1e131071]
+   FAILED test_q_c3_the_conversion_refuses_a_criterion_no_jsonb_holds[1e131072]
+   FAILED test_q_c3_the_conversion_refuses_a_criterion_no_jsonb_holds[1e4300]
+   cause: AssertionError: assert (422, 'VALIDA...se the limit') == (422, 'VALIDA... validation.')
+   cause: AssertionError: assert (500, 'INTERNAL_ERROR') == (422, 'VALIDATION_FAILED')
+   cause: AssertionError: assert (500, 'INTERNAL_ERROR', None) == (422, 'VALIDA... validation.')
+   cause: E   AssertionError: assert (422, 'VALIDA...se the limit') == (422, 'VALIDA... validation.')
+   cause: E   AssertionError: assert (500, 'INTERNAL_ERROR') == (422, 'VALIDATION_FAILED')
+   cause: E   AssertionError: assert (500, 'INTERNAL_ERROR', None) == (422, 'VALIDA... validation.')
+== X14 no bound after the decimal point [src/turab/api/json_types.py, 1 site(s)]  restored: sha256 3d463ad88bd0d2e8 identical
+   4 failed, 173 passed, 2 warnings in 31.81s
+   FAILED test_q_c3_post_requests_refuses_a_criterion_finer_than_numeric[1.0e-16383]
+   FAILED test_q_c3_post_requests_refuses_a_criterion_finer_than_numeric[1e-16384]
+   FAILED test_q_c3_post_requests_refuses_a_criterion_finer_than_numeric[{"min":
+   FAILED test_q_c3_the_conversion_refuses_a_criterion_no_jsonb_holds[1e-16384]
+   cause: AssertionError: assert (500, 'INTERNAL_ERROR', None) == (422, 'VALIDA... validation.')
+   cause: AssertionError: assert (500, 'INTERNAL_ERROR', []) == (422, 'VALIDA...ION_FAILED')])
+   cause: E   AssertionError: assert (500, 'INTERNAL_ERROR', None) == (422, 'VALIDA... validation.')
+   cause: E   AssertionError: assert (500, 'INTERNAL_ERROR', []) == (422, 'VALIDA...ION_FAILED')])
+
+SURVIVING MUTATIONS: none
