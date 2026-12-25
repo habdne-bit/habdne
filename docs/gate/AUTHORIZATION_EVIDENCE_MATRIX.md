@@ -3,9 +3,9 @@
 **Generated** by `db/gate/authorization_evidence.py` from `reports/junit.xml`.
 **Do not edit.** The status column is a real test result, not an assertion.
 
-- Rules and invariants covered: **222**
-- Distinct tests cited: **756**
-- Suite total: **4217/4217** test cases passing (2025 distinct test functions)
+- Rules and invariants covered: **227**
+- Distinct tests cited: **766**
+- Suite total: **4273/4273** test cases passing (2050 distinct test functions)
 
 A rule whose mapping matches no test is reported **UNPROVEN** and fails the
 check: an evidence matrix that can silently lose its evidence is worse than no
@@ -235,6 +235,11 @@ matrix, because it reads as assurance.
 | `S7-5 / §6.1 / mandatory test 3` | Over HTTP, the seller's thread naming the buyer's SALE opportunity is accepted, an inconsistent link refused writing nothing, the links frozen (trigger level) | `test_mandatory_3_the_sellers_thread_about_the_buyers_opportunity_is_accepted_and_frozen` | PASS |
 | `S7-5 / §6.1 / mandatory test 4` | Over HTTP, a phone decision, a later written confirmation (the observation command) and their link; the decision and the link read back through the timeline, each as a NOTE (the party is set up in SQL) | `test_mandatory_4_over_http_the_decision_the_confirmation_the_link_and_the_timeline` | PASS |
 | `S7-5 / §6.2 / J03 / S41 / K05` | Content reaches a message and the timeline only under the archive consent, never the event store; an unsigned or missigned delivery writes nothing (the relay's origin, not Meta's); each staff POST replays and refuses another body on its key | `test_j03_content_reaches_the_timeline_only_under_the_consent`<br>`test_s41_an_unsigned_or_missigned_delivery_writes_nothing`<br>`test_k05_the_thread_command_replays_and_refuses_another_body_on_its_key`<br>`test_k05_the_message_command_replays_and_refuses_another_body_on_its_key` | PASS |
+| `S8-5 / §6.1 / §3.1 / mandatory test 1` | Over HTTP, a Facebook or Ouedkniss discovery of either kind, walked through every status short of CONSENTED and closed, writes no record in any table; the conversion is refused at each status; CONSENTED needs a current grant of the party; a PROPERTY lead stays unconverted even CONSENTED (G3-10 Q-2 (b)); CONSENTED with a grant revoked since refuses | `test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record`<br>`test_mandatory_1_consent_is_reached_only_with_a_current_grant_of_the_party`<br>`test_mandatory_1_a_property_lead_with_a_current_consent_still_becomes_no_property`<br>`test_mandatory_1_consented_is_history_a_grant_revoked_since_refuses_the_conversion` | PASS |
+| `S8-5 / §6.2 / A03 / §3.5` | Only contact, consent and the conversion make a request: RAW, ASSISTED, UNCLAIMED, its grant bound; of every table only the conversion's own change: no account, role or contact point for the party | `test_mandatory_1_only_consent_and_the_conversion_make_a_request_and_no_account` | PASS |
+| `S8-5 / §6.1 / §3.2 / C02 / mandatory test 2` | Over HTTP, an interest on a listed property is one ACTIVE interests row and nothing else; it replays, and a new key is 409 writing nothing; no operation and no statement under src/ converts an interest (G8-8 deferred) | `test_mandatory_2_an_interest_on_a_listed_property_stays_an_interest`<br>`test_mandatory_2_no_operation_converts_an_interest` | PASS |
+| `S8-5 / §6.1 / §3.3 / C05 / mandatory test 3` | Over HTTP, from the discovery to the claim, the converted request is claimed in place: the same id, one claim event, no copy; a PROPERTY claim is 403 CLAIM_NOT_ELIGIBLE writing nothing (G3-2) | `test_mandatory_3_from_discovery_to_claim_the_request_keeps_its_id`<br>`test_mandatory_3_a_property_claim_stays_refused_and_writes_nothing` | PASS |
+| `S8-5 / §6.1 / §3.4 / D04 / 6b / mandatory test 4` | For each ineligibility, the public list omits the property and the interest answers as for an absent one, writing nothing; a property still PUBLIC is not listed by PUBLIC alone | `test_mandatory_4_the_list_and_the_interest_agree_and_public_alone_is_not_enough` | PASS |
 
 ## Reading this table
 
