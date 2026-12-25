@@ -1456,3 +1456,22 @@ docs/gate/evidence/SLICE8-STEP5-MUTATIONS-REPEAT.txt           new   26bba6f0114
 docs/gate/SLICE_8_EVIDENCE.md                                  new   f8a134d50057f14d42c785d4fb8c61637b07009ff5c9056243b036447112e863
 docs/gate/SLICE_8_STEP5_DELIVERY.md                            new   6c982c6c3ed52fc41765d7660df0b4148faf2855e06760d094d0e27cbd03d2d0
 docs/gate/SLICE_8_PLAN.md                                      rev17 cad4e7dd85c74b0672f47e8bb71ff128d4e4e008339366d4be911b0a655d8f61
+--- Slice 8 step 6 (Q-C3): exact parsing on four routes; Slice 8 plan revision 18 ---
+src/turab/api/exact_json.py                                    --    c9f58a51011e784c30e86e67f30cf5cdfa32439dc7d2b62ed1a785f6fd9dc95e
+src/turab/api/json_types.py                                    --    3d463ad88bd0d2e83ccc29322d326c60d1ed2956834e8794f7cd4eb462197acc
+src/turab/api/routes/requests.py                               --    cef458c6e99a3e80f1175001b62f831bad6a54b7e35ffe2192e6932eab63b6f9
+src/turab/api/routes/offers.py                                 --    688d503a5873eef284febdd3763b99464ef0cca1465e4c26a3a362cf018601bb
+tests/test_slice8_step6.py                                     new   e9852b706706213db5abe769de840ccec0ba88000430f3a7c24e15bee57e9f93
+db/dev/mutate_slice8_step6.py                                  new   23095ff76798a6311503b29a1285aab6de0c4bc0770bd8ef7df88b8cff7ad202
+db/dev/mutate_prep_numbers.py                                  --    05cc96fa5a1a182b3aa4ba3b29f0d6f3f383833dbef3144dd372d0f87d18486b
+db/dev/mutate_input_hardening.py                               --    e56b95c3eabac70733011a44b827ae4dc4dc8fdc20a2c96e222ab47f3723007e
+docs/gate/evidence/SLICE8-STEP6-BEFORE.txt                     new   b4af560bec06e335934d1b024c57ed2658ad0ee2ae8a7646dd42a97c1dbc6dc8
+docs/gate/evidence/SLICE8-STEP6-MUTATIONS.txt                  new   9f3d771a44865cbe42671d17bc6e4a9e2c405f2ee2fe6fcdd2c0e23030ac7e15
+docs/gate/evidence/SLICE8-STEP6-MUTATIONS-REPEAT.txt           new   8bad0e76e48af00043c5599cc785d39e9ae871b9fba2471c24fefbd8731e60cb
+docs/gate/evidence/SLICE8-STEP6-RERUN-PREP-NUMBERS-MUTATIONS.txt new   b60e6eb989d0c0fa7136557c86bff5032d3b62d8037b828c2d3c952d3b051183
+docs/gate/evidence/SLICE8-STEP6-RERUN-PREP-NUMBERS-MUTATIONS-REPEAT.txt new   9fe86f501d2c2f7c0966a9ca8da6f19d0b9749b10148762029d3df0c033d360f
+docs/gate/evidence/SLICE8-STEP6-RERUN-INPUT-HARDENING-MUTATIONS.txt new   80736706b2f116b58798b87c03ac27a24a76e6d8942bf4ce4f65d9e09f2a4165
+docs/gate/evidence/SLICE8-STEP6-RERUN-INPUT-HARDENING-MUTATIONS-REPEAT.txt new   5c07488bcbaf9616540fc96bda99818adbf4fff8b0372460a0a03f20b2ec67b2
+docs/gate/SLICE_8_EVIDENCE.md                                  --    74b96735fb5b11249743fb1c9e91026a4c8dcc9c1241c0e0a979049884bff47a
+docs/gate/SLICE_8_STEP6_DELIVERY.md                            new   ab3a02daf7fcc8bc8de2142b4ee2754ccc0ec25913828e8883627cfcbd61cd13
+docs/gate/SLICE_8_PLAN.md                                      rev18 2986fe047d52781b0ac85deee264521586f4ed213240378a69eb92f46d47c65f
