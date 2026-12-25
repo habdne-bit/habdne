@@ -1,0 +1,48 @@
+TURAB — Slice 8 step 6 (Q-C3): its tests, run BEFORE its code exists
+====================================================================
+Recorded : 2026-12-25 21:08:45 UTC (run 1) and 2026-12-25 21:09:22 UTC (run 2)
+Base     : commit a7c5768 (plan revision 17; steps 1 to 5 delivered), in an
+           ISOLATED worktree (git worktree, detached at a7c5768), into which
+           only the step's test file was copied, as committed in a1b53dd;
+           PYTHONPATH set to the worktree's src, so the base's code is what
+           is imported.
+Tests    : tests/test_slice8_step6.py (177 tests)
+             sha256 e9852b706706213db5abe769de840ccec0ba88000430f3a7c24e15bee57e9f93
+           Step 6 changes no existing test file.
+Command  : pytest -p no:cacheprovider -q -rfE --tb=line tests/test_slice8_step6.py
+Database : turab_s86_before, built by the suite's own conftest (frozen schema,
+           seed, fixtures, stamp 0001, upgrade head = 0009).
+Server   : PostgreSQL 16
+Result   : run 1: 54 failed, 123 passed;  run 2: 54 failed, 123 passed;
+           the same 54 tests failed in both (the FAILED lists compared).
+           0 errors.
+
+What this measures. Every `test_pinned_*` passes (123): what the four routes
+answer at the base, which step 6 must leave as it is. Every `test_q_c3_*`
+fails (54), each by an assertion; none in its setup. These are our runs;
+nobody else has re-run them.
+
+Read (per test function, counted from the FAILED list):
+  12  a number that is not an integer refused before the key (1e-400,
+      1.0000000000000001, 0.99999999999999999, on four routes): stored as
+      0, 1 and 1;
+  16  an integer written with a fraction or an exponent stored as written:
+      9007199254740993 stored as 9007199254740992, or, at the largest
+      bigint, refused;
+   4  a body not UTF-8 (`\xff\xfe{}`) 400 as on the conversion: 422;
+   8  an empty body, or one not declared JSON, refused before the
+      authentication: 401 for an anonymous caller;
+   1  a criterion's value stored exactly: the nearest double's digits;
+   1  another criterion value under one key a conflict: the first replayed;
+   3  a criterion finer than `numeric`'s 16383 decimals refused: stored as 0;
+   2  a criterion at the limits (1e4299, 1e-16383) stored and read back:
+      refused, and stored as 0.0;
+   2  the conversion refusing `text/plain` and no Content-Type: 201;
+   5  the conversion refusing a criterion no `jsonb` holds or gives back:
+      500 for 1e131072, 1e-16384 and 1e99999999999999999999; for 1e4300 and
+      1e131071 a 422 whose detail is Python's own message.
+  The last seven are defects step 3 left on the conversion, found here.
+
+An earlier version of the file failed three of those five by a KeyError (the
+base's 500 body has no `detail`), not by an assertion. The test was changed,
+the code commit amended to a1b53dd, and both runs taken again: the runs above.
