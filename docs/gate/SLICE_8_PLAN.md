@@ -1,9 +1,22 @@
 # Slice 8 — External Acquisition / Assisted Entry / Self-service
-## Implementation plan — **revision 17**
+## Implementation plan — **revision 18**
 
-**Status: revision 17. The work proceeds under the delegation of
+**Status: revision 18. The work proceeds under the delegation of
 2026-12-18** (below): steps 1 to 5, then Q-C3, each delivered with its full
 evidence. **Nothing under the standing conditions changes.**
+- **Revision 18 records step 6 (Q-C3), delivered**
+  (`SLICE_8_STEP6_DELIVERY.md`):
+  - **the four `JsonInteger` routes parse their body exactly:** `1e-400` is
+    refused, `9007199254740993.0` stored as written, the largest bigint
+    written `….0` stored; each route's answers pinned first;
+  - **three defects step 3 left on the conversion, found and fixed here:**
+    `text/plain` accepted; `500` for a number no `jsonb` or `Decimal` holds;
+    Python's own message in a `422`;
+  - **no contract change;** the mutation pairs, the bound run `be738ce`.
+  - **Q-C4 is put for decision:** `POST /requests/{id}/criteria`, a fifth
+    route, still rounds.
+  - **Accepted under the delegation, not independently reviewed.** The
+    closure record is next.
 - **Revision 17 records step 5, delivered** (`SLICE_8_STEP5_DELIVERY.md`):
   - **the four mandatory tests end to end** (§6.1), over HTTP, every table
     of the schema compared: Facebook and Ouedkniss discoveries of either
@@ -171,6 +184,7 @@ evidence. **Nothing under the standing conditions changes.**
 
 | rev | commit | what changed |
 |---|---|---|
+| 18 | (named by the next commit) | step 6 (Q-C3) delivered under the delegation (`SLICE_8_STEP6_DELIVERY.md`): exact parsing on four routes; three defects of step 3's conversion fixed; Q-C4 put for decision; sequence row 6 updated |
 | 17 | `1dfb226` | step 5 delivered under the delegation (`SLICE_8_STEP5_DELIVERY.md`): the four mandatory tests end to end, the closure evidence generated from the bound run; §6.1 and §6.4 marked applied; sequence row 5 updated |
 | 16 | `7595856` | step 4 delivered under the delegation (`SLICE_8_STEP4_DELIVERY.md`): the Direct Interest (G8-7, §5A.5), eligibility for every caller, absent and not eligible one answer, `INTEREST_ALREADY_ACTIVE`; §5A.5 and §6.1 rows 2 and 4 marked applied; sequence row 4 updated |
 | 15 | `93b3ede` | step 3 delivered under the delegation (`SLICE_8_STEP3_DELIVERY.md`): CORRECTION-009 applied, the REQUEST conversion with P2's parts, Q-C2 (`404` pinned, then `403` recorded), the claim after conversion, the contract compared with the expected file; §6.7's matching answer measured; sequence row 3 updated |
@@ -310,8 +324,8 @@ in this review.**
 - **Storage through the real parts.**
 - **25 mutations;** the evidence round, bound.
 
-**Q-C3 · Today's parsing on the production routes (M16.3): OPEN, a
-decision.**
+**Q-C3 · The production routes' parsing before step 6 (M16.3): decided and
+applied.**
 - **Measured on the production `POST /requests`,** with FastAPI's parsing:
   - a budget of `1e-400` is stored as **0**;
   - `9007199254740993.0` is stored as **`9007199254740992`**;
@@ -330,6 +344,14 @@ decision.**
   That changes production routes outside P2.
 - **Recommended:** yes, as a step of its own, each route's tests pinned
   first.
+- **Decided yes under the delegation; applied in step 6**
+  (`SLICE_8_STEP6_DELIVERY.md`).
+
+**Q-C4 · `POST /requests/{id}/criteria` (step 6's note §4): OPEN, a
+decision.** It is not among Q-C3's four routes and still parses with FastAPI.
+Measured: a `sort_order` of `1e-400` is stored as `0`, a `value` of
+`0.10000000000000000001` as `0.1`. **Recommended:** the same change, as a
+step of its own, its answers pinned first.
 
 ## The review of `f77f8aa`
 
@@ -1594,7 +1616,7 @@ reached once the request is `ACTIVE`. Both are tested; nothing is matched.
 | 3 | REQUEST conversion (G8-5 (i)), lineage, claim after conversion; tests. **With P2's parts** (`ExactJsonBody`, `validated`, budgets bounded by `BIGINT_MAX`) and P2's delivery §6 obligations; **Q-C2:** the unknown lead's `404` pinned, then `403`, recorded | **delivered under the delegation** (`c418dc7` to `c4a3a80`; bound run `c4a3a80`; `SLICE_8_STEP3_DELIVERY.md`); not independently reviewed |
 | 4 | Direct Interest (G8-7); tests | **delivered under the delegation** (`095981d` to `2aa0773`; bound run `2aa0773`; `SLICE_8_STEP4_DELIVERY.md`); not independently reviewed |
 | 5 | mandatory tests end to end, closure evidence | **delivered under the delegation** (`d53b26c` to `bd93a83`; bound run `c9990a1`; `SLICE_8_STEP5_DELIVERY.md`); not independently reviewed |
-| 6 | **Q-C3:** `ExactJsonBody` and `validated` on the four `JsonInteger` routes, each route's tests pinned first | 3 |
+| 6 | **Q-C3:** `ExactJsonBody` and `validated` on the four `JsonInteger` routes, each route's tests pinned first | **delivered under the delegation** (`a1b53dd` to `f279d38`; bound run `be738ce`; `SLICE_8_STEP6_DELIVERY.md`); not independently reviewed |
 
 ## 9. Document identity
 
