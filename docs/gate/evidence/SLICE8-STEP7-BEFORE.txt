@@ -1,0 +1,39 @@
+TURAB — Slice 8 step 7 (Q-C4): its tests, run BEFORE its code exists
+====================================================================
+Recorded : 2026-12-25 23:21:29 UTC (run 1) and 2026-12-25 23:21:43 UTC (run 2)
+Base     : commit 83efae8 (plan revision 19; the slice closed), in an ISOLATED
+           worktree (git worktree, detached at 83efae8), into which only the
+           step's test file was copied, as committed in cd35d86; PYTHONPATH
+           set to the worktree's src, so the base's code is what is imported.
+Tests    : tests/test_slice8_step7.py (69 tests)
+             sha256 e3470c5a862460a017d39266910252d70677429617f49f488f566c1247732595
+Command  : pytest -p no:cacheprovider -q -rfE --tb=line tests/test_slice8_step7.py
+Database : turab_s87_before, built by the suite's own conftest (frozen schema,
+           seed, fixtures, stamp 0001, upgrade head = 0009).
+Server   : PostgreSQL 16
+Result   : run 1: 21 failed, 48 passed;  run 2: 21 failed, 48 passed;
+           the same 21 tests failed in both (the FAILED lists compared).
+           0 errors.
+
+What this measures. Every `test_pinned_*` passes (47): what the route answers
+at the base and must still answer. Of the others, 21 of 22 fail, each by an
+assertion, none in its setup. The one that passes is the case "4300 digits"
+of the limits test: an integer in digits was already stored as sent. These
+are our runs; nobody else has re-run them.
+
+Read (per test function, counted from the FAILED list):
+   3  a sort_order that is not an integer refused: 1e-400 stored as 0, the
+      two others as 1;
+   3  a value stored, answered and replayed exactly: the nearest double's;
+   1  another value under one key a conflict: the first replayed;
+   1  a change recording both values exactly: doubles;
+   1  a body not UTF-8 is 400: 422;
+   2  an empty body, or one not declared JSON, refused before the
+      authentication: 401 for an anonymous caller;
+   2  a value finer than `numeric`'s 16383 decimals refused: stored as 0.0;
+   1  1e-16383 stored and read: stored as 0.0;
+   5  `POST /requests` refusing a criterion beyond a double's range: 201;
+   2  the conversion refusing the same: 201.
+  The last seven are a defect of steps 3 and 6, found here. Measured apart, at
+  83efae8: after that 201, `GET /requests/{id}` answers 500 when the number
+  has a fraction (10**400 and a half).
