@@ -592,8 +592,8 @@ def add_criterion(
     returning = """RETURNING request_criterion_id, criterion_code,
                              importance::text AS importance,
                              operator::text AS operator,
-                             value, unit, blocking_if_unknown, sort_order,
-                             created_at"""
+                             value::text AS value, unit, blocking_if_unknown,
+                             sort_order, created_at"""
 
     # One slot check for BOTH branches. The earlier version checked only on
     # ADD, so MOVING a criterion onto an occupied slot reached the UNIQUE
@@ -623,7 +623,7 @@ def add_criterion(
         previous = session.execute(
             text(
                 """SELECT criterion_code, importance::text AS importance,
-                          operator::text AS operator, value, unit,
+                          operator::text AS operator, value::text AS value, unit,
                           blocking_if_unknown, sort_order
                      FROM turab.request_criteria
                     WHERE request_criterion_id = :cid AND request_id = :request_id
@@ -655,7 +655,10 @@ def add_criterion(
         }
         was = {
             "importance": previous["importance"], "operator": previous["operator"],
-            "value": previous["value"], "sort_order": previous["sort_order"],
+            # The value replaced, as it was stored (Slice 8 step 7): read by
+            # the driver, it would be recorded as the nearest double.
+            "value": exact_json.loads(previous["value"]),
+            "sort_order": previous["sort_order"],
         }
     else:
         # ADD. The slot was checked above, under the parent lock.
@@ -686,7 +689,7 @@ def add_criterion(
         recorded_by_account_id=recorded_by_account_id,
         channel=channel, source_reference=source_reference,
     )
-    return row
+    return {**row, "value": exact_json.loads(row["value"])}
 
 
 def criteria_for(session: Session, request_id: uuid.UUID) -> list[Mapping[str, Any]]:

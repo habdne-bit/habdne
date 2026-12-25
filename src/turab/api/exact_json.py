@@ -44,9 +44,10 @@ JSON, where the model's refusal came after the `401`. Until step 6 any
 **Used by** the conversion (`postExternalLeadsLeadIdConvert`, Slice 8 step
 3), the first production route to parse its body exactly, and since step 6
 (Q-C3) by `POST /requests`, `PATCH /requests/{id}`, `POST
-/properties/{id}/offers` and `PATCH /offers/{id}`. P2's tests drive a route
-built for them from the real parts; step 3's drive the conversion, step 6's
-the four routes.
+/properties/{id}/offers` and `PATCH /offers/{id}`, and since step 7 (Q-C4) by
+`POST /requests/{id}/criteria`. P2's tests drive a route built for them from
+the real parts; step 3's drive the conversion, step 6's the four routes, step
+7's the fifth.
 """
 from __future__ import annotations
 

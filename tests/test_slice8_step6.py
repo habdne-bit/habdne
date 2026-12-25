@@ -530,7 +530,8 @@ def test_q_c3_post_requests_refuses_a_criterion_finer_than_numeric(answering, en
 
 
 @pytest.mark.parametrize("value, held", [
-    ("1e4299", "1" + "0" * 4299), ("1e-16383", "0." + "0" * 16382 + "1")])
+    ("1" + "0" * 4299, "1" + "0" * 4299), ("1e-16383", "0." + "0" * 16382 + "1")],
+    ids=["4300 digits", "1e-16383"])
 def test_q_c3_a_criterion_at_the_limits_is_stored_and_read_back(answering, engine, ids, value,
                                                                 held):
     route = ROUTES["POST /requests"]

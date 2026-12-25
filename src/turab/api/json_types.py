@@ -166,18 +166,26 @@ NUMERIC_MAX_SCALE = 16383
 
 def _storable_tree(value: Any) -> Any:
     """Refuse an exact number (`api.exact_json`) a `jsonb` cannot hold, or
-    that cannot be read back from it (Slice 8 step 6).
+    that no read could return (Slice 8 steps 6 and 7).
 
-    Before the decimal point the bound is Python's own `int_max_str_digits`
-    (4300 by default), below PostgreSQL's 131072: a `jsonb` prints `1e5000` as
-    5001 digits, and Python's `json` refuses to read that integer. Read from
-    the Decimal's exponent, so no huge number is ever built. Iterative and
-    silent about the path and the value, as `_finite_tree`."""
+    **After the decimal point:** PostgreSQL's own bound, above.
+
+    **Before it: a double's range,** the answer FastAPI's floats gave (`1e400`
+    is infinity, refused). A number stored beyond it and printed with a
+    fraction is read as infinity by the readers that are not exact, `GET
+    /requests/{id}` among them, and no response can carry it: until step 7
+    every later read of the request answered `500`. An integer of more digits
+    than Python reads back (`sys.int_max_str_digits`) reaches this as a
+    Decimal and is refused by the same bound; one written in digits below that
+    limit is an `int`, read back as an `int`, and is not bounded here.
+
+    Read through `float`, which builds no huge number. Iterative and silent
+    about the path and the value, as `_finite_tree`."""
     pending = [value]
     while pending:
         item = pending.pop()
         if isinstance(item, Decimal):
-            if ((item and item.adjusted() >= sys.get_int_max_str_digits())
+            if (math.isinf(float(item))
                     or item.as_tuple().exponent < -NUMERIC_MAX_SCALE):
                 raise ValueError("must contain only numbers a jsonb value can store")
         elif isinstance(item, dict):

@@ -75,8 +75,8 @@ MUTATIONS = [
   '    decision = command.authorize("patchRequestsRequestId")\n    if not decision.allowed:\n        return for_denial(decision.reason, trace_id_of(request),\n                          customer_scoped=False, detail=decision.detail)\n    scope = command.authorize_request_scope(request_id)\n    if not scope.allowed:\n        return for_denial(scope.reason, trace_id_of(request),\n                          customer_scoped=False, detail=scope.detail)\n    try:\n        expected = parse_if_match(if_match_version)\n    except IfMatchRequired:\n        return coded(ProblemCode.IF_MATCH_REQUIRED, trace_id_of(request))\n    except Exception:\n        return coded(ProblemCode.VALIDATION_FAILED, trace_id_of(request),\n                     f"{HEADER} must be the integer version last read.")\n    body = validated(RequestPatch, raw)\n\n'),
  # --- X7: the fingerprint -------------------------------------------------------------
  ("X7 POST /requests fingerprinted in JSON mode", REQUESTS,
-  "                body.model_dump(), handler, 201,\n",
-  '                body.model_dump(mode="json"), handler, 201,\n'),
+  '"postRequests", "POST /requests",\n                body.model_dump(), handler, 201,\n',
+  '"postRequests", "POST /requests",\n                body.model_dump(mode="json"), handler, 201,\n'),
  # --- X8-X11: FastAPI's rule for the body ---------------------------------------------
  ("X8 any Content-Type parsed", EXACT,
   '        if not declared_json(request.headers.get("content-type")):\n', "        if False:\n"),
@@ -92,7 +92,7 @@ MUTATIONS = [
  ("X12 an exponent no Decimal holds unclassified", EXACT,
   "    except decimal.InvalidOperation:\n", "    except ZeroDivisionError:\n"),
  ("X13 no bound before the decimal point", TYPES,
-  "(item and item.adjusted() >= sys.get_int_max_str_digits())", "False"),
+  "if (math.isinf(float(item))\n", "if (False\n"),
  ("X14 no bound after the decimal point", TYPES,
   "or item.as_tuple().exponent < -NUMERIC_MAX_SCALE):", "or False):"),
 ]

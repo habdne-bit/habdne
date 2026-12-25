@@ -509,9 +509,14 @@ def update_request(
 
 @router.post("/requests/{request_id}/criteria",
              operation_id="postRequestsRequestIdCriteria", status_code=201)
-def add_criterion(request: Request, request_id: uuid.UUID,
-                  body: RequestCriterionInput, command: Command):
-    """Add a structured criterion. Bumps the request's version (Slice 2)."""
+def add_criterion(request: Request, request_id: uuid.UUID, raw: ExactJsonBody,
+                  command: Command):
+    """Add or change a structured criterion. Bumps the request's version (Slice 2).
+
+    The body is parsed exactly (Slice 8 step 7, Q-C4), as `create_request`'s:
+    the value is stored, answered and fingerprinted as sent, and a
+    `sort_order` that is not an integer (`1e-400`) is refused."""
+    body = validated(RequestCriterionInput, raw)
     decision = command.authorize("postRequestsRequestIdCriteria")
     if not decision.allowed:
         return for_denial(decision.reason, trace_id_of(request),
@@ -545,7 +550,7 @@ def add_criterion(request: Request, request_id: uuid.UUID,
 
     return _run(request, command, "postRequestsRequestIdCriteria",
                 f"POST /requests/{request_id}/criteria",
-                body.model_dump(mode="json"), handler, 201,
+                body.model_dump(), handler, 201,
                 extra_errors=request_service.RequestError)
 
 
