@@ -1,10 +1,10 @@
 TURAB — PostgreSQL execution gate, recorded AT RUN TIME
 =======================================================
-Recorded    : 2026-12-25 20:32:40 UTC
-Commit      : e501ade395cef24bda55f8ebfc90a94d0d1528f5
+Recorded    : 2026-12-25 22:10:50 UTC
+Commit      : c7198e79d3ed6fdc6f8f36f95fd7b66186d48910
 Working tree: clean when this run started
 Source fingerprint (db/dev/source_fingerprint.py):
-              d48b8db9bae4d9f0beb819ff69e7fe6f2da0ca7045a885c9b9d286d9574f7299
+              a59518463fdd14ebfed177343ca24e8a350757b599c18e98e4b7bc73e9821dd5
 Server      : 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 
 The gate output below is deterministic, but not of the frozen package
