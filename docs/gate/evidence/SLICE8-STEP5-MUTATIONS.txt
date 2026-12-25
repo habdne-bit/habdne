@@ -1,0 +1,174 @@
+TURAB — Slice 8 step 5: the mandatory tests end to end
+============================================================
+Base commit       : d53b26cc4aa74bfbb317a7c09d37ed5c1ea4e9a1
+Source fingerprint: d48b8db9bae4d9f0beb819ff69e7fe6f2da0ca7045a885c9b9d286d9574f7299
+Working tree      : CLEAN
+Recorded          : 2026-12-25 19:56:49 UTC
+Test file         : tests/test_slice8_step5.py
+
+=== baseline (no mutation) ===
+   23 passed, 2 warnings in 13.77s
+== W1 a PROPERTY target converted as a REQUEST [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   2 failed, 21 passed, 2 warnings in 12.00s
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[FACEBOOK_POST-REQUEST]
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[OUEDKNISS_POST-REQUEST]
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"3188504efbf54388bf49fa4
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"aa0f871cbd8248adb2cecbd
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"3188504efbf54388bf4
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"aa0f871cbd8248adb2c
+== W2 a PROPERTY lead converted to a REQUEST [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   4 failed, 19 passed, 2 warnings in 12.24s
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[FACEBOOK_POST-PROPERTY]
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[OUEDKNISS_POST-PROPERTY]
+   FAILED test_mandatory_1_a_property_lead_with_a_current_consent_still_becomes_no_property[FACEBOOK_POST]
+   FAILED test_mandatory_1_a_property_lead_with_a_current_consent_still_becomes_no_property[OUEDKNISS_POST]
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"c17abb52e7134fb2970c9d7
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"c6fb5db3b9dd4205870acb4
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"c17abb52e7134fb2970
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"c6fb5db3b9dd4205870
+   cause: E   psycopg.errors.CheckViolation: new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+== W3 a terminal lead not told apart [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   2 failed, 21 passed, 2 warnings in 10.76s
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[FACEBOOK_POST-REQUEST]
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[OUEDKNISS_POST-REQUEST]
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"6757e8fee9224173970eced
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"fb47d0933f664893b0a676f
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"6757e8fee9224173970
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"fb47d0933f664893b0a
+== W4 any status converts [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   2 failed, 21 passed, 2 warnings in 12.22s
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[FACEBOOK_POST-REQUEST]
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[OUEDKNISS_POST-REQUEST]
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"8067b5d5105046049d578256f881b04e","detail":"no c
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"bf91877bb4bc4ce6acae46075fc19b30","detail":"no c
+   cause: E   AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"8067b5d5105046049d578256f881b04e","detail":"
+   cause: E   AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"bf91877bb4bc4ce6acae46075fc19b30","detail":"
+== W5 the conversion's grant not re-checked [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   1 failed, 22 passed, 2 warnings in 14.20s
+   FAILED test_mandatory_1_consented_is_history_a_grant_revoked_since_refuses_the_conversion
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"075d1dc4bc1a4314b6a480918278a69a","detail":"Consent 
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"075d1dc4bc1a4314b6a480918278a69a","detail":"Cons
+== W6 no provenance written [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   1 failed, 22 passed, 2 warnings in 14.45s
+   FAILED test_mandatory_1_only_consent_and_the_conversion_make_a_request_and_no_account
+   cause: AssertionError: {'audit_log', 'external_leads', 'idempotency_records', 'requests', 'resource_consent_bindings'}
+   cause: E   AssertionError: {'audit_log', 'external_leads', 'idempotency_records', 'requests', 'resource_consent_bindings'}
+== W7 a terminal lead takes an attempt [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   4 failed, 19 passed, 2 warnings in 14.00s
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[FACEBOOK_POST-PROPERTY]
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[FACEBOOK_POST-REQUEST]
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[OUEDKNISS_POST-PROPERTY]
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[OUEDKNISS_POST-REQUEST]
+   cause: AssertionError: {"attempt_id":"0b9604d5-2988-48f1-8988-5bfc6724e412","lead_id":"ed2b0a67-5bf5-49a5-8ad7-15f9afd9e2fb","lead_status":"CLOSED"}
+   cause: AssertionError: {"attempt_id":"61cd8cdf-17e0-4215-9de4-dc30eb06bfdc","lead_id":"2657f8b3-7ec1-4c15-b989-056a2f6c0a4e","lead_status":"DECLINED"}
+   cause: AssertionError: {"attempt_id":"8ea3e353-2223-474e-b786-4a7ef873f8b9","lead_id":"df8a4917-8c9f-4c42-9920-7d3925cabb0c","lead_status":"CLOSED"}
+   cause: AssertionError: {"attempt_id":"cdceb6b0-50dc-4c1b-9b27-42cba1fc4186","lead_id":"bcfd98bf-bcb9-47d6-b7a2-179a9a9021f9","lead_status":"DECLINED"}
+   cause: E   AssertionError: {"attempt_id":"0b9604d5-2988-48f1-8988-5bfc6724e412","lead_id":"ed2b0a67-5bf5-49a5-8ad7-15f9afd9e2fb","lead_status":"CLOSED"}
+   cause: E   AssertionError: {"attempt_id":"61cd8cdf-17e0-4215-9de4-dc30eb06bfdc","lead_id":"2657f8b3-7ec1-4c15-b989-056a2f6c0a4e","lead_status":"DECLINED"}
+== W8 CONSENTED without a current grant [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   1 failed, 22 passed, 2 warnings in 14.14s
+   FAILED test_mandatory_1_consent_is_reached_only_with_a_current_grant_of_the_party[revoked]
+   cause: AssertionError: {"lead_id":"7acbf4d9-29ef-4331-871d-569a78f061fa","status":"CONSENTED"}
+   cause: E   AssertionError: {"lead_id":"7acbf4d9-29ef-4331-871d-569a78f061fa","status":"CONSENTED"}
+== W9 supply_mode = PUBLIC dropped from is_listed [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 735965e590dade83 identical
+   1 failed, 22 passed, 2 warnings in 13.93s
+   FAILED test_mandatory_4_the_list_and_the_interest_agree_and_public_alone_is_not_enough[not
+   cause: AssertionError: {"interest_id":"83b84994-bff4-472b-9efb-60b7125162c1","status":"ACTIVE"}
+   cause: E   AssertionError: {"interest_id":"83b84994-bff4-472b-9efb-60b7125162c1","status":"ACTIVE"}
+== W10 no listable offer required by is_listed [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 735965e590dade83 identical
+   4 failed, 19 passed, 2 warnings in 14.36s
+   FAILED test_mandatory_4_the_list_and_the_interest_agree_and_public_alone_is_not_enough[binding
+   FAILED test_mandatory_4_the_list_and_the_interest_agree_and_public_alone_is_not_enough[grant
+   FAILED test_mandatory_4_the_list_and_the_interest_agree_and_public_alone_is_not_enough[no
+   cause: AssertionError: {"interest_id":"794b89d6-4285-47f8-9cff-8309c76c3a09","status":"ACTIVE"}
+   cause: AssertionError: {"interest_id":"97897e9b-e077-47c2-8759-cfd9fbcf1d73","status":"ACTIVE"}
+   cause: AssertionError: {"interest_id":"a489374e-e1a3-44b9-bbe8-51e92bfcc8a7","status":"ACTIVE"}
+   cause: AssertionError: {"interest_id":"a647d0a1-f411-4345-b823-37609c2a0f6b","status":"ACTIVE"}
+   cause: E   AssertionError: {"interest_id":"794b89d6-4285-47f8-9cff-8309c76c3a09","status":"ACTIVE"}
+   cause: E   AssertionError: {"interest_id":"97897e9b-e077-47c2-8759-cfd9fbcf1d73","status":"ACTIVE"}
+== W11 the claim leaves the record ASSISTED [src/turab/services/claims.py, 1 site(s)]  restored: sha256 1ac67662e01af69d identical
+   1 failed, 22 passed, 2 warnings in 14.40s
+   FAILED test_mandatory_3_from_discovery_to_claim_the_request_keeps_its_id
+   cause: AssertionError: assert (UUID('f10000..., 'UNCLAIMED') == (UUID('f10000...T', 'CLAIMED')
+   cause: E   AssertionError: assert (UUID('f10000..., 'UNCLAIMED') == (UUID('f10000...T', 'CLAIMED')
+== W12 a PROPERTY claim not failed closed [src/turab/services/claims.py, 1 site(s)]  restored: sha256 1ac67662e01af69d identical
+   1 failed, 22 passed, 2 warnings in 13.91s
+   FAILED test_mandatory_3_a_property_claim_stays_refused_and_writes_nothing
+   cause: AssertionError: {"type":"about:blank","title":"Not found","status":404,"code":"NOT_FOUND","trace_id":"3b9bfa6ea5854516bc52be5a6d91fa6e","detail":"PROPERTY f4000000-0000-4
+   cause: E   AssertionError: {"type":"about:blank","title":"Not found","status":404,"code":"NOT_FOUND","trace_id":"3b9bfa6ea5854516bc52be5a6d91fa6e","detail":"PROPERTY f4000000-00
+
+SURVIVING MUTATIONS: none
+
+TURAB — Slice 8 step 5: the closure evidence's refusals
+============================================================
+Base commit       : d53b26cc4aa74bfbb317a7c09d37ed5c1ea4e9a1
+Source fingerprint: d48b8db9bae4d9f0beb819ff69e7fe6f2da0ca7045a885c9b9d286d9574f7299
+Working tree      : CLEAN
+Recorded          : 2026-12-25 20:00:03 UTC
+Test file         : tests/test_slice8_evidence.py
+
+=== baseline (no mutation) ===
+   31 passed in 36.27s
+== E1 a skipped case accepted [db/gate/slice8_evidence.py, 1 site(s)]  restored: sha256 b73fe907a7098ad8 identical
+   1 failed, 30 passed in 34.93s
+   FAILED test_s8_a_skipped_case_is_refused
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E2 the binding's problems ignored [db/gate/slice8_evidence.py, 1 site(s)]  restored: sha256 b73fe907a7098ad8 identical
+   1 failed, 30 passed in 32.69s
+   FAILED test_s8_a_source_change_after_the_run_is_refused
+   cause: AssertionError: assert (1 == 1 and 'fingerprint' in 'PROBLEM: docs/gate/SLICE_8_EVIDENCE.md is stale; regenerate it\n')
+   cause: E   AssertionError: assert (1 == 1 and 'fingerprint' in 'PROBLEM: docs/gate/SLICE_8_EVIDENCE.md is stale; regenerate it\n')
+== E3 an unbound report accepted [db/gate/slice8_evidence.py, 1 site(s)]  restored: sha256 b73fe907a7098ad8 identical
+   1 failed, 30 passed in 33.01s
+   FAILED test_s8_an_unbound_report_is_not_evidence
+   cause: AssertionError: assert (1 == 1 and 'not the committed run' in 'PROBLEM: docs/gate/SLICE_8_EVIDENCE.md is stale; regenerate it\n')
+   cause: E   AssertionError: assert (1 == 1 and 'not the committed run' in 'PROBLEM: docs/gate/SLICE_8_EVIDENCE.md is stale; regenerate it\n')
+== E4 a writer not decided accepted [db/gate/slice8_evidence.py, 1 site(s)]  restored: sha256 b73fe907a7098ad8 identical
+   8 failed, 23 passed in 34.82s
+   FAILED test_s8_a_write_not_decided_is_a_problem[DELETE
+   FAILED test_s8_a_write_not_decided_is_a_problem[INSERT
+   FAILED test_s8_a_write_not_decided_is_a_problem[UPDATE
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E5 a lead UPDATE's other column accepted [db/gate/slice8_evidence.py, 1 site(s)]  restored: sha256 b73fe907a7098ad8 identical
+   1 failed, 30 passed in 31.29s
+   FAILED test_s8_a_lead_update_setting_the_property_target_is_a_problem
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E6 a new caller of a record's function accepted [db/gate/slice8_evidence.py, 1 site(s)]  restored: sha256 b73fe907a7098ad8 identical
+   2 failed, 29 passed in 31.59s
+   FAILED test_s8_a_new_path_to_a_record_is_a_problem[src/turab/services/external_leads.py-property_service.create_property(s)-create_property
+   FAILED test_s8_a_new_path_to_a_record_is_a_problem[src/turab/services/interests.py-request_service.create_request(s)-create_request
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E7 a correction without approval accepted [db/gate/slice8_evidence.py, 1 site(s)]  restored: sha256 b73fe907a7098ad8 identical
+   1 failed, 30 passed in 29.94s
+   FAILED test_s8_a_correction_without_its_approval_is_a_problem
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E8 an unrouted operation accepted [db/gate/slice8_evidence.py, 1 site(s)]  restored: sha256 b73fe907a7098ad8 identical
+   1 failed, 30 passed in 30.64s
+   FAILED test_s8_an_operation_without_a_route_is_a_problem
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E9 a deferred row left out [db/gate/slice8_evidence.py, 1 site(s)]  restored: sha256 b73fe907a7098ad8 identical
+   1 failed, 30 passed in 30.05s
+   FAILED test_s8_the_baseline_states_the_limits_and_never_passes_them
+   cause: AssertionError: **assisted PROPERTY entry after consent:** PROPERTY conversion stays refused (G3-10 Q-2 (b)); no relation path is decided
+   cause: E   AssertionError: **assisted PROPERTY entry after consent:** PROPERTY conversion stays refused (G3-10 Q-2 (b)); no relation path is decided
+== E10 a stated condition shown PASS [db/gate/slice8_evidence.py, 1 site(s)]  restored: sha256 b73fe907a7098ad8 identical
+   1 failed, 30 passed in 31.86s
+   FAILED test_s8_the_deferred_and_stated_conditions_are_never_pass
+   cause: AssertionError: | 6c | the deferred rows of §0.4 are listed as limits; none is reported delivered | this document | PASS | §6 of this document; the closure record |
+   cause: E   AssertionError: | 6c | the deferred rows of §0.4 are listed as limits; none is reported delivered | this document | PASS | §6 of this document; the closure record |
+== E11 a stale document accepted [db/gate/slice8_evidence.py, 1 site(s)]  restored: sha256 b73fe907a7098ad8 identical
+   1 failed, 30 passed in 31.55s
+   FAILED test_s8_a_stale_document_is_a_problem
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+
+SURVIVING MUTATIONS: none
+
+ALL PARTS, SURVIVING MUTATIONS: none
