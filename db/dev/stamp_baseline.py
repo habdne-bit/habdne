@@ -84,7 +84,8 @@ def _reference_fingerprint(db_name: str) -> tuple[str, dict]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--reference-db", default="turab_baseline_reference",
+    ap.add_argument("--reference-db", default=os.environ.get(
+                        "TURAB_BASELINE_REFERENCE_DB", "turab_baseline_reference"),
                     help="throwaway database used to build the reference")
     args = ap.parse_args()
 

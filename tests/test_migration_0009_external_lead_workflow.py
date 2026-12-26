@@ -413,12 +413,16 @@ def _alembic(*args):
 @pytest.fixture(scope="module")
 def scratch():
     """A scratch database built as `db/dev/reset_db.sh` builds one (the frozen
-    schema, the seed, stamped, upgraded to head), dropped afterwards."""
+    schema, the seed, stamped, upgraded to head), brought down to this
+    revision (a later migration, 0010 on, is not what these tests measure),
+    dropped afterwards."""
     env = {**os.environ, "PGDATABASE": SCRATCH, "PGHOST": PGHOST, "PGUSER": PGUSER,
            "PGPASSWORD": PGPASSWORD, "PATH": f"{ROOT / '.venv' / 'bin'}:{os.environ['PATH']}"}
     built = subprocess.run([str(ROOT / "db" / "dev" / "reset_db.sh")], env=env,
                            capture_output=True, text=True)
     assert built.returncode == 0, built.stdout + built.stderr
+    down = _alembic("downgrade", REVISION)
+    assert down.returncode == 0, (down.stdout + down.stderr)[-800:]
     eng = create_engine(SCRATCH_URL, future=True)
     yield eng
     eng.dispose()
@@ -442,14 +446,14 @@ def test_the_upgrade_refuses_if_a_lead_code_already_exists(scratch):
         with scratch.begin() as c:
             c.execute(text("INSERT INTO turab.reason_codes (code, category, label_ar, label_en) "
                            "VALUES ('LEAD_PREEXISTING', 'OTHER', 'x', 'x')"))
-        refused = _alembic("upgrade", "head")
+        refused = _alembic("upgrade", REVISION)
         assert refused.returncode != 0
         assert "0009: 1 reason code(s) named LEAD_* already exist" in _output(refused)
         assert _version(scratch) == PREVIOUS
     finally:
         with scratch.begin() as c:
             c.execute(text("DELETE FROM turab.reason_codes WHERE code = 'LEAD_PREEXISTING'"))
-        applied = _alembic("upgrade", "head")
+        applied = _alembic("upgrade", REVISION)
     assert applied.returncode == 0, _output(applied)[-800:]
     assert _version(scratch) == REVISION
 
@@ -503,6 +507,6 @@ def test_the_downgrade_is_refused_with_data_and_runs_without(scratch):
                               "WHERE code LIKE 'LEAD\\_%'")).scalar_one() == 0
         assert c.execute(text("SELECT count(*) FROM pg_trigger "
                               "WHERE tgname = 'trg_external_lead_transition'")).scalar_one() == 0
-    up = _alembic("upgrade", "head")
+    up = _alembic("upgrade", REVISION)
     assert up.returncode == 0, _output(up)[-800:]
     assert _version(scratch) == REVISION
