@@ -14,7 +14,7 @@ SALE only; **not a release authorization.**
 | Rev | Commit | What changed |
 |---|---|---|
 | 1 | `fd1c8b7` | the plan, with our own review (§9); the Contract Delta |
-| 2 | (named by the next commit) | step 1 delivered; what building found (§9, rows 11 to 14), the Contract Delta corrected before any addendum was bound to it |
+| 2 | `0ab53be` | step 1 delivered; what building found (§9, rows 11 to 14), the Contract Delta corrected before any addendum was bound to it |
 
 ---
 

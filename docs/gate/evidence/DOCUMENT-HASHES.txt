@@ -1526,3 +1526,22 @@ docs/gate/SLICE_8_PLAN.md                                      rev21 8fd4cb75176
 --- Slice 9 plan revision 1; the Contract Delta ---
 docs/gate/drafts/CONTRACT_DELTA_SLICE9_ai_assistance.md        new   35b82f4059f21180254ce99112270ef534893359728b1a0feabda6a6dbb3820b
 docs/gate/SLICE_9_PLAN.md                                      rev1  b08f0dd0f7d5b061b668cb69cfcbfe27fd6ac6cecd743f9573f671515ee4f1db
+--- Slice 9 step 1; plan revision 2; the Contract Delta corrected ---
+db/migrations/versions/0010_ai_proposals.py                    new   a4e2de1bb23ae9c6f0a4bc39ebe1c1cd80922432f0c18cd85a47e5206eeec9fa
+src/turab/assistance/extract.py                                new   b5bef7347ee4a85315d68f82e3c7cc81df8addef7a914cb512e11071abec4492
+src/turab/services/ai_proposals.py                             new   2cf38ce2ec2a2a7cacb0ab5808ca0b024235c0340104c96f9995a5e1f0a96b2c
+tests/test_slice9_step1.py                                     new   eb4f9010da5070959ea69366a27feb9ec1c2460a8bb76b42e42a80d4269d82f0
+tests/test_migration_0010_ai_proposals.py                      new   cdf8c3155047b137f92f9c245d55b074d47a1baa3712ee6d5d9985534f61deec
+db/dev/mutate_slice9_step1.py                                  new   e83f63b63605c695c69c3fff6512eda81b85d3e81f87b7c63879e6c03c5b4bf6
+db/dev/mutate_0010.py                                          new   ef943a6239e9de2291a1955be0e6a0c05955dce0cd7850526187e5bdab031c24
+docs/gate/evidence/SLICE9-STEP1-BEFORE.txt                     new   70547d17aa3b64ddf1a31b3bbc8cfa1499bdb49ee4716bbb95e1313fe5696c5a
+docs/gate/evidence/SLICE9-STEP1-MUTATIONS.txt                  new   99bc07c4b6dde5c1217e5b82ffa721136a07b91a8022ec6680b09d180ed30a2e
+docs/gate/evidence/SLICE9-STEP1-MUTATIONS-REPEAT.txt           new   b90517b1d6aa88875f4eed84ad1e365270211153dd57bf15636bdde267ebafeb
+docs/gate/evidence/SLICE9-STEP1-0010-MUTATIONS.txt             new   e0001a90997850d3ac45691e3031dc2070d7994274156e4988d2b000f29ce673
+docs/gate/evidence/SLICE9-STEP1-0010-MUTATIONS-REPEAT.txt      new   e1bd7c2a5c88ad12ed312842f1caafb9024fbac3d2661f1c19fb5dd25e574fff
+docs/gate/evidence/SLICE9-STEP1-RERUN-0009-MUTATIONS.txt       new   ea9d2fc80314cfb727f6cf1f672ed760d4c4d1c52efbcd9f9ea55834f0bd6f76
+docs/gate/evidence/SLICE9-STEP1-RERUN-0009-MUTATIONS-REPEAT.txt new   86ff8e03e451b5d18b625ffa548d638a6c9a1503482365ec75e71fb86fedf76a
+docs/gate/SLICE_8_EVIDENCE.md                                  --    19cb6be7d9306e1b3566d05458464345e11302b03a97fedbc4bc9b45584b83ea
+docs/gate/SLICE_9_STEP1_DELIVERY.md                            new   91603864067893681bee254beae41fbf4052d8842eda7b9a4078fbd037a07287
+docs/gate/drafts/CONTRACT_DELTA_SLICE9_ai_assistance.md        rev2  97db32296cee20299a974fb312e22cb906dddbe220827db8a0e9659d29a3f426
+docs/gate/SLICE_9_PLAN.md                                      rev2  db625cd7453d3dddf1647679495584b34fef16bfa5ac0c5773090ddea6f2ef18
