@@ -1704,3 +1704,6 @@ docs/gate/SLICE_8_EVIDENCE.md                                  --    f42f858a52f
 docs/gate/SLICE_9_EVIDENCE.md                                  --    3137b1dcb950c54e97d6f7542be5a6c1fc46c0b04800b2e76cd03beff41d459b
 docs/gate/SLICE_9_STEP6_DELIVERY.md                            new   f35987f8381e4a87dcd34ba14b09a8ae89f50d7b2b233dd5dba1fb4962543855
 docs/gate/SLICE_9_PLAN.md                                      rev8  0e6aed62eb6d37949436ffa3031ad9d41d517737f7933142d1863c8807707959
+--- Slice 9 closed, 2026-12-26 ---
+docs/gate/SLICE_9_CLOSURE.md                                   rev   ea638f3f5192495e8f3c078017ba604185f809a9f41b63bd009cb07ae2fa9958
+docs/gate/SLICE_9_PLAN.md                                      rev9  9ba5b627bcde1bbd1ee559c723cb90813b38cf4315ccaeba0472362a3a193870
