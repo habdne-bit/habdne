@@ -12,7 +12,7 @@ secret); K06 UNPROVEN; OQ8-1 open; SALE only; **not a release authorization.**
 
 | Rev | Commit | What changed |
 |---|---|---|
-| 1 | `PENDING` | the plan, with our own review (§9); the measurements; the draft Contract Delta |
+| 1 | `b824578` | the plan, with our own review (§9); the measurements; the draft Contract Delta |
 
 ---
 

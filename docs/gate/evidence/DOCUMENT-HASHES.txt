@@ -1707,3 +1707,8 @@ docs/gate/SLICE_9_PLAN.md                                      rev8  0e6aed62eb6
 --- Slice 9 closed, 2026-12-26 ---
 docs/gate/SLICE_9_CLOSURE.md                                   rev   ea638f3f5192495e8f3c078017ba604185f809a9f41b63bd009cb07ae2fa9958
 docs/gate/SLICE_9_PLAN.md                                      rev9  9ba5b627bcde1bbd1ee559c723cb90813b38cf4315ccaeba0472362a3a193870
+--- Slice 10 plan revision 1, 2026-12-26 ---
+docs/gate/SLICE_10_PLAN.md                                     rev1  77633bc36771bb5e06562f348b5dd6ee5f2626135c9e850c528f219a22d922c3
+docs/gate/drafts/CONTRACT_DELTA_SLICE10_pilot_report.md        draft 3915d70f89158268b5863b0e36742714e67de23c9832f324ee8e286012a002d3
+docs/gate/evidence/SLICE10-PLAN-MEASUREMENTS.py                new   843d66817186e3f53b28f427a4f503ac4dfeb94645599a6893a9663ef38c87f8
+docs/gate/evidence/SLICE10-PLAN-MEASUREMENTS.txt               new   cd96a8bd7911bb99d592789edd9b05e0edd9252ad917268d7e8705ec257b75ee
