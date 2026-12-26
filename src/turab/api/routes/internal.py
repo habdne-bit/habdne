@@ -12,7 +12,6 @@ import uuid
 
 from fastapi import APIRouter, Request
 
-from ...auth.loaders import ResourceKind
 from ..deps import Access
 from ..problems import for_denial, problem, trace_id_of
 
@@ -28,24 +27,21 @@ def get_reason_codes(request: Request, access: Access):
             decision.reason, trace_id_of(request), customer_scoped=False,
             detail=decision.detail,
         )
-    # Master data: no per-resource read audit (R6.3).
-    return {"items": []}
+    # Master data: no per-resource read audit (R6.3). An array, as the contract
+    # declares (Slice 10 step 2; until then an empty object's `items`).
+    return access.reason_codes()
 
 
 @router.get("/backoffice/queues/requests", operation_id="getBackofficeQueuesRequests")
 def get_requests_queue(request: Request, access: Access):
-    """A bulk list: audited ONCE for the access, never per row (R6.3c)."""
+    """The requests requiring qualification or reconfirmation (Slice 10 step 2;
+    until then always empty). A bulk list: audited ONCE for the access, never
+    per row (R6.3c). The whole queue, `next_cursor` null, as the others."""
     decision = access.authorize_operation("getBackofficeQueuesRequests")
     if not decision.allowed:
         return for_denial(
             decision.reason, trace_id_of(request), customer_scoped=False,
             detail=decision.detail,
         )
-    items: list[dict] = []
-    access.record_list_access(
-        operation_id="getBackofficeQueuesRequests",
-        resource_kind=ResourceKind.REQUEST.value,
-        result_count=len(items),
-        query_shape={"status": "ACTIVE"},
-    )
-    return {"items": items}
+    return {"items": access.request_queue(operation_id="getBackofficeQueuesRequests"),
+            "next_cursor": None}

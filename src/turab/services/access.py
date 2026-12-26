@@ -271,6 +271,25 @@ class AccessService:
         )
         return items, total
 
+    def reason_codes(self) -> list[dict]:
+        """The active reason codes, by category then code: master data, no read
+        audit (R6.3). `label_en` is a string in the contract and nullable in
+        the table: a missing one is left out."""
+        rows = self._session.execute(text(
+            'SELECT code, category, label_ar, label_en FROM turab.reason_codes '
+            'WHERE active ORDER BY category COLLATE "C", code COLLATE "C"')).mappings()
+        return [{k: v for k, v in row.items() if v is not None} for row in rows]
+
+    def request_queue(self, *, operation_id: str):
+        """The requests queue, on the READ session, audited once (R6.3c)."""
+        items = request_service.queue(self._session)
+        self.record_list_access(
+            operation_id=operation_id, resource_kind=ResourceKind.REQUEST.value,
+            result_count=len(items),
+            query_shape={"needs": ["QUALIFICATION", "RECONFIRMATION"]},
+        )
+        return items
+
     def property_review_queue(self, *, operation_id: str):
         """The properties review queue, on the READ session, audited once
         (R6.3c)."""

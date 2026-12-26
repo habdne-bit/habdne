@@ -1506,6 +1506,14 @@ RULES: tuple[Rule, ...] = (
          ("test_the_comment_is_kept_in_its_row_and_nowhere_else",
           "test_an_answer_is_audited_once_with_who_recorded_it",
           "test_a_database_error_puts_no_value_in_the_log")),
+    # --- Slice 10, step 2: the two empty answers corrected (plan §5.2) -------------------------
+    Rule("S10-2 / plan §5.2 / Decision 5, R6.3c",
+         "The reason codes and the requests queue are for staff; the queue is recorded once "
+         "with its count, names no person and writes nothing",
+         ("test_a_customer_does_not_read_the_codes",
+          "test_a_customer_does_not_read_the_queue",
+          "test_an_item_is_the_contracts_and_says_nothing_of_the_person",
+          "test_the_queue_is_recorded_once_with_its_count_and_writes_nothing")),
 )
 
 

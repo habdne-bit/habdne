@@ -871,6 +871,41 @@ def stale_active_requests(
     ).scalars().all())
 
 
+#: Slice 10 plan §5.2: the queue's order.
+_PRIORITIES = ("HIGH", "NORMAL")
+
+
+def queue(session: Session, *, now: datetime | None = None) -> list[dict[str, Any]]:
+    """`QueueItem`s: the requests requiring qualification or reconfirmation, by
+    priority, then age, then id. Reads only: a stale request is listed, and
+    `mark_stale_as_needing_confirmation` alone moves it.
+
+    Stale is `stale_active_requests`' condition, on the same instant for every
+    row. An ACTIVE, fresh request with a missing or vague field is not listed:
+    no rule defines "missing". No paging: the contract declares no parameter.
+    """
+    days, _ = freshness.request_threshold_days(session)
+    rows = session.execute(text("""
+        SELECT * FROM (
+            SELECT request_id, created_at,
+                   CASE WHEN status = 'NEEDS_CONFIRMATION' THEN 'NEEDS_CONFIRMATION'
+                        WHEN status = 'ACTIVE' AND last_confirmed_at IS NULL
+                             THEN 'NEVER_CONFIRMED'
+                        WHEN status = 'ACTIVE' AND last_confirmed_at
+                             < COALESCE(:now, statement_timestamp()) - make_interval(days => :days)
+                             THEN 'REQUEST_STALE'
+                        WHEN status IN ('RAW', 'CONTACTED', 'QUALIFIED') THEN 'QUALIFICATION'
+                   END AS reason
+              FROM turab.requests) q
+         WHERE reason IS NOT NULL
+         ORDER BY (reason = 'QUALIFICATION'), created_at, request_id"""),
+        {"now": now, "days": days}).mappings()
+    return [{"id": str(row["request_id"]), "kind": "REQUEST",
+             "priority": _PRIORITIES[row["reason"] == "QUALIFICATION"],
+             "created_at": row["created_at"].isoformat(), "reason": row["reason"]}
+            for row in rows]
+
+
 def mark_stale_as_needing_confirmation(
     session: Session, *, now: datetime | None = None, limit: int = 500
 ) -> list[uuid.UUID]:
