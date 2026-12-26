@@ -5,7 +5,7 @@
 
 - Rules and invariants covered: **227**
 - Distinct tests cited: **766**
-- Suite total: **4543/4543** test cases passing (2102 distinct test functions)
+- Suite total: **4886/4886** test cases passing (2172 distinct test functions)
 
 A rule whose mapping matches no test is reported **UNPROVEN** and fails the
 check: an evidence matrix that can silently lose its evidence is worse than no
