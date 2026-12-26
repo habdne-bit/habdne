@@ -2,8 +2,7 @@
 """Generate the Slice 9 closure evidence from a real test run.
 
 Plan: `docs/gate/SLICE_9_PLAN.md` §3 (the scope and the prohibitions, row by
-row), §7 step 4 ("every row of §3 linked to a named passing test, or listed as
-deferred"). Slice 9 has no STOP GATE; this document is **not** called one.
+row), §11.5 step 7 ("every row of the allowed scope linked to a passing test"). Slice 9 has no STOP GATE; this document is **not** called one.
 
 As Slice 8's generator, it takes every status from a JUnit report: by default
 the committed clean-tree run. Before any provenance is claimed,
@@ -15,7 +14,8 @@ the run's and the gate run's. **No skipped case is accepted.**
 - the writers of the two tables Slice 9 adds and of those a proposal must not
   reach; who calls the function that makes a claim;
 - the modules under `src/` that could open a connection: a language model
-  could not be connected without one;
+  could not be connected without one; and that no provider is in the layer's
+  own list of connected ones;
 - the addendum's binding, and that each Slice 9 operation is routed.
 
 This is an inventory of the statements read here, **not a guarantee against a
@@ -46,9 +46,9 @@ ADDENDA = tuple(ROOT / "docs" / "contract" / "addenda" / name for name in (
 OUT = ROOT / "docs" / "gate" / "SLICE_9_EVIDENCE.md"
 
 M10, IDENT = "test_migration_0010_ai_proposals", "test_slice3_identity"
-S1, S2, S3, S5 = (f"test_slice9_step{n}" for n in (1, 2, 3, 5))
+S1, S2, S3, S5, S6 = (f"test_slice9_step{n}" for n in (1, 2, 3, 5, 6))
 
-#: Plan §3, the allowed scope: (the slices document's wording, tests). No test: deferred.
+#: Plan §3, the allowed scope: (the slices document's wording, tests). A row without a test is a problem.
 SCOPE = (
     ("extract proposed structured fields from Arabic/French/Algerian text",
      (f"{S1}::test_attribute_is_read", f"{S1}::test_area_is_read_with_its_unit_and_its_basis",
@@ -64,7 +64,12 @@ SCOPE = (
      (f"{S1}::test_location_is_mapped_to_one_existing_place",
       f"{S1}::test_location_the_bare_name_tililane_is_never_settled_by_the_parser",
       f"{S1}::test_propose_leaves_out_an_inactive_location_and_an_unconfirmed_alias")),
-    ("propose semantic candidate discovery", ()),
+    ("propose semantic candidate discovery",
+     (f"{S6}::test_a_concept_is_read_in_arabic_dialect_and_french",
+      f"{S6}::test_a_property_is_found_by_what_its_words_mean",
+      f"{S6}::test_a_property_that_fails_a_required_criterion_never_appears",
+      f"{S6}::test_only_the_words_behind_an_active_claim_speak_for_the_property",
+      f"{S6}::test_discovery_is_recorded_once_and_writes_nothing")),
     ("propose property-identity candidates",
      (f"{S3}::test_a_verified_phone_shared_by_two_offerers_is_strong",
       f"{S3}::test_the_same_number_of_floors_is_medium_and_another_is_no_contradiction",
@@ -72,7 +77,11 @@ SCOPE = (
       f"{S5}::test_several_identical_images_are_strong_evidence_and_one_is_none",
       f"{S5}::test_an_omitted_version_is_the_new_default",
       f"{S3}::test_the_first_version_answers_as_before_whatever_the_new_one_would_see")),
-    ("summarize calls/messages", ()),
+    ("summarize calls/messages",
+     (f"{S6}::test_a_thread_is_counted_and_dated",
+      f"{S6}::test_the_facts_and_topics_of_archived_messages_and_of_calls",
+      f"{S6}::test_what_the_opportunitys_commands_record_is_on_its_buyers_thread_only",
+      f"{S6}::test_no_body_is_read_without_a_consent_in_force_now")),
     ("verbalize deterministic explanation",
      (f"{S2}::test_the_narrative_has_one_line_for_the_verdict_and_each_criterion_and_reason",
       f"{S2}::test_a_real_match_is_narrated_without_a_number")),
@@ -98,15 +107,20 @@ PROHIBITED = (
       f"{IDENT}::test_generation_only_ever_writes_pending_review")),
     ("exposing private commercial facts",
      (f"{S2}::test_the_narrative_does_not_tell_a_private_expectation_from_a_public_price",
+      f"{S6}::test_no_word_of_either_side_is_answered",
+      f"{S6}::test_no_stored_word_is_quoted_and_nothing_is_written",
+      f"{S6}::test_who_may_not_read_and_an_unknown_id",
       f"{S2}::test_propose_answers_no_word_of_the_text",
       f"{S2}::test_a_role_outside_the_contract_is_refused_before_any_object_is_read")),
     ("sending sensitive communications without approved workflow",
-     (f"{S1}::test_the_module_opens_nothing",)),
+     (f"{S1}::test_the_module_opens_nothing", f"{S6}::test_the_layer_itself_opens_nothing",
+      f"{S6}::test_a_summary_never_goes_to_a_provider")),
 )
 #: The slices document's "Data to retain": (item, where it is kept).
 RETAINED = (
     ("model/provider/version", "`ai_proposals.provider`, `.model`, `.model_version`"),
-    ("parser/prompt version", "`ai_proposals.parser_version`; there is no prompt"),
+    ("parser/prompt version", "`ai_proposals.parser_version`: the rules' version, and before it the "
+     "prompt's when a provider read the text"),
     ("source observation", "`ai_proposals.observation_id`"),
     ("extraction confidence", "`ai_proposals.extraction_confidence`"),
     ("proposal", "`ai_proposals.value`, `.candidates`"),
@@ -115,7 +129,8 @@ RETAINED = (
 )
 RETAINED_TESTS = (f"{S1}::test_propose_stores_the_trace_of_the_frozen_list",
                   f"{S1}::test_approving_an_attribute_writes_one_declared_claim_with_its_trace",
-                  f"{S1}::test_a_rejection_writes_no_claim")
+                  f"{S1}::test_a_rejection_writes_no_claim",
+                  f"{S6}::test_a_models_reading_is_stored_with_its_trace_and_its_place_in_the_text")
 #: The other rules: (rule, tests).
 RULES = (
     ("the switch: off, nothing is generated and a person's work goes on; the core answers "
@@ -143,6 +158,15 @@ RULES = (
       f"{S5}::test_the_image_itself_is_kept_nowhere",
       f"{S5}::test_what_is_no_image_is_422_and_writes_nothing",
       f"{S5}::test_two_people_at_once_leave_one_image_and_one_evidence")),
+    ("the provider layer (a stand-in written in the test): what a model may not do",
+     (f"{S6}::test_no_provider_is_connected",
+      f"{S6}::test_any_other_name_is_503_and_never_the_rules_in_its_place",
+      f"{S6}::test_phones_and_addresses_are_masked_before_the_text_leaves",
+      f"{S6}::test_what_a_model_invents_is_dropped_and_the_rest_kept",
+      f"{S6}::test_where_our_rules_read_the_quote_their_reading_stands",
+      f"{S6}::test_a_denial_outside_the_quote_is_still_a_denial",
+      f"{S6}::test_an_answer_out_of_shape_is_503_and_writes_nothing",
+      f"{S6}::test_a_person_decides_a_models_proposal_as_any_other")),
 )
 
 PROPOSALS = "src/turab/services/ai_proposals.py"
@@ -168,15 +192,18 @@ CONNECTORS = frozenset({
 OPERATIONS = ("postObservationsObservationIdAiProposals", "getObservationsObservationIdAiProposals",
               "postAiProposalsProposalIdDecision", "getMatchesMatchIdNarrative",
               "getPropertiesPropertyIdAssistanceFlags", "getRequestsRequestIdAssistanceFlags",
-              "postPropertiesPropertyIdImages")
+              "postPropertiesPropertyIdImages", "getRequestsRequestIdDiscovery",
+              "getCommunicationThreadsThreadIdSummary")
+#: The provider layer's own list, exactly as it must stand: none connected.
+PROVIDER = "src/turab/assistance/provider.py"
+NONE_CONNECTED = "CONNECTED: Mapping[str, Model] = MappingProxyType({})"
 
 DEFERRED = (
-    "**a language model, or any outside provider** (Q9-1): a deterministic extractor stands "
-    "in its place",
-    "**semantic candidate discovery**; pgvector, pg_trgm and a perceptual image hash (frozen "
-    "deferral, Spec §28): only images of the same bytes are found identical",
-    "**summaries of calls and messages** (Q9-1; message content lives under its own consent, "
-    "G7-9)",
+    "**no language model is connected** (Q9-1, decided by the user on 2026-12-26): the layer "
+    "is complete and tested with stand-ins written in the tests; connecting a real one waits "
+    "for R-1 and is a decision of its own, and how well one would read is unknown",
+    "**pgvector, pg_trgm and a perceptual image hash** (frozen deferral, Spec §28): discovery "
+    "is by a closed vocabulary, and only images of the same bytes are found identical",
 )
 CARRIED = (
     "**R-1 is UNMET** (`R1_CLOSURE_RECORD.md`): no real event may be received, so every text "
@@ -216,13 +243,18 @@ def _connectors() -> list[str]:
     return sorted(found)
 
 
+def _none_connected() -> bool:
+    source = (ROOT / PROVIDER).read_text(encoding="utf-8")
+    return re.findall(r"^CONNECTED\b.*$", source, re.M) == [NONE_CONNECTED]
+
+
 def _header(junit: pathlib.Path, problems: list[str]) -> list[str]:
     shown = junit.relative_to(ROOT) if junit.is_relative_to(ROOT) else junit
     out = ["# Slice 9 — closure evidence", "",
            f"**Generated** by `db/gate/slice9_evidence.py` from `{shown}`. **Do not edit.**", "",
            "> Slice 9, AI Assistance / Advanced Identity Signals. **Not a STOP GATE.** **No "
            "language model is connected.** **R-1 is UNMET: no real event may be received.** "
-           "**K06 UNPROVEN.** **SALE only.** The deferred rows and the carried limits of §6 "
+           "**K06 UNPROVEN.** **SALE only.** The limits of §6 "
            "are never PASS. **Not a release authorization.**", ""]
     if junit != DEFAULT_JUNIT.resolve():
         problems.append("the report is not the committed run; the document is not evidence")
@@ -250,7 +282,7 @@ def _table(results, problems, heading: str, rows, where: str) -> list[str]:
     out = [f"| {heading} | Test | Status |", "|---|---|---|"]
     for what, tests in rows:
         if not tests:
-            out.append(f"| {what} | none | deferred (§6) |")
+            problems.append(f"{where}: no test is mapped to: {what}")
         out += [f"| {what} | `{n}` | {_status(results, n, problems, where)} |" for n in tests]
     return out
 
@@ -296,6 +328,12 @@ def render(results: dict[str, str], junit: pathlib.Path) -> tuple[str, list[str]
             "or a way to start another program:** " + ("; ".join(connectors) or "none")
             + ". The names searched for are listed in the generator; the database driver is "
             "reached through SQLAlchemy and is not one of them."]
+
+    none = _none_connected()
+    if not none:
+        problems.append(f"{PROVIDER} does not say that no provider is connected")
+    out += [f"- **Connected providers** (`CONNECTED` in `{PROVIDER}`): "
+            + ("none." if none else "**NOT NONE**.")]
 
     out += ["", "## 6. Limits (never PASS)", "", "**Declared, not delivered:**", ""]
     out += [f"- {row}." for row in DEFERRED]

@@ -1,7 +1,8 @@
-"""The AI assistance's six operations (Slice 9, step 2).
+"""The AI assistance's operations: six of Slice 9's step 2, two of its step 6.
 
 Ref: the Contract Delta `docs/gate/drafts/CONTRACT_DELTA_SLICE9_ai_assistance.md`,
-carried by `docs/contract/addenda/ADD-SLICE9_ai_assistance.yaml`; the plan
+carried by `docs/contract/addenda/ADD-SLICE9_ai_assistance.yaml`; for the two,
+`CONTRACT_DELTA_SLICE9_deferred_rows.md` and `ADD-SLICE9-B`; the plan
 `docs/gate/SLICE_9_PLAN.md` §5.3; `services/ai_proposals.py`,
 `services/assistance.py`.
 
@@ -9,7 +10,7 @@ Like every route module: no session, no repository, no SQLAlchemy.
 
 **The order of the checks** (Delta §1.1), each evaluated only if the one before
 it allowed: the role; on a command, the staff-only second lock; the switch,
-for the four that generate; the object, an unknown one `403
+for all but the list and the decision; the object, an unknown one `403
 OBJECT_NOT_AUTHORIZED` and recorded, never 404. A command's checks run before
 its transaction, so a refusal writes nothing and leaves the key free.
 """
@@ -21,7 +22,7 @@ from typing import Literal
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from ...services import ai_proposals, assistance
+from ...services import ai_proposals, assistance, matching_run
 from ...services.access import AccessDenied
 from ..deps import Access, Command
 from ..json_types import FiniteJson
@@ -36,6 +37,8 @@ DECIDE = "postAiProposalsProposalIdDecision"
 NARRATIVE = "getMatchesMatchIdNarrative"
 PROPERTY_FLAGS = "getPropertiesPropertyIdAssistanceFlags"
 REQUEST_FLAGS = "getRequestsRequestIdAssistanceFlags"
+DISCOVERY = "getRequestsRequestIdDiscovery"
+SUMMARY = "getCommunicationThreadsThreadIdSummary"
 
 
 class _Body(BaseModel):
@@ -178,3 +181,26 @@ def request_flags(request: Request, request_id: uuid.UUID, access: Access):
     if refused is not None:
         return refused
     return _answer(request, access.read_request_flags(request_id, REQUEST_FLAGS))
+
+
+@router.get("/requests/{request_id}/discovery", operation_id=DISCOVERY)
+def discovery(request: Request, request_id: uuid.UUID, access: Access):
+    """Delta of the deferred rows §2: a pointer for a person; it stores nothing."""
+    refused = (_refused(request, access.authorize_operation(DISCOVERY))
+               or _switched_off(request))
+    if refused is not None:
+        return refused
+    try:
+        return _answer(request, access.read_discovery(request_id, DISCOVERY))
+    except matching_run.RunRefused as exc:
+        return coded(ProblemCode[exc.code], trace_id_of(request), str(exc))
+
+
+@router.get("/communication/threads/{thread_id}/summary", operation_id=SUMMARY)
+def thread_summary(request: Request, thread_id: uuid.UUID, access: Access):
+    """Delta of the deferred rows §3: by the rules, whatever provider is configured."""
+    refused = (_refused(request, access.authorize_operation(SUMMARY))
+               or _switched_off(request))
+    if refused is not None:
+        return refused
+    return _answer(request, access.read_thread_summary(thread_id, SUMMARY))

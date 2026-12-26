@@ -54,9 +54,13 @@ MUTATIONS = [
  ("E14 a carried limit left out", GEN,
   '    out += [f"- {row}." for row in CARRIED]\n',
   '    out += [f"- {row}." for row in CARRIED[1:]]\n'),
- ("E15 a deferred scope row shown PASS", GEN,
-  "| none | deferred (§6) |", "| none | PASS |"),
+ ("E15 a row without a test accepted", GEN,
+  '            problems.append(f"{where}: no test is mapped to: {what}")\n', "            pass\n"),
  ("E16 a stale document accepted", GEN, "        if current != body:\n", "        if False:\n"),
+ ("E17 a connected provider accepted", GEN, "    if not none:\n", "    if False:\n"),
+ ("E18 a second list of providers not seen", GEN,
+  're.findall(r"^CONNECTED\\b.*$", source, re.M) == [NONE_CONNECTED]',
+  "NONE_CONNECTED in source"),
 ]
 
 

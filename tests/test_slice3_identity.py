@@ -505,7 +505,7 @@ def test_a_candidate_whose_property_has_since_become_an_alias_is_not_decided(
                         "WHERE source_identity_candidate_id = :c", c=bc) == 0
     assert _idempotency_rows(engine, h["Idempotency-Key"]) == 0
     # The same key, on a valid review of the canonical pair A–C.
-    ac = _generate(client, ids, c)[0]
+    [ac] = _generate(client, ids, c)
     assert {ac["property_a_id"], ac["property_b_id"]} == {a, c}
     ok = client.post(f"/identity/candidates/{ac['identity_candidate_id']}/review",
                      headers=h, json={"decision": "UNSURE"})

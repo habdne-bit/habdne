@@ -4,8 +4,9 @@ Ref: `docs/gate/SLICE_9_PLAN.md` §5.1 to §5.3; the Contract Delta
 (`docs/gate/drafts/CONTRACT_DELTA_SLICE9_ai_assistance.md`, §2 to §4);
 migration `0010`; Developer Reference Spec v0.1 §17.
 
-* **`propose`** runs `assistance.extract` on one observation about one
-  property and stores what it finds. It changes nothing else.
+* **`propose`** runs `assistance.extract`, or the provider `assistance.provider`
+  has connected (none), on one observation about one property and stores what
+  it finds. It changes nothing else.
 * **`decide`** records one final human decision. An ATTRIBUTE approved or
   corrected becomes one claim through `truth.record_claim`, `DECLARED`, its
   origin the observation. No other kind changes anything.
@@ -28,6 +29,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from ..assistance import extract as rules
+from ..assistance import provider as providers
 from . import truth
 
 MAX_TEXT = 20_000
@@ -95,6 +97,36 @@ def _registered(session: Session, property_type: str, found: rules.Proposal) -> 
     return True
 
 
+def _vocabulary(session: Session) -> dict[str, tuple[str, list[str]]]:
+    """The attributes a model may give: those whose values can hold no words."""
+    return {r.code: (r.value_type, r.options) for r in session.execute(text(
+        """SELECT d.code, d.value_type,
+                  ARRAY(SELECT o.option_code FROM turab.attribute_options o
+                         WHERE o.attribute_definition_id = d.attribute_definition_id AND o.active
+                      ORDER BY o.sort_order, o.option_code) AS options
+             FROM turab.attribute_definitions d
+            WHERE d.active AND d.value_type IN ('ENUM', 'NUMBER', 'BOOLEAN')"""))}
+
+
+def _read(session: Session, words: str) -> tuple[list[rules.Proposal], dict[str, str]]:
+    """What the words say, and the trace of what read them (Spec §17.3)."""
+    try:
+        model = providers.chosen()
+        if model is None:
+            return rules.extract(words, _locations(session)), {
+                "provider": rules.PROVIDER, "model": rules.MODEL,
+                "model_version": rules.MODEL_VERSION, "parser": rules.PARSER_VERSION}
+        return providers.read(model, words, _locations(session), _vocabulary(session)), {
+            "provider": model.provider, "model": model.model, "model_version": model.version,
+            "parser": model.parser_version}
+    except providers.NotConnected:
+        raise AssistanceError("AI_PROVIDER_NOT_CONNECTED",
+                              "the configured provider is not connected") from None
+    except providers.Failed:
+        raise AssistanceError("AI_PROVIDER_FAILED",
+                              "the provider gave no answer that can be used") from None
+
+
 def propose(session: Session, *, observation_id: uuid.UUID, property_id: uuid.UUID,
             created_by_account_id: uuid.UUID) -> list[Mapping[str, Any]]:
     """Every proposal of this observation, property and parser version,
@@ -111,7 +143,8 @@ def propose(session: Session, *, observation_id: uuid.UUID, property_id: uuid.UU
     if len(words) > MAX_TEXT:
         raise Invalid(f"the observation's text is longer than {MAX_TEXT} characters")
 
-    for found in rules.extract(words, _locations(session)):
+    proposals, trace = _read(session, words)
+    for found in proposals:
         if found.kind == "ATTRIBUTE" and not _registered(session, subject["property_type"], found):
             continue
         # Two callers at once: the second waits on the unique index, writes
@@ -127,11 +160,10 @@ def propose(session: Session, *, observation_id: uuid.UUID, property_id: uuid.UU
             {"o": observation_id, "p": property_id, "kind": found.kind,
              "code": found.attribute_code, "value": _json(found.value),
              "candidates": _json(found.candidates), "start": found.span_start,
-             "end": found.span_end, "provider": rules.PROVIDER, "model": rules.MODEL,
-             "model_version": rules.MODEL_VERSION, "parser": rules.PARSER_VERSION,
+             "end": found.span_end, **trace,
              "confidence": found.confidence, "a": created_by_account_id})
     return _rows(session, "p.observation_id = :o AND p.property_id = :p AND p.parser_version = :v",
-                 {"o": observation_id, "p": property_id, "v": rules.PARSER_VERSION})
+                 {"o": observation_id, "p": property_id, "v": trace["parser"]})
 
 
 def _property(session: Session, property_id: uuid.UUID) -> Mapping[str, Any]:

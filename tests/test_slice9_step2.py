@@ -185,7 +185,7 @@ def _fits(value, schema, where="$"):
     """The JSON Schema keywords the addendum's answers use; an unknown keyword
     fails the test rather than being skipped."""
     known = {"$ref", "type", "enum", "const", "format", "required", "properties", "description",
-             "additionalProperties", "items", "uniqueItems", "minimum", "maximum", "oneOf"}
+             "additionalProperties", "items", "uniqueItems", "minimum", "maximum", "oneOf", "maxItems"}
     assert set(schema) <= known, set(schema) - known
     if "$ref" in schema:
         return _fits(value, _schemas()[schema["$ref"].rsplit("/", 1)[1]], where)
@@ -202,9 +202,10 @@ def _fits(value, schema, where="$"):
     kinds = schema.get("type", [])
     kinds = kinds if isinstance(kinds, list) else [kinds]
     python = {"object": dict, "array": list, "string": str, "integer": int,
-              "number": (int, float), "null": type(None)}
-    assert not kinds or (any(isinstance(value, python[k]) for k in kinds)
-                         and not isinstance(value, bool)), f"{where}: {value!r} is not {kinds}"
+              "number": (int, float), "null": type(None), "boolean": bool}
+    assert not kinds or any(isinstance(value, python[k])
+                            and isinstance(value, bool) == (k == "boolean")
+                            for k in kinds), f"{where}: {value!r} is not {kinds}"
     if value is None:
         return
     assert value in schema.get("enum", [value]), f"{where}: {value!r}"
@@ -224,6 +225,7 @@ def _fits(value, schema, where="$"):
             if k in properties:
                 _fits(v, properties[k], f"{where}.{k}")
     if isinstance(value, list):
+        assert len(value) <= schema.get("maxItems", len(value)), where
         for i, v in enumerate(value):
             _fits(v, schema.get("items", {}), f"{where}[{i}]")
 
@@ -691,7 +693,9 @@ def test_the_routes_write_their_checks_in_the_deltas_order():
         "decide": ["authorize", "authorize_staff_only", "authorize_proposal_exists"],
         "narrative": ["authorize_operation", "_switched_off", "read_match_narrative"],
         "property_flags": ["authorize_operation", "_switched_off", "read_property_flags"],
-        "request_flags": ["authorize_operation", "_switched_off", "read_request_flags"]}
+        "request_flags": ["authorize_operation", "_switched_off", "read_request_flags"],
+        "discovery": ["authorize_operation", "_switched_off", "read_discovery"],
+        "thread_summary": ["authorize_operation", "_switched_off", "read_thread_summary"]}
 
 
 # ======================================================================================

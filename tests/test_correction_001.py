@@ -387,7 +387,7 @@ def test_every_added_operation_carries_its_addendum_identity():
                    for _, _, op in _operations(a)}
     # ADD-G3-6's three, the Slice 8 addendum's four, the Slice 9 addendum's six,
     # and the image's operation of Slice 9's deferred rows.
-    assert set(added) == set(declared_by) and len(declared_by) == 14
+    assert set(added) == set(declared_by) and len(declared_by) == 16
     assert sorted(set(declared_by.values())) == [
         "ADD-G3-6", "ADD-SLICE8", "ADD-SLICE9", "ADD-SLICE9-B"]
     for oid, op in added.items():

@@ -2,7 +2,9 @@
 
 **Status: written with Slice 9 plan revision 6,** on the user's decision of
 2026-12-26 to deliver every deferred row before the slice is closed; reviewed
-by us, not independently.
+by us, not independently. **Corrected in step 6, before its two reads were
+bound:** the status of one refusal in §2, and in §3 where a recorded outcome
+and a note are read from.
 **Kind:** a contract **ADDITION** of three operations. `openapi_v0.2.3.yaml` is
 not modified. One existing operation's default changes, and that is not here:
 it is CORRECTION-010.
@@ -39,8 +41,8 @@ ask for. `{request_id, vocabulary_version, wanted, properties}`.
 
 - `wanted`: the concepts read in the request's `local_location_detail` and in
   its free criteria (`TEXT_SEMANTIC`, `CUSTOM_ATTRIBUTE`).
-- `properties`, 20 at most: `{property_id, offer_id, concepts, similar_place,
-  hard_gate_status}`. `concepts` are the wanted ones found in the property's
+- `properties`, 20 at most, those with more concepts in common first:
+  `{property_id, offer_id, concepts, similar_place, hard_gate_status}`. `concepts` are the wanted ones found in the property's
   words; `similar_place` says the two place details are written alike.
 - A property's words: its `local_location_detail`, and the observations behind
   its active claims.
@@ -48,7 +50,7 @@ ask for. `{request_id, vocabulary_version, wanted, properties}`.
   engine's own candidates are read, and one that fails a REQUIRED criterion is
   left out. No score is given. Nothing is stored; no match and no opportunity
   is created. A person runs the matching.
-- `409 REQUEST_NOT_MATCHABLE`, `409 MATCHING_INPUT_REFUSED`: as the matching run
+- `409 REQUEST_NOT_MATCHABLE`, `422 MATCHING_INPUT_REFUSED`: as the matching run
   answers them.
 
 ## 3. `GET /communication/threads/{thread_id}/summary`
@@ -59,14 +61,21 @@ ask for. `{request_id, vocabulary_version, wanted, properties}`.
 `{thread_id, messages, calls, first_at, last_at, awaiting_reply, last_outcome,
 content, topics, facts}`:
 
-- `messages`: `{inbound, outbound, internal}`, counts. `calls`: a count.
+- What staff **recorded** for the thread: the interactions on the thread, and,
+  when the thread is about an opportunity, those on that opportunity with the
+  thread's own person. The frozen commands on an opportunity write their note
+  and outcome there and name no thread, so the thread alone would show none.
+- `messages`: `{inbound, outbound, internal}`, counts. `calls`: how many of the
+  recorded interactions are of type `CALL`; a message of a `PHONE` thread is one.
+- `first_at`, `last_at`: of the messages and the calls.
 - `awaiting_reply`: the last message that is not internal is inbound.
-- `last_outcome`: the last outcome code recorded on the thread, or null.
+- `last_outcome`: the last outcome code recorded, or null.
 - `content`: `READ`; `NO_CONSENT`, when the thread has no archive consent in
   force now, even if a body was archived before; or `NONE`.
 - `topics`: concept codes. `facts`: `{kind, attribute_code, value, candidates,
   origin, origin_id}`, read by the deterministic rules from archived bodies and
-  from the notes staff wrote on calls. `origin` is `MESSAGE` or `CALL`.
+  from the notes staff recorded. `origin` is `MESSAGE` or `NOTE`. A fact said
+  twice is given once, from where it was said last.
 - **No stored word is quoted, and no text leaves the system:** a summary is
   made by the rules whatever provider is configured, for no frozen consent
   covers sending a message to a third party.

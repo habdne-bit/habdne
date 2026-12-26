@@ -386,6 +386,24 @@ class AccessService:
         return {"request_id": str(request_id),
                 "flags": assistance.request_flags(self._session, request_id)}
 
+    def read_discovery(self, request_id: uuid.UUID, operation_id: str):
+        """Slice 9 step 6, Delta §2: the contract's `Discovery`. Raises the
+        matching run's `RunRefused`."""
+        from . import discovery
+
+        found = self.read_staff_resource(ResourceKind.REQUEST, request_id, operation_id)
+        if not found.authorized:
+            return AccessDenied(found.reason, "not an available request")
+        return discovery.discover(self._session, request_id)
+
+    def read_thread_summary(self, thread_id: uuid.UUID, operation_id: str):
+        """Slice 9 step 6, Delta §3: the contract's `ThreadSummary`."""
+        from . import thread_summary
+
+        said = thread_summary.summary(self._session, thread_id)
+        return self._recorded(said is not None, THREAD_KIND, thread_id, operation_id,
+                              "not an available thread") or said
+
     def evaluate_request_freshness(self, last_confirmed_at):
         """Freshness as a DERIVED value, computed on the read session.
 

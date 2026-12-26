@@ -395,19 +395,21 @@ def test_odd_texts_are_read_quickly_and_without_error(words):
 
 
 def test_the_module_opens_nothing():
-    """No network, no database, no file, no clock (plan §5.2)."""
+    """No network, no database, no file, no clock (plan §5.2). The provider
+    layer (§11.4) reads JSON and one variable, and is given its transport."""
     import ast
     import pathlib
     root = pathlib.Path(__file__).resolve().parents[1] / "src" / "turab" / "assistance"
     files = sorted(root.glob("*.py"))
     assert files, "turab/assistance does not exist"
     allowed = {"__future__", "re", "unicodedata", "dataclasses", "decimal", "typing",
-               "collections.abc", "turab.assistance", ""}
+               "collections.abc", "turab.assistance", "", "extract"}
+    more = {"provider.py": {"json", "math", "os", "types"}}
     for f in files:
         for node in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
             names = ([a.name for a in node.names] if isinstance(node, ast.Import)
                      else [node.module or ""] if isinstance(node, ast.ImportFrom) else [])
-            assert set(names) <= allowed, (f.name, names)
+            assert set(names) <= allowed | more.get(f.name, set()), (f.name, names)
 
 
 # ======================================================================================

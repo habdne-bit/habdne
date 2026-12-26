@@ -26,11 +26,11 @@
 #   CONTRACT_CORRECTIONS.yaml    3fc9d207880fb26382f07cf21fc8bc78fe6e3967b6b705d80709d6eb778fc189
 #   addenda/ADD-G3-6_party_property_relations.yaml   21ecc93aed0d1a5ad5b34e5e49faf1157f68566f6293bf15fd0c98ec4952d83a
 #   addenda/ADD-SLICE8_external_lead_workflow.yaml   fbb0ae9826a3a3e7e88dc06e44079e5da88f69c2f7e5ed1c51451c033a8d7de6
-#   addenda/ADD-SLICE9-B_deferred_rows.yaml          fc8a24bc8005f568328ce56d1be7bfcf6396d1cece2f4b1f98d4fb1207484401
+#   addenda/ADD-SLICE9-B_deferred_rows.yaml          04e4cb1b8485ef7aa6565aef16c1e728ad06aa370c59b41c35c8691394ea399f
 #   addenda/ADD-SLICE9_ai_assistance.yaml            998527a35858efe8e74280c7ed454f7548036e499e4f251eef86772289f1a9d0
 #
 # Corrections applied: CORRECTION-001 (postParties), CORRECTION-009 (postExternalLeadsLeadIdConvert), CORRECTION-004 (postRequestsRequestIdMatchingRun), CORRECTION-005 (postTasksTaskIdComplete), CORRECTION-006 (postCommunicationThreads), CORRECTION-010 (postIdentityCandidatesGenerate), CORRECTION-007 (postWebhooksWhatsapp 500), CORRECTION-008 (postWebhooksWhatsapp 503), CORRECTION-002 (postRequestsRequestIdState)
-# Additions merged: ADD-G3-6 (getPropertiesPropertyIdRelations), ADD-G3-6 (postPropertiesPropertyIdRelations), ADD-G3-6 (postPropertyRelationEnd), ADD-SLICE8 (postExternalLeadsLeadIdContactAttempts), ADD-SLICE8 (postExternalLeadsLeadIdStatus), ADD-SLICE8 (getExternalLeadsLeadIdCallBrief), ADD-SLICE8 (getBackofficeQueuesExternalLeadsPage), ADD-SLICE9-B (postPropertiesPropertyIdImages), ADD-SLICE9 (getObservationsObservationIdAiProposals), ADD-SLICE9 (postObservationsObservationIdAiProposals), ADD-SLICE9 (postAiProposalsProposalIdDecision), ADD-SLICE9 (getMatchesMatchIdNarrative), ADD-SLICE9 (getPropertiesPropertyIdAssistanceFlags), ADD-SLICE9 (getRequestsRequestIdAssistanceFlags)
+# Additions merged: ADD-G3-6 (getPropertiesPropertyIdRelations), ADD-G3-6 (postPropertiesPropertyIdRelations), ADD-G3-6 (postPropertyRelationEnd), ADD-SLICE8 (postExternalLeadsLeadIdContactAttempts), ADD-SLICE8 (postExternalLeadsLeadIdStatus), ADD-SLICE8 (getExternalLeadsLeadIdCallBrief), ADD-SLICE8 (getBackofficeQueuesExternalLeadsPage), ADD-SLICE9-B (postPropertiesPropertyIdImages), ADD-SLICE9-B (getRequestsRequestIdDiscovery), ADD-SLICE9-B (getCommunicationThreadsThreadIdSummary), ADD-SLICE9 (getObservationsObservationIdAiProposals), ADD-SLICE9 (postObservationsObservationIdAiProposals), ADD-SLICE9 (postAiProposalsProposalIdDecision), ADD-SLICE9 (getMatchesMatchIdNarrative), ADD-SLICE9 (getPropertiesPropertyIdAssistanceFlags), ADD-SLICE9 (getRequestsRequestIdAssistanceFlags)
 # =============================================================================
 openapi: 3.1.0
 info:
@@ -3721,7 +3721,100 @@ paths:
           before the slice closes. The Contract Delta was written with plan revision 6; reviewed by us,
           not independently.
         delta_document: docs/gate/drafts/CONTRACT_DELTA_SLICE9_deferred_rows.md
-        delta_sha256: a11d4c85ef085d64b49554ab3ccfcdf10d0c2b1a100089e6b3a32f8fa9cf7de7
+        delta_sha256: 7204ebcb676d045a4ec9ca753985207ec75af4f21b93674f2b2cb7ab500e0383
+  /requests/{request_id}/discovery:
+    get:
+      operationId: getRequestsRequestIdDiscovery
+      summary: Properties whose words mean what the request's words ask for
+      tags:
+      - AI Assistance
+      security:
+      - BearerAuth: []
+      x-roles:
+      - ADMIN
+      - OPERATOR
+      - REVIEWER
+      x-authorization: Staff-only; the read is recorded once. Refused 503 AI_ASSISTANCE_DISABLED while
+        switched off. A request_id that names nothing is refused 403 OBJECT_NOT_AUTHORIZED and recorded;
+        never 404. Nothing is stored; no match is created.
+      parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: The matching engine's own candidates that fail no REQUIRED criterion, those with
+            more concepts in common first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Discovery'
+        '401':
+          $ref: '#/components/responses/DeferredRowProblem'
+        '403':
+          $ref: '#/components/responses/DeferredRowProblem'
+        '409':
+          $ref: '#/components/responses/DeferredRowProblem'
+        '422':
+          $ref: '#/components/responses/DeferredRowProblem'
+        '503':
+          $ref: '#/components/responses/DeferredRowProblem'
+      x-turab-addendum:
+        id: ADD-SLICE9-B
+        kind: ADDITION
+        decision: Slice 9 plan §11, on the user's decision of 2026-12-26 to complete the deferred rows
+          before the slice closes. The Contract Delta was written with plan revision 6; reviewed by us,
+          not independently.
+        delta_document: docs/gate/drafts/CONTRACT_DELTA_SLICE9_deferred_rows.md
+        delta_sha256: 7204ebcb676d045a4ec9ca753985207ec75af4f21b93674f2b2cb7ab500e0383
+  /communication/threads/{thread_id}/summary:
+    get:
+      operationId: getCommunicationThreadsThreadIdSummary
+      summary: What a thread holds, by the rules, with no stored word quoted
+      tags:
+      - AI Assistance
+      security:
+      - BearerAuth: []
+      x-roles:
+      - ADMIN
+      - OPERATOR
+      x-authorization: 'Staff-only, REVIEWER left out: a fact may be a price a seller expects in private.
+        The read is recorded once. Refused 503 AI_ASSISTANCE_DISABLED while switched off. A thread_id
+        that names nothing is refused 403 OBJECT_NOT_AUTHORIZED and recorded; never 404. A body is read
+        only under an archive consent in force now, and never leaves the system.'
+      parameters:
+      - name: thread_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: The summary, computed at the read and stored nowhere
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreadSummary'
+        '401':
+          $ref: '#/components/responses/DeferredRowProblem'
+        '403':
+          $ref: '#/components/responses/DeferredRowProblem'
+        '422':
+          $ref: '#/components/responses/DeferredRowProblem'
+        '503':
+          $ref: '#/components/responses/DeferredRowProblem'
+      x-turab-addendum:
+        id: ADD-SLICE9-B
+        kind: ADDITION
+        decision: Slice 9 plan §11, on the user's decision of 2026-12-26 to complete the deferred rows
+          before the slice closes. The Contract Delta was written with plan revision 6; reviewed by us,
+          not independently.
+        delta_document: docs/gate/drafts/CONTRACT_DELTA_SLICE9_deferred_rows.md
+        delta_sha256: 7204ebcb676d045a4ec9ca753985207ec75af4f21b93674f2b2cb7ab500e0383
   /observations/{observation_id}/ai-proposals:
     get:
       operationId: getObservationsObservationIdAiProposals
@@ -6287,6 +6380,189 @@ components:
         created_at:
           type: string
           format: date-time
+    Concept:
+      type: string
+      enum:
+      - AIR_CONDITIONING
+      - COURTYARD
+      - ELECTRICITY
+      - ELEVATOR
+      - FURNISHED
+      - GARAGE
+      - GARDEN
+      - GAS
+      - GATED
+      - MAIN_ROAD
+      - NEAR_HOSPITAL
+      - NEAR_MARKET
+      - NEAR_MOSQUE
+      - NEAR_SCHOOL
+      - NEAR_SERVICES
+      - NEAR_TRANSPORT
+      - PARKING
+      - QUIET
+      - SEPARATE_ENTRANCE
+      - TERRACE
+      - TWO_FACADES
+      - WATER
+      - WELL
+    Discovery:
+      type: object
+      additionalProperties: false
+      required:
+      - request_id
+      - vocabulary_version
+      - wanted
+      - properties
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        vocabulary_version:
+          type: string
+        wanted:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Concept'
+        properties:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/DiscoveredProperty'
+    DiscoveredProperty:
+      type: object
+      additionalProperties: false
+      required:
+      - property_id
+      - offer_id
+      - concepts
+      - similar_place
+      - hard_gate_status
+      properties:
+        property_id:
+          type: string
+          format: uuid
+        offer_id:
+          type: string
+          format: uuid
+        concepts:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Concept'
+        similar_place:
+          type: boolean
+        hard_gate_status:
+          type: string
+          enum:
+          - PASS
+          - UNKNOWN
+    ThreadSummary:
+      type: object
+      additionalProperties: false
+      required:
+      - thread_id
+      - messages
+      - calls
+      - first_at
+      - last_at
+      - awaiting_reply
+      - last_outcome
+      - content
+      - topics
+      - facts
+      properties:
+        thread_id:
+          type: string
+          format: uuid
+        messages:
+          type: object
+          additionalProperties: false
+          required:
+          - inbound
+          - outbound
+          - internal
+          properties:
+            inbound:
+              type: integer
+              minimum: 0
+            outbound:
+              type: integer
+              minimum: 0
+            internal:
+              type: integer
+              minimum: 0
+        calls:
+          type: integer
+          minimum: 0
+        first_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        last_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        awaiting_reply:
+          type: boolean
+        last_outcome:
+          type:
+          - string
+          - 'null'
+        content:
+          type: string
+          enum:
+          - READ
+          - NO_CONSENT
+          - NONE
+        topics:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Concept'
+        facts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ThreadFact'
+    ThreadFact:
+      type: object
+      additionalProperties: false
+      required:
+      - kind
+      - attribute_code
+      - value
+      - candidates
+      - origin
+      - origin_id
+      properties:
+        kind:
+          type: string
+          enum:
+          - ATTRIBUTE
+          - PRICE
+          - LAND_AREA
+          - BUILT_AREA
+          - AREA
+          - LOCATION
+        attribute_code:
+          type:
+          - string
+          - 'null'
+        value:
+          description: Null when the words admit several readings, listed in candidates
+        candidates:
+          type: array
+        origin:
+          type: string
+          enum:
+          - MESSAGE
+          - NOTE
+        origin_id:
+          type: string
+          format: uuid
     AiProposeInput:
       type: object
       additionalProperties: false

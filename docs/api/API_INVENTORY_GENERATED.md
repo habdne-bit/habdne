@@ -3,8 +3,8 @@
 **Do not edit.** Regenerate with `db/gate/generate_api_inventory.py`.
 
 - Source: `docs/api/openapi_effective_v0.2.3.yaml`
-- Source SHA-256: `c3ae2d9057fcca35be8e9bc4b90f0912c9a9ee6c25631d7c2b6cbb14b8446b19`
-- Operations: 78 · role-annotated: 71 · unauthenticated: 6
+- Source SHA-256: `0f2f77d61170d33ea607f89fbe42e73120ade438cd4b224b025f879c07865032`
+- Operations: 80 · role-annotated: 73 · unauthenticated: 6
 
 ## Unauthenticated operations
 
@@ -40,6 +40,7 @@ Each needs an explicit policy decision before implementation.
 | `getBackofficeQueuesOpportunities` | GET | `/backoffice/queues/opportunities` | `ADMIN`, `OPERATOR`, `REVIEWER` | Internal queue. Filters and sorting must be deterministic and role-aware. |
 | `getBackofficeQueuesProperties` | GET | `/backoffice/queues/properties` | `ADMIN`, `OPERATOR`, `REVIEWER` | Internal queue. Filters and sorting must be deterministic and role-aware. |
 | `getBackofficeQueuesRequests` | GET | `/backoffice/queues/requests` | `ADMIN`, `OPERATOR`, `REVIEWER` | Internal queue. Filters and sorting must be deterministic and role-aware. |
+| `getCommunicationThreadsThreadIdSummary` | GET | `/communication/threads/{thread_id}/summary` | `ADMIN`, `OPERATOR` | Staff-only, REVIEWER left out: a fact may be a price a seller expects in private. The read is recorded once. Refused 503 AI_ASSISTANCE_DISABLED while switched off. A thread_id that names nothing is refused 403 OBJECT_NOT_AUTHORIZED and recorded; never 404. A body is read only under an archive consent in force now, and never leaves the system. |
 | `getExternalLeadsLeadIdCallBrief` | GET | `/external-leads/{lead_id}/call-brief` | `ADMIN`, `OPERATOR`, `REVIEWER` | Staff-only, audited read. Never carries raw text, a URL, the raw payload or a contact point's value. CONSENT_CURRENT is computed at the read and authorizes nothing (Delta §3.3). A lead_id that names no lead, or a lead the caller may not act on, is refused 403 OBJECT_NOT_AUTHORIZED and the denial recorded (RFC-001 R5.3b and section 10 stage 5; Delta section 3.0); never 404. |
 | `getIdentityCandidates` | GET | `/identity/candidates` | `ADMIN`, `OPERATOR`, `REVIEWER` | — |
 | `getLocations` | GET | `/locations` | — | — |
@@ -62,6 +63,7 @@ Each needs an explicit policy decision before implementation.
 | `getRequestsRequestId` | GET | `/requests/{request_id}` | `ADMIN`, `OPERATOR`, `REVIEWER` | Internal resource access; role check plus business-purpose authorization. Customer access uses /me/* endpoints. |
 | `getRequestsRequestIdAssistanceFlags` | GET | `/requests/{request_id}/assistance-flags` | `ADMIN`, `OPERATOR`, `REVIEWER` | Staff-only; the read is recorded once. Refused 503 while switched off. The request is never changed. An unknown request_id is 403 OBJECT_NOT_AUTHORIZED. |
 | `getRequestsRequestIdDiagnostic` | GET | `/requests/{request_id}/diagnostic` | `ADMIN`, `OPERATOR`, `REVIEWER` | — |
+| `getRequestsRequestIdDiscovery` | GET | `/requests/{request_id}/discovery` | `ADMIN`, `OPERATOR`, `REVIEWER` | Staff-only; the read is recorded once. Refused 503 AI_ASSISTANCE_DISABLED while switched off. A request_id that names nothing is refused 403 OBJECT_NOT_AUTHORIZED and recorded; never 404. Nothing is stored; no match is created. |
 | `getTasks` | GET | `/tasks` | `ADMIN`, `OPERATOR`, `REVIEWER` | — |
 | `patchOffersOfferId` | PATCH | `/offers/{offer_id}` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
 | `patchPartiesPartyId` | PATCH | `/parties/{party_id}` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |

@@ -132,12 +132,28 @@ def test_s9_the_baseline_states_the_limits_and_never_passes_them(tree):
     assert "NOT DECIDED" not in text and "another program:** none." in text
 
 
-def test_s9_a_deferred_row_is_never_pass(tree):
+def test_s9_every_row_of_the_scope_has_a_test_and_none_is_deferred(tree):
     section = (tree / DOC).read_text().split("## 1.")[1].split("## 2.")[0]
-    deferred = [line for line in section.splitlines() if "deferred" in line]
-    assert [line.split(" | ")[0][2:] for line in deferred] == [
-        "propose semantic candidate discovery", "summarize calls/messages"]
-    assert not any("PASS" in line for line in deferred)
+    assert "deferred" not in section and len(E9.SCOPE) == 8
+    for what, tests in E9.SCOPE:
+        assert tests and all(f"| {what} | `{n}` | PASS |" in section for n in tests), what
+
+
+def test_s9_a_row_without_a_test_is_a_problem():
+    problems = []
+    E9._table({}, problems, "x", (("summarize calls/messages", ()),), "scope")
+    assert problems == ["scope: no test is mapped to: summarize calls/messages"]
+
+
+@pytest.mark.parametrize("now", ['CONNECTED: Mapping[str, Model] = {"x": None}',
+                                 E9.NONE_CONNECTED + '\nCONNECTED = {"x": None}'])
+def test_s9_a_connected_provider_is_a_problem(tree, now):
+    path = tree / E9.PROVIDER
+    source = path.read_text()
+    assert source.count(E9.NONE_CONNECTED) == 1
+    path.write_text(source.replace(E9.NONE_CONNECTED, now))
+    r = _regenerated_with(tree, _all_passing())
+    assert r.returncode == 1 and "does not say that no provider is connected" in r.stderr
 
 
 @pytest.mark.parametrize("victim", [E9.SCOPE[4][1][0], E9.PROHIBITED[3][1][1],

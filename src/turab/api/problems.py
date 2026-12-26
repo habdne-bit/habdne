@@ -192,6 +192,11 @@ class ProblemCode(StrEnum):
     OBSERVATION_HAS_NO_TEXT = "OBSERVATION_HAS_NO_TEXT"
     AI_PROPOSAL_DECIDED = "AI_PROPOSAL_DECIDED"
     AI_PROPOSAL_AMBIGUOUS = "AI_PROPOSAL_AMBIGUOUS"
+    #: Slice 9 step 6. 503: `TURAB_AI_PROVIDER` names a provider that is not
+    #: connected (none is); a connected one gave no usable answer. Nothing is
+    #: written, and the rules are never put in its place.
+    AI_PROVIDER_NOT_CONNECTED = "AI_PROVIDER_NOT_CONNECTED"
+    AI_PROVIDER_FAILED = "AI_PROVIDER_FAILED"
     #: Slice 7 step 3, the webhook (G7-15, G7-17). None echoes the body, a
     #: reference or the signature. The body is larger than 64 KiB (G7-15), or
     #: its envelope or a known type's keys are not valid (G7-17 (iii)): 400,
@@ -280,6 +285,8 @@ _CATALOGUE: dict[ProblemCode, tuple[int, str]] = {
     ProblemCode.CONSENT_NOT_CURRENT: (409, "Consent not current"),
     ProblemCode.INTEREST_ALREADY_ACTIVE: (409, "Interest already active"),
     ProblemCode.AI_ASSISTANCE_DISABLED: (503, "AI assistance switched off"),
+    ProblemCode.AI_PROVIDER_NOT_CONNECTED: (503, "AI provider not connected"),
+    ProblemCode.AI_PROVIDER_FAILED: (503, "AI provider failed"),
     ProblemCode.OBSERVATION_HAS_NO_TEXT: (409, "No text to read"),
     ProblemCode.AI_PROPOSAL_DECIDED: (409, "Proposal already decided"),
     ProblemCode.AI_PROPOSAL_AMBIGUOUS: (409, "Proposal is ambiguous"),

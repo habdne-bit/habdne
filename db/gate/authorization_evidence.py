@@ -1464,6 +1464,26 @@ RULES: tuple[Rule, ...] = (
          "no digest and no count, and a person still decides",
          ("test_several_identical_images_are_strong_evidence_and_one_is_none",
           "test_the_signal_names_no_digest_and_no_count")),
+    Rule("S9-6 / Delta (deferred rows) §2, §3 / INV-1, R5.3b, R6.3",
+         "Discovery is for ADMIN, OPERATOR and REVIEWER, the thread's summary for ADMIN and "
+         "OPERATOR; off, both answer 503 after the role check; an unknown id is 403, recorded; "
+         "each read is recorded once and writes nothing",
+         ("test_the_two_reads_are_enforced_with_their_roles",
+          "test_who_may_not_read_and_an_unknown_id",
+          "test_discovery_is_recorded_once_and_writes_nothing",
+          "test_no_stored_word_is_quoted_and_nothing_is_written")),
+    Rule("S9-6 / Spec §12.3 / Rules constrain, semantics discover",
+         "Only the matching engine's candidates are read, and one that fails a REQUIRED "
+         "criterion never appears; no word of either side is answered",
+         ("test_only_the_engines_candidates_are_read",
+          "test_a_property_that_fails_a_required_criterion_never_appears",
+          "test_no_word_of_either_side_is_answered")),
+    Rule("S9-6 / G7-9 / Message content",
+         "A body is read for a summary only while an archive consent is in force now, and "
+         "never goes to a provider",
+         ("test_no_body_is_read_without_a_consent_in_force_now",
+          "test_a_body_not_marked_archived_is_not_read",
+          "test_a_summary_never_goes_to_a_provider")),
 )
 
 
