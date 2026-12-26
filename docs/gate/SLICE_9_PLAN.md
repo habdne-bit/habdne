@@ -1,8 +1,8 @@
 # Slice 9 — AI Assistance / Advanced Identity Signals
-## Implementation plan — **revision 1**
+## Implementation plan — **revision 2**
 
-**Status: revision 1, written, reviewed by us (§9) and authorized for
-execution by the user on 2026-12-26:** «أبدأ بكتابة خطة الشريحة 9 ومراجعتها
+**Status: revision 2. Step 1 delivered. Written, reviewed by us (§9) and
+authorized for execution by the user on 2026-12-26:** «أبدأ بكتابة خطة الشريحة 9 ومراجعتها
 وتنفيذها على الوجه الامثل» ("start writing the plan of Slice 9, review it, and
 execute it in the best way"). The review is ours. **Nothing here is
 independently reviewed.**
@@ -14,6 +14,7 @@ SALE only; **not a release authorization.**
 | Rev | Commit | What changed |
 |---|---|---|
 | 1 | `fd1c8b7` | the plan, with our own review (§9); the Contract Delta |
+| 2 | (named by the next commit) | step 1 delivered; what building found (§9, rows 11 to 14), the Contract Delta corrected before any addendum was bound to it |
 
 ---
 
@@ -130,7 +131,7 @@ Definition of Done applies. The acceptance conditions of §7 are ours.
 | `proposal_id` | uuid, primary key |
 | `observation_id` | the source, NOT NULL, `ON DELETE RESTRICT` |
 | `property_id` | the subject the person named, NOT NULL, `ON DELETE RESTRICT` |
-| `kind` | `ATTRIBUTE`, `AREA`, `PRICE`, `LOCATION` |
+| `kind` | `ATTRIBUTE`, `LAND_AREA`, `BUILT_AREA`, `AREA` (the text does not say of what), `PRICE`, `LOCATION` |
 | `attribute_code` | set for `ATTRIBUTE` only |
 | `value` | jsonb; NULL when ambiguous |
 | `candidates` | jsonb array: the readings, when ambiguous |
@@ -163,8 +164,11 @@ with no single value.
 - **Folding, for matching only:** Arabic-Indic digits, the alef, ya and
   ta-marbuta forms, diacritics and tatweel, French accents, case. Spans point
   into the original text.
-- **A number counts only with its unit or its word.** A phone number proposes
-  nothing.
+- **A number counts only with its unit or its word.** Phone numbers are blanked
+  before anything is read, so one followed by «دج» is not a price.
+- **A number written in words that the rules do not know is never read as
+  one:** «خمسين مليون» proposes nothing. «1.200 م2» is 1200. Digits that may
+  belong to the words before them are ambiguous.
 - **Two different readings of one field are one ambiguous proposal,** its
   value NULL and both readings listed. It cannot be approved, only corrected
   or rejected.
@@ -200,7 +204,8 @@ with no single value.
 - **The list shows the matched words** (for example «3 مليار سنتيم»), cut from
   the stored text at the read by the span. They match one of the extractor's
   patterns, so they hold no name and no phone number. They are not stored, not
-  in the command's answer, and not in an audit row.
+  in the command's answer, and not in an audit row. This rests on the stored
+  text not changing after the proposal; no code path changes `raw_text`.
 
 ### 5.4 Identity signals `rules-0.3.0`
 
@@ -269,6 +274,15 @@ point where the obvious design was examined and not kept:
 | 8 | any different floor number is a contradiction | §8.2 says «مؤكدة» | only when both are confirmed |
 | 9 | REVIEWER may list proposals | an extracted price may be what a seller privately expects; REVIEWER records no observation | ADMIN and OPERATOR only |
 | 10 | the switch stops everything | a person's open decisions would be stuck | it stops generation only |
+
+Found while building, in revision 2:
+
+| # | What the first text said | Why not | Settled as |
+|---|---|---|---|
+| 11 | one `AREA` kind with a `basis` | one proposal per field would lose the land or the built area when a text gives both | three kinds, `{area_m2}` alone |
+| 12 | a missing document is `UNKNOWN` or nothing | the matching rules read `UNSPECIFIED_DOCUMENT` as not known too | the flag is raised for the three |
+| 13 | two active claims that differ are contradictory | a claim stays `ACTIVE` after a person resolves the attribute, so the flag would never go | a resolution settles what came before it; later claims are compared with it |
+| 14 | three rejected opportunities | one property reopened and rejected three times says nothing of the place | three different properties |
 
 ## 10. Reserved for the user
 
