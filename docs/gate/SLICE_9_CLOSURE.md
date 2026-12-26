@@ -2,7 +2,9 @@
 
 **Slice 9 — AI Assistance / Advanced Identity Signals**
 
-**Status: closure PROPOSED at `3b686d2`. It awaits the user's decision.** Within
+**Status: closure proposed at `3b686d2` and NOT ACCEPTED (2026-12-26):** the user
+decided that the deferred rows are delivered first (plan §11). Step 7 rewrites
+this record. Within
 the SALE scope only, with the limits of §1 and the deferred rows of §2. **None
 of steps 1 to 4 has been independently reviewed.** A review may reopen any of
 it.

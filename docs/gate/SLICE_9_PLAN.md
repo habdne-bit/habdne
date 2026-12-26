@@ -1,7 +1,8 @@
 # Slice 9 — AI Assistance / Advanced Identity Signals
-## Implementation plan — **revision 5**
+## Implementation plan — **revision 6**
 
-**Status: revision 5. Steps 1 to 4 delivered; the closure is proposed, not accepted. Written, reviewed by us (§9) and
+**Status: revision 6. Steps 1 to 4 delivered; the closure proposed in revision 5
+was not accepted; steps 5 to 7 deliver the deferred rows (§11). Written, reviewed by us (§9) and
 authorized for execution by the user on 2026-12-26:** «أبدأ بكتابة خطة الشريحة 9 ومراجعتها
 وتنفيذها على الوجه الامثل» ("start writing the plan of Slice 9, review it, and
 execute it in the best way"). The review is ours. **Nothing here is
@@ -18,6 +19,7 @@ SALE only; **not a release authorization.**
 | 3 | `ddcbca0` | step 2 delivered: the addendum active, the six operations, the switch |
 | 4 | `d268bec` | step 3 delivered: `rules-0.3.0`, asked for by name only |
 | 5 | `d08c030` | step 4 delivered: the closure evidence; the closure record proposed |
+| 6 | (named by the next commit) | the user's decision to deliver every deferred row before closing: §11, the second Contract Delta |
 
 ---
 
@@ -295,3 +297,98 @@ Found while building, in revision 2:
 - **Q9-2. Options for `CONSTRUCTION_STATE`?** Master data, yours to set.
 - **Q9-3. Make `rules-0.3.0` the default?** The default is the frozen
   contract's. Our recommendation: after real pairs have been reviewed.
+
+**Answered on 2026-12-26: §11.1.**
+
+## 11. The deferred rows (revision 6)
+
+### 11.1 The user's decisions
+
+The closure of revision 5 was put to the user, who answered on 2026-12-26: «لا،
+نقفل كل البنود المؤجلة ثم نغلق الشريحة ٩ تماما» ("no, we complete all the
+deferred rows, then close Slice 9 completely"). Asked about the two rows only
+they could settle:
+
+- **Q9-1:** «طبقة جاهزة دون وصل»: the provider layer is built and tested
+  against a stand-in, and left off. No provider, no secret, no text sent.
+- **Q9-2:** «أربع قيم»: finished; semi-finished; carcass (concrete shell);
+  under construction.
+- **Q9-3** follows from the first answer: `rules-0.3.0` becomes the default.
+
+**What we read it as covering:** §6's rows 1 to 5, and the closure once they are
+delivered. **Not** R-1, K06, OQ8-1, RENT (§6 row 6, outside the baseline's
+SALE scope), a real connection to a provider, or a release.
+
+### 11.2 Two frozen conditions this passes over, stated
+
+- **Spec §26 (I)** puts image hash, pg_trgm and pgvector in "Optimization later,
+  only after real data justify it". There is no real data (R-1). The user's
+  decision brings the two **scope rows** forward, not the three techniques:
+  the rows are met by a closed vocabulary and by equal bytes. pgvector would
+  need a model's embeddings, and is not available on this server.
+- **The frozen default** of `postIdentityCandidatesGenerate` is `rules-0.1.0`.
+  Changing it is a correction of the contract: **CORRECTION-010**, a new kind
+  of entry, `request_default_changes`, validated by the runtime.
+
+### 11.3 Migration `0011_deferred_rows`
+
+- **Four options of `CONSTRUCTION_STATE`:** `FINISHED` (مكتمل, Fini),
+  `SEMI_FINISHED` (نصف مكتمل, Semi-fini), `SHELL` (كركاسة / هيكل خرساني,
+  Carcasse / Gros œuvre), `UNDER_CONSTRUCTION` (قيد الإنجاز, En cours de
+  construction). The attribute stays apart from the property's type (§9.2).
+- **`property_images`,** append-only, audited on INSERT: `property_image_id`,
+  `property_id`, `evidence_id` (one `evidence_artifacts` row of kind
+  `IMAGE_FILE`), `content_hash` (64 hexadecimal digits), `media_type`,
+  `byte_size`, `created_by_account_id`, `created_at`. One row per property and
+  digest. **The bytes are not stored.**
+- **Downgrade:** refused while an image is recorded, or while any claim,
+  resolution, proposal or attribute holds one of the four options.
+
+### 11.4 The rows
+
+| Row | Design |
+|---|---|
+| `CONSTRUCTION_STATE` | the extractor reads it: a new parser version, `extract-0.2.0`. «قيد الإنجاز» alone may speak of a document, so it counts only beside a building's word |
+| identical images | `rules-0.3.0` gains `identical_images`: two images or more in common is strong evidence, as §8.2 says «عدة صور متطابقة»; one is named and is no evidence |
+| the default | `rules-0.3.0`, by CORRECTION-010. `rules-0.1.0` stays, by name, byte for byte as before |
+| semantic discovery | `GET /requests/{id}/discovery`; a closed, versioned vocabulary of concepts in Arabic, dialect and French |
+| summaries | `GET /communication/threads/{id}/summary`; counts, topics and facts by the rules; bodies only under an archive consent in force |
+| a language model | `assistance/provider.py`: a strict protocol, an injected transport, **none registered**. `TURAB_AI_PROVIDER` unset or `rules` is the extractor; any other name is `503 AI_PROVIDER_NOT_CONNECTED` |
+
+**`rules-0.3.0` is amended, not renamed.** A version names an algorithm, so
+changing one is normally a new version. This one was delivered hours ago, ran
+only on test databases, and no candidate of it is stored anywhere. After the
+slice closes, a change is a new version.
+
+**The provider layer's rules,** which hold whatever is connected later:
+- phone numbers and e-mail addresses are masked before the text is handed over;
+- the answer is JSON of one shape; anything else writes nothing, `503
+  AI_PROVIDER_FAILED`;
+- each item quotes the text, and a quote not found there is dropped: the span
+  is ours, never the model's;
+- a value must pass the registry; a place is resolved by our rules from the
+  quote, never from an id the model gives;
+- the model's own confidence is ignored;
+- provider, model, model version and prompt version are stored (§17.3).
+
+### 11.5 Steps
+
+| Step | Delivers | Accepted when |
+|---|---|---|
+| **5** | `0011`; `CONSTRUCTION_STATE`; the image operation and signal; CORRECTION-010 | the four options read and claimed; no image byte stored; one common image is no evidence, two are; the default is `rules-0.3.0` in the code and the effective contract; `rules-0.1.0` by name as before |
+| **6** | discovery; the thread's summary; the provider layer | a property that fails a REQUIRED criterion never appears; nothing is written by a read; no body is read without a consent in force; with no transport registered, no name connects; a stand-in's malformed or invented answers write nothing false |
+| **7** | the closure evidence with no deferred scope row; the closure record | every row of the allowed scope linked to a passing test |
+
+### 11.6 Our review of this section
+
+| # | The first idea | Why not | Settled as |
+|---|---|---|---|
+| 15 | the client sends the image's digest | a wrong digest would be strong evidence, false | the server computes it from the bytes |
+| 16 | store the image | storage, retention and consent for pictures of homes are decided nowhere | the digest only |
+| 17 | one identical image is strong | §8.2 says several; projects reuse one brochure (M-10) | two or more |
+| 18 | discovery over every property | it would show what the hard gate refuses | the engine's candidates, its hard gate applied |
+| 19 | discovery gives a similarity score | §12.3: not a gate; a number invites one | concepts in common, no number |
+| 20 | observations the extractor read for the property | a proposal may be rejected as `AI_OTHER_PROPERTY` | those behind an active claim only |
+| 21 | a summary by the model, when connected | no consent of the frozen five covers a third party | always by the rules |
+| 22 | archived bodies are read for a summary after a revocation, as the timeline shows them | a new use of the content after consent ended | a consent in force now |
+| 23 | an unknown provider name falls back to the rules | a person would believe a model answered | `503` |
