@@ -204,7 +204,7 @@ changes;** this is not a release authorization.
 
 | rev | commit | what changed |
 |---|---|---|
-| 21 | (named by the next commit) | step 8 delivered (`SLICE_8_STEP8_DELIVERY.md`): `GET /requests/{id}` shows a number as it is stored; sequence row 8 added |
+| 21 | `7177909` | step 8 delivered (`SLICE_8_STEP8_DELIVERY.md`): `GET /requests/{id}` shows a number as it is stored; sequence row 8 added |
 | 20 | `ff4cfd2` | the closure accepted by the user; Q-C4 decided yes and applied as step 7 (`SLICE_8_STEP7_DELIVERY.md`); a defect of steps 3 and 6 fixed; sequence row 7 added |
 | 19 | `7c8eb22` | the slice's closure recorded, under the delegation, not by a review (`SLICE_8_CLOSURE.md`) |
 | 18 | `d28a525` | step 6 (Q-C3) delivered under the delegation (`SLICE_8_STEP6_DELIVERY.md`): exact parsing on four routes; three defects of step 3's conversion fixed; Q-C4 put for decision; sequence row 6 updated |
