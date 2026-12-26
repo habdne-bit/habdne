@@ -1,0 +1,34 @@
+TURAB — Slice 9 step 1 (0010, the extractor, the proposal service): its tests,
+run BEFORE its code
+===========================================================================
+Recorded : 2026-12-26 12:33:34 UTC (run 1) and 2026-12-26 12:33:39 UTC (run 2)
+Base     : commit a653e5e (plan revision 1), in ISOLATED worktrees (git
+           worktree, detached at a653e5e), into which only the step's two test
+           files were copied, as committed in c630d77; PYTHONPATH set to the
+           worktree's src, so the base's code is what is imported.
+Tests    : tests/test_slice9_step1.py (310 tests)
+             sha256 eb4f9010da5070959ea69366a27feb9ec1c2460a8bb76b42e42a80d4269d82f0
+           tests/test_migration_0010_ai_proposals.py (29 tests)
+             sha256 cdf8c3155047b137f92f9c245d55b074d47a1baa3712ee6d5d9985534f61deec
+Command  : pytest -p no:cacheprovider -q -rfE --tb=line <the two files>
+Database : each run its own, built by the suite's own conftest (frozen schema,
+           seed, fixtures, stamp 0001, upgrade head = 0009).
+Server   : PostgreSQL 16
+Result   : run 1: 339 failed, 0 passed;  run 2: 339 failed, 0 passed;
+           the same 339 tests failed in both (the FAILED lists compared).
+           0 errors.
+
+What this measures. Every test fails at the base, none in its setup. It shows
+that nothing of the step existed; it does NOT show that each test tells a right
+implementation from a wrong one. That is what the mutation records are for.
+The tests were written and seen to fail before the code was. These are our
+runs; nobody else has re-run them.
+
+Read (each failure's own message, counted):
+ 260  turab.assistance.extract does not exist (the extractor)
+  48  turab.services.ai_proposals does not exist (the service)
+  27  0010 is not applied (the migration)
+   1  two people proposing at once: 0 proposals where 2 were expected
+   1  the directory turab/assistance does not exist
+   1  the four AI_PROPOSAL reason codes: none seeded
+   1  the head revision is 0009, not 0010

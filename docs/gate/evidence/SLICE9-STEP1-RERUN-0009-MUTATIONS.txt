@@ -1,0 +1,64 @@
+TURAB — Slice 8 step 1: which test refuses which weakened guard of migration 0009
+============================================================
+Base commit       : c630d77e274682f35c681e4eadf9642b8fda6da5
+Source fingerprint: cc3ae7f5575bc9f636d7158b55c2a4b50ff7ee445e0899686709985b74789c38
+Working tree      : CLEAN
+Recorded          : 2026-12-26 12:43:11 UTC
+Test file         : tests/test_migration_0009_external_lead_workflow.py
+Deselected        : test_the_migration_executes_the_approved_text
+
+=== baseline (no mutation) ===
+   125 passed, 1 deselected in 8.54s
+== A1 the pre-check not run [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.07s
+   FAILED test_the_upgrade_refuses_if_a_lead_code_already_exists
+   cause: E   assert 0 != 0
+   cause: assert 0 != 0
+== A2 the pre-check lets one LEAD_* code through [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 11.61s
+   FAILED test_the_upgrade_refuses_if_a_lead_code_already_exists
+   cause: E   assert 0 != 0
+   cause: assert 0 != 0
+== G1 the downgrade's pre-check not run [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 11.18s
+   FAILED test_the_downgrade_is_refused_with_data_and_runs_without
+   cause: E   assert 0 != 0
+   cause: assert 0 != 0
+== G2 the downgrade counts attempts only [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 12.22s
+   FAILED test_the_downgrade_is_refused_with_data_and_runs_without
+   cause: E   assert '0009 downgrade refused: 0 attempt(s), 1 lead(s) with a LEAD_* reason' in "INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.\nINFO  [alembic.runti
+   cause: assert '0009 downgrade refused: 0 attempt(s), 1 lead(s) with a LEAD_* reason' in "INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.\nINFO  [alembic.runtime.m
+== G3 the downgrade counts coded leads only [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   1 failed, 124 passed, 1 deselected in 9.46s
+   FAILED test_the_downgrade_is_refused_with_data_and_runs_without
+   cause: E   assert 0 != 0
+   cause: assert 0 != 0
+== G4 the downgrade leaves the codes [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   2 failed, 123 passed, 1 deselected in 9.37s
+   FAILED test_the_downgrade_is_refused_with_data_and_runs_without
+   FAILED test_the_upgrade_refuses_if_a_lead_code_already_exists
+   cause: E   assert '0009: 1 reason code(s) named LEAD_* already exist' in "INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.\nINFO  [alembic.runtime.migration] Will 
+   cause: E   psycopg.errors.UndefinedTable: relation "turab.external_lead_contact_attempts" does not exist
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "turab.external_lead_contact_attempts" does not exist
+   cause: assert '0009: 1 reason code(s) named LEAD_* already exist' in "INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.\nINFO  [alembic.runtime.migration] Will assu
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "turab.external_lead_contact_attempts" does not exist
+== G5 the downgrade leaves the transition trigger [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   2 failed, 123 passed, 1 deselected in 8.56s
+   FAILED test_the_downgrade_is_refused_with_data_and_runs_without
+   FAILED test_the_upgrade_refuses_if_a_lead_code_already_exists
+   cause: AssertionError:     self.dialect.do_execute(
+   cause: AssertionError: assert 1 == 0
+   cause: E   AssertionError:     self.dialect.do_execute(
+   cause: E   AssertionError: assert 1 == 0
+== G6 the downgrade leaves the table [db/migrations/versions/0009_external_lead_workflow.py, 1 site(s)]  restored: sha256 e9d296b287665e9d identical
+   2 failed, 123 passed, 1 deselected in 9.56s
+   FAILED test_the_downgrade_is_refused_with_data_and_runs_without
+   FAILED test_the_upgrade_refuses_if_a_lead_code_already_exists
+   cause: AssertionError: ead_contact_attempts" already exists
+   cause: E   AssertionError: ead_contact_attempts" already exists
+   cause: E   psycopg.errors.ForeignKeyViolation: insert or update on table "external_lead_contact_attempts" violates foreign key constraint "external_lead_contact_attempts_outcome
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.ForeignKeyViolation) insert or update on table "external_lead_contact_attempts" violates foreign key constraint "extern
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.ForeignKeyViolation) insert or update on table "external_lead_contact_attempts" violates foreign key constraint "external_l
+
+SURVIVING MUTATIONS: none

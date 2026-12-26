@@ -1,0 +1,169 @@
+TURAB — Slice 9 step 1: which test refuses which weakened guard of migration 0010
+============================================================
+Base commit       : c630d77e274682f35c681e4eadf9642b8fda6da5
+Source fingerprint: cc3ae7f5575bc9f636d7158b55c2a4b50ff7ee445e0899686709985b74789c38
+Working tree      : CLEAN
+Recorded          : 2026-12-26 12:39:19 UTC
+Test file         : tests/test_migration_0010_ai_proposals.py
+
+=== baseline (no mutation) ===
+   29 passed in 8.04s
+== P1 a reason code missing [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 8.54s
+   FAILED test_the_four_codes_are_in_their_category
+   cause: AssertionError: assert {'AI_AMBIGUOU..._VALUE_WRONG'} == {'AI_AMBIGUOU..._VALUE_WRONG'}
+   cause: E   AssertionError: assert {'AI_AMBIGUOU..._VALUE_WRONG'} == {'AI_AMBIGUOU..._VALUE_WRONG'}
+== P2 any kind accepted [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 8.28s
+   FAILED test_a_proposal_out_of_shape_is_refused[over0-ck_ai_proposal_kind]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== P3 an attribute code on any kind, or on none [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   2 failed, 27 passed in 8.43s
+   FAILED test_a_proposal_out_of_shape_is_refused[over1-ck_ai_proposal_attribute]
+   FAILED test_a_proposal_out_of_shape_is_refused[over2-ck_ai_proposal_attribute]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== P4 no value and one reading accepted [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 7.87s
+   FAILED test_a_proposal_out_of_shape_is_refused[over9-ck_ai_proposal_value]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== P5 a value beside its candidates [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 8.55s
+   FAILED test_a_proposal_out_of_shape_is_refused[over10-ck_ai_proposal_value]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== P6 a span that ends where it starts [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 8.76s
+   FAILED test_a_proposal_out_of_shape_is_refused[over7-ck_ai_proposal_span]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== P7 a negative span [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 6.18s
+   FAILED test_a_proposal_out_of_shape_is_refused[over6-ck_ai_proposal_span]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== P8 a confidence above one [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 7.17s
+   FAILED test_a_proposal_out_of_shape_is_refused[over3-ck_ai_proposal_confidence]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== P9 a second proposal for one field [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 7.11s
+   FAILED test_one_proposal_for_a_field_and_a_parser_version
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== P10 NULL attribute codes never collide [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 6.46s
+   FAILED test_one_proposal_for_a_field_and_a_parser_version
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== P11 the parser version left out of the key [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 6.63s
+   FAILED test_one_proposal_for_a_field_and_a_parser_version
+   cause: E   psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "ux_ai_proposal_field"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "ux_ai_proposal_field"
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "ux_ai_proposal_field"
+== P12 a proposal may be changed [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 6.81s
+   FAILED test_a_proposal_is_never_changed_or_deleted
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== P13 a proposal may be deleted [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 6.34s
+   FAILED test_a_proposal_is_never_changed_or_deleted
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== P14 a proposal not audited [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 6.25s
+   FAILED test_both_records_are_audited_on_insert
+   cause: AssertionError: assert [('ai_proposa...2a67aea6cab')] == [('ai_proposa...2a67aea6cab')]
+   cause: E   AssertionError: assert [('ai_proposa...2a67aea6cab')] == [('ai_proposa...2a67aea6cab')]
+== P15 the source deleted with its proposals [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 5.98s
+   FAILED test_the_source_and_the_subject_of_a_proposal_are_kept[observations-observation_id-o]
+   cause: AssertionError: ON DELETE RESTRICT
+   cause: E   AssertionError: ON DELETE RESTRICT
+== P16 the subject deleted with its proposals [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 5.92s
+   FAILED test_the_source_and_the_subject_of_a_proposal_are_kept[properties-property_id-p]
+   cause: AssertionError: ON DELETE RESTRICT
+   cause: E   AssertionError: ON DELETE RESTRICT
+== P17 room for free text [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 6.00s
+   FAILED test_neither_table_has_room_for_free_text
+   cause: AssertionError: assert {('ai_proposa...ersion'), ...} == {('ai_proposa...ersion'), ...}
+   cause: E   AssertionError: assert {('ai_proposa...ersion'), ...} == {('ai_proposa...ersion'), ...}
+== D1 an approval with a reason [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 6.25s
+   FAILED test_a_decision_and_its_shape
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== D2 an approval with a corrected value [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 5.86s
+   FAILED test_a_decision_and_its_shape
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== D3 a correction without its value [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 5.74s
+   FAILED test_a_decision_and_its_shape
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== D4 a correction without its reason [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 5.87s
+   FAILED test_a_decision_and_its_shape
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== D5 a rejection without its reason [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 5.97s
+   FAILED test_a_decision_and_its_shape
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== D6 a rejection that carries a claim [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 5.95s
+   FAILED test_a_rejection_carries_no_claim
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== D7 an ambiguous proposal approved [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 6.15s
+   FAILED test_an_ambiguous_proposal_is_not_approved_by_sql_either
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== D8 a reason of another category [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 6.04s
+   FAILED test_a_decision_and_its_shape
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== D9 a decision may be changed [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 6.50s
+   FAILED test_a_decision_and_its_shape
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== D10 a decision may be deleted [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 6.54s
+   FAILED test_a_decision_and_its_shape
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== D11 a decision not audited [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 6.56s
+   FAILED test_both_records_are_audited_on_insert
+   cause: AssertionError: assert [('ai_proposa...07f6bfd64aa')] == [('ai_proposa...07f6bfd64aa')]
+   cause: E   AssertionError: assert [('ai_proposa...07f6bfd64aa')] == [('ai_proposa...07f6bfd64aa')]
+== G1 the downgrade runs with one proposal [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 5.52s
+   FAILED test_the_downgrade_is_refused_with_a_proposal_and_runs_without
+   cause: AssertionError: assert 0 != 0
+   cause: E   AssertionError: assert 0 != 0
+== G2 the downgrade leaves the codes [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 5.77s
+   FAILED test_the_downgrade_is_refused_with_a_proposal_and_runs_without
+   cause: E   assert 4 == 0
+   cause: assert 4 == 0
+== G3 the downgrade leaves the decision's function [db/migrations/versions/0010_ai_proposals.py, 1 site(s)]  restored: sha256 a4e2de1bb23ae9c6 identical
+   1 failed, 28 passed in 5.38s
+   FAILED test_the_downgrade_is_refused_with_a_proposal_and_runs_without
+   cause: E   assert 1 == 0
+   cause: assert 1 == 0
+
+SURVIVING MUTATIONS: none
