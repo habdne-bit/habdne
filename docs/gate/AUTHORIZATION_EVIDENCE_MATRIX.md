@@ -3,9 +3,9 @@
 **Generated** by `db/gate/authorization_evidence.py` from `reports/junit.xml`.
 **Do not edit.** The status column is a real test result, not an assertion.
 
-- Rules and invariants covered: **235**
-- Distinct tests cited: **802**
-- Suite total: **5259/5259** test cases passing (2304 distinct test functions)
+- Rules and invariants covered: **238**
+- Distinct tests cited: **812**
+- Suite total: **5442/5442** test cases passing (2358 distinct test functions)
 
 A rule whose mapping matches no test is reported **UNPROVEN** and fails the
 check: an evidence matrix that can silently lose its evidence is worse than no
@@ -248,6 +248,9 @@ matrix, because it reads as assurance.
 | `S9-2 / Delta §7 / M-14` | Three different properties of one place rejected by the buyer are flagged as a possible mismatch; the request is unchanged | `test_m14_three_rejections_in_one_place_are_flagged_and_the_request_unchanged`<br>`test_what_is_not_a_third_rejection_in_the_place`<br>`test_a_property_and_its_alias_count_once`<br>`test_one_property_rejected_three_times_counts_once` | PASS |
 | `S9-5 / Delta (deferred rows) §1 / INV-1, INV-2` | Recording an image is for ADMIN and OPERATOR, separation-sensitive; an unknown property is 403, recorded; an alias 409; the digest is the server's and the image is kept nowhere | `test_the_addendum_is_bound_and_its_operation_enforced_with_its_roles`<br>`test_who_may_not_and_what_is_not_there`<br>`test_a_property_gone_after_the_check_is_answered_as_the_check_answers`<br>`test_an_alias_is_409`<br>`test_a_body_out_of_shape_is_422`<br>`test_the_image_itself_is_kept_nowhere`<br>`test_both_rows_are_audited_with_the_person` | PASS |
 | `S9-5 / §8.2, §8.3 / M-10` | Several identical images are strong evidence and one is none; the candidate names no digest and no count, and a person still decides | `test_several_identical_images_are_strong_evidence_and_one_is_none`<br>`test_the_signal_names_no_digest_and_no_count` | PASS |
+| `S9-6 / Delta (deferred rows) §2, §3 / INV-1, R5.3b, R6.3` | Discovery is for ADMIN, OPERATOR and REVIEWER, the thread's summary for ADMIN and OPERATOR; off, both answer 503 after the role check; an unknown id is 403, recorded; each read is recorded once and writes nothing | `test_the_two_reads_are_enforced_with_their_roles`<br>`test_who_may_not_read_and_an_unknown_id`<br>`test_discovery_is_recorded_once_and_writes_nothing`<br>`test_no_stored_word_is_quoted_and_nothing_is_written` | PASS |
+| `S9-6 / Spec §12.3 / Rules constrain, semantics discover` | Only the matching engine's candidates are read, and one that fails a REQUIRED criterion never appears; no word of either side is answered | `test_only_the_engines_candidates_are_read`<br>`test_a_property_that_fails_a_required_criterion_never_appears`<br>`test_no_word_of_either_side_is_answered` | PASS |
+| `S9-6 / G7-9 / Message content` | A body is read for a summary only while an archive consent is in force now, and never goes to a provider | `test_no_body_is_read_without_a_consent_in_force_now`<br>`test_a_body_not_marked_archived_is_not_read`<br>`test_a_summary_never_goes_to_a_provider` | PASS |
 
 ## Reading this table
 
