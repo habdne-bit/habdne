@@ -20,7 +20,7 @@ SALE only; **not a release authorization.**
 | 4 | `d268bec` | step 3 delivered: `rules-0.3.0`, asked for by name only |
 | 5 | `d08c030` | step 4 delivered: the closure evidence; the closure record proposed |
 | 6 | `de50b70` | the user's decision to deliver every deferred row before closing: §11, the second Contract Delta |
-| 7 | (named by the next commit) | step 5 delivered: `0011`, the state of construction, identical images, `rules-0.3.0` the default |
+| 7 | `d20d085` | step 5 delivered: `0011`, the state of construction, identical images, `rules-0.3.0` the default |
 
 ---
 
