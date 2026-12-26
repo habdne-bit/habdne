@@ -1,11 +1,13 @@
 # Slice 10 — Pilot Instrumentation
-## Implementation plan — **revision 1**
+## Implementation plan — **revision 2**
 
-**Status: revision 1, PROPOSED. No code before the user approves it.** Written
-and reviewed by us (§9) on the user's order of 2026-12-26: «أبدأ بكتابة خطة
-الشريحة 10 ومراجعتها» ("start writing the plan of Slice 10 and review it"). That
-order covers the plan and its review, not its execution. **Nothing here is
-independently reviewed.**
+**Status: APPROVED by the user on 2026-12-26, with Q10-1 to Q10-4 settled as
+recommended (§10), and its four steps ordered.** Asked «هل توافق على الخطة
+بالتوصيات الأربع الأولى، وعلى أن أبدأ تنفيذ خطواتها الأربع؟» ("do you approve the
+plan with its first four recommendations, and that I start its four steps?"),
+the user answered «نعم واصل» ("yes, continue"). The approval covers neither R-1,
+K06, OQ8-1, a scope beyond SALE, a release nor a pull request. The plan is written
+and reviewed by us (§9); **nothing here is independently reviewed.**
 
 **Standing conditions, unchanged:** R-1 UNMET (no real event, no deployment, no
 secret); K06 UNPROVEN; OQ8-1 open; SALE only; **not a release authorization.**
@@ -13,6 +15,7 @@ secret); K06 UNPROVEN; OQ8-1 open; SALE only; **not a release authorization.**
 | Rev | Commit | What changed |
 |---|---|---|
 | 1 | `b824578` | the plan, with our own review (§9); the measurements; the draft Contract Delta |
+| 2 | (named by the next commit) | the user's approval; Q10-1 to Q10-4 settled as recommended; Q10-5 stays open. No design change |
 
 ---
 
@@ -252,6 +255,8 @@ except "migration can rebuild an empty environment", which the gate and the
 suite's own database build prove at each step.
 
 ## 10. Reserved for the user
+
+**Q10-1 to Q10-4: settled as recommended, 2026-12-26. Q10-5: open.**
 
 - **Q10-1. Which answers move an opportunity to `ENGAGED`?** The frozen text
   names the status and does not define it. *Recommended:* `INTERESTED` and
