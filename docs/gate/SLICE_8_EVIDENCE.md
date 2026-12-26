@@ -4,8 +4,8 @@
 
 > Slice 8, External Acquisition / Assisted Operations / Self-service (plan §6.4). **Not a STOP GATE.** **R-1 is UNMET: no real event may be received.** **K06 UNPROVEN.** **SALE only.** The deferred rows and the carried limits of §6 are never PASS. **Not a release authorization.**
 
-- The JUnit run is recorded at commit `297616302397951576d11dbc4e36455435d620d0`, source fingerprint `1df806c5b7c1d7b54262cef494a5f63e6dbae5a97d8709732eb9a7076f8fe4c9`, report sha256 `249c4d666287eb5e0a79c545e78caee2f1778b55c5ccc9679d7618fb0b2775ef`, test database `turab_authz_test` on host `127.0.0.1`, destination `host=127.0.0.1 hostaddr=- port=5432 dbname=turab_authz_test`, server reached `system_identifier=7710960827700648775 address=127.0.0.1 port=5432 database=turab_authz_test` (`docs/gate/evidence/TEST-RUN-PROVENANCE.txt`).
-- Counted in the report: 5442 test cases, 0 failures, 0 errors, 0 skipped (none is accepted).
+- The JUnit run is recorded at commit `70f59d0f111ceaae0b7ef44046dc783148bd2096`, source fingerprint `2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987`, report sha256 `9b418883a16213f50f4725e17ea76ea11b1dee5f72e7f5d986c413406b1fa3fa`, test database `turab_authz_test` on host `127.0.0.1`, destination `host=127.0.0.1 hostaddr=- port=5432 dbname=turab_authz_test`, server reached `system_identifier=7710960827700648775 address=127.0.0.1 port=5432 database=turab_authz_test` (`docs/gate/evidence/TEST-RUN-PROVENANCE.txt`).
+- Counted in the report: 5668 test cases, 0 failures, 0 errors, 0 skipped (none is accepted).
 - Binding (`db/gate/run_binding.py`): the report's digest and counts are the recorded ones, and the current tree's source fingerprint is the run's and the gate run's.
 - Tests are named `module::name`.
 - These are our runs, accepted under the delegation of 2026-12-18; nobody else has re-run them, and no step of Slice 8 has been independently reviewed.
