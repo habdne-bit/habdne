@@ -7,6 +7,9 @@
 of §1 and the deferred rows of §2. **None of steps 1 to 6 has been
 independently reviewed.** A review may reopen any of it.
 
+**The closure was accepted by the user on 2026-12-25** (§0.1), and step 7
+(Q-C4) was delivered after it (§8).
+
 **This is not a release authorization.** R-1 stays UNMET, a condition before
 any real event, and K06 stays UNPROVEN.
 
@@ -43,6 +46,19 @@ and on their repetition of 2026-12-25: «واصل دون توقف / راجع ح�
   Q-C3, steps 1 to 5.
 - **What it cannot cover:** R-1, K06, OQ8-1, a scope beyond SALE, a release.
 
+### 0.1 The closure accepted (2026-12-25)
+
+Asked, with this record's limits before them, whether they accept the
+slice's closure and whether Q-C4 should be applied, the user answered:
+
+> «1- نعم / 2- نعم» ("1- yes / 2- yes")
+
+- **The closure now rests on that acceptance,** no longer on our reading of
+  the delegation alone.
+- **It is a decision, not a review of the code:** the answer states no check
+  made and no run repeated. "Not independently reviewed" stays true of steps
+  1 to 7, and the results stay ours.
+
 ## 1. The limits the slice carries
 
 **From the plan (§0.3):**
@@ -71,9 +87,10 @@ and on their repetition of 2026-12-25: «واصل دون توقف / راجع ح�
 10. **OQ8-1 is open:** `raw_text` capture is not widened.
 11. **`CONSENTED` is history, never evidence.** Every conversion reads the
     grant again under `FOR SHARE`.
-12. **`POST /requests/{id}/criteria` still rounds numbers**
-    (`SLICE_8_STEP6_DELIVERY.md` §4): `1e-400` as `sort_order` is stored as
-    `0`. Put for decision as Q-C4.
+12. **`GET /requests/{id}` reads numbers through doubles:** a criterion's
+    value is stored exactly and shown as the nearest double
+    (`SLICE_8_STEP7_DELIVERY.md` §3). At the closure this limit was that
+    `POST /requests/{id}/criteria` rounded what it stored; step 7 removed it.
 13. **The writes' inventory reads the application's statements** under
     `src/`. It is not a guarantee against a superuser's writes.
 14. **The results are ours.** No independent run exists.
@@ -125,7 +142,9 @@ own evidence had not shown it.
 | 7 | the limits of §0.3 carried | §1 of this record | — |
 | 8 | not a release authorization | stated here | — |
 
-## 5. The evidence the slice rests on
+## 5. The evidence the slice was closed on
+
+(The evidence of the present tree is in §8.)
 
 **The tree with source fingerprint `a5951846…21dd5`.** The commits after the evidence
 round touch `docs/` and `README.md` only.
@@ -147,8 +166,7 @@ were not run again on this tree, except where a step's note says so.
 
 ## 6. What a review would decide
 
-- this closure itself, and each step accepted under the delegation;
-- **Q-C4** (limit 12). Recommended: yes, as a step of its own;
+- each step accepted under the delegation, and step 7;
 - the interpretations each delivery note lists.
 
 ## 7. Next
@@ -157,3 +175,20 @@ were not run again on this tree, except where a step's note says so.
 - **K06's remedy** stays an independent condition before any release gate.
 - **No code for a next slice** before its plan is approved.
 - **This is not a release authorization.**
+
+## 8. After the closure: step 7 (Q-C4)
+
+`SLICE_8_STEP7_DELIVERY.md`; `cd35d86` to `3c1a8eb`. Not independently
+reviewed.
+
+- **`POST /requests/{id}/criteria` parses its body exactly,** the fifth route
+  and the last with a `JsonInteger`.
+- **It corrects a defect steps 3 and 6 delivered,** which this record did not
+  know at the closure: a criterion beyond a double's range, written with a
+  fraction, was stored, and every later read of that request answered `500`.
+- **The evidence of the present tree** (source fingerprint
+  `9840308d…6ea60`): matrix 4523/4523 (`bd58b80`); PostgreSQL gate PASS
+  (`0dd265a`); suite 4523 passed, 0 failed, 0 errors, 0 skipped, `bound`
+  (`6863bf9`); `SLICE_8_EVIDENCE.md` regenerated, `--check` exits 0
+  (`3c1a8eb`); step 7's mutations 6/6, twice. `evidence/TEST-RUN-PROVENANCE.txt`
+  and `gate-run.txt` now hold these runs; §5's are in the git history.

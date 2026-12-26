@@ -1,11 +1,20 @@
 # Slice 8 — External Acquisition / Assisted Entry / Self-service
-## Implementation plan — **revision 19**
+## Implementation plan — **revision 20**
 
-**Status: revision 19. Slice 8 is closed at `d7b0532` under the delegation of
-2026-12-18** (below), **not by a review**, within the SALE scope only, with
-the limits and the deferred rows of `SLICE_8_CLOSURE.md`. Steps 1 to 6 were
-delivered with their full evidence. **Nothing under the standing conditions
+**Status: revision 20. Slice 8 is closed at `d7b0532` under the delegation of
+2026-12-18** (below), **the closure accepted by the user on 2026-12-25**, not
+independently reviewed, within the SALE scope only, with the limits and the
+deferred rows of `SLICE_8_CLOSURE.md`. Steps 1 to 6, and step 7 after the
+closure, were delivered with their full evidence. **Nothing under the standing conditions
 changes;** this is not a release authorization.
+- **Revision 20 records the user's two decisions of 2026-12-25, and step 7**
+  (`SLICE_8_STEP7_DELIVERY.md`):
+  - **the closure accepted;**
+  - **Q-C4 decided yes, and applied:** `POST /requests/{id}/criteria` parses
+    its body exactly; a change's history records the value replaced exactly;
+  - **a defect of steps 3 and 6 fixed:** a criterion beyond a double's range
+    was stored, and one with a fraction made every read of its request `500`;
+  - **no contract change;** the mutation pairs, the bound run `6863bf9`.
 - **Revision 19 records the closure** (`SLICE_8_CLOSURE.md`): on step 6's
   evidence (bound run `be738ce`); the limits of §0.3 and the deferred rows of
   §0.4 carried; **not independently reviewed.** Q-C4 stays for decision.
@@ -189,6 +198,7 @@ changes;** this is not a release authorization.
 
 | rev | commit | what changed |
 |---|---|---|
+| 20 | (named by the next commit) | the closure accepted by the user; Q-C4 decided yes and applied as step 7 (`SLICE_8_STEP7_DELIVERY.md`); a defect of steps 3 and 6 fixed; sequence row 7 added |
 | 19 | `7c8eb22` | the slice's closure recorded, under the delegation, not by a review (`SLICE_8_CLOSURE.md`) |
 | 18 | `d28a525` | step 6 (Q-C3) delivered under the delegation (`SLICE_8_STEP6_DELIVERY.md`): exact parsing on four routes; three defects of step 3's conversion fixed; Q-C4 put for decision; sequence row 6 updated |
 | 17 | `1dfb226` | step 5 delivered under the delegation (`SLICE_8_STEP5_DELIVERY.md`): the four mandatory tests end to end, the closure evidence generated from the bound run; §6.1 and §6.4 marked applied; sequence row 5 updated |
@@ -353,8 +363,8 @@ applied.**
 - **Decided yes under the delegation; applied in step 6**
   (`SLICE_8_STEP6_DELIVERY.md`).
 
-**Q-C4 · `POST /requests/{id}/criteria` (step 6's note §4): OPEN, a
-decision.** It is not among Q-C3's four routes and still parses with FastAPI.
+**Q-C4 · `POST /requests/{id}/criteria` (step 6's note §4): decided yes by
+the user on 2026-12-25; applied in step 7.** As put: It is not among Q-C3's four routes and still parses with FastAPI.
 Measured: a `sort_order` of `1e-400` is stored as `0`, a `value` of
 `0.10000000000000000001` as `0.1`. **Recommended:** the same change, as a
 step of its own, its answers pinned first.
@@ -1624,6 +1634,7 @@ reached once the request is `ACTIVE`. Both are tested; nothing is matched.
 | 4 | Direct Interest (G8-7); tests | **delivered under the delegation** (`095981d` to `2aa0773`; bound run `2aa0773`; `SLICE_8_STEP4_DELIVERY.md`); not independently reviewed |
 | 5 | mandatory tests end to end, closure evidence | **delivered under the delegation** (`d53b26c` to `bd93a83`; bound run `c9990a1`; `SLICE_8_STEP5_DELIVERY.md`); not independently reviewed |
 | 6 | **Q-C3:** `ExactJsonBody` and `validated` on the four `JsonInteger` routes, each route's tests pinned first | **delivered under the delegation** (`a1b53dd` to `f279d38`; bound run `be738ce`; `SLICE_8_STEP6_DELIVERY.md`); not independently reviewed |
+| 7 | **Q-C4:** the same on `POST /requests/{id}/criteria`, after the closure | **delivered** (`cd35d86` to `3c1a8eb`; bound run `6863bf9`; `SLICE_8_STEP7_DELIVERY.md`); decided by the user, not independently reviewed |
 
 ## 9. Document identity
 
