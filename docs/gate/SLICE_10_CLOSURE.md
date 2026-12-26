@@ -2,9 +2,9 @@
 
 **Slice 10 — Pilot Instrumentation**
 
-**Status: closure PROPOSED at `70f59d0`, not decided.** The four steps are delivered;
-closing the slice is the user's word. **None of them has been independently
-reviewed.**
+**Status: Slice 10 is closed at `70f59d0` on the user's word of 2026-12-26 (§0),
+not by a review.** Within the SALE scope only, with the limits of §1. **None of
+steps 1 to 4 has been independently reviewed.** A review may reopen any of it.
 
 **This is not a release authorization.** R-1 stays UNMET, a condition before
 any real event, and K06 stays UNPROVEN.
@@ -17,7 +17,8 @@ data** (R-1), and no frozen metric measures the market TURAB is compared with
 
 **Baseline:** Developer Handoff v1.0.3, technical pack v0.2.3, frozen.
 
-**Plan:** `docs/gate/SLICE_10_PLAN.md`; revision 3 records this proposal.
+**Plan:** `docs/gate/SLICE_10_PLAN.md`; revision 3 recorded the proposal, revision 4
+records this closure.
 
 ---
 
@@ -28,8 +29,16 @@ data** (R-1), and no frozen metric measures the market TURAB is compared with
 - **The execution:** «نعم واصل» ("yes, continue"), 2026-12-26, to the question
   whether the user approves the plan with its first four recommendations and the
   start of its four steps.
-- **We do not read it as covering** R-1, K06, OQ8-1, a scope beyond SALE, a
-  release, a pull request, or this closure.
+- **The closure:** proposed at `f3542a2`. Asked «هل توافق على إغلاق الشريحة 10
+  عند `70f59d0` بحدودها المذكورة أعلاه؟» ("do you approve closing Slice 10 at
+  `70f59d0` with its limits stated above?"), the user answered «موافق»
+  ("agreed"), 2026-12-26. The limits stated in that message were: the hypothesis
+  neither proven nor refuted; no comparison with the market outside; the two
+  departures from the plan (one evidence round for four steps; most of the
+  report's figures tested on rows written by SQL); no queue that shows a
+  customer's answer; many origins not recorded; no independent review.
+- **We do not read either answer as covering** R-1, K06, OQ8-1, Q10-5, a scope
+  beyond SALE, a release, a deployment or a pull request.
 
 ## 1. The limits the slice carries
 
@@ -116,7 +125,6 @@ data** (R-1), and no frozen metric measures the market TURAB is compared with
 
 ## 7. Reserved for the user
 
-- **Closing this slice.**
 - **Q10-5:** when the hypothesis is proven: the targets, the pilot's start, and
   what TURAB is compared with. Needed before a real pilot.
 - **R-1, K06's remedy and OQ8-1,** as before.
