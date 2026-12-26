@@ -136,18 +136,23 @@ def record(
 
 
 def read(session, *, subject: Subject, subject_id: uuid.UUID) -> list[Mapping[str, Any]]:
-    """The recorded provenance for one subject, oldest first."""
+    """The recorded provenance for one subject, oldest first.
+
+    The two `jsonb` values are read as text and parsed exactly (Slice 8 step
+    8): read by the driver, a number in them would be the nearest double.
+    """
     subject = Subject(subject)
-    return session.execute(
+    rows = session.execute(
         _text(
-            f"""SELECT c.attribute_code, c.claimed_value, c.observation_id,
+            f"""SELECT c.attribute_code, c.claimed_value::text AS claimed_value,
+                       c.observation_id,
                        c.extracted_by AS channel, c.recorded_at,
                        c.recorded_by_account_id, c.asserted_by_party_id,
                        c.source_id,
                        (c.source_id IS NOT NULL) AS source_recorded,
                        c.effective_verification_level::text AS verification_level,
                        c.status::text AS status,
-                       o.payload AS observation_payload
+                       o.payload::text AS observation_payload
                   FROM turab.claims c
                   LEFT JOIN turab.observations o
                          ON o.observation_id = c.observation_id
@@ -156,6 +161,13 @@ def read(session, *, subject: Subject, subject_id: uuid.UUID) -> list[Mapping[st
         ),
         {"s": subject_id},
     ).mappings().all()
+    return [
+        {**row, "claimed_value": exact_json.loads(row["claimed_value"]),
+         # NULL when the claim has no observation behind it.
+         "observation_payload": (exact_json.loads(row["observation_payload"])
+                                 if row["observation_payload"] is not None else None)}
+        for row in rows
+    ]
 
 
 def _text(sql: str):

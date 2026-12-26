@@ -37,6 +37,7 @@ from ..exact_json import ExactJsonBody, validated
 from ..json_types import (BIGINT_MAX, SMALLINT_MAX, SMALLINT_MIN, FiniteJson,
                           JsonInteger)
 from ..problems import ProblemCode, coded, for_denial, trace_id_of
+from ..responses import ExactJSONResponse
 from .parties import _run
 
 router = APIRouter(tags=["Requests"])
@@ -429,7 +430,9 @@ def read_request(request: Request, request_id: uuid.UUID, access: Access):
         }
         for c in access.request_provenance(request_id)
     ]
-    return body
+    # Its numbers as they are stored: FastAPI's own response would write a
+    # `Decimal` as a double.
+    return ExactJSONResponse(content=body)
 
 
 # --- typed update ----------------------------------------------------------

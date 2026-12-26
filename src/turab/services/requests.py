@@ -693,16 +693,19 @@ def add_criterion(
 
 
 def criteria_for(session: Session, request_id: uuid.UUID) -> list[Mapping[str, Any]]:
-    return session.execute(
+    """A request's criteria, each value as it is stored (Slice 8 step 8), not
+    as the nearest double."""
+    rows = session.execute(
         text(
             """SELECT request_criterion_id, criterion_code,
                       importance::text AS importance, operator::text AS operator,
-                      value, unit, blocking_if_unknown, sort_order
+                      value::text AS value, unit, blocking_if_unknown, sort_order
                  FROM turab.request_criteria
                 WHERE request_id = :r ORDER BY sort_order, criterion_code"""
         ),
         {"r": request_id},
     ).mappings().all()
+    return [{**row, "value": exact_json.loads(row["value"])} for row in rows]
 
 
 def _touch_request(session: Session, request_id: uuid.UUID) -> None:
