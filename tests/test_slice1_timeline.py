@@ -107,8 +107,12 @@ def test_an_orphaned_interaction_belongs_to_nobody(client, ids, engine, interact
         assert "orphaned" not in [i["summary"] for i in body["items"]]
 
 
-def test_a_party_with_no_interactions_gets_an_empty_page(client, ids):
-    r = client.get(f"/parties/{ids.BRAHIM}/timeline", headers=staff(ids))
+def test_a_party_with_no_interactions_gets_an_empty_page(client, ids, engine):
+    # A party of its own: the fixtures' people gain interactions from other files.
+    with engine.begin() as c:
+        party = c.execute(text("INSERT INTO turab.parties (kind) VALUES ('PERSON') "
+                               "RETURNING party_id")).scalar_one()
+    r = client.get(f"/parties/{party}/timeline", headers=staff(ids))
     assert r.status_code == 200
     assert r.json()["items"] == []
     assert r.json()["meta"]["total"] == 0
