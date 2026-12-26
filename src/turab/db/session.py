@@ -27,7 +27,9 @@ def database_url() -> str:
 
 
 def create_app_engine(url: str | None = None, **kwargs: Any) -> Engine:
-    return create_engine(url or database_url(), future=True, **kwargs)
+    # `hide_parameters`: a statement's values (a customer's words) are never in
+    # an error's text, which a log may carry (Slice 10 step 1).
+    return create_engine(url or database_url(), future=True, hide_parameters=True, **kwargs)
 
 
 def session_factory(engine: Engine) -> sessionmaker[Session]:

@@ -10,6 +10,7 @@ import uuid
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 
 from turab.observability import REDACTED, JsonFormatter, redact
 
@@ -121,3 +122,29 @@ def test_readiness_reports_503_when_the_database_is_unreachable(ids):
 def test_probes_are_outside_the_api_contract(client):
     spec = client.get("/openapi.json").json()
     assert "/health" not in spec["paths"] and "/ready" not in spec["paths"]
+
+
+@pytest.mark.parametrize("sql, sqlstate", [
+    ("SELECT CAST(:v AS integer)", "22P02"),      # the server's message quotes the value
+    ("SELECT 1 / 0, CAST(:v AS text)", "22012")])  # SQLAlchemy's lists the parameters
+def test_a_database_error_puts_no_value_in_the_log(engine, sql, sqlstate):
+    """Measured in this step: `[parameters: ...]` and PostgreSQL's own message
+    reached the log record of an unhandled error, so a comment could have."""
+    from sqlalchemy.exc import DBAPIError
+
+    from turab.db.session import create_app_engine
+
+    app_engine = create_app_engine(engine.url.render_as_string(hide_password=False))
+    value = f"comment-{uuid.uuid4().hex}"
+    try:
+        with app_engine.connect() as c, pytest.raises(DBAPIError) as caught:
+            c.execute(text(sql), {"v": value})
+    finally:
+        app_engine.dispose()
+    record = logging.LogRecord("turab.api", logging.ERROR, "", 0, "unhandled error", (),
+                               (type(caught.value), caught.value, None))
+    line = JsonFormatter().format(record)
+    assert value not in line
+    assert json.loads(line)["error"] == {"type": type(caught.value).__name__,
+                                         "sqlstate": sqlstate}
+    assert "[parameters:" not in str(caught.value)

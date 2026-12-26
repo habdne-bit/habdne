@@ -16,6 +16,8 @@ import re
 from datetime import UTC, datetime
 from typing import Any
 
+from sqlalchemy.exc import DBAPIError
+
 #: Values that must never be logged, whatever the log call passes. Redaction is
 #: last-resort: the real defence is not putting these in a log record. But a
 #: careless `logger.info(row)` should be defanged rather than shipped.
@@ -63,10 +65,13 @@ class JsonFormatter(logging.Formatter):
             # The type and message, never the full traceback: a traceback can
             # carry query text and bound parameters.
             exc_type, exc, _ = record.exc_info
-            payload["error"] = {
-                "type": exc_type.__name__ if exc_type else "Error",
-                "message": str(exc)[:500],
-            }
+            payload["error"] = {"type": exc_type.__name__ if exc_type else "Error"}
+            if isinstance(exc, DBAPIError):
+                # Not even its message: PostgreSQL's quotes the value or the
+                # failing row. The SQLSTATE says what failed.
+                payload["error"]["sqlstate"] = getattr(exc.orig, "sqlstate", None)
+            else:
+                payload["error"]["message"] = str(exc)[:500]
         return json.dumps(payload, ensure_ascii=False, default=str)
 
 
