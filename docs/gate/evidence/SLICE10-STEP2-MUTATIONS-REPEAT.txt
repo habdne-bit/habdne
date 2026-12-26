@@ -1,0 +1,146 @@
+TURAB — Slice 10 step 2: which test refuses which weakened rule of the two answers
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:29:03 UTC
+Test file         : tests/test_slice10_step2.py
+
+=== baseline (no mutation) ===
+   23 passed, 2 warnings in 4.93s
+== K1 the inactive codes too [src/turab/services/access.py, 1 site(s)]  restored: sha256 1ee4baca239efe29 identical
+   1 failed, 22 passed, 2 warnings in 5.03s
+   FAILED test_an_inactive_code_is_not_listed
+   cause: E   assert not True
+   cause: assert not True
+== K2 by code alone [src/turab/services/access.py, 1 site(s)]  restored: sha256 1ee4baca239efe29 identical
+   3 failed, 20 passed, 2 warnings in 5.23s
+   FAILED test_every_active_code_in_the_contracts_shape[ACC_ADMIN]
+   FAILED test_every_active_code_in_the_contracts_shape[ACC_OPERATOR]
+   FAILED test_every_active_code_in_the_contracts_shape[ACC_REVIEWER]
+   cause: AssertionError: by category, then code
+   cause: E   AssertionError: by category, then code
+== K3 a missing label sent as null [src/turab/services/access.py, 1 site(s)]  restored: sha256 1ee4baca239efe29 identical
+   1 failed, 22 passed, 2 warnings in 4.77s
+   FAILED test_a_code_without_an_english_label_keeps_the_contracts_types
+   cause: AssertionError: assert {'code': 'TES...bel_en': None} == {'code': 'TES...el_ar': 'رمز'}
+   cause: E   AssertionError: assert {'code': 'TES...bel_en': None} == {'code': 'TES...el_ar': 'رمز'}
+== K4 the empty object back [src/turab/api/routes/internal.py, 1 site(s)]  restored: sha256 b1f49fccf54d056c identical
+   5 failed, 18 passed, 2 warnings in 4.96s
+   FAILED test_a_code_without_an_english_label_keeps_the_contracts_types
+   FAILED test_an_inactive_code_is_not_listed
+   FAILED test_every_active_code_in_the_contracts_shape[ACC_ADMIN]
+   FAILED test_every_active_code_in_the_contracts_shape[ACC_OPERATOR]
+   FAILED test_every_active_code_in_the_contracts_shape[ACC_REVIEWER]
+   cause: E   TypeError: string indices must be integers, not 'str'
+   cause: E   assert False
+   cause: TypeError: string indices must be integers, not 'str'
+   cause: assert False
+== Q1 a request to reconfirm is not listed [src/turab/services/requests.py, 1 site(s)]  restored: sha256 590a70a9259667f0 identical
+   3 failed, 20 passed, 2 warnings in 4.60s
+   FAILED test_each_row_of_the_plans_table[NEEDS_CONFIRMATION-clock_timestamp()
+   FAILED test_each_row_of_the_plans_table[NEEDS_CONFIRMATION-clock_timestamp()-expected0]
+   FAILED test_the_queue_is_by_priority_then_age_then_id
+   cause: AssertionError: assert None == ('HIGH', 'NEEDS_CONFIRMATION')
+   cause: AssertionError: assert ['4df153ed-85...f8165d87cd01'] == ['4df153ed-85...f8165d87cd01']
+   cause: E   AssertionError: assert None == ('HIGH', 'NEEDS_CONFIRMATION')
+   cause: E   AssertionError: assert ['4df153ed-85...f8165d87cd01'] == ['4df153ed-85...f8165d87cd01']
+== Q2 one never confirmed is not listed [src/turab/services/requests.py, 1 site(s)]  restored: sha256 590a70a9259667f0 identical
+   2 failed, 21 passed, 2 warnings in 5.02s
+   FAILED test_each_row_of_the_plans_table[ACTIVE-NULL-expected3]
+   FAILED test_the_queue_is_by_priority_then_age_then_id
+   cause: AssertionError: assert None == ('HIGH', 'NEVER_CONFIRMED')
+   cause: AssertionError: assert ['43b78b0a-8c...1551f3f48be9'] == ['1f4d5ff0-42...1551f3f48be9']
+   cause: E   AssertionError: assert None == ('HIGH', 'NEVER_CONFIRMED')
+   cause: E   AssertionError: assert ['43b78b0a-8c...1551f3f48be9'] == ['1f4d5ff0-42...1551f3f48be9']
+== Q3 a stale one is not listed [src/turab/services/requests.py, 1 site(s)]  restored: sha256 590a70a9259667f0 identical
+   2 failed, 21 passed, 2 warnings in 4.81s
+   FAILED test_both_sides_of_the_threshold_agree_with_the_freshness_rule
+   FAILED test_each_row_of_the_plans_table[ACTIVE-clock_timestamp()
+   cause: AssertionError: assert (False, None) == (False, 'REQUEST_STALE')
+   cause: AssertionError: assert None == ('HIGH', 'REQUEST_STALE')
+   cause: E   AssertionError: assert (False, None) == (False, 'REQUEST_STALE')
+   cause: E   AssertionError: assert None == ('HIGH', 'REQUEST_STALE')
+== Q4 stale at the threshold itself [src/turab/services/requests.py, 1 site(s)]  restored: sha256 590a70a9259667f0 identical
+   1 failed, 22 passed, 2 warnings in 4.72s
+   FAILED test_both_sides_of_the_threshold_agree_with_the_freshness_rule
+   cause: AssertionError: assert (True, 'REQUEST_STALE') == (False, 'REQUEST_STALE')
+   cause: E   AssertionError: assert (True, 'REQUEST_STALE') == (False, 'REQUEST_STALE')
+== Q5 a paused request is stale too [src/turab/services/requests.py, 1 site(s)]  restored: sha256 590a70a9259667f0 identical
+   1 failed, 22 passed, 2 warnings in 4.65s
+   FAILED test_each_row_of_the_plans_table[PAUSED-clock_timestamp()
+   cause: AssertionError: assert ('HIGH', 'REQUEST_STALE') == None
+   cause: E   AssertionError: assert ('HIGH', 'REQUEST_STALE') == None
+
+SURVIVING MUTATIONS: none
+TURAB — Slice 10 step 2: which test refuses which weakened rule of the two answers
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:29:56 UTC
+Test file         : tests/test_slice10_step2.py
+
+=== baseline (no mutation) ===
+   23 passed, 2 warnings in 4.82s
+== Q6 a qualified one is not listed [src/turab/services/requests.py, 1 site(s)]  restored: sha256 590a70a9259667f0 identical
+   1 failed, 22 passed, 2 warnings in 5.41s
+   FAILED test_each_row_of_the_plans_table[QUALIFIED-clock_timestamp()
+   cause: AssertionError: assert None == ('NORMAL', 'QUALIFICATION')
+   cause: E   AssertionError: assert None == ('NORMAL', 'QUALIFICATION')
+== Q7 every row [src/turab/services/requests.py, 1 site(s)]  restored: sha256 590a70a9259667f0 identical
+   6 failed, 17 passed, 2 warnings in 4.68s
+   FAILED test_both_sides_of_the_threshold_agree_with_the_freshness_rule
+   FAILED test_each_row_of_the_plans_table[ACTIVE-clock_timestamp()-None]
+   FAILED test_each_row_of_the_plans_table[CLOSED-clock_timestamp()
+   FAILED test_each_row_of_the_plans_table[PAUSED-NULL-None]
+   FAILED test_each_row_of_the_plans_table[PAUSED-clock_timestamp()
+   FAILED test_the_queue_is_by_priority_then_age_then_id
+   cause: AssertionError: assert ('HIGH', None) == None
+   cause: AssertionError: assert (True, 'REQUEST_STALE') == (False, 'REQUEST_STALE')
+   cause: AssertionError: assert [(0, datetime...f24244'), ...] == [(0, datetime...000001'), ...]
+   cause: E   AssertionError: assert ('HIGH', None) == None
+   cause: E   AssertionError: assert (True, 'REQUEST_STALE') == (False, 'REQUEST_STALE')
+   cause: E   AssertionError: assert [(0, datetime...f24244'), ...] == [(0, datetime...000001'), ...]
+== Q8 by age alone [src/turab/services/requests.py, 1 site(s)]  restored: sha256 590a70a9259667f0 identical
+   1 failed, 22 passed, 2 warnings in 4.62s
+   FAILED test_the_queue_is_by_priority_then_age_then_id
+   cause: AssertionError: assert ['2263b42d-ed...104f6cbb32ae'] == ['44eee87f-97...353008c285ed']
+   cause: E   AssertionError: assert ['2263b42d-ed...104f6cbb32ae'] == ['44eee87f-97...353008c285ed']
+== Q9 no tie-break [src/turab/services/requests.py, 1 site(s)]  restored: sha256 590a70a9259667f0 identical
+   1 failed, 22 passed, 2 warnings in 4.82s
+   FAILED test_the_queue_is_by_priority_then_age_then_id
+   cause: AssertionError: assert ['96305d17-91...fe2ad9af4ed1'] == ['6cb14bcb-d8...fe2ad9af4ed1']
+   cause: E   AssertionError: assert ['96305d17-91...fe2ad9af4ed1'] == ['6cb14bcb-d8...fe2ad9af4ed1']
+== Q10 one priority [src/turab/services/requests.py, 1 site(s)]  restored: sha256 590a70a9259667f0 identical
+   4 failed, 19 passed, 2 warnings in 4.62s
+   FAILED test_each_row_of_the_plans_table[CONTACTED-NULL-expected5]
+   FAILED test_each_row_of_the_plans_table[QUALIFIED-clock_timestamp()
+   FAILED test_each_row_of_the_plans_table[RAW-NULL-expected4]
+   FAILED test_the_queue_is_by_priority_then_age_then_id
+   cause: AssertionError: assert ('HIGH', 'QUALIFICATION') == ('NORMAL', 'QUALIFICATION')
+   cause: AssertionError: assert [(0, datetime...dfdc07'), ...] == [(0, datetime...50cc37'), ...]
+   cause: E   AssertionError: assert ('HIGH', 'QUALIFICATION') == ('NORMAL', 'QUALIFICATION')
+   cause: E   AssertionError: assert [(0, datetime...dfdc07'), ...] == [(0, datetime...50cc37'), ...]
+== Q11 the newest first [src/turab/services/requests.py, 1 site(s)]  restored: sha256 590a70a9259667f0 identical
+   1 failed, 22 passed, 2 warnings in 4.68s
+   FAILED test_the_queue_is_by_priority_then_age_then_id
+   cause: AssertionError: assert ['4aa5ecf6-81...7751d3c88fc3'] == ['2a7af6ff-d5...7751d3c88fc3']
+   cause: E   AssertionError: assert ['4aa5ecf6-81...7751d3c88fc3'] == ['2a7af6ff-d5...7751d3c88fc3']
+== A1 the read is not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 1ee4baca239efe29 identical
+   1 failed, 22 passed, 2 warnings in 4.79s
+   FAILED test_the_queue_is_recorded_once_with_its_count_and_writes_nothing
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== A2 the count is not the answer's [src/turab/services/access.py, 1 site(s)]  restored: sha256 1ee4baca239efe29 identical
+   1 failed, 22 passed, 2 warnings in 4.56s
+   FAILED test_the_queue_is_recorded_once_with_its_count_and_writes_nothing
+   cause: AssertionError: assert ('LIST', 'REQUEST', 0) == ('LIST', 'REQUEST', 4)
+   cause: E   AssertionError: assert ('LIST', 'REQUEST', 0) == ('LIST', 'REQUEST', 4)
+== A3 a customer reads the queue [src/turab/api/routes/internal.py, 1 site(s)]  restored: sha256 b1f49fccf54d056c identical
+   1 failed, 22 passed, 2 warnings in 4.53s
+   FAILED test_a_customer_does_not_read_the_queue
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+
+SURVIVING MUTATIONS: none

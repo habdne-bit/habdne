@@ -1,0 +1,30 @@
+TURAB — Slice 7 step 2: the staff thread and the staff message
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:35:37 UTC
+Test file         : tests/test_slice7_step2.py
+
+=== baseline (no mutation) ===
+   75 passed, 2 warnings in 21.13s
+== M24 the content enters the audit log [src/turab/services/audit_rows.py, 1 site(s)]  restored: sha256 73f6989816177f43 identical
+   1 failed, 74 passed, 2 warnings in 21.18s
+   FAILED test_g7_11_the_content_never_reaches_the_audit_log_or_a_log
+   cause: AssertionError: assert ('body_text' not in {'metadata': {'content_archived': True}, 'provider': None, 'body_text': 'SECRET-BODY-7f3e', 'direction': 'OUTBOUND', ...})
+   cause: E   AssertionError: assert ('body_text' not in {'metadata': {'content_archived': True}, 'provider': None, 'body_text': 'SECRET-BODY-7f3e', 'direction': 'OUTBOUND', ...})
+
+SURVIVING MUTATIONS: none
+
+TURAB — Slice 7 step 2: CORRECTION-006, the route's body and the loader's anyOf extension
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:36:28 UTC
+Test file         : tests/test_correction_006.py
+
+=== baseline (no mutation) ===
+   29 passed, 2 warnings in 6.56s
+
+SURVIVING MUTATIONS: none

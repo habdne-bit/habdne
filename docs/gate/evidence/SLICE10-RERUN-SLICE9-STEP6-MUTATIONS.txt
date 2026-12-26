@@ -1,0 +1,26 @@
+TURAB — Slice 9 step 6: which test refuses which weakening of discovery, a thread's summary and the provider layer
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:15:09 UTC
+Test file         : tests/test_slice9_step6.py
+
+=== baseline (no mutation) ===
+   178 passed, 2 warnings in 8.53s
+== R3 the read of a thread not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 1ee4baca239efe29 identical
+   2 failed, 176 passed, 2 warnings in 8.43s
+   FAILED test_no_stored_word_is_quoted_and_nothing_is_written
+   FAILED test_who_may_not_read_and_an_unknown_id[getCommunicationThreadsThreadIdSummary-COMMUNICATION_THREAD-not
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== R4 a REVIEWER reads a thread's facts [docs/contract/addenda/ADD-SLICE9-B_deferred_rows.yaml, 1 site(s)]  restored: sha256 04e4cb1b8485ef7a identical
+   2 failed, 176 passed, 2 warnings in 8.74s
+   FAILED test_the_two_reads_are_enforced_with_their_roles
+   FAILED test_who_may_not_read_and_an_unknown_id[getCommunicationThreadsThreadIdSummary-COMMUNICATION_THREAD-not
+   cause: AssertionError: assert (200, None) == (403, 'ROLE_NOT_PERMITTED')
+   cause: AssertionError: assert ['ADMIN', 'OP...', 'REVIEWER'] == ['ADMIN', 'OPERATOR']
+   cause: E   AssertionError: assert (200, None) == (403, 'ROLE_NOT_PERMITTED')
+   cause: E   AssertionError: assert ['ADMIN', 'OP...', 'REVIEWER'] == ['ADMIN', 'OPERATOR']
+
+SURVIVING MUTATIONS: none

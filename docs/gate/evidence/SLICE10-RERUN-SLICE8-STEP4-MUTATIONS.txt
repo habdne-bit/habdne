@@ -1,0 +1,47 @@
+TURAB — Slice 8 step 4: which test refuses which weakening of the Direct Interest
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:14:28 UTC
+Test file         : tests/test_slice8_step4.py
+
+=== baseline (no mutation) ===
+   48 passed, 2 warnings in 12.04s
+== I11 interests not audited by the command layer [src/turab/services/audit_rows.py, 1 site(s)]  restored: sha256 73f6989816177f43 identical
+   27 failed, 21 passed, 2 warnings in 11.86s
+   FAILED test_a_closed_interest_does_not_block_a_new_one
+   FAILED test_a_customer_records_an_interest_for_their_own_party
+   FAILED test_a_new_key_on_an_active_pair_is_409_and_writes_nothing
+   FAILED test_a_party_that_does_not_exist_is_404_for_staff
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_AMINA]
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_OPERATOR]
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[binding
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[grant
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[identity
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[no
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[not
+   FAILED test_an_interest_written_while_eligible_stays_after_delisting
+   FAILED test_an_offer_listed_by_another_offer_of_the_property_is_eligible
+   FAILED test_one_interest_row_its_audit_row_and_the_key_nothing_else
+   FAILED test_staff_record_an_interest_for_any_party[ACC_ADMIN]
+   FAILED test_staff_record_an_interest_for_any_party[ACC_OPERATOR]
+   FAILED test_the_interests_table_is_audited_by_the_command_layer
+   FAILED test_the_same_key_replays_the_first_result
+   FAILED test_the_same_key_with_another_body_is_a_conflict
+   FAILED test_two_concurrent_inserts_make_one_row_and_one_already_active
+   cause: AssertionError: assert None == 'interest_id'
+   cause: E   AssertionError: assert None == 'interest_id'
+   cause: E   KeyError: 'interests'
+   cause: KeyError: 'interests'
+== I18 INTEREST_ALREADY_ACTIVE a 422 [src/turab/api/problems.py, 1 site(s)]  restored: sha256 d574b4c3dec8b795 identical
+   3 failed, 45 passed, 2 warnings in 11.43s
+   FAILED test_a_new_key_on_an_active_pair_is_409_and_writes_nothing
+   FAILED test_interest_already_active_is_a_409_in_the_catalogue
+   FAILED test_over_http_an_insert_racing_an_uncommitted_one_is_409
+   cause: AssertionError: assert (422, 'INTERE...READY_ACTIVE') == (409, 'INTERE...READY_ACTIVE')
+   cause: AssertionError: assert (422, 'Intere...ready active') == (409, 'Intere...ready active')
+   cause: E   AssertionError: assert (422, 'INTERE...READY_ACTIVE') == (409, 'INTERE...READY_ACTIVE')
+   cause: E   AssertionError: assert (422, 'Intere...ready active') == (409, 'Intere...ready active')
+
+SURVIVING MUTATIONS: none

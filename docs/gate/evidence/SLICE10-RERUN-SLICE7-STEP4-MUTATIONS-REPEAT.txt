@@ -1,0 +1,17 @@
+TURAB — Slice 7 step 4: interactions, the backfill, the timeline, the confirmation link
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:36:36 UTC
+Test file         : tests/test_slice7_step4.py
+
+=== baseline (no mutation) ===
+   62 passed, 2 warnings in 16.13s
+== L13 a link refusal answered 409 [src/turab/api/problems.py, 1 site(s)]  restored: sha256 d574b4c3dec8b795 identical
+   2 failed, 60 passed, 2 warnings in 15.84s
+   FAILED test_vii_the_decision_must_be_an_internal_phone_decision_of_this_thread
+   FAILED test_viii_an_inbound_phone_decision_is_never_linkable
+   cause: HTTP 409 field error: names no PHONE_DECISION of this thread
+
+SURVIVING MUTATIONS: none

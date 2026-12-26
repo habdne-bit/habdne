@@ -1,0 +1,78 @@
+TURAB — Slice 10 step 3 (the pilot report): its tests, run BEFORE its code
+===========================================================================
+Recorded : 2026-12-26 20:52:42 UTC (run 1) and 2026-12-26 20:52:42 UTC (run 2),
+           the two at the same time, each in its own worktree and database
+Base     : commit a269852 (step 2's code), in ISOLATED worktrees (git worktree,
+           detached at a269852), into which only the test files below were
+           copied, as committed in step 3's commit; PYTHONPATH set to the worktree's src,
+           so the base's code is what is imported.
+Tests    :
+           tests/test_slice10_step3.py
+             sha256 7e3da3bc3fd8b700e0bcecadb182e803de2c355b778b63dc4e17f8366b06b422
+Command  : pytest -p no:cacheprovider -q -rfE --tb=line <the files>
+Database : each run its own, built by the suite's own conftest.
+Server   : PostgreSQL 16
+Result   : run 1: 47 failed;  run 2: 47 failed;
+           the same 47 tests failed in both (the FAILED lists compared).
+           0 errors.
+
+What this measures. That the behaviour did not exist before the code; NOT that
+each test tells a right implementation from a wrong one. That is what the
+mutation records are for. The tests were written before the code; some were
+added, strengthened or corrected after it, and this record is of the files as
+committed. These are our runs; nobody else has re-run them.
+
+Read (each failure's own message, counted; 47 in all):
+  25  turab.services.pilot_report does not exist
+  21  the operation answers 404 NOT_FOUND, no such route (four of them where
+      another refusal is expected)
+   1  ADD-SLICE10 does not exist
+
+The failed tests:
+  FAILED tests/test_slice10_step3.py::test_a_property_and_its_alias_count_once_with_both_their_sources
+  FAILED tests/test_slice10_step3.py::test_a_request_reactivated_in_the_window_did_not_start_in_it
+  FAILED tests/test_slice10_step3.py::test_a_request_still_waiting_never_moves_the_median
+  FAILED tests/test_slice10_step3.py::test_a_requests_and_an_opportunitys_origins
+  FAILED tests/test_slice10_step3.py::test_a_row_at_from_is_in_and_a_row_at_to_is_out
+  FAILED tests/test_slice10_step3.py::test_a_window_out_of_shape_is_422[from=0001-01-01T00:00:00+14:00]
+  FAILED tests/test_slice10_step3.py::test_a_window_out_of_shape_is_422[from=1767225600]
+  FAILED tests/test_slice10_step3.py::test_a_window_out_of_shape_is_422[from=2026-01-01T00:00:00Z&to=2026-01-01T01:00:00+01:00]
+  FAILED tests/test_slice10_step3.py::test_a_window_out_of_shape_is_422[from=2026-01-01T00:00:00Z&to=2026-02-01T00:00:00]
+  FAILED tests/test_slice10_step3.py::test_a_window_out_of_shape_is_422[from=2026-01-01T00:00:00Z&to=9998-01-01T00:00:00Z]
+  FAILED tests/test_slice10_step3.py::test_a_window_out_of_shape_is_422[from=2026-01-01T00:00:00Z&to=9999-12-31T23:59:59-14:00]
+  FAILED tests/test_slice10_step3.py::test_a_window_out_of_shape_is_422[from=2026-01-01T00:00:00Z&until=2026-02-01T00:00:00Z]
+  FAILED tests/test_slice10_step3.py::test_a_window_out_of_shape_is_422[from=2026-01-01T00:00:00]
+  FAILED tests/test_slice10_step3.py::test_a_window_out_of_shape_is_422[from=2026-01-01]
+  FAILED tests/test_slice10_step3.py::test_a_window_out_of_shape_is_422[from=2026-02-01T00:00:00Z&to=2026-01-01T00:00:00Z]
+  FAILED tests/test_slice10_step3.py::test_a_window_out_of_shape_is_422[from=9998-01-01T00:00:00Z]
+  FAILED tests/test_slice10_step3.py::test_a_window_out_of_shape_is_422[from=yesterday]
+  FAILED tests/test_slice10_step3.py::test_a_window_out_of_shape_is_422[nothing]
+  FAILED tests/test_slice10_step3.py::test_a_window_that_is_no_window_is_refused[-1-None]
+  FAILED tests/test_slice10_step3.py::test_a_window_that_is_no_window_is_refused[5--1]
+  FAILED tests/test_slice10_step3.py::test_a_window_that_is_no_window_is_refused[5-5]
+  FAILED tests/test_slice10_step3.py::test_a_window_that_is_no_window_is_refused[5-6]
+  FAILED tests/test_slice10_step3.py::test_a_world_built_by_the_real_commands
+  FAILED tests/test_slice10_step3.py::test_active_requests_are_qualified_only_while_fresh
+  FAILED tests/test_slice10_step3.py::test_an_empty_market_has_no_rate_and_no_median
+  FAILED tests/test_slice10_step3.py::test_an_opportunity_valid_in_its_column_may_be_stale
+  FAILED tests/test_slice10_step3.py::test_an_unknown_is_resolved_only_by_information_obtained
+  FAILED tests/test_slice10_step3.py::test_approval_is_over_final_reviews_per_generator
+  FAILED tests/test_slice10_step3.py::test_every_source_kind_has_a_group
+  FAILED tests/test_slice10_step3.py::test_identity_reviews_per_version_and_the_pending_now
+  FAILED tests/test_slice10_step3.py::test_it_is_recorded_once_and_writes_nothing
+  FAILED tests/test_slice10_step3.py::test_nobody_else_reads_it[ACC_BRAHIM]
+  FAILED tests/test_slice10_step3.py::test_nobody_else_reads_it[ACC_OPERATOR]
+  FAILED tests/test_slice10_step3.py::test_nobody_else_reads_it[ACC_REVIEWER]
+  FAILED tests/test_slice10_step3.py::test_one_pair_evaluated_three_times_is_one_pair_by_its_latest
+  FAILED tests/test_slice10_step3.py::test_quality_is_first_and_the_envelope_says_what_was_read
+  FAILED tests/test_slice10_step3.py::test_rent_is_out_of_every_number
+  FAILED tests/test_slice10_step3.py::test_the_addendum_is_bound_and_the_report_is_for_admin_only
+  FAILED tests/test_slice10_step3.py::test_the_answer_is_the_contracts_and_names_nobody
+  FAILED tests/test_slice10_step3.py::test_the_latest_answer_counts_once_and_no_answer_lowers_acceptance
+  FAILED tests/test_slice10_step3.py::test_the_opportunities_created_less_the_duplicates
+  FAILED tests/test_slice10_step3.py::test_the_properties_are_the_engines_own
+  FAILED tests/test_slice10_step3.py::test_the_requests_first_active_is_read_from_the_real_state_command
+  FAILED tests/test_slice10_step3.py::test_the_stale_count_is_the_engines_rule_at_the_boundary
+  FAILED tests/test_slice10_step3.py::test_the_time_to_the_first_opportunity
+  FAILED tests/test_slice10_step3.py::test_without_an_active_policy_the_answer_is_typed
+  FAILED tests/test_slice10_step3.py::test_without_an_active_policy_there_is_no_report

@@ -1,0 +1,107 @@
+TURAB — Slice 10 step 4: the closure evidence's refusals
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:27:16 UTC
+Test file         : tests/test_slice10_evidence.py
+
+=== baseline (no mutation) ===
+   44 passed in 18.56s
+== E1 a skipped case accepted [db/gate/slice10_evidence.py, 1 site(s)]  restored: sha256 4c4554f0e2cd5fcc identical
+   1 failed, 43 passed in 21.16s
+   FAILED test_s10_a_skipped_case_is_refused
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E2 the binding's problems ignored [db/gate/slice10_evidence.py, 1 site(s)]  restored: sha256 4c4554f0e2cd5fcc identical
+   1 failed, 43 passed in 22.43s
+   FAILED test_s10_a_source_change_after_the_run_is_refused
+   cause: AssertionError: assert (1 == 1 and 'fingerprint' in 'PROBLEM: docs/gate/SLICE_10_EVIDENCE.md is stale; regenerate it\n')
+   cause: E   AssertionError: assert (1 == 1 and 'fingerprint' in 'PROBLEM: docs/gate/SLICE_10_EVIDENCE.md is stale; regenerate it\n')
+== E3 an unbound report accepted [db/gate/slice10_evidence.py, 1 site(s)]  restored: sha256 4c4554f0e2cd5fcc identical
+   1 failed, 43 passed in 22.82s
+   FAILED test_s10_an_unbound_report_is_not_evidence
+   cause: AssertionError: assert (1 == 1 and 'not the committed run' in 'PROBLEM: docs/gate/SLICE_10_EVIDENCE.md is stale; regenerate it\n')
+   cause: E   AssertionError: assert (1 == 1 and 'not the committed run' in 'PROBLEM: docs/gate/SLICE_10_EVIDENCE.md is stale; regenerate it\n')
+== E4 a writer not decided accepted [db/gate/slice10_evidence.py, 1 site(s)]  restored: sha256 4c4554f0e2cd5fcc identical
+   3 failed, 41 passed in 21.89s
+   FAILED test_s10_another_writer_of_the_answers_is_a_problem[DELETE
+   FAILED test_s10_another_writer_of_the_answers_is_a_problem[INSERT
+   FAILED test_s10_another_writer_of_the_answers_is_a_problem[UPDATE
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E5 a write kind not looked for [db/gate/slice10_evidence.py, 1 site(s)]  restored: sha256 4c4554f0e2cd5fcc identical
+   1 failed, 43 passed in 24.05s
+   FAILED test_s10_another_writer_of_the_answers_is_a_problem[UPDATE
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E6 a report that writes accepted [db/gate/slice10_evidence.py, 1 site(s)]  restored: sha256 4c4554f0e2cd5fcc identical
+   14 failed, 30 passed in 22.61s
+   FAILED test_s10_a_report_that_writes_is_a_problem[CREATE
+   FAILED test_s10_a_report_that_writes_is_a_problem[DELETE
+   FAILED test_s10_a_report_that_writes_is_a_problem[INSERT
+   FAILED test_s10_a_report_that_writes_is_a_problem[SELECT
+   FAILED test_s10_a_report_that_writes_is_a_problem[TRUNCATE
+   FAILED test_s10_a_report_that_writes_is_a_problem[UPDATE
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E7 the route's own module not read [db/gate/slice10_evidence.py, 1 site(s)]  restored: sha256 4c4554f0e2cd5fcc identical
+   1 failed, 43 passed in 21.71s
+   FAILED test_s10_an_operation_without_a_route_is_a_problem
+   cause: E   assert 0 == 1
+   cause: assert 0 == 1
+
+SURVIVING MUTATIONS: none
+TURAB — Slice 10 step 4: the closure evidence's refusals
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:27:17 UTC
+Test file         : tests/test_slice10_evidence.py
+
+=== baseline (no mutation) ===
+   44 passed in 18.08s
+== E8 a lock is not a write [db/gate/slice10_evidence.py, 1 site(s)]  restored: sha256 4c4554f0e2cd5fcc identical
+   2 failed, 42 passed in 18.39s
+   FAILED test_s10_a_report_that_writes_is_a_problem[SELECT
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E9 an addendum no longer bound accepted [db/gate/slice10_evidence.py, 1 site(s)]  restored: sha256 4c4554f0e2cd5fcc identical
+   1 failed, 43 passed in 22.20s
+   FAILED test_s10_an_addendum_no_longer_bound_is_a_problem
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E10 another version of the definitions accepted [db/gate/slice10_evidence.py, 1 site(s)]  restored: sha256 4c4554f0e2cd5fcc identical
+   1 failed, 43 passed in 23.10s
+   FAILED test_s10_a_version_the_text_does_not_define_is_a_problem
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E11 an unrouted operation accepted [db/gate/slice10_evidence.py, 1 site(s)]  restored: sha256 4c4554f0e2cd5fcc identical
+   1 failed, 43 passed in 21.85s
+   FAILED test_s10_an_operation_without_a_route_is_a_problem
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E12 a limit left out [db/gate/slice10_evidence.py, 1 site(s)]  restored: sha256 4c4554f0e2cd5fcc identical
+   1 failed, 43 passed in 22.83s
+   FAILED test_s10_the_baseline_states_the_limits_and_never_passes_them
+   cause: AssertionError: **the hypothesis is not proven and not refuted:** every row counted here is synthetic and ours; no figure of this document is a pilot result
+   cause: E   AssertionError: **the hypothesis is not proven and not refuted:** every row counted here is synthetic and ours; no figure of this document is a pilot result
+== E13 a metric without its test shown [db/gate/slice10_evidence.py, 1 site(s)]  restored: sha256 4c4554f0e2cd5fcc identical
+   3 failed, 41 passed in 22.63s
+   FAILED test_active_requests_are_qualified_only_while_fresh]
+   FAILED test_s10_a_metric_without_a_test_is_a_problem
+   FAILED test_s10_every_metric_has_a_passing_test
+   cause: AssertionError: Active Qualified Requests
+   cause: AssertionError: assert (0 == 1)
+   cause: AssertionError: assert 0 == 1
+   cause: E   AssertionError: Active Qualified Requests
+   cause: E   AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert 0 == 1
+== E14 a stale document accepted [db/gate/slice10_evidence.py, 1 site(s)]  restored: sha256 4c4554f0e2cd5fcc identical
+   1 failed, 43 passed in 22.23s
+   FAILED test_s10_a_stale_document_is_a_problem
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+
+SURVIVING MUTATIONS: none

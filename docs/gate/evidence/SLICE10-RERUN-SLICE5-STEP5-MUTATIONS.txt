@@ -1,0 +1,37 @@
+TURAB — Slice 5 step 5: which test refuses which weakening of the opportunity commands and queue
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:11:32 UTC
+Test file         : tests/test_slice5_step5.py
+
+=== baseline (no mutation) ===
+   89 passed, 2 warnings in 33.59s
+== R7 revalidate switches the offer (B10) [src/turab/services/opportunity_commands.py, 1 site(s)]  restored: sha256 5837cc9bd904c0c4 identical
+   2 failed, 87 passed, 2 warnings in 31.14s
+   FAILED test_b10_static_no_update_of_an_opportunity_names_current_offer_id
+   FAILED test_b10_the_offer_is_never_switched_by_any_command
+   cause: AssertionError: UPDATE turab.opportunities
+   cause: AssertionError: assert ('INVALID', '...67712f4933f4') == ('INVALID', '...e619b4671b7e')
+   cause: E   AssertionError: UPDATE turab.opportunities
+   cause: E   AssertionError: assert ('INVALID', '...67712f4933f4') == ('INVALID', '...e619b4671b7e')
+== I5 the audit row carries the note [src/turab/services/audit_rows.py, 1 site(s)]  restored: sha256 73f6989816177f43 identical
+   3 failed, 86 passed, 2 warnings in 30.76s
+   FAILED test_close_note_is_kept_in_one_status_change_interaction
+   FAILED test_g5_8_i_the_note_is_kept_in_the_interaction_only
+   FAILED test_revalidate_note_is_kept_in_one_note_interaction
+   cause: AssertionError: assert not 1
+   cause: E   AssertionError: assert not 1
+== L2 an unknown opportunity is not recorded (share) [src/turab/api/routes/matching.py, 1 site(s)]  restored: sha256 4ee8ccecc69f1433 identical
+   1 failed, 88 passed, 2 warnings in 30.69s
+   FAILED test_an_unknown_opportunity_is_refused_and_recorded[share]
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== Q8 the queue is not audited [src/turab/services/access.py, 1 site(s)]  restored: sha256 1ee4baca239efe29 identical
+   1 failed, 88 passed, 2 warnings in 32.78s
+   FAILED test_the_queue_is_staff_only_and_audited_once
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+
+SURVIVING MUTATIONS: none

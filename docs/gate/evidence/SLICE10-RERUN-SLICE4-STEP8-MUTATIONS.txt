@@ -1,0 +1,42 @@
+TURAB — Slice 4 step 8: which read, proof or comparison fails which test
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:09:51 UTC
+Test file         : tests/test_slice4_step8.py
+
+=== baseline (no mutation) ===
+   56 passed, 2 warnings in 15.94s
+== G1 a match read not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 1ee4baca239efe29 identical
+   1 failed, 55 passed, 2 warnings in 16.56s
+   FAILED test_a_match_read_is_recorded
+   cause: AssertionError: assert [] == [('READ', 'ge...0000000003'))]
+   cause: E   AssertionError: assert [] == [('READ', 'ge...0000000003'))]
+== G2 an unknown match's denial not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 1ee4baca239efe29 identical
+   1 failed, 55 passed, 2 warnings in 18.92s
+   FAILED test_an_unknown_match_is_refused_as_every_staff_read
+   cause: AssertionError: assert [] == [('DENIED', '...H_CANDIDATE')]
+   cause: E   AssertionError: assert [] == [('DENIED', '...H_CANDIDATE')]
+== G3 the earliest diagnostic read as the latest [src/turab/services/access.py, 1 site(s)]  restored: sha256 1ee4baca239efe29 identical
+   1 failed, 55 passed, 2 warnings in 16.97s
+   FAILED test_the_latest_diagnostic_is_read_as_stored
+   cause: AssertionError: assert {'run_at': '2...ount': 0, ...} == {'run_at': '2...ount': 0, ...}
+   cause: E   AssertionError: assert {'run_at': '2...ount': 0, ...} == {'run_at': '2...ount': 0, ...}
+== G4 a diagnostic read not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 1ee4baca239efe29 identical
+   1 failed, 55 passed, 2 warnings in 16.06s
+   FAILED test_a_diagnostic_read_is_recorded
+   cause: AssertionError: assert ('2f687957-8ab2-4e83-9402-54d71cabd80b', 'MATCH_DIAGNOSTIC_RUN') in {('3a79867b-7187-4edc-b735-432b454c0dba', 'REQUEST')}
+   cause: E   AssertionError: assert ('2f687957-8ab2-4e83-9402-54d71cabd80b', 'MATCH_DIAGNOSTIC_RUN') in {('3a79867b-7187-4edc-b735-432b454c0dba', 'REQUEST')}
+== G5 a request never run is not a 404 [src/turab/api/routes/matching.py, 1 site(s)]  restored: sha256 4ee8ccecc69f1433 identical
+   1 failed, 55 passed, 2 warnings in 17.68s
+   FAILED test_a_request_never_run_has_no_diagnostic
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== G6 a match returned through floats [src/turab/services/access.py, 1 site(s)]  restored: sha256 1ee4baca239efe29 identical
+   1 failed, 55 passed, 2 warnings in 18.26s
+   FAILED test_a_match_is_read_exactly_as_stored
+   cause: AssertionError: assert {'match_id': ...e': None, ...} == {'match_id': ...e': None, ...}
+   cause: E   AssertionError: assert {'match_id': ...e': None, ...} == {'match_id': ...e': None, ...}
+
+SURVIVING MUTATIONS: none

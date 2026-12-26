@@ -1,0 +1,514 @@
+Slice 10 step 3 mutations: the pilot report
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:23:04 UTC
+Test file         : tests/test_slice10_step3.py
+
+=== baseline (no mutation) ===
+   47 passed, 2 warnings in 13.75s
+== C1 a rate over nothing is 0 [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   2 failed, 45 passed, 2 warnings in 13.67s
+   FAILED test_an_empty_market_has_no_rate_and_no_median
+   FAILED test_approval_is_over_final_reviews_per_generator
+   cause: AssertionError: assert [{'generated_...ormation': 1}] == [{'generated_...ormation': 1}]
+   cause: AssertionError: assert {'opportuniti...res': [], ...} == {'opportuniti...res': [], ...}
+   cause: E   AssertionError: assert [{'generated_...ormation': 1}] == [{'generated_...ormation': 1}]
+   cause: E   AssertionError: assert {'opportuniti...res': [], ...} == {'opportuniti...res': [], ...}
+== C2 a median of nothing is 0 [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.11s
+   FAILED test_an_empty_market_has_no_rate_and_no_median
+   cause: AssertionError: assert {'opportuniti...res': [], ...} == {'opportuniti...res': [], ...}
+   cause: E   AssertionError: assert {'opportuniti...res': [], ...} == {'opportuniti...res': [], ...}
+== C3 a rate cut, not rounded [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   2 failed, 45 passed, 2 warnings in 12.57s
+   FAILED test_an_unknown_is_resolved_only_by_information_obtained
+   FAILED test_the_latest_answer_counts_once_and_no_answer_lowers_acceptance
+   cause: AssertionError: assert {'latest': {'...'AREA'}], ...} == {'shared': 6,....1667')}, ...}
+   cause: AssertionError: assert {'started': 7...hout': 3, ...} == {'started': 7...hout': 3, ...}
+   cause: E   AssertionError: assert {'latest': {'...'AREA'}], ...} == {'shared': 6,....1667')}, ...}
+   cause: E   AssertionError: assert {'started': 7...hout': 3, ...} == {'started': 7...hout': 3, ...}
+== C4 a row at `to` counts [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.15s
+   FAILED test_a_row_at_from_is_in_and_a_row_at_to_is_out
+   cause: E   assert 2 == 1
+   cause: assert 2 == 1
+== C5 a row at `from` does not [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 15.08s
+   FAILED test_a_row_at_from_is_in_and_a_row_at_to_is_out
+   cause: E   assert 0 == 1
+   cause: assert 0 == 1
+== C6 rent requests too [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 15.26s
+   FAILED test_rent_is_out_of_every_number
+   cause: AssertionError: quality
+   cause: E   AssertionError: quality
+== C7 a window in the future [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   2 failed, 45 passed, 2 warnings in 14.02s
+   FAILED test_a_window_out_of_shape_is_422[from=2026-01-01T00:00:00Z&to=9998-01-01T00:00:00Z]
+   FAILED test_a_window_that_is_no_window_is_refused[5--1]
+   cause: E   Failed: DID NOT RAISE WindowRefused
+   cause: E   KeyError: 'code'
+   cause: Failed: DID NOT RAISE WindowRefused
+   cause: KeyError: 'code'
+
+SURVIVING MUTATIONS: none
+Slice 10 step 3 mutations: the pilot report
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:23:05 UTC
+Test file         : tests/test_slice10_step3.py
+
+=== baseline (no mutation) ===
+   47 passed, 2 warnings in 13.73s
+== C8 an empty window [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   2 failed, 45 passed, 2 warnings in 12.79s
+   FAILED test_a_window_out_of_shape_is_422[from=2026-01-01T00:00:00Z&to=2026-01-01T01:00:00+01:00]
+   FAILED test_a_window_that_is_no_window_is_refused[5-5]
+   cause: E   Failed: DID NOT RAISE WindowRefused
+   cause: E   KeyError: 'code'
+   cause: Failed: DID NOT RAISE WindowRefused
+   cause: KeyError: 'code'
+== C9 volume first [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.96s
+   FAILED test_quality_is_first_and_the_envelope_says_what_was_read
+   cause: AssertionError: assert ['definitions...'volume', ...] == ['definitions...quality', ...]
+   cause: E   AssertionError: assert ['definitions...'volume', ...] == ['definitions...quality', ...]
+== C10 the horizon's rate over every start [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   2 failed, 45 passed, 2 warnings in 12.93s
+   FAILED test_an_unknown_is_resolved_only_by_information_obtained
+   FAILED test_the_time_to_the_first_opportunity
+   cause: AssertionError: assert {'started': 6...hout': 1, ...} == {'started': 6...hout': 1, ...}
+   cause: AssertionError: assert {'started': 7...hout': 3, ...} == {'started': 7...hout': 3, ...}
+   cause: E   AssertionError: assert {'started': 6...hout': 1, ...} == {'started': 6...hout': 1, ...}
+   cause: E   AssertionError: assert {'started': 7...hout': 3, ...} == {'started': 7...hout': 3, ...}
+== C11 reached whenever is within the horizon [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   2 failed, 45 passed, 2 warnings in 12.92s
+   FAILED test_an_unknown_is_resolved_only_by_information_obtained
+   FAILED test_the_time_to_the_first_opportunity
+   cause: AssertionError: assert {'started': 6...hout': 1, ...} == {'started': 6...hout': 1, ...}
+   cause: AssertionError: assert {'started': 7...hout': 3, ...} == {'started': 7...hout': 3, ...}
+   cause: E   AssertionError: assert {'started': 6...hout': 1, ...} == {'started': 6...hout': 1, ...}
+   cause: E   AssertionError: assert {'started': 7...hout': 3, ...} == {'started': 7...hout': 3, ...}
+== C12 waiting counted as ended [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   5 failed, 42 passed, 2 warnings in 14.93s
+   FAILED test_a_request_still_waiting_never_moves_the_median
+   FAILED test_an_empty_market_has_no_rate_and_no_median
+   FAILED test_an_unknown_is_resolved_only_by_information_obtained
+   FAILED test_the_requests_first_active_is_read_from_the_real_state_command
+   FAILED test_the_time_to_the_first_opportunity
+   cause: AssertionError: assert (Decimal('24.00'), 0) == (Decimal('24.00'), 3)
+   cause: AssertionError: assert {'opportuniti...res': [], ...} == {'opportuniti...res': [], ...}
+   cause: AssertionError: assert {'started': 6...hout': 3, ...} == {'started': 6...hout': 1, ...}
+   cause: AssertionError: assert {'started': 7...hout': 5, ...} == {'started': 7...hout': 3, ...}
+   cause: E   AssertionError: assert (Decimal('24.00'), 0) == (Decimal('24.00'), 3)
+   cause: E   AssertionError: assert {'opportuniti...res': [], ...} == {'opportuniti...res': [], ...}
+== C13 the mean for the median [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 14.28s
+   FAILED test_the_time_to_the_first_opportunity
+   cause: AssertionError: assert {'started': 6...hout': 1, ...} == {'started': 6...hout': 1, ...}
+   cause: E   AssertionError: assert {'started': 6...hout': 1, ...} == {'started': 6...hout': 1, ...}
+== C14 waiting until now moves the median [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   3 failed, 44 passed, 2 warnings in 14.22s
+   FAILED test_a_request_still_waiting_never_moves_the_median
+   FAILED test_an_unknown_is_resolved_only_by_information_obtained
+   FAILED test_the_time_to_the_first_opportunity
+   cause: AssertionError: assert (Decimal('1200.00'), 3) == (Decimal('24.00'), 3)
+   cause: AssertionError: assert {'started': 6...hout': 1, ...} == {'started': 6...hout': 1, ...}
+   cause: AssertionError: assert {'started': 7...hout': 3, ...} == {'started': 7...hout': 3, ...}
+   cause: E   AssertionError: assert (Decimal('1200.00'), 3) == (Decimal('24.00'), 3)
+   cause: E   AssertionError: assert {'started': 6...hout': 1, ...} == {'started': 6...hout': 1, ...}
+   cause: E   AssertionError: assert {'started': 7...hout': 3, ...} == {'started': 7...hout': 3, ...}
+
+SURVIVING MUTATIONS: none
+Slice 10 step 3 mutations: the pilot report
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:23:10 UTC
+Test file         : tests/test_slice10_step3.py
+
+=== baseline (no mutation) ===
+   47 passed, 2 warnings in 12.82s
+== Q1 a consolidated duplicate counts [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 12.68s
+   FAILED test_the_opportunities_created_less_the_duplicates
+   cause: AssertionError: assert {'total': 4, ...solidated': 1} == {'total': 3, ... 'CLOSED': 1}}
+   cause: E   AssertionError: assert {'total': 4, ...solidated': 1} == {'total': 3, ... 'CLOSED': 1}}
+== Q2 the last activation starts the clock [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   2 failed, 45 passed, 2 warnings in 13.65s
+   FAILED test_a_request_reactivated_in_the_window_did_not_start_in_it
+   FAILED test_the_time_to_the_first_opportunity
+   cause: AssertionError: assert {'started': 6...hout': 1, ...} == {'started': 6...hout': 1, ...}
+   cause: E   AssertionError: assert {'started': 6...hout': 1, ...} == {'started': 6...hout': 1, ...}
+   cause: E   assert 1 == 0
+   cause: assert 1 == 0
+== Q3 the last opportunity reaches it [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 12.13s
+   FAILED test_the_time_to_the_first_opportunity
+   cause: AssertionError: assert {'started': 6...hout': 1, ...} == {'started': 6...hout': 1, ...}
+   cause: E   AssertionError: assert {'started': 6...hout': 1, ...} == {'started': 6...hout': 1, ...}
+== Q4 any state change starts the clock [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.53s
+   FAILED test_the_requests_first_active_is_read_from_the_real_state_command
+   cause: E   assert 1 == 0
+   cause: assert 1 == 0
+== Q5 the first answer counts [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   2 failed, 45 passed, 2 warnings in 14.96s
+   FAILED test_a_world_built_by_the_real_commands
+   FAILED test_the_latest_answer_counts_once_and_no_answer_lowers_acceptance
+   cause: AssertionError: assert {'latest': {'...PRICE'}], ...} == {'shared': 1,...ate': 1}, ...}
+   cause: AssertionError: assert {'latest': {'...PRICE'}], ...} == {'shared': 6,....1667')}, ...}
+   cause: E   AssertionError: assert {'latest': {'...PRICE'}], ...} == {'shared': 1,...ate': 1}, ...}
+   cause: E   AssertionError: assert {'latest': {'...PRICE'}], ...} == {'shared': 6,....1667')}, ...}
+== Q6 acceptance over the answered [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 14.27s
+   FAILED test_the_latest_answer_counts_once_and_no_answer_lowers_acceptance
+   cause: AssertionError: assert {'latest': {'...'AREA'}], ...} == {'shared': 6,....1667')}, ...}
+   cause: E   AssertionError: assert {'latest': {'...'AREA'}], ...} == {'shared': 6,....1667')}, ...}
+== Q7 every opportunity is shared [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   3 failed, 44 passed, 2 warnings in 13.20s
+   FAILED test_a_row_at_from_is_in_and_a_row_at_to_is_out
+   FAILED test_a_world_built_by_the_real_commands
+   FAILED test_the_latest_answer_counts_once_and_no_answer_lowers_acceptance
+   cause: AssertionError: assert {'latest': {'...'AREA'}], ...} == {'shared': 6,....1667')}, ...}
+   cause: E   AssertionError: assert {'latest': {'...'AREA'}], ...} == {'shared': 6,....1667')}, ...}
+   cause: E   assert 1 == 0
+   cause: E   assert 2 == 1
+   cause: assert 1 == 0
+   cause: assert 2 == 1
+
+SURVIVING MUTATIONS: none
+Slice 10 step 3 mutations: the pilot report
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:25:06 UTC
+Test file         : tests/test_slice10_step3.py
+
+=== baseline (no mutation) ===
+   47 passed, 2 warnings in 15.33s
+== Q8 stale by the stored column [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 15.06s
+   FAILED test_an_opportunity_valid_in_its_column_may_be_stale
+   cause: AssertionError: assert {'rate': {'nu...erty': 1, ...} == {'rate': {'nu...ffer': 1, ...}
+   cause: E   AssertionError: assert {'rate': {'nu...erty': 1, ...} == {'rate': {'nu...ffer': 1, ...}
+== Q9 today's policy for the match's threshold [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 14.91s
+   FAILED test_an_opportunity_valid_in_its_column_may_be_stale
+   cause: AssertionError: assert {'rate': {'nu...erty': 1, ...} == {'rate': {'nu...ffer': 1, ...}
+   cause: E   AssertionError: assert {'rate': {'nu...erty': 1, ...} == {'rate': {'nu...ffer': 1, ...}
+== Q10 never confirmed is fresh [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.58s
+   FAILED test_an_opportunity_valid_in_its_column_may_be_stale
+   cause: AssertionError: assert {'rate': {'nu...erty': 1, ...} == {'rate': {'nu...ffer': 1, ...}
+   cause: E   AssertionError: assert {'rate': {'nu...erty': 1, ...} == {'rate': {'nu...ffer': 1, ...}
+== Q11 closed ones may be stale [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.80s
+   FAILED test_an_opportunity_valid_in_its_column_may_be_stale
+   cause: AssertionError: assert {'rate': {'nu...erty': 1, ...} == {'rate': {'nu...ffer': 1, ...}
+   cause: E   AssertionError: assert {'rate': {'nu...erty': 1, ...} == {'rate': {'nu...ffer': 1, ...}
+== Q12 the offer's terms are not read [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.42s
+   FAILED test_an_opportunity_valid_in_its_column_may_be_stale
+   cause: AssertionError: assert {'rate': {'nu...erty': 1, ...} == {'rate': {'nu...ffer': 1, ...}
+   cause: E   AssertionError: assert {'rate': {'nu...erty': 1, ...} == {'rate': {'nu...ffer': 1, ...}
+== Q13 days of the calendar and a day more [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.77s
+   FAILED test_the_stale_count_is_the_engines_rule_at_the_boundary
+   cause: AssertionError: -60
+   cause: E   AssertionError: -60
+== W1 approval over every review [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.63s
+   FAILED test_approval_is_over_final_reviews_per_generator
+   cause: AssertionError: assert [{'generated_...ormation': 1}] == [{'generated_...ormation': 1}]
+   cause: E   AssertionError: assert [{'generated_...ormation': 1}] == [{'generated_...ormation': 1}]
+
+SURVIVING MUTATIONS: none
+Slice 10 step 3 mutations: the pilot report
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:25:09 UTC
+Test file         : tests/test_slice10_step3.py
+
+=== baseline (no mutation) ===
+   47 passed, 2 warnings in 15.89s
+== W2 every generator together [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   3 failed, 44 passed, 2 warnings in 15.45s
+   FAILED test_a_world_built_by_the_real_commands
+   FAILED test_approval_is_over_final_reviews_per_generator
+   FAILED test_the_answer_is_the_contracts_and_names_nobody
+   cause: AssertionError: assert [{'generated_...ormation': 0}] == [{'generated_..., 'rate': 1}}]
+   cause: AssertionError: assert [{'generated_...ormation': 2}] == [{'generated_...ormation': 1}]
+   cause: AssertionError: {'ALL', 'CONFIRMED_DISTINCT', 'SALE', 'pilot-0.1.0', 'rules-0.2.0'}
+   cause: E   AssertionError: assert [{'generated_...ormation': 0}] == [{'generated_..., 'rate': 1}}]
+   cause: E   AssertionError: assert [{'generated_...ormation': 2}] == [{'generated_...ormation': 1}]
+   cause: E   AssertionError: {'ALL', 'CONFIRMED_DISTINCT', 'SALE', 'pilot-0.1.0', 'rules-0.2.0'}
+== W3 any completion resolves [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 14.53s
+   FAILED test_an_unknown_is_resolved_only_by_information_obtained
+   cause: AssertionError: assert {'started': 7...hout': 1, ...} == {'started': 7...hout': 3, ...}
+   cause: E   AssertionError: assert {'started': 7...hout': 1, ...} == {'started': 7...hout': 3, ...}
+== W4 every task is an unknown [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.02s
+   FAILED test_an_unknown_is_resolved_only_by_information_obtained
+   cause: AssertionError: assert {'started': 8...hout': 3, ...} == {'started': 7...hout': 3, ...}
+   cause: E   AssertionError: assert {'started': 8...hout': 3, ...} == {'started': 7...hout': 3, ...}
+== W5 a cancelled task still waits [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.74s
+   FAILED test_an_unknown_is_resolved_only_by_information_obtained
+   cause: AssertionError: assert {'started': 7...hout': 2, ...} == {'started': 7...hout': 3, ...}
+   cause: E   AssertionError: assert {'started': 7...hout': 2, ...} == {'started': 7...hout': 3, ...}
+== W6 a rent request's task [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 12.74s
+   FAILED test_rent_is_out_of_every_number
+   cause: AssertionError: work
+   cause: E   AssertionError: work
+== W7 a pending pair is reviewed [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 12.71s
+   FAILED test_identity_reviews_per_version_and_the_pending_now
+   cause: AssertionError: assert {'reviewed': ... 'pending': 1} == {'pending': 3... 'count': 1}]}
+   cause: E   AssertionError: assert {'reviewed': ... 'pending': 1} == {'pending': 3... 'count': 1}]}
+== W8 one version [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   2 failed, 45 passed, 2 warnings in 14.33s
+   FAILED test_identity_reviews_per_version_and_the_pending_now
+   FAILED test_the_answer_is_the_contracts_and_names_nobody
+   cause: AssertionError: assert {'reviewed': ... 'pending': 3} == {'pending': 3... 'count': 1}]}
+   cause: AssertionError: {'CONFIRMED_DISTINCT', 'RULE_ENGINE', 'SALE', 'pilot-0.1.0', 'rules'}
+   cause: E   AssertionError: assert {'reviewed': ... 'pending': 3} == {'pending': 3... 'count': 1}]}
+   cause: E   AssertionError: {'CONFIRMED_DISTINCT', 'RULE_ENGINE', 'SALE', 'pilot-0.1.0', 'rules'}
+
+SURVIVING MUTATIONS: none
+Slice 10 step 3 mutations: the pilot report
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:25:09 UTC
+Test file         : tests/test_slice10_step3.py
+
+=== baseline (no mutation) ===
+   47 passed, 2 warnings in 17.11s
+== V1 a stale request is qualified [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 14.81s
+   FAILED test_active_requests_are_qualified_only_while_fresh
+   cause: AssertionError: assert {'stale': 1, ...confirmed': 1} == {'total': 2, ...confirmed': 1}
+   cause: E   AssertionError: assert {'stale': 1, ...confirmed': 1} == {'total': 2, ...confirmed': 1}
+== V2 any state is active [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 14.47s
+   FAILED test_active_requests_are_qualified_only_while_fresh
+   cause: AssertionError: assert {'stale': 1, ...confirmed': 1} == {'total': 2, ...confirmed': 1}
+   cause: E   AssertionError: assert {'stale': 1, ...confirmed': 1} == {'total': 2, ...confirmed': 1}
+== V3 an alias is a property [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   2 failed, 45 passed, 2 warnings in 12.83s
+   FAILED test_a_property_and_its_alias_count_once_with_both_their_sources
+   FAILED test_the_properties_are_the_engines_own
+   cause: AssertionError: assert {'total': 7, ...ISS_POST': 1}} == {'total': 6, ...ONE_CALL': 2}}
+   cause: E   AssertionError: assert {'total': 7, ...ISS_POST': 1}} == {'total': 6, ...ONE_CALL': 2}}
+   cause: E   assert (4, 2) == (3, 1)
+   cause: assert (4, 2) == (3, 1)
+== V4 an unavailable one is active [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.13s
+   FAILED test_the_properties_are_the_engines_own
+   cause: E   assert (4, 1) == (3, 1)
+   cause: assert (4, 1) == (3, 1)
+== V5 a paused offer will do [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 12.84s
+   FAILED test_the_properties_are_the_engines_own
+   cause: E   assert (5, 1) == (3, 1)
+   cause: assert (5, 1) == (3, 1)
+== V6 a rent offer will do [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   2 failed, 45 passed, 2 warnings in 13.00s
+   FAILED test_rent_is_out_of_every_number
+   FAILED test_the_properties_are_the_engines_own
+   cause: E   assert (4, 1) == (3, 1)
+   cause: E   assert 1 == 0
+   cause: assert (4, 1) == (3, 1)
+   cause: assert 1 == 0
+
+SURVIVING MUTATIONS: none
+Slice 10 step 3 mutations: the pilot report
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:25:13 UTC
+Test file         : tests/test_slice10_step3.py
+
+=== baseline (no mutation) ===
+   47 passed, 2 warnings in 14.94s
+== V7 potential with a draft offer [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 14.79s
+   FAILED test_the_properties_are_the_engines_own
+   cause: E   assert (3, 2) == (3, 1)
+   cause: assert (3, 2) == (3, 1)
+== V8 public without an offer is potential [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.59s
+   FAILED test_the_properties_are_the_engines_own
+   cause: E   assert (3, 2) == (3, 1)
+   cause: assert (3, 2) == (3, 1)
+== V9 an evaluation is a pair [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 12.80s
+   FAILED test_one_pair_evaluated_three_times_is_one_pair_by_its_latest
+   cause: AssertionError: assert {'pairs': 4, ...ORMATION': 0}} == {'pairs': 2, ...IRMATION': 0}}
+   cause: E   AssertionError: assert {'pairs': 4, ...ORMATION': 0}} == {'pairs': 2, ...IRMATION': 0}}
+== V10 by the first evaluation [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 12.75s
+   FAILED test_one_pair_evaluated_three_times_is_one_pair_by_its_latest
+   cause: AssertionError: assert {'pairs': 2, ...ORMATION': 0}} == {'pairs': 2, ...IRMATION': 0}}
+   cause: E   AssertionError: assert {'pairs': 2, ...ORMATION': 0}} == {'pairs': 2, ...IRMATION': 0}}
+== V11 an alias's pair apart [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.58s
+   FAILED test_one_pair_evaluated_three_times_is_one_pair_by_its_latest
+   cause: AssertionError: assert {'pairs': 3, ...ORMATION': 1}} == {'pairs': 2, ...IRMATION': 0}}
+   cause: E   AssertionError: assert {'pairs': 3, ...ORMATION': 1}} == {'pairs': 2, ...IRMATION': 0}}
+== O1 a record in one group only [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 12.54s
+   FAILED test_a_property_and_its_alias_count_once_with_both_their_sources
+   cause: AssertionError: assert {'total': 6, ...ISS_POST': 1}} == {'total': 6, ...ONE_CALL': 2}}
+   cause: E   AssertionError: assert {'total': 6, ...ISS_POST': 1}} == {'total': 6, ...ONE_CALL': 2}}
+== O2 not recorded is hidden [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   3 failed, 44 passed, 2 warnings in 13.10s
+   FAILED test_a_property_and_its_alias_count_once_with_both_their_sources
+   FAILED test_a_requests_and_an_opportunitys_origins
+   FAILED test_the_requests_first_active_is_read_from_the_real_state_command
+   cause: AssertionError: assert {'total': 4, ...er_kinds': {}} == {'total': 4, ...er_kinds': {}}
+   cause: AssertionError: assert {'total': 6, ...ISS_POST': 1}} == {'total': 6, ...ONE_CALL': 2}}
+   cause: AssertionError: typed by staff, no source
+   cause: E   AssertionError: assert {'total': 4, ...er_kinds': {}} == {'total': 4, ...er_kinds': {}}
+   cause: E   AssertionError: assert {'total': 6, ...ISS_POST': 1}} == {'total': 6, ...ONE_CALL': 2}}
+   cause: E   AssertionError: typed by staff, no source
+
+SURVIVING MUTATIONS: none
+Slice 10 step 3 mutations: the pilot report
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:27:01 UTC
+Test file         : tests/test_slice10_step3.py
+
+=== baseline (no mutation) ===
+   47 passed, 2 warnings in 13.04s
+== O3 an alias's offers are lost [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 12.96s
+   FAILED test_a_property_and_its_alias_count_once_with_both_their_sources
+   cause: AssertionError: assert {'total': 6, ...ISS_POST': 1}} == {'total': 6, ...ONE_CALL': 2}}
+   cause: E   AssertionError: assert {'total': 6, ...ISS_POST': 1}} == {'total': 6, ...ONE_CALL': 2}}
+== O4 every update is a creation [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.25s
+   FAILED test_a_property_and_its_alias_count_once_with_both_their_sources
+   cause: AssertionError: assert {'total': 6, ...ISS_POST': 1}} == {'total': 6, ...ONE_CALL': 2}}
+   cause: E   AssertionError: assert {'total': 6, ...ISS_POST': 1}} == {'total': 6, ...ONE_CALL': 2}}
+== O5 the lead is not read [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.56s
+   FAILED test_a_requests_and_an_opportunitys_origins
+   cause: AssertionError: assert {'total': 4, ...er_kinds': {}} == {'total': 4, ...er_kinds': {}}
+   cause: E   AssertionError: assert {'total': 4, ...er_kinds': {}} == {'total': 4, ...er_kinds': {}}
+== O6 self-service by its channel is not read [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.47s
+   FAILED test_a_property_and_its_alias_count_once_with_both_their_sources
+   cause: AssertionError: assert {'total': 6, ...ISS_POST': 1}} == {'total': 6, ...ONE_CALL': 2}}
+   cause: E   AssertionError: assert {'total': 6, ...ISS_POST': 1}} == {'total': 6, ...ONE_CALL': 2}}
+== O7 the creating observation's source is not read [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 14.60s
+   FAILED test_a_requests_and_an_opportunitys_origins
+   cause: AssertionError: assert {'total': 4, ...er_kinds': {}} == {'total': 4, ...er_kinds': {}}
+   cause: E   AssertionError: assert {'total': 4, ...er_kinds': {}} == {'total': 4, ...er_kinds': {}}
+== O8 a broker is another kind [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   5 failed, 42 passed, 2 warnings in 13.43s
+   FAILED test_a_property_and_its_alias_count_once_with_both_their_sources
+   FAILED test_a_requests_and_an_opportunitys_origins
+   FAILED test_an_empty_market_has_no_rate_and_no_median
+   FAILED test_every_source_kind_has_a_group
+   FAILED test_the_answer_is_the_contracts_and_names_nobody
+   cause: AssertionError: $.sources.requests.groups
+   cause: AssertionError: assert {'OTHER': 9, ...RDED': 0, ...} == {'FACEBOOK': ...VICE': 1, ...}
+   cause: AssertionError: assert {'requests': ..._kinds': {}}}} == {'requests': ..._kinds': {}}}}
+   cause: AssertionError: assert {'total': 4, ...er_kinds': {}} == {'total': 4, ...er_kinds': {}}
+   cause: AssertionError: assert {'total': 6, ...ISS_POST': 1}} == {'total': 6, ...ONE_CALL': 2}}
+   cause: E   AssertionError: $.sources.requests.groups
+== O9 a property only for rent [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 14.53s
+   FAILED test_rent_is_out_of_every_number
+   cause: E   assert 0 == 1
+   cause: assert 0 == 1
+
+SURVIVING MUTATIONS: none
+Slice 10 step 3 mutations: the pilot report
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:27:14 UTC
+Test file         : tests/test_slice10_step3.py
+
+=== baseline (no mutation) ===
+   47 passed, 2 warnings in 13.86s
+== O10 a duplicate's origin counts [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 d6bc199bc13a71b7 identical
+   1 failed, 46 passed, 2 warnings in 13.36s
+   FAILED test_a_requests_and_an_opportunitys_origins
+   cause: AssertionError: assert {'by_request'...r_kinds': {}}} == {'by_request'...r_kinds': {}}}
+   cause: E   AssertionError: assert {'by_request'...r_kinds': {}}} == {'by_request'...r_kinds': {}}}
+== A1 an operator reads it [docs/contract/addenda/ADD-SLICE10_pilot_report.yaml, 1 site(s)]  restored: sha256 9fd572beb4f82647 identical
+   2 failed, 45 passed, 2 warnings in 14.06s
+   FAILED test_nobody_else_reads_it[ACC_OPERATOR]
+   FAILED test_the_addendum_is_bound_and_the_report_is_for_admin_only
+   cause: AssertionError: assert ['OPERATOR', 'ADMIN'] == ['ADMIN']
+   cause: E   AssertionError: assert ['OPERATOR', 'ADMIN'] == ['ADMIN']
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== A2 no authorization [src/turab/api/routes/pilot.py, 1 site(s)]  restored: sha256 ac272fb98ec7a511 identical
+   3 failed, 44 passed, 2 warnings in 13.42s
+   FAILED test_nobody_else_reads_it[ACC_BRAHIM]
+   FAILED test_nobody_else_reads_it[ACC_OPERATOR]
+   FAILED test_nobody_else_reads_it[ACC_REVIEWER]
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== A3 a number of seconds is an instant [src/turab/api/routes/pilot.py, 1 site(s)]  restored: sha256 ac272fb98ec7a511 identical
+   4 failed, 43 passed, 2 warnings in 14.07s
+   FAILED test_a_window_out_of_shape_is_422[from=1767225600]
+   FAILED test_a_window_out_of_shape_is_422[from=2026-01-01T00:00:00Z&to=2026-02-01T00:00:00]
+   FAILED test_a_window_out_of_shape_is_422[from=2026-01-01T00:00:00]
+   FAILED test_a_window_out_of_shape_is_422[from=2026-01-01]
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== A4 an unknown parameter is ignored [src/turab/api/routes/pilot.py, 1 site(s)]  restored: sha256 ac272fb98ec7a511 identical
+   1 failed, 46 passed, 2 warnings in 15.07s
+   FAILED test_a_window_out_of_shape_is_422[from=2026-01-01T00:00:00Z&until=2026-02-01T00:00:00Z]
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== A5 the edge of time is a 500 [src/turab/api/routes/pilot.py, 1 site(s)]  restored: sha256 ac272fb98ec7a511 identical
+   1 failed, 46 passed, 2 warnings in 13.99s
+   FAILED test_a_window_out_of_shape_is_422[from=0001-01-01T00:00:00+14:00]
+   cause: E   OverflowError: date value out of range
+   cause: OverflowError: date value out of range
+== A6 the read is not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 1ee4baca239efe29 identical
+   1 failed, 46 passed, 2 warnings in 15.05s
+   FAILED test_it_is_recorded_once_and_writes_nothing
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== A7 a refused window is a 500 [src/turab/api/routes/pilot.py, 1 site(s)]  restored: sha256 ac272fb98ec7a511 identical
+   4 failed, 43 passed, 2 warnings in 15.56s
+   FAILED test_a_window_out_of_shape_is_422[from=2026-01-01T00:00:00Z&to=2026-01-01T01:00:00+01:00]
+   FAILED test_a_window_out_of_shape_is_422[from=2026-01-01T00:00:00Z&to=9998-01-01T00:00:00Z]
+   FAILED test_a_window_out_of_shape_is_422[from=2026-02-01T00:00:00Z&to=2026-01-01T00:00:00Z]
+   FAILED test_a_window_out_of_shape_is_422[from=9998-01-01T00:00:00Z]
+   cause: E   turab.services.pilot_report.WindowRefused: `from` must be before `to`, and in the past
+   cause: E   turab.services.pilot_report.WindowRefused: `to` is in the future
+   cause: turab.services.pilot_report.WindowRefused: `from` must be before `to`, and in the past
+   cause: turab.services.pilot_report.WindowRefused: `to` is in the future
+== A8 no policy is an untyped 500 [src/turab/api/routes/pilot.py, 1 site(s)]  restored: sha256 ac272fb98ec7a511 identical
+   1 failed, 46 passed, 2 warnings in 15.73s
+   FAILED test_without_an_active_policy_the_answer_is_typed
+   cause: E   turab.services.freshness.NoActiveFreshnessPolicy: no active matching policy
+   cause: turab.services.freshness.NoActiveFreshnessPolicy: no active matching policy
+
+SURVIVING MUTATIONS: none

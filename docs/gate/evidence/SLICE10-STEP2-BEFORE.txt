@@ -1,0 +1,57 @@
+TURAB — Slice 10 step 2 (two answers that were empty): its tests, run BEFORE its code
+===========================================================================
+Recorded : 2026-12-26 20:52:37 UTC (run 1) and 2026-12-26 20:52:37 UTC (run 2),
+           the two at the same time, each in its own worktree and database
+Base     : commit 8ca0b8b (step 1, and an older test corrected), in ISOLATED worktrees (git worktree,
+           detached at 8ca0b8b), into which only the test files below were
+           copied, as committed in a269852; PYTHONPATH set to the worktree's src,
+           so the base's code is what is imported.
+Tests    :
+           tests/test_slice10_step2.py
+             sha256 8a3b46bc1cf52b14fce1ebfb41e0b5aa2354d9c6593313ae205409ecb39f6b55
+Command  : pytest -p no:cacheprovider -q -rfE --tb=line <the files>
+Database : each run its own, built by the suite's own conftest.
+Server   : PostgreSQL 16
+Result   : run 1: 20 failed, 3 passed;  run 2: 20 failed, 3 passed;
+           the same 20 tests failed in both (the FAILED lists compared).
+           0 errors.
+
+What this measures. That the behaviour did not exist before the code; NOT that
+each test tells a right implementation from a wrong one. That is what the
+mutation records are for. The tests were written before the code; some were
+added, strengthened or corrected after it, and this record is of the files as
+committed. These are our runs; nobody else has re-run them.
+
+The 3 that pass hold what the step must not change, or a check of the test's
+own table:
+  test_a_customer_does_not_read_the_codes
+  test_a_customer_does_not_read_the_queue
+  test_the_table_covers_every_status_of_a_request
+
+Read (each failure's own message, counted; 20 in all):
+  14  the queue answers without `next_cursor`, and with no item
+   3  the answer to /reason-codes is not an array
+   2  the same, read as one
+   1  `services/requests.py` has no `queue`
+
+The failed tests:
+  FAILED tests/test_slice10_step2.py::test_a_code_without_an_english_label_keeps_the_contracts_types
+  FAILED tests/test_slice10_step2.py::test_an_inactive_code_is_not_listed
+  FAILED tests/test_slice10_step2.py::test_an_item_is_the_contracts_and_says_nothing_of_the_person
+  FAILED tests/test_slice10_step2.py::test_both_sides_of_the_threshold_agree_with_the_freshness_rule
+  FAILED tests/test_slice10_step2.py::test_each_row_of_the_plans_table[ACTIVE-NULL-expected3]
+  FAILED tests/test_slice10_step2.py::test_each_row_of_the_plans_table[ACTIVE-clock_timestamp()
+  FAILED tests/test_slice10_step2.py::test_each_row_of_the_plans_table[ACTIVE-clock_timestamp()-None]
+  FAILED tests/test_slice10_step2.py::test_each_row_of_the_plans_table[CLOSED-clock_timestamp()
+  FAILED tests/test_slice10_step2.py::test_each_row_of_the_plans_table[CONTACTED-NULL-expected5]
+  FAILED tests/test_slice10_step2.py::test_each_row_of_the_plans_table[NEEDS_CONFIRMATION-clock_timestamp()
+  FAILED tests/test_slice10_step2.py::test_each_row_of_the_plans_table[NEEDS_CONFIRMATION-clock_timestamp()-expected0]
+  FAILED tests/test_slice10_step2.py::test_each_row_of_the_plans_table[PAUSED-NULL-None]
+  FAILED tests/test_slice10_step2.py::test_each_row_of_the_plans_table[PAUSED-clock_timestamp()
+  FAILED tests/test_slice10_step2.py::test_each_row_of_the_plans_table[QUALIFIED-clock_timestamp()
+  FAILED tests/test_slice10_step2.py::test_each_row_of_the_plans_table[RAW-NULL-expected4]
+  FAILED tests/test_slice10_step2.py::test_every_active_code_in_the_contracts_shape[ACC_ADMIN]
+  FAILED tests/test_slice10_step2.py::test_every_active_code_in_the_contracts_shape[ACC_OPERATOR]
+  FAILED tests/test_slice10_step2.py::test_every_active_code_in_the_contracts_shape[ACC_REVIEWER]
+  FAILED tests/test_slice10_step2.py::test_the_queue_is_by_priority_then_age_then_id
+  FAILED tests/test_slice10_step2.py::test_the_queue_is_recorded_once_with_its_count_and_writes_nothing

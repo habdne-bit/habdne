@@ -1,0 +1,38 @@
+TURAB — Slice 5 step 2: which test refuses which weakening of the review
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:10:02 UTC
+Test file         : tests/test_slice5_step2.py
+
+=== baseline (no mutation) ===
+   78 passed, 2 warnings in 22.65s
+== Z1 an unknown id is not recorded [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   1 failed, 77 passed, 2 warnings in 25.63s
+   FAILED test_an_unknown_match_is_403_and_recorded
+   cause: AssertionError: assert [] == [('DENIED', '...H_CANDIDATE')]
+   cause: E   AssertionError: assert [] == [('DENIED', '...H_CANDIDATE')]
+== Z2 existence not checked by the route [src/turab/api/routes/matching.py, 1 site(s)]  restored: sha256 4ee8ccecc69f1433 identical
+   1 failed, 77 passed, 2 warnings in 22.03s
+   FAILED test_an_unknown_match_is_403_and_recorded
+   cause: AssertionError: assert [] == [('DENIED', '...H_CANDIDATE')]
+   cause: E   AssertionError: assert [] == [('DENIED', '...H_CANDIDATE')]
+== Z3 the role is not checked [src/turab/api/routes/matching.py, 1 site(s)]  restored: sha256 4ee8ccecc69f1433 identical
+   2 failed, 76 passed, 2 warnings in 23.97s
+   FAILED test_only_admin_and_reviewer_may_review[ACC_AMINA-403-ROLE_NOT_PERMITTED]
+   FAILED test_only_admin_and_reviewer_may_review[ACC_OPERATOR-403-ROLE_NOT_PERMITTED]
+   cause: AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"0a56132fdf494ff1931076597b925401","detail":"a match 
+   cause: E   AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"0a56132fdf494ff1931076597b925401","detail":"a ma
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== K1 a refusal ignores a same-key call committed meanwhile [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   2 failed, 76 passed, 2 warnings in 23.86s
+   FAILED test_a_same_key_review_waiting_on_the_match_lock_is_answered_by_the_key[final-other-body]
+   FAILED test_a_same_key_review_waiting_on_the_match_lock_is_answered_by_the_key[final-same-body]
+   cause: AssertionError: assert 'MATCH_REVIEW_DECIDED' == 'IDEMPOTENCY_KEY_CONFLICT'
+   cause: AssertionError: {"type":"about:blank","title":"Match review is final","status":409,"code":"MATCH_REVIEW_DECIDED","trace_id":"200bdc30311342c483fad31d3a5903b1","detail":"t
+   cause: E   AssertionError: assert 'MATCH_REVIEW_DECIDED' == 'IDEMPOTENCY_KEY_CONFLICT'
+   cause: E   AssertionError: {"type":"about:blank","title":"Match review is final","status":409,"code":"MATCH_REVIEW_DECIDED","trace_id":"200bdc30311342c483fad31d3a5903b1","detail
+
+SURVIVING MUTATIONS: none

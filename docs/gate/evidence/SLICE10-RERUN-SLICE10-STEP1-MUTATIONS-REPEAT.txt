@@ -1,0 +1,109 @@
+TURAB — Slice 10 step 1: which test refuses which weakened rule of the answer
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:29:59 UTC
+Test file         : tests/test_slice10_step1.py
+
+=== baseline (no mutation) ===
+   78 passed, 2 warnings in 25.06s
+== A4 the role is not checked [src/turab/api/routes/matching.py, 1 site(s)]  restored: sha256 4ee8ccecc69f1433 identical
+   61 failed, 17 passed, 4 warnings in 24.15s
+   FAILED test_a_closed_opportunity_is_not_answered
+   FAILED test_a_code_that_is_not_request_feedback_is_refused[BUYER_REJECTED]
+   FAILED test_a_code_that_is_not_request_feedback_is_refused[NO_SUCH_CODE]
+   FAILED test_a_code_that_is_not_request_feedback_is_refused[TASK_INFORMATION_OBTAINED]
+   FAILED test_a_code_that_is_not_request_feedback_is_refused[]
+   FAILED test_a_code_that_is_not_request_feedback_is_refused[price]
+   FAILED test_a_refusal_then_an_interest_engages
+   FAILED test_a_retry_after_the_close_returns_the_first_answer
+   FAILED test_a_retry_writes_once_and_another_body_conflicts
+   FAILED test_a_reviewer_does_not_record_answers
+   FAILED test_an_answer_is_audited_once_with_who_recorded_it[ACC_BRAHIM]
+   FAILED test_an_answer_is_audited_once_with_who_recorded_it[ACC_OPERATOR]
+   FAILED test_an_answer_needs_a_key
+   FAILED test_an_answer_that_waited_for_a_close_is_refused
+   FAILED test_an_engaged_opportunity_stays_engaged_whatever_comes_next
+   FAILED test_an_opportunity_that_is_not_valid_can_be_answered[INVALID]
+   FAILED test_an_opportunity_that_is_not_valid_can_be_answered[NEEDS_CONFIRMATION]
+   FAILED test_closed_before_it_was_shared_is_closed_for_staff_and_unknown_to_the_customer
+   FAILED test_each_answer_of_each_role_is_recorded[INTERESTED-ACC_ADMIN-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[INTERESTED-ACC_BRAHIM-CUSTOMER]
+   FAILED test_each_answer_of_each_role_is_recorded[INTERESTED-ACC_OPERATOR-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_ADMIN-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_BRAHIM-CUSTOMER]
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_OPERATOR-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_ADMIN-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_BRAHIM-CUSTOMER]
+   FAILED test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_OPERATOR-STAFF]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-AREA]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-CONDITION]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-DOCUMENT]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-LOCATION]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-OTHER]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-PRICE]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-AREA]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-CONDITION]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-DOCUMENT]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-LOCATION]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-OTHER]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-PRICE]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-AREA]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-CONDITION]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-DOCUMENT]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-LOCATION]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-OTHER]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-PRICE]
+   FAILED test_no_answer_rewrites_the_request_or_what_was_matched
+   FAILED test_q10_1_only_interest_and_a_question_engage[INTERESTED]
+   FAILED test_q10_1_only_interest_and_a_question_engage[NEED_MORE_INFORMATION]
+   FAILED test_q10_1_only_interest_and_a_question_engage[NOT_SUITABLE]
+   FAILED test_staff_are_told_an_unknown_opportunity_is_not_theirs
+   FAILED test_staff_cannot_record_an_answer_to_what_was_not_shared
+   FAILED test_text_the_database_cannot_hold_is_refused
+   FAILED test_the_comment_is_kept_in_its_row_and_nowhere_else
+   FAILED test_the_customers_three_refusals_are_one_answer
+   FAILED test_the_route_and_the_effective_contract_give_one_verdict[{"response":
+   FAILED test_the_whole_path_through_the_real_commands
+   FAILED test_two_answers_at_once_are_both_kept_in_the_order_they_took_effect
+   cause: AssertionError: the answer never waited for the row
+   cause: E   AssertionError: the answer never waited for the row
+   cause: E   TypeError: 'Decision' object is not iterable
+   cause: TypeError: 'Decision' object is not iterable
+== A5 the customer is told it exists [src/turab/api/routes/matching.py, 1 site(s)]  restored: sha256 4ee8ccecc69f1433 identical
+   2 failed, 76 passed, 2 warnings in 26.03s
+   FAILED test_closed_before_it_was_shared_is_closed_for_staff_and_unknown_to_the_customer
+   FAILED test_the_customers_three_refusals_are_one_answer
+   cause: AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (404, 'NOT_FOUND')
+   cause: AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"236b3e4635124568aade1495417a1a02","detail":"not an a
+   cause: E   AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (404, 'NOT_FOUND')
+   cause: E   AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"236b3e4635124568aade1495417a1a02","detail":"not 
+== B1 a refusal without a reason [src/turab/api/routes/matching.py, 1 site(s)]  restored: sha256 4ee8ccecc69f1433 identical
+   3 failed, 75 passed, 2 warnings in 28.21s
+   FAILED test_a_refusal_without_a_reason_is_refused
+   FAILED test_the_route_and_the_effective_contract_give_one_verdict[{"response":
+   cause: AssertionError: {"opportunity_response_id":"738d2867-a7d6-4e75-9cce-50fedab4f0cf","response":"NOT_SUITABLE"}
+   cause: AssertionError: {"opportunity_response_id":"98d15644-d869-4bdb-859e-0036b8dc47fd","response":"NOT_SUITABLE"}
+   cause: AssertionError: {"opportunity_response_id":"e0a7d36f-b7d5-4813-953b-fcd4b6e893a7","response":"NOT_SUITABLE"}
+   cause: E   AssertionError: {"opportunity_response_id":"738d2867-a7d6-4e75-9cce-50fedab4f0cf","response":"NOT_SUITABLE"}
+   cause: E   AssertionError: {"opportunity_response_id":"98d15644-d869-4bdb-859e-0036b8dc47fd","response":"NOT_SUITABLE"}
+   cause: E   AssertionError: {"opportunity_response_id":"e0a7d36f-b7d5-4813-953b-fcd4b6e893a7","response":"NOT_SUITABLE"}
+== B2 NUL reaches the database [src/turab/api/routes/matching.py, 1 site(s)]  restored: sha256 4ee8ccecc69f1433 identical
+   1 failed, 77 passed, 2 warnings in 24.89s
+   FAILED test_text_the_database_cannot_hold_is_refused
+   cause: E   psycopg.DataError: PostgreSQL text fields cannot contain NUL (0x00) bytes
+   cause: E   sqlalchemy.exc.DataError: (psycopg.DataError) PostgreSQL text fields cannot contain NUL (0x00) bytes
+   cause: sqlalchemy.exc.DataError: (psycopg.DataError) PostgreSQL text fields cannot contain NUL (0x00) bytes
+== B3 an open body [src/turab/api/routes/matching.py, 1 site(s)]  restored: sha256 4ee8ccecc69f1433 identical
+   1 failed, 77 passed, 2 warnings in 25.14s
+   FAILED test_the_route_and_the_effective_contract_give_one_verdict[{"response":
+   cause: AssertionError: {"opportunity_response_id":"1194922d-5980-4db7-8e19-171a40f346b4","response":"INTERESTED"}
+   cause: E   AssertionError: {"opportunity_response_id":"1194922d-5980-4db7-8e19-171a40f346b4","response":"INTERESTED"}
+== B4 a comment may be null [src/turab/api/routes/matching.py, 1 site(s)]  restored: sha256 4ee8ccecc69f1433 identical
+   1 failed, 77 passed, 2 warnings in 23.58s
+   FAILED test_the_route_and_the_effective_contract_give_one_verdict[{"response":
+   cause: AssertionError: {"opportunity_response_id":"0ec4454a-2e44-433f-a197-945c2f8dafa3","response":"INTERESTED"}
+   cause: E   AssertionError: {"opportunity_response_id":"0ec4454a-2e44-433f-a197-945c2f8dafa3","response":"INTERESTED"}
+
+SURVIVING MUTATIONS: none

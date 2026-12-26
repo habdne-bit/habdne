@@ -1,0 +1,27 @@
+TURAB — Slice 8 step 8: GET /requests/{id} showing its numbers as stored
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:37:52 UTC
+Test file         : tests/test_slice8_step8.py
+
+=== baseline (no mutation) ===
+   18 passed, 2 warnings in 4.88s
+== Z1 a criterion's value as a double [src/turab/services/requests.py, 1 site(s)]  restored: sha256 590a70a9259667f0 identical
+   7 failed, 11 passed, 2 warnings in 4.73s
+   FAILED test_exact_a_criterion_is_answered_in_its_stored_digits[0.10000000000000000001]
+   FAILED test_exact_a_criterion_is_answered_in_its_stored_digits[0.1000000000000000055511151231257827021181583404541015625]
+   FAILED test_exact_a_criterion_is_answered_in_its_stored_digits[400.10]
+   FAILED test_exact_a_criterion_is_answered_in_its_stored_digits[9007199254740993.5]
+   FAILED test_exact_a_number_beyond_a_double_stored_earlier_is_read
+   FAILED test_exact_a_number_inside_a_value
+   FAILED test_exact_the_finest_number_is_answered
+   cause: AssertionError: assert Decimal('0.0') == Decimal('1E-16383')
+   cause: AssertionError: assert ['number 0.1'] == ['number 0.10...000000000001']
+   cause: AssertionError: assert ['number 0.1'] == ['number 0.10...404541015625']
+   cause: AssertionError: assert ['number 400.1'] == ['number 400.10']
+   cause: AssertionError: assert ['number 9007199254740994.0'] == ['number 9007199254740993.5']
+   cause: AssertionError: assert {'max': 'numb...'number 0.1']} == {'max': 'numb...00000000001']}
+
+SURVIVING MUTATIONS: none

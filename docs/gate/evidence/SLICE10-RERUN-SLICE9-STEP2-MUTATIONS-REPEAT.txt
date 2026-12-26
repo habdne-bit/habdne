@@ -1,0 +1,56 @@
+TURAB — Slice 9 step 2: which test refuses which weakening of the six operations
+============================================================
+Base commit       : 70f59d0f111ceaae0b7ef44046dc783148bd2096
+Source fingerprint: 2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987
+Working tree      : CLEAN
+Recorded          : 2026-12-26 22:37:55 UTC
+Test file         : tests/test_slice9_step2.py
+
+=== baseline (no mutation) ===
+   166 passed, 2 warnings in 14.74s
+== R14 the denial of an unknown object not recorded [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   3 failed, 163 passed, 2 warnings in 14.93s
+   FAILED test_a_property_that_names_nothing_is_403_recorded
+   FAILED test_an_id_that_names_nothing_is_403_recorded_and_writes_nothing[postAiProposalsProposalIdDecision]
+   FAILED test_an_id_that_names_nothing_is_403_recorded_and_writes_nothing[postObservationsObservationIdAiProposals]
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== R15 a read not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 1ee4baca239efe29 identical
+   8 failed, 158 passed, 2 warnings in 15.54s
+   FAILED test_a_real_match_is_narrated_without_a_number[{'confirmed':
+   FAILED test_a_real_match_is_narrated_without_a_number[{'consent':
+   FAILED test_a_real_match_is_narrated_without_a_number[{'document':
+   FAILED test_a_real_match_is_narrated_without_a_number[{'price':
+   FAILED test_a_real_match_is_narrated_without_a_number[{'target':
+   FAILED test_a_real_match_is_narrated_without_a_number[{}-ELIGIBLE]
+   FAILED test_the_list_adds_the_words_and_the_comparison
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== R16 an unknown object of a read not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 1ee4baca239efe29 identical
+   2 failed, 164 passed, 2 warnings in 14.95s
+   FAILED test_an_id_that_names_nothing_is_403_recorded_and_writes_nothing[getMatchesMatchIdNarrative]
+   FAILED test_an_id_that_names_nothing_is_403_recorded_and_writes_nothing[getObservationsObservationIdAiProposals]
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== R27 off answers 409 [src/turab/api/problems.py, 1 site(s)]  restored: sha256 d574b4c3dec8b795 identical
+   14 failed, 152 passed, 2 warnings in 14.43s
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[getMatchesMatchIdNarrative]
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[getPropertiesPropertyIdAssistanceFlags]
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[getRequestsRequestIdAssistanceFlags]
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[postObservationsObservationIdAiProposals]
+   FAILED test_only_the_exact_word_on_switches_on[
+   FAILED test_only_the_exact_word_on_switches_on[1]
+   FAILED test_only_the_exact_word_on_switches_on[None]
+   FAILED test_only_the_exact_word_on_switches_on[ON]
+   FAILED test_only_the_exact_word_on_switches_on[On]
+   FAILED test_only_the_exact_word_on_switches_on[]
+   FAILED test_only_the_exact_word_on_switches_on[off]
+   FAILED test_only_the_exact_word_on_switches_on[on
+   FAILED test_only_the_exact_word_on_switches_on[true]
+   FAILED test_the_four_codes_have_their_statuses
+   cause: AssertionError: assert (409, 'AI_ASS...NCE_DISABLED') == (503, 'AI_ASS...NCE_DISABLED')
+   cause: AssertionError: assert {'AI_ASSISTAN...BIGUOUS': 409} == {'AI_ASSISTAN...BIGUOUS': 409}
+   cause: E   AssertionError: assert (409, 'AI_ASS...NCE_DISABLED') == (503, 'AI_ASS...NCE_DISABLED')
+   cause: E   AssertionError: assert {'AI_ASSISTAN...BIGUOUS': 409} == {'AI_ASSISTAN...BIGUOUS': 409}
+
+SURVIVING MUTATIONS: none
