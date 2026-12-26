@@ -43,7 +43,7 @@ VERSIONS = REPO_ROOT / "db" / "migrations" / "versions"
 sys.path.insert(0, str(REPO_ROOT / "db" / "gate"))
 from migration_deltas import DELTAS, for_revision, split_row  # noqa: E402
 BASELINE = "0001_frozen_baseline_v0_2_3"
-HEAD = "0011_deferred_rows"
+HEAD = "0012_opportunity_responses"
 
 PGHOST = os.environ.get("PGHOST", "127.0.0.1")
 PGUSER = os.environ.get("PGUSER", "turab")
@@ -274,7 +274,8 @@ def _migration_data(connection) -> dict[str, object]:
     not cover and a re-run could therefore disturb unnoticed.
 
     `0002` writes rows (three `reason_codes` in category `REQUEST_CLOSURE`),
-    and so does `0007` (four in category `TASK_OUTCOME`); `0003` replaces a
+    so do `0007` (four in category `TASK_OUTCOME`) and `0012` (five in
+    `REQUEST_FEEDBACK`); `0003` replaces a
     function body and `0004` adds a constraint, neither of which touches data. The whole `reason_codes` table
     is digested rather than just that category, so a migration that modified a
     SEEDED row — the thing a migration must never do — would also show up.
@@ -972,14 +973,16 @@ def test_0007_refuses_to_downgrade(migrated):
     """Reverting 0007 lets a task completion's evidence be rewritten (G6-8
     (iv)) and strips the outcome codes events may name.
 
-    Since 0008, which has a downgrade, `alembic downgrade` from head runs
-    0008's downgrade first and then stops at 0007's refusal. Every revision
-    runs in ONE transaction (`db/migrations/env.py`), so 0008's downgrade is
-    rolled back with the refusal and the version stays at head."""
+    Since 0012, `alembic downgrade` from head stops at 0012's own refusal, so
+    0007's is asserted on the revision itself, as 0006's is. Reached through
+    Alembic from 0008, with 0008's downgrade rolled back:
+    `test_a_downgrade_refused_by_0007_leaves_0008_whole`."""
+    with pytest.raises(RuntimeError, match="0007 has no downgrade"):
+        _revision_module("0007_task_work_and_evidence.py").downgrade()
     result = _alembic("downgrade", "0006_opportunity_history")
     output = result.stderr + result.stdout
     assert result.returncode != 0, output
-    assert "0007 has no downgrade" in output, output
+    assert "0012 has no downgrade" in output, output
     with migrated.connect() as c:
         still = c.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
     assert still == HEAD, "a refused downgrade must leave the version untouched"

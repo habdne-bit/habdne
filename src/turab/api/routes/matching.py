@@ -17,9 +17,10 @@ import uuid
 from typing import Any
 
 from fastapi import APIRouter, Request
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from ...services import match_review, matching_run, opportunity_commands
+from ...services import (match_review, matching_run, opportunity_commands,
+                         opportunity_responses)
 from ...services.access import AccessDenied
 from ..deps import Access, Command
 from ..problems import ProblemCode, coded, for_denial, trace_id_of
@@ -222,7 +223,8 @@ class _NoNull(BaseModel):
     """The contract types these fields as strings: absent is allowed, an
     explicit null is not."""
 
-    @field_validator("note", "channel", "reason_code", mode="before", check_fields=False)
+    @field_validator("note", "channel", "reason_code", "comment", mode="before",
+                     check_fields=False)
     @classmethod
     def _a_string_not_null(cls, value: Any) -> Any:
         if value is None:
@@ -342,6 +344,66 @@ def close_opportunity(request: Request, opportunity_id: uuid.UUID, body: CloseIn
 
     return _run(request, command, CLOSE, f"POST /opportunities/{opportunity_id}/close",
                 body.model_dump(mode="json", exclude_unset=True), handler, 200,
+                extra_errors=opportunity_commands.OpportunityRefused, prepare=prepare)
+
+
+# --- Slice 10 step 1: the customer's answer --------------------------------------------
+
+ANSWER = opportunity_responses.OPERATION
+
+
+class OpportunityResponseInput(_NoNull):
+    """The frozen body, closed, as CORRECTION-011 narrows it: a NOT_SUITABLE
+    names its reason. Which codes are reasons is the service's rule, so that
+    it answers with its own code."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    response: str = Field(pattern="^(INTERESTED|NEED_MORE_INFORMATION|NOT_SUITABLE)$")
+    reason_code: str | None = None
+    comment: str | None = None
+
+    @field_validator("comment")
+    @classmethod
+    def _text_the_database_can_hold(cls, value: str | None) -> str | None:
+        """PostgreSQL text holds no NUL. Refused here, before any statement: a
+        database error's text carries the statement's parameters."""
+        if value is not None and "\x00" in value:
+            raise ValueError("a text without the NUL character")
+        return value
+
+    @model_validator(mode="after")
+    def _a_refusal_names_its_reason(self):
+        if self.response == "NOT_SUITABLE" and self.reason_code is None:
+            raise ValueError("reason_code is required with NOT_SUITABLE")
+        return self
+
+
+@router.post("/opportunities/{opportunity_id}/responses", operation_id=ANSWER,
+             status_code=201, tags=["Opportunities"])
+def answer_opportunity(request: Request, opportunity_id: uuid.UUID,
+                       body: OpportunityResponseInput, command: Command):
+    """Slice 10 plan §5.1: the customer's answer, or what the customer told
+    staff. Kept as given; it changes no request, closes nothing and sends
+    nothing. A customer cannot tell an unshared opportunity from none."""
+    for decision in (command.authorize(ANSWER),
+                     command.authorize_opportunity_scope(opportunity_id, ANSWER)):
+        if not decision.allowed:
+            return for_denial(decision.reason, trace_id_of(request),
+                              customer_scoped=not command.is_staff, detail=decision.detail)
+
+    def prepare(session):
+        return opportunity_responses.prepare(session, opportunity_id=opportunity_id,
+                                             response=body.response,
+                                             reason_code=body.reason_code)
+
+    def handler(session, prepared):
+        return 201, opportunity_responses.record(
+            session, prepared, comment=body.comment,
+            staff_account_id=command.subject.account_id if command.is_staff else None)
+
+    return _run(request, command, ANSWER, f"POST /opportunities/{opportunity_id}/responses",
+                body.model_dump(mode="json", exclude_unset=True), handler, 201,
                 extra_errors=opportunity_commands.OpportunityRefused, prepare=prepare)
 
 

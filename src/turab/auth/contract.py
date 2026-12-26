@@ -739,7 +739,8 @@ def load_request_body_narrowings(
         schema, _ = _frozen_body(cid, op, frozen)
         properties = schema["properties"]
         require = list(entry.get("require") or ())
-        if not require:
+        if not require and not entry.get("add_all_of"):
+            # CORRECTION-011 narrows by a condition alone (Slice 10 step 1).
             raise ContractError(f"{cid}: requires nothing")
         repeated = sorted({f for f in require if require.count(f) > 1})
         if repeated:

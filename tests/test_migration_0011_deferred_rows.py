@@ -174,9 +174,10 @@ def _alembic(*args):
 
 @pytest.fixture(scope="module")
 def scratch():
-    """Built as `db/dev/reset_db.sh` builds one, dropped afterwards."""
-    env = {**os.environ, "PGDATABASE": SCRATCH, "PGHOST": PGHOST, "PGUSER": PGUSER,
-           "PGPASSWORD": PGPASSWORD, "PATH": f"{ROOT / '.venv' / 'bin'}:{os.environ['PATH']}"}
+    """Built as `db/dev/reset_db.sh` builds one, stopped at this revision
+    (0012 on is not what these tests measure), dropped afterwards."""
+    env = {**os.environ, "TURAB_RESET_REVISION": REVISION, "PGDATABASE": SCRATCH,
+           "PGHOST": PGHOST, "PGUSER": PGUSER, "PGPASSWORD": PGPASSWORD, "PATH": f"{ROOT / '.venv' / 'bin'}:{os.environ['PATH']}"}
     built = subprocess.run([str(ROOT / "db" / "dev" / "reset_db.sh")], env=env,
                            capture_output=True, text=True)
     assert built.returncode == 0, built.stdout + built.stderr

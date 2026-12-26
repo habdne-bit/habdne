@@ -1484,6 +1484,28 @@ RULES: tuple[Rule, ...] = (
          ("test_no_body_is_read_without_a_consent_in_force_now",
           "test_a_body_not_marked_archived_is_not_read",
           "test_a_summary_never_goes_to_a_provider")),
+    # --- Slice 10, step 1: the customer's answer (plan §5.1) ---------------------------------
+    Rule("S10-1 / plan §5.1 / INV-1, INV-2, G5-7 (a)",
+         "A customer answers only a shared opportunity of their own request, and its three "
+         "refusals are one answer, recorded; staff are told 403; a REVIEWER does not record "
+         "answers",
+         ("test_each_answer_of_each_role_is_recorded",
+          "test_the_customers_three_refusals_are_one_answer",
+          "test_staff_are_told_an_unknown_opportunity_is_not_theirs",
+          "test_a_reviewer_does_not_record_answers",
+          "test_closed_before_it_was_shared_is_closed_for_staff_and_unknown_to_the_customer")),
+    Rule("S10-1 / API_CONTRACTS §4.11",
+         "An answer rewrites no request, property, offer or match, and is itself never "
+         "rewritten or deleted",
+         ("test_no_answer_rewrites_the_request_or_what_was_matched",
+          "test_an_answer_cannot_be_rewritten",
+          "test_an_answer_cannot_be_deleted")),
+    Rule("S10-1 / API_CONTRACTS §8 / Privacy",
+         "The customer's comment is in its own row only, and no value of a statement reaches "
+         "the log of a database error",
+         ("test_the_comment_is_kept_in_its_row_and_nowhere_else",
+          "test_an_answer_is_audited_once_with_who_recorded_it",
+          "test_a_database_error_puts_no_value_in_the_log")),
 )
 
 

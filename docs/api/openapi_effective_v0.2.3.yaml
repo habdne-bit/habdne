@@ -23,13 +23,13 @@
 #
 # Source digests at generation time:
 #   openapi_v0.2.3.yaml          b3b1eb864836d14e275d58e312f960e0e45c7e5b80d2170b54c0e8b39c1f7b72
-#   CONTRACT_CORRECTIONS.yaml    3fc9d207880fb26382f07cf21fc8bc78fe6e3967b6b705d80709d6eb778fc189
+#   CONTRACT_CORRECTIONS.yaml    adfab4b8e640aac2a1d2e38a7c7be237d3c6b731df31dea9cc6ab1ade642d6e0
 #   addenda/ADD-G3-6_party_property_relations.yaml   21ecc93aed0d1a5ad5b34e5e49faf1157f68566f6293bf15fd0c98ec4952d83a
 #   addenda/ADD-SLICE8_external_lead_workflow.yaml   fbb0ae9826a3a3e7e88dc06e44079e5da88f69c2f7e5ed1c51451c033a8d7de6
 #   addenda/ADD-SLICE9-B_deferred_rows.yaml          04e4cb1b8485ef7aa6565aef16c1e728ad06aa370c59b41c35c8691394ea399f
 #   addenda/ADD-SLICE9_ai_assistance.yaml            998527a35858efe8e74280c7ed454f7548036e499e4f251eef86772289f1a9d0
 #
-# Corrections applied: CORRECTION-001 (postParties), CORRECTION-009 (postExternalLeadsLeadIdConvert), CORRECTION-004 (postRequestsRequestIdMatchingRun), CORRECTION-005 (postTasksTaskIdComplete), CORRECTION-006 (postCommunicationThreads), CORRECTION-010 (postIdentityCandidatesGenerate), CORRECTION-007 (postWebhooksWhatsapp 500), CORRECTION-008 (postWebhooksWhatsapp 503), CORRECTION-002 (postRequestsRequestIdState)
+# Corrections applied: CORRECTION-001 (postParties), CORRECTION-009 (postExternalLeadsLeadIdConvert), CORRECTION-004 (postRequestsRequestIdMatchingRun), CORRECTION-005 (postTasksTaskIdComplete), CORRECTION-011 (postOpportunitiesOpportunityIdResponses), CORRECTION-006 (postCommunicationThreads), CORRECTION-010 (postIdentityCandidatesGenerate), CORRECTION-007 (postWebhooksWhatsapp 500), CORRECTION-008 (postWebhooksWhatsapp 503), CORRECTION-002 (postRequestsRequestIdState)
 # Additions merged: ADD-G3-6 (getPropertiesPropertyIdRelations), ADD-G3-6 (postPropertiesPropertyIdRelations), ADD-G3-6 (postPropertyRelationEnd), ADD-SLICE8 (postExternalLeadsLeadIdContactAttempts), ADD-SLICE8 (postExternalLeadsLeadIdStatus), ADD-SLICE8 (getExternalLeadsLeadIdCallBrief), ADD-SLICE8 (getBackofficeQueuesExternalLeadsPage), ADD-SLICE9-B (postPropertiesPropertyIdImages), ADD-SLICE9-B (getRequestsRequestIdDiscovery), ADD-SLICE9-B (getCommunicationThreadsThreadIdSummary), ADD-SLICE9 (getObservationsObservationIdAiProposals), ADD-SLICE9 (postObservationsObservationIdAiProposals), ADD-SLICE9 (postAiProposalsProposalIdDecision), ADD-SLICE9 (getMatchesMatchIdNarrative), ADD-SLICE9 (getPropertiesPropertyIdAssistanceFlags), ADD-SLICE9 (getRequestsRequestIdAssistanceFlags)
 # =============================================================================
 openapi: 3.1.0
@@ -1936,7 +1936,31 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/OpportunityResponseInput'
+              type: object
+              required:
+              - response
+              properties:
+                response:
+                  type: string
+                  enum:
+                  - INTERESTED
+                  - NEED_MORE_INFORMATION
+                  - NOT_SUITABLE
+                reason_code:
+                  type: string
+                comment:
+                  type: string
+              additionalProperties: false
+              allOf:
+              - if:
+                  properties:
+                    response:
+                      const: NOT_SUITABLE
+                  required:
+                  - response
+                then:
+                  required:
+                  - reason_code
       responses:
         '201':
           description: Recorded
@@ -1961,6 +1985,29 @@ paths:
       operationId: postOpportunitiesOpportunityIdResponses
       x-authorization: Customer may act only on resources owned/managed by authenticated party; service
         MUST enforce object-level authorization in addition to role.
+      x-turab-correction:
+        id: CORRECTION-011
+        kind: REQUEST_BODY_NARROWING
+        decision: 'Q10-2, Slice 10 plan (docs/gate/SLICE_10_PLAN.md §10): decided by the user on 2026-12-26.
+          The text of this entry is ours, not independently reviewed.'
+        approved: '2026-12-26'
+        frozen-required:
+        - response
+        frozen-defaults: {}
+        frozen-body-ref: '#/components/schemas/OpportunityResponseInput'
+        add-all-of:
+        - if:
+            properties:
+              response:
+                const: NOT_SUITABLE
+            required:
+            - response
+          then:
+            required:
+            - reason_code
+        runtime-rule: A NOT_SUITABLE without reason_code is refused 422 VALIDATION_FAILED, writing nothing
+          and consuming no idempotency key. The other two answers may omit it.
+        reference: docs/contract/CORRECTION-011-response-reason.md
   /opportunities/{opportunity_id}/share:
     post:
       summary: Mark/share opportunity through allowed scope

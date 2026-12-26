@@ -55,6 +55,8 @@ AUDITED_BY_COMMAND = {
     # Slice 9 step 5 (plan §11.3): the evidence row of an image.
     # `property_images` has its own trigger.
     "evidence_artifacts": "evidence_id",
+    # Slice 10 step 1 (plan §5.1): the customer's answer. No audit trigger.
+    "opportunity_responses": "opportunity_response_id",
 }
 
 #: Columns a command-layer audit row leaves out. The review of 6c6e614
@@ -70,6 +72,8 @@ WITHHELD: dict[str, tuple[str, ...]] = {
     # G7-11: a message's content never enters the audit log. It is kept only
     # in its own row, under the consent of G7-9.
     "communication_messages": ("body_text", "media_ref"),
+    # Slice 10 plan §5.1: the customer's comment stays in its own row.
+    "opportunity_responses": ("comment",),
 }
 
 

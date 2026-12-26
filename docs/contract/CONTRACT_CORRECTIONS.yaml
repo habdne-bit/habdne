@@ -251,6 +251,32 @@ request_body_narrowings:
       a budget the bigint column cannot hold is refused 422 VALIDATION_FAILED as not storable (decision
       F-3), though the schema admits it. A refusal writes nothing and consumes no idempotency key.
     reference: docs/contract/CORRECTION-009-lead-conversion-payload.md
+  - id: CORRECTION-011
+    decision: >-
+      Q10-2, Slice 10 plan (docs/gate/SLICE_10_PLAN.md §10): decided by the user
+      on 2026-12-26. The text of this entry is ours, not independently reviewed.
+    approved: "2026-12-26"
+    operation_id: postOpportunitiesOpportunityIdResponses
+    require: []
+    add_all_of:
+    - if:
+        properties:
+          response:
+            const: NOT_SUITABLE
+        required:
+        - response
+      then:
+        required:
+        - reason_code
+    frozen_defaults: {}
+    rationale: >-
+      Developer Reference Spec §20 asks for a quick reason and an optional comment
+      with "not suitable", and §28 that analytics do not rest on free text alone.
+      A refusal without a reason answers neither.
+    runtime_rule: >-
+      A NOT_SUITABLE without reason_code is refused 422 VALIDATION_FAILED, writing
+      nothing and consuming no idempotency key. The other two answers may omit it.
+    reference: docs/contract/CORRECTION-011-response-reason.md
 
 # ---------------------------------------------------------------------------
 # Response additions (G7-17 (vi)). Each adds ONE error response to an

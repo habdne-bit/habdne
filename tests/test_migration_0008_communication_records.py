@@ -641,17 +641,15 @@ def _alembic(*args):
 @pytest.fixture(scope="module")
 def scratch():
     """A scratch database rebuilt the way a real one is (`db/dev/reset_db.sh`:
-    the frozen schema, the seed, stamped, then upgraded to head), brought
-    down to this revision (a later migration, 0009 on, is not what these
-    tests measure; its own tests measure it), dropped afterwards. Every test
+    the frozen schema, the seed, stamped, then upgraded), stopped at this
+    revision (a later migration, 0009 on, is not what these tests measure; its
+    own tests measure it), dropped afterwards. Every test
     below leaves it at this revision."""
-    env = {**os.environ, "PGDATABASE": SCRATCH, "PGHOST": PGHOST, "PGUSER": PGUSER,
-           "PGPASSWORD": PGPASSWORD, "PATH": f"{ROOT / '.venv' / 'bin'}:{os.environ['PATH']}"}
+    env = {**os.environ, "TURAB_RESET_REVISION": REVISION, "PGDATABASE": SCRATCH,
+           "PGHOST": PGHOST, "PGUSER": PGUSER, "PGPASSWORD": PGPASSWORD, "PATH": f"{ROOT / '.venv' / 'bin'}:{os.environ['PATH']}"}
     built = subprocess.run([str(ROOT / "db" / "dev" / "reset_db.sh")], env=env,
                            capture_output=True, text=True)
     assert built.returncode == 0, built.stdout + built.stderr
-    down = _alembic("downgrade", REVISION)
-    assert down.returncode == 0, (down.stdout + down.stderr)[-800:]
     eng = create_engine(SCRATCH_URL, future=True)
     yield eng
     eng.dispose()

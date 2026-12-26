@@ -1555,6 +1555,16 @@ DELTAS: tuple[Delta, ...] = (
         reason=("Slice 9 plan §11.3 (the user's decision of 2026-12-26): UPDATE and DELETE on the record are refused."),
         proven_by=('test_an_image_is_never_changed_or_deleted',),
     ),
+    Delta(
+        revision='0012_opportunity_responses',
+        section='triggers',
+        object_name='opportunity_responses.prevent_opportunity_response_change',
+        kind='trigger (frozen prevent_immutable_history_change)',
+        digest_before=None,
+        digest_after='08a1378deaf1e1010076ce50b146f116aff019ebd305e1dfb795883b12f05597',
+        reason=("Slice 10 plan §5.1 (approved by the user on 2026-12-26): a customer's answer is kept as given; UPDATE and DELETE on it are refused."),
+        proven_by=('test_an_answer_cannot_be_rewritten', 'test_an_answer_cannot_be_deleted'),
+    ),
 )
 
 

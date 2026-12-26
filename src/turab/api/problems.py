@@ -185,6 +185,12 @@ class ProblemCode(StrEnum):
     #: the party already has an ACTIVE interest in the property. Nothing is
     #: written and no key consumed.
     INTEREST_ALREADY_ACTIVE = "INTEREST_ALREADY_ACTIVE"
+    #: Slice 10 step 1, the customer's answer (plan §5.1). 409, state: staff
+    #: record an answer to an opportunity never shared (a customer gets the
+    #: 404 of an unknown one). 422, input: a reason that is not one of Spec
+    #: §28's request feedback. Nothing is written and no key consumed.
+    OPPORTUNITY_NOT_SHARED = "OPPORTUNITY_NOT_SHARED"
+    RESPONSE_REASON_NOT_ALLOWED = "RESPONSE_REASON_NOT_ALLOWED"
     #: Slice 9 step 2, the AI assistance (Delta §1.3, §2, §4). 503: the switch
     #: `TURAB_AI_ASSISTANCE` is not `on`. 409: no text to read; the proposal
     #: has its one decision; an ambiguous proposal cannot be approved.
@@ -284,6 +290,8 @@ _CATALOGUE: dict[ProblemCode, tuple[int, str]] = {
     ProblemCode.EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED: (409, "Lead transition not allowed"),
     ProblemCode.CONSENT_NOT_CURRENT: (409, "Consent not current"),
     ProblemCode.INTEREST_ALREADY_ACTIVE: (409, "Interest already active"),
+    ProblemCode.OPPORTUNITY_NOT_SHARED: (409, "Opportunity not shared"),
+    ProblemCode.RESPONSE_REASON_NOT_ALLOWED: (422, "Response reason not allowed"),
     ProblemCode.AI_ASSISTANCE_DISABLED: (503, "AI assistance switched off"),
     ProblemCode.AI_PROVIDER_NOT_CONNECTED: (503, "AI provider not connected"),
     ProblemCode.AI_PROVIDER_FAILED: (503, "AI provider failed"),

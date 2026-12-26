@@ -834,12 +834,14 @@ def _updates_of_opportunities():
 
 def test_b10_static_no_update_of_an_opportunity_names_current_offer_id():
     """G5-12, proof 1, computed from the tree like STOP GATE C's writer check:
-    the Slice 5 UPDATEs of `opportunities` are the three commands', and none
-    of their SET clauses names `current_offer_id`. A new writer fails here."""
+    the UPDATEs of `opportunities` are the three commands' and, since Slice 10
+    step 1, the customer's answer's, and none of their SET clauses names
+    `current_offer_id`. A new writer fails here."""
     found = _updates_of_opportunities()
-    assert set(found) == {"src/turab/services/opportunity_commands.py"}
-    assert len(found["src/turab/services/opportunity_commands.py"]) == 3
-    for statement in found["src/turab/services/opportunity_commands.py"]:
+    assert {path: len(statements) for path, statements in found.items()} == {
+        "src/turab/services/opportunity_commands.py": 3,
+        "src/turab/services/opportunity_responses.py": 1}
+    for statement in sum(found.values(), []):
         assert "current_offer_id" not in statement, statement
 
 

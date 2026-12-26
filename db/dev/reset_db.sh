@@ -12,6 +12,8 @@
 #   db/dev/reset_db.sh --fixtures   # schema + master seed + dev fixtures
 # Env:
 #   PGDATABASE (default turab_dev), plus standard PG* variables.
+#   TURAB_RESET_REVISION (default head): the revision to stop at. For the tests
+#   of one migration: from 0012 on, head cannot be brought down (Slice 10).
 # =============================================================================
 set -Eeuo pipefail
 
@@ -66,7 +68,7 @@ TURAB_DATABASE_URL="$STAMP_URL" "$PYTHON" "$REPO_ROOT/db/dev/stamp_baseline.py"
 # everything added since the freeze.
 step "Applying migrations after the baseline"
 if [[ -x "$REPO_ROOT/.venv/bin/alembic" ]]; then ALEMBIC="$REPO_ROOT/.venv/bin/alembic"; else ALEMBIC="alembic"; fi
-( cd "$REPO_ROOT" && TURAB_DATABASE_URL="$STAMP_URL" "$ALEMBIC" upgrade head )
+( cd "$REPO_ROOT" && TURAB_DATABASE_URL="$STAMP_URL" "$ALEMBIC" upgrade "${TURAB_RESET_REVISION:-head}" )
 
 if [[ $WITH_FIXTURES -eq 1 ]]; then
   step "Loading development fixtures"

@@ -179,6 +179,8 @@ _SCOPE_GUARDS = (
     "authorize_property_scope",
     # Slice 3, step 2. RFC-001 §4.6 evaluated by REUSING `load_offer`.
     "authorize_offer_scope",
+    # Slice 10, step 1. G5-7 (a) evaluated by REUSING `load_opportunity`.
+    "authorize_opportunity_scope",
     "authorize_staff_only",
 )
 

@@ -312,6 +312,26 @@ class CommandService:
             return deny(DenyReason.OBJECT_NOT_AUTHORIZED, "not an available opportunity")
         return ALLOW_DECISION
 
+    def authorize_opportunity_scope(self, opportunity_id: uuid.UUID,
+                                    operation_id: str) -> Decision:
+        """Slice 10 step 1: a CUSTOMER answers only an opportunity of their own
+        request that was shared, by REUSING `load_opportunity`, the loader the
+        read path uses (G5-7 (a)). Unknown, another person's and not yet
+        shared are one refusal, recorded. Staff: `authorize_opportunity_exists`."""
+        if self.is_staff:
+            return self.authorize_opportunity_exists(opportunity_id, operation_id)
+        from ..auth.loaders import load_opportunity
+
+        result = load_opportunity(self._read_session, self._subject, opportunity_id)
+        if not result.authorized:
+            reason = result.reason or DenyReason.OBJECT_NOT_AUTHORIZED
+            self._auditor.denied(
+                subject=self._subject, operation_id=operation_id, trace_id=self._trace_id,
+                reason_code=reason.value, resource_kind=result.kind.value,
+                resource_id=opportunity_id)
+            return deny(reason, "not an available opportunity")
+        return ALLOW_DECISION
+
     def authorize_task_exists(self, task_id: uuid.UUID, operation_id: str) -> Decision:
         """Slice 6 step 2: a staff command on a task. An unknown id is refused
         as `OBJECT_NOT_AUTHORIZED` and RECORDED, the staff convention of
