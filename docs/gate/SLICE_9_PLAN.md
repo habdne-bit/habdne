@@ -15,7 +15,7 @@ SALE only; **not a release authorization.**
 |---|---|---|
 | 1 | `fd1c8b7` | the plan, with our own review (§9); the Contract Delta |
 | 2 | `0ab53be` | step 1 delivered; what building found (§9, rows 11 to 14), the Contract Delta corrected before any addendum was bound to it |
-| 3 | (named by the next commit) | step 2 delivered: the addendum active, the six operations, the switch |
+| 3 | `ddcbca0` | step 2 delivered: the addendum active, the six operations, the switch |
 
 ---
 
