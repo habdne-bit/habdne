@@ -1,7 +1,7 @@
 # Slice 9 — AI Assistance / Advanced Identity Signals
-## Implementation plan — **revision 4**
+## Implementation plan — **revision 5**
 
-**Status: revision 4. Steps 1 to 3 delivered. Written, reviewed by us (§9) and
+**Status: revision 5. Steps 1 to 4 delivered; the closure is proposed, not accepted. Written, reviewed by us (§9) and
 authorized for execution by the user on 2026-12-26:** «أبدأ بكتابة خطة الشريحة 9 ومراجعتها
 وتنفيذها على الوجه الامثل» ("start writing the plan of Slice 9, review it, and
 execute it in the best way"). The review is ours. **Nothing here is
@@ -17,6 +17,7 @@ SALE only; **not a release authorization.**
 | 2 | `0ab53be` | step 1 delivered; what building found (§9, rows 11 to 14), the Contract Delta corrected before any addendum was bound to it |
 | 3 | `ddcbca0` | step 2 delivered: the addendum active, the six operations, the switch |
 | 4 | `d268bec` | step 3 delivered: `rules-0.3.0`, asked for by name only |
+| 5 | (named by the next commit) | step 4 delivered: the closure evidence; the closure record proposed |
 
 ---
 
