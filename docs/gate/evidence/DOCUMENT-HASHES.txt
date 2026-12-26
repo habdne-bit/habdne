@@ -1523,3 +1523,6 @@ docs/gate/SLICE_8_EVIDENCE.md                                  --    ec755fe0c4e
 docs/gate/SLICE_8_STEP8_DELIVERY.md                            new   9c6a2223efa5ed42f94f949b104b2c42a965fb798e402c50769c243a90779866
 docs/gate/SLICE_8_CLOSURE.md                                   --    f33f5714170ed21eda24c71f02ffecbd83d3b95ab76d99e380b862a7b8f58ee1
 docs/gate/SLICE_8_PLAN.md                                      rev21 8fd4cb75176ee103d8a060599aa4b044c883997e4a1d9e2ca6968f8775c3ee66
+--- Slice 9 plan revision 1; the Contract Delta ---
+docs/gate/drafts/CONTRACT_DELTA_SLICE9_ai_assistance.md        new   35b82f4059f21180254ce99112270ef534893359728b1a0feabda6a6dbb3820b
+docs/gate/SLICE_9_PLAN.md                                      rev1  b08f0dd0f7d5b061b668cb69cfcbfe27fd6ac6cecd743f9573f671515ee4f1db

@@ -13,7 +13,7 @@ SALE only; **not a release authorization.**
 
 | Rev | Commit | What changed |
 |---|---|---|
-| 1 | (named by the next commit) | the plan, with our own review (§9); the Contract Delta |
+| 1 | `fd1c8b7` | the plan, with our own review (§9); the Contract Delta |
 
 ---
 
