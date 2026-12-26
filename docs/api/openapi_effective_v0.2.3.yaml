@@ -25,12 +25,13 @@
 #   openapi_v0.2.3.yaml          b3b1eb864836d14e275d58e312f960e0e45c7e5b80d2170b54c0e8b39c1f7b72
 #   CONTRACT_CORRECTIONS.yaml    adfab4b8e640aac2a1d2e38a7c7be237d3c6b731df31dea9cc6ab1ade642d6e0
 #   addenda/ADD-G3-6_party_property_relations.yaml   21ecc93aed0d1a5ad5b34e5e49faf1157f68566f6293bf15fd0c98ec4952d83a
+#   addenda/ADD-SLICE10_pilot_report.yaml            9fd572beb4f82647c3fcb544f716f365e8868780aaf68c2fb6e89951ef0d6e15
 #   addenda/ADD-SLICE8_external_lead_workflow.yaml   fbb0ae9826a3a3e7e88dc06e44079e5da88f69c2f7e5ed1c51451c033a8d7de6
 #   addenda/ADD-SLICE9-B_deferred_rows.yaml          04e4cb1b8485ef7aa6565aef16c1e728ad06aa370c59b41c35c8691394ea399f
 #   addenda/ADD-SLICE9_ai_assistance.yaml            998527a35858efe8e74280c7ed454f7548036e499e4f251eef86772289f1a9d0
 #
 # Corrections applied: CORRECTION-001 (postParties), CORRECTION-009 (postExternalLeadsLeadIdConvert), CORRECTION-004 (postRequestsRequestIdMatchingRun), CORRECTION-005 (postTasksTaskIdComplete), CORRECTION-011 (postOpportunitiesOpportunityIdResponses), CORRECTION-006 (postCommunicationThreads), CORRECTION-010 (postIdentityCandidatesGenerate), CORRECTION-007 (postWebhooksWhatsapp 500), CORRECTION-008 (postWebhooksWhatsapp 503), CORRECTION-002 (postRequestsRequestIdState)
-# Additions merged: ADD-G3-6 (getPropertiesPropertyIdRelations), ADD-G3-6 (postPropertiesPropertyIdRelations), ADD-G3-6 (postPropertyRelationEnd), ADD-SLICE8 (postExternalLeadsLeadIdContactAttempts), ADD-SLICE8 (postExternalLeadsLeadIdStatus), ADD-SLICE8 (getExternalLeadsLeadIdCallBrief), ADD-SLICE8 (getBackofficeQueuesExternalLeadsPage), ADD-SLICE9-B (postPropertiesPropertyIdImages), ADD-SLICE9-B (getRequestsRequestIdDiscovery), ADD-SLICE9-B (getCommunicationThreadsThreadIdSummary), ADD-SLICE9 (getObservationsObservationIdAiProposals), ADD-SLICE9 (postObservationsObservationIdAiProposals), ADD-SLICE9 (postAiProposalsProposalIdDecision), ADD-SLICE9 (getMatchesMatchIdNarrative), ADD-SLICE9 (getPropertiesPropertyIdAssistanceFlags), ADD-SLICE9 (getRequestsRequestIdAssistanceFlags)
+# Additions merged: ADD-G3-6 (getPropertiesPropertyIdRelations), ADD-G3-6 (postPropertiesPropertyIdRelations), ADD-G3-6 (postPropertyRelationEnd), ADD-SLICE10 (getBackofficePilotReport), ADD-SLICE8 (postExternalLeadsLeadIdContactAttempts), ADD-SLICE8 (postExternalLeadsLeadIdStatus), ADD-SLICE8 (getExternalLeadsLeadIdCallBrief), ADD-SLICE8 (getBackofficeQueuesExternalLeadsPage), ADD-SLICE9-B (postPropertiesPropertyIdImages), ADD-SLICE9-B (getRequestsRequestIdDiscovery), ADD-SLICE9-B (getCommunicationThreadsThreadIdSummary), ADD-SLICE9 (getObservationsObservationIdAiProposals), ADD-SLICE9 (postObservationsObservationIdAiProposals), ADD-SLICE9 (postAiProposalsProposalIdDecision), ADD-SLICE9 (getMatchesMatchIdNarrative), ADD-SLICE9 (getPropertiesPropertyIdAssistanceFlags), ADD-SLICE9 (getRequestsRequestIdAssistanceFlags)
 # =============================================================================
 openapi: 3.1.0
 info:
@@ -3516,6 +3517,55 @@ paths:
           applied as revision 3a.
         delta_document: docs/gate/CONTRACT_DELTA_G3-6_party_property_relations.md
         delta_sha256: e2550c095d6cba9a152e89ec0e73b015fb61f8089c7b3ad5c6445cd720abdbf8
+  /backoffice/pilot-report:
+    get:
+      operationId: getBackofficePilotReport
+      summary: The pilot's eleven metrics over a window, quality first, with nobody named
+      tags:
+      - BackOffice
+      security:
+      - BearerAuth: []
+      x-roles:
+      - ADMIN
+      x-authorization: ADMIN only. The read is recorded once, as a list, with no result. It writes nothing
+        else.
+      parameters:
+      - name: from
+        in: query
+        required: true
+        description: The start of the window, included
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        description: The end of the window, excluded; the instant of the read if absent
+        schema:
+          type: string
+          format: date-time
+      responses:
+        '200':
+          description: The report, by the definitions of `definitions_version`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PilotReport'
+        '401':
+          $ref: '#/components/responses/PilotReportProblem'
+        '403':
+          $ref: '#/components/responses/PilotReportProblem'
+        '422':
+          $ref: '#/components/responses/PilotReportProblem'
+        '500':
+          $ref: '#/components/responses/PilotReportProblem'
+      x-turab-addendum:
+        id: ADD-SLICE10
+        kind: ADDITION
+        decision: Slice 10 plan, step 3 and Q10-4, approved by the user on 2026-12-26. The Contract Delta
+          was reviewed by us, not independently.
+        delta_document: docs/gate/drafts/CONTRACT_DELTA_SLICE10_pilot_report.md
+        delta_sha256: be0b068ca997d8834d99e11935c3d9148cbc96a5390fb06e7c49408afd6d2037
   /external-leads/{lead_id}/contact-attempts:
     post:
       operationId: postExternalLeadsLeadIdContactAttempts
@@ -6164,6 +6214,451 @@ components:
         total:
           type: integer
           minimum: 0
+    PilotCount:
+      type: integer
+      minimum: 0
+    PilotRate:
+      type: object
+      additionalProperties: false
+      required:
+      - numerator
+      - denominator
+      - rate
+      properties:
+        numerator:
+          $ref: '#/components/schemas/PilotCount'
+        denominator:
+          $ref: '#/components/schemas/PilotCount'
+        rate:
+          type:
+          - number
+          - 'null'
+          description: Four decimals; null when the denominator is 0
+    PilotDuration:
+      type: object
+      additionalProperties: false
+      required:
+      - started
+      - reached
+      - waiting
+      - ended_without
+      - median_hours
+      - within_horizon
+      properties:
+        started:
+          $ref: '#/components/schemas/PilotCount'
+        reached:
+          $ref: '#/components/schemas/PilotCount'
+        waiting:
+          $ref: '#/components/schemas/PilotCount'
+        ended_without:
+          $ref: '#/components/schemas/PilotCount'
+        median_hours:
+          type:
+          - number
+          - 'null'
+          description: Of the reached ones only; null when there is none
+        within_horizon:
+          $ref: '#/components/schemas/PilotRate'
+    PilotReasonCount:
+      type: object
+      additionalProperties: false
+      required:
+      - reason_code
+      - count
+      properties:
+        reason_code:
+          type:
+          - string
+          - 'null'
+        count:
+          $ref: '#/components/schemas/PilotCount'
+    PilotOrigin:
+      type: object
+      additionalProperties: false
+      required:
+      - total
+      - groups
+      - other_kinds
+      properties:
+        total:
+          $ref: '#/components/schemas/PilotCount'
+        groups:
+          type: object
+          description: A record with two sources is in both groups, so they may add up to more than the
+            total
+          additionalProperties: false
+          required:
+          - FACEBOOK
+          - WHATSAPP
+          - BROKER
+          - SELF_SERVICE
+          - OTHER
+          - NOT_RECORDED
+          properties:
+            FACEBOOK:
+              $ref: '#/components/schemas/PilotCount'
+            WHATSAPP:
+              $ref: '#/components/schemas/PilotCount'
+            BROKER:
+              $ref: '#/components/schemas/PilotCount'
+            SELF_SERVICE:
+              $ref: '#/components/schemas/PilotCount'
+            OTHER:
+              $ref: '#/components/schemas/PilotCount'
+            NOT_RECORDED:
+              $ref: '#/components/schemas/PilotCount'
+        other_kinds:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/PilotCount'
+    PilotQuality:
+      type: object
+      additionalProperties: false
+      required:
+      - opportunities_created
+      - time_to_first_opportunity
+      - responses
+      - closures
+      - stale
+      properties:
+        opportunities_created:
+          type: object
+          additionalProperties: false
+          required:
+          - total
+          - by_status
+          - duplicates_consolidated
+          properties:
+            total:
+              $ref: '#/components/schemas/PilotCount'
+            by_status:
+              type: object
+              additionalProperties: false
+              required:
+              - NEW
+              - SHARED
+              - ENGAGED
+              - CLOSED
+              properties:
+                NEW:
+                  $ref: '#/components/schemas/PilotCount'
+                SHARED:
+                  $ref: '#/components/schemas/PilotCount'
+                ENGAGED:
+                  $ref: '#/components/schemas/PilotCount'
+                CLOSED:
+                  $ref: '#/components/schemas/PilotCount'
+            duplicates_consolidated:
+              $ref: '#/components/schemas/PilotCount'
+        time_to_first_opportunity:
+          $ref: '#/components/schemas/PilotDuration'
+        responses:
+          type: object
+          additionalProperties: false
+          required:
+          - shared
+          - no_response
+          - latest
+          - acceptance
+          - reasons
+          properties:
+            shared:
+              $ref: '#/components/schemas/PilotCount'
+            no_response:
+              $ref: '#/components/schemas/PilotCount'
+            latest:
+              type: object
+              additionalProperties: false
+              required:
+              - INTERESTED
+              - NEED_MORE_INFORMATION
+              - NOT_SUITABLE
+              properties:
+                INTERESTED:
+                  $ref: '#/components/schemas/PilotCount'
+                NEED_MORE_INFORMATION:
+                  $ref: '#/components/schemas/PilotCount'
+                NOT_SUITABLE:
+                  $ref: '#/components/schemas/PilotCount'
+            acceptance:
+              $ref: '#/components/schemas/PilotRate'
+            reasons:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                - response
+                - reason_code
+                - count
+                properties:
+                  response:
+                    type: string
+                    enum:
+                    - INTERESTED
+                    - NOT_SUITABLE
+                    - NEED_MORE_INFORMATION
+                  reason_code:
+                    type:
+                    - string
+                    - 'null'
+                  count:
+                    $ref: '#/components/schemas/PilotCount'
+        closures:
+          type: array
+          items:
+            $ref: '#/components/schemas/PilotReasonCount'
+        stale:
+          type: object
+          additionalProperties: false
+          required:
+          - rate
+          - request
+          - property
+          - offer
+          - stored_validity
+          properties:
+            rate:
+              $ref: '#/components/schemas/PilotRate'
+            request:
+              $ref: '#/components/schemas/PilotCount'
+            property:
+              $ref: '#/components/schemas/PilotCount'
+            offer:
+              $ref: '#/components/schemas/PilotCount'
+            stored_validity:
+              type: object
+              additionalProperties: false
+              required:
+              - VALID
+              - NEEDS_CONFIRMATION
+              - INVALID
+              properties:
+                VALID:
+                  $ref: '#/components/schemas/PilotCount'
+                NEEDS_CONFIRMATION:
+                  $ref: '#/components/schemas/PilotCount'
+                INVALID:
+                  $ref: '#/components/schemas/PilotCount'
+    PilotWork:
+      type: object
+      additionalProperties: false
+      required:
+      - candidate_approval
+      - actionable_unknowns
+      - identity_reviews
+      properties:
+        candidate_approval:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - generated_by
+            - approval
+            - need_more_information
+            properties:
+              generated_by:
+                type: string
+              approval:
+                $ref: '#/components/schemas/PilotRate'
+              need_more_information:
+                $ref: '#/components/schemas/PilotCount'
+        actionable_unknowns:
+          type: object
+          additionalProperties: false
+          required:
+          - started
+          - reached
+          - waiting
+          - ended_without
+          - median_hours
+          - within_horizon
+          - outcomes
+          properties:
+            started:
+              $ref: '#/components/schemas/PilotCount'
+            reached:
+              $ref: '#/components/schemas/PilotCount'
+            waiting:
+              $ref: '#/components/schemas/PilotCount'
+            ended_without:
+              $ref: '#/components/schemas/PilotCount'
+            median_hours:
+              type:
+              - number
+              - 'null'
+            within_horizon:
+              $ref: '#/components/schemas/PilotRate'
+            outcomes:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                - outcome_code
+                - count
+                properties:
+                  outcome_code:
+                    type:
+                    - string
+                    - 'null'
+                  count:
+                    $ref: '#/components/schemas/PilotCount'
+        identity_reviews:
+          type: object
+          additionalProperties: false
+          required:
+          - reviewed
+          - pending
+          properties:
+            reviewed:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                - algorithm_version
+                - review_status
+                - count
+                properties:
+                  algorithm_version:
+                    type: string
+                  review_status:
+                    type: string
+                    enum:
+                    - CONFIRMED_SAME
+                    - CONFIRMED_DISTINCT
+                    - UNSURE
+                  count:
+                    $ref: '#/components/schemas/PilotCount'
+            pending:
+              $ref: '#/components/schemas/PilotCount'
+    PilotVolume:
+      type: object
+      additionalProperties: false
+      required:
+      - active_qualified_requests
+      - active_properties
+      - potential_properties
+      - candidate_matches
+      properties:
+        active_qualified_requests:
+          type: object
+          additionalProperties: false
+          required:
+          - total
+          - stale
+          - never_confirmed
+          properties:
+            total:
+              $ref: '#/components/schemas/PilotCount'
+            stale:
+              $ref: '#/components/schemas/PilotCount'
+            never_confirmed:
+              $ref: '#/components/schemas/PilotCount'
+        active_properties:
+          $ref: '#/components/schemas/PilotCount'
+        potential_properties:
+          $ref: '#/components/schemas/PilotCount'
+        candidate_matches:
+          type: object
+          additionalProperties: false
+          required:
+          - pairs
+          - by_eligibility
+          - evaluations
+          properties:
+            pairs:
+              $ref: '#/components/schemas/PilotCount'
+            by_eligibility:
+              type: object
+              additionalProperties: false
+              required:
+              - ELIGIBLE
+              - REJECTED
+              - NEED_MORE_INFORMATION
+              - NEEDS_CONFIRMATION
+              properties:
+                ELIGIBLE:
+                  $ref: '#/components/schemas/PilotCount'
+                REJECTED:
+                  $ref: '#/components/schemas/PilotCount'
+                NEED_MORE_INFORMATION:
+                  $ref: '#/components/schemas/PilotCount'
+                NEEDS_CONFIRMATION:
+                  $ref: '#/components/schemas/PilotCount'
+            evaluations:
+              $ref: '#/components/schemas/PilotCount'
+    PilotReport:
+      type: object
+      additionalProperties: false
+      required:
+      - definitions_version
+      - as_of
+      - window
+      - horizon_days
+      - scope
+      - quality
+      - work
+      - volume
+      - sources
+      properties:
+        definitions_version:
+          type: string
+        as_of:
+          type: string
+          format: date-time
+        window:
+          type: object
+          additionalProperties: false
+          required:
+          - from
+          - to
+          properties:
+            from:
+              type: string
+              format: date-time
+            to:
+              type: string
+              format: date-time
+        horizon_days:
+          type: integer
+          minimum: 1
+        scope:
+          type: string
+          enum:
+          - SALE
+        quality:
+          $ref: '#/components/schemas/PilotQuality'
+        work:
+          $ref: '#/components/schemas/PilotWork'
+        volume:
+          $ref: '#/components/schemas/PilotVolume'
+        sources:
+          type: object
+          additionalProperties: false
+          required:
+          - requests
+          - properties
+          - opportunities
+          properties:
+            requests:
+              $ref: '#/components/schemas/PilotOrigin'
+            properties:
+              $ref: '#/components/schemas/PilotOrigin'
+            opportunities:
+              type: object
+              additionalProperties: false
+              required:
+              - by_request
+              - by_property
+              properties:
+                by_request:
+                  $ref: '#/components/schemas/PilotOrigin'
+                by_property:
+                  $ref: '#/components/schemas/PilotOrigin'
     LeadContactAttemptInput:
       type: object
       additionalProperties: false
@@ -6977,6 +7472,12 @@ components:
                 minimum: 3
   responses:
     AddendumProblem:
+      description: Request rejected
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    PilotReportProblem:
       description: Request rejected
       content:
         application/problem+json:

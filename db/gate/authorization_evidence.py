@@ -1514,6 +1514,16 @@ RULES: tuple[Rule, ...] = (
           "test_a_customer_does_not_read_the_queue",
           "test_an_item_is_the_contracts_and_says_nothing_of_the_person",
           "test_the_queue_is_recorded_once_with_its_count_and_writes_nothing")),
+    # --- Slice 10, step 3: the pilot report (plan §5.3, Q10-4) --------------------------------
+    Rule("S10-3 / Q10-4 / R14",
+         "The pilot report is an addition bound to its text by digest, for ADMIN alone",
+         ("test_the_addendum_is_bound_and_the_report_is_for_admin_only",
+          "test_nobody_else_reads_it")),
+    Rule("S10-3 / plan §5.3 / Privacy, R6.3c",
+         "The report names nobody and no record, is recorded once with no result, and writes "
+         "nothing",
+         ("test_the_answer_is_the_contracts_and_names_nobody",
+          "test_it_is_recorded_once_and_writes_nothing")),
 )
 
 

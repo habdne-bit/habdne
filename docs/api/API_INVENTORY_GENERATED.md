@@ -3,8 +3,8 @@
 **Do not edit.** Regenerate with `db/gate/generate_api_inventory.py`.
 
 - Source: `docs/api/openapi_effective_v0.2.3.yaml`
-- Source SHA-256: `d137eb85868a0b6d019008ae90f6536af8a7909a72ec7193a550d1684ee7ad8a`
-- Operations: 80 · role-annotated: 73 · unauthenticated: 6
+- Source SHA-256: `2c3d886761cbb3835d281f6334ab4f9892add632218ca8085339818c3b7fb020`
+- Operations: 81 · role-annotated: 74 · unauthenticated: 6
 
 ## Unauthenticated operations
 
@@ -34,6 +34,7 @@ Each needs an explicit policy decision before implementation.
 |---|---|---|---|---|
 | `attachPartyPhoneContactPoint` | POST | `/parties/{party_id}/contact-points/phone` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
 | `getAudit` | GET | `/audit` | `ADMIN`, `REVIEWER` | — |
+| `getBackofficePilotReport` | GET | `/backoffice/pilot-report` | `ADMIN` | ADMIN only. The read is recorded once, as a list, with no result. It writes nothing else. |
 | `getBackofficeQueuesExternalLeads` | GET | `/backoffice/queues/external-leads` | `ADMIN`, `OPERATOR`, `REVIEWER` | Internal queue. Filters and sorting must be deterministic and role-aware. |
 | `getBackofficeQueuesExternalLeadsPage` | GET | `/backoffice/queues/external-leads/page` | `ADMIN`, `OPERATOR`, `REVIEWER` | Staff-only, audited once per page. The operation for operational volume; its guarantee is Delta §3.4, exactly as stated there. |
 | `getBackofficeQueuesMatches` | GET | `/backoffice/queues/matches` | `ADMIN`, `OPERATOR`, `REVIEWER` | Internal queue. Filters and sorting must be deterministic and role-aware. |

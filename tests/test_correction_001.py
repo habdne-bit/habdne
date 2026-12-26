@@ -386,10 +386,10 @@ def test_every_added_operation_carries_its_addendum_identity():
     declared_by = {op["operationId"]: a["addendum"]["id"] for a in load_addenda()
                    for _, _, op in _operations(a)}
     # ADD-G3-6's three, the Slice 8 addendum's four, the Slice 9 addendum's six,
-    # and the image's operation of Slice 9's deferred rows.
-    assert set(added) == set(declared_by) and len(declared_by) == 16
+    # the three of Slice 9's deferred rows, and Slice 10's report.
+    assert set(added) == set(declared_by) and len(declared_by) == 17
     assert sorted(set(declared_by.values())) == [
-        "ADD-G3-6", "ADD-SLICE8", "ADD-SLICE9", "ADD-SLICE9-B"]
+        "ADD-G3-6", "ADD-SLICE10", "ADD-SLICE8", "ADD-SLICE9", "ADD-SLICE9-B"]
     for oid, op in added.items():
         identity = op["x-turab-addendum"]
         assert identity["id"] == declared_by[oid] and identity["kind"] == "ADDITION"

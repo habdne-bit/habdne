@@ -290,6 +290,18 @@ class AccessService:
         )
         return items
 
+    def pilot_report(self, *, start, end, operation_id: str):
+        """The pilot report, on the READ session, audited once, as a list: which
+        parameters were given, and no result (Slice 10 step 3)."""
+        from . import pilot_report
+
+        report = pilot_report.report(self._session, start=start, end=end)
+        self.record_list_access(
+            operation_id=operation_id, resource_kind="PILOT_REPORT", result_count=1,
+            query_shape={"from": start, **({"to": end} if end else {})},
+        )
+        return report
+
     def property_review_queue(self, *, operation_id: str):
         """The properties review queue, on the READ session, audited once
         (R6.3c)."""
