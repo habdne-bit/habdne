@@ -2,10 +2,10 @@
 
 **Generated** by `db/gate/slice9_evidence.py` from `docs/gate/evidence/junit-run.xml`. **Do not edit.**
 
-> Slice 9, AI Assistance / Advanced Identity Signals. **Not a STOP GATE.** **No language model is connected.** **R-1 is UNMET: no real event may be received.** **K06 UNPROVEN.** **SALE only.** The deferred rows and the carried limits of §6 are never PASS. **Not a release authorization.**
+> Slice 9, AI Assistance / Advanced Identity Signals. **Not a STOP GATE.** **No language model is connected.** **R-1 is UNMET: no real event may be received.** **K06 UNPROVEN.** **SALE only.** The limits of §6 are never PASS. **Not a release authorization.**
 
-- The JUnit run is recorded at commit `5f19e5b7ae69e3a9ebcc7def52fdec682c519b26`, source fingerprint `6705612af7315bceba8ae5391c033eee6a930d58e8ed1c6def39b576ef0efcaf`, report sha256 `e62bf1836c195be8764ebbea36a957c12ffd2cd539f4d6e15ea883c58da9189b` (`docs/gate/evidence/TEST-RUN-PROVENANCE.txt`, which names the server too).
-- Counted in the report: 5259 test cases, 0 failures, 0 errors, 0 skipped (none is accepted).
+- The JUnit run is recorded at commit `297616302397951576d11dbc4e36455435d620d0`, source fingerprint `1df806c5b7c1d7b54262cef494a5f63e6dbae5a97d8709732eb9a7076f8fe4c9`, report sha256 `249c4d666287eb5e0a79c545e78caee2f1778b55c5ccc9679d7618fb0b2775ef` (`docs/gate/evidence/TEST-RUN-PROVENANCE.txt`, which names the server too).
+- Counted in the report: 5442 test cases, 0 failures, 0 errors, 0 skipped (none is accepted).
 - Binding (`db/gate/run_binding.py`): the report's digest and counts are the recorded ones, and the current tree's source fingerprint is the run's and the gate run's.
 - Tests are named `module::name`.
 - These are our runs. Nobody else has re-run them, and no step of Slice 9 has been independently reviewed.
@@ -26,14 +26,21 @@
 | propose location mapping | `test_slice9_step1::test_location_is_mapped_to_one_existing_place` | PASS |
 | propose location mapping | `test_slice9_step1::test_location_the_bare_name_tililane_is_never_settled_by_the_parser` | PASS |
 | propose location mapping | `test_slice9_step1::test_propose_leaves_out_an_inactive_location_and_an_unconfirmed_alias` | PASS |
-| propose semantic candidate discovery | none | deferred (§6) |
+| propose semantic candidate discovery | `test_slice9_step6::test_a_concept_is_read_in_arabic_dialect_and_french` | PASS |
+| propose semantic candidate discovery | `test_slice9_step6::test_a_property_is_found_by_what_its_words_mean` | PASS |
+| propose semantic candidate discovery | `test_slice9_step6::test_a_property_that_fails_a_required_criterion_never_appears` | PASS |
+| propose semantic candidate discovery | `test_slice9_step6::test_only_the_words_behind_an_active_claim_speak_for_the_property` | PASS |
+| propose semantic candidate discovery | `test_slice9_step6::test_discovery_is_recorded_once_and_writes_nothing` | PASS |
 | propose property-identity candidates | `test_slice9_step3::test_a_verified_phone_shared_by_two_offerers_is_strong` | PASS |
 | propose property-identity candidates | `test_slice9_step3::test_the_same_number_of_floors_is_medium_and_another_is_no_contradiction` | PASS |
 | propose property-identity candidates | `test_slice9_step3::test_two_confirmed_floors_that_differ_are_a_contradiction` | PASS |
 | propose property-identity candidates | `test_slice9_step5::test_several_identical_images_are_strong_evidence_and_one_is_none` | PASS |
 | propose property-identity candidates | `test_slice9_step5::test_an_omitted_version_is_the_new_default` | PASS |
 | propose property-identity candidates | `test_slice9_step3::test_the_first_version_answers_as_before_whatever_the_new_one_would_see` | PASS |
-| summarize calls/messages | none | deferred (§6) |
+| summarize calls/messages | `test_slice9_step6::test_a_thread_is_counted_and_dated` | PASS |
+| summarize calls/messages | `test_slice9_step6::test_the_facts_and_topics_of_archived_messages_and_of_calls` | PASS |
+| summarize calls/messages | `test_slice9_step6::test_what_the_opportunitys_commands_record_is_on_its_buyers_thread_only` | PASS |
+| summarize calls/messages | `test_slice9_step6::test_no_body_is_read_without_a_consent_in_force_now` | PASS |
 | verbalize deterministic explanation | `test_slice9_step2::test_the_narrative_has_one_line_for_the_verdict_and_each_criterion_and_reason` | PASS |
 | verbalize deterministic explanation | `test_slice9_step2::test_a_real_match_is_narrated_without_a_number` | PASS |
 | flag contradictions/missing information | `test_slice9_step2::test_a_bare_property_misses_the_four` | PASS |
@@ -54,23 +61,28 @@
 | merging properties autonomously | `test_slice9_step3::test_v3_proposes_and_a_reviewer_still_decides` | PASS |
 | merging properties autonomously | `test_slice3_identity::test_generation_only_ever_writes_pending_review` | PASS |
 | exposing private commercial facts | `test_slice9_step2::test_the_narrative_does_not_tell_a_private_expectation_from_a_public_price` | PASS |
+| exposing private commercial facts | `test_slice9_step6::test_no_word_of_either_side_is_answered` | PASS |
+| exposing private commercial facts | `test_slice9_step6::test_no_stored_word_is_quoted_and_nothing_is_written` | PASS |
+| exposing private commercial facts | `test_slice9_step6::test_who_may_not_read_and_an_unknown_id` | PASS |
 | exposing private commercial facts | `test_slice9_step2::test_propose_answers_no_word_of_the_text` | PASS |
 | exposing private commercial facts | `test_slice9_step2::test_a_role_outside_the_contract_is_refused_before_any_object_is_read` | PASS |
 | sending sensitive communications without approved workflow | `test_slice9_step1::test_the_module_opens_nothing` | PASS |
+| sending sensitive communications without approved workflow | `test_slice9_step6::test_the_layer_itself_opens_nothing` | PASS |
+| sending sensitive communications without approved workflow | `test_slice9_step6::test_a_summary_never_goes_to_a_provider` | PASS |
 
 ## 3. The data to retain
 
 | Item | Kept in |
 |---|---|
 | model/provider/version | `ai_proposals.provider`, `.model`, `.model_version` |
-| parser/prompt version | `ai_proposals.parser_version`; there is no prompt |
+| parser/prompt version | `ai_proposals.parser_version`: the rules' version, and before it the prompt's when a provider read the text |
 | source observation | `ai_proposals.observation_id` |
 | extraction confidence | `ai_proposals.extraction_confidence` |
 | proposal | `ai_proposals.value`, `.candidates` |
 | human confirmation/correction/rejection | `ai_proposal_decisions` |
 | final outcome where applicable | `ai_proposal_decisions.claim_id` |
 
-Held by: `test_slice9_step1::test_propose_stores_the_trace_of_the_frozen_list` PASS; `test_slice9_step1::test_approving_an_attribute_writes_one_declared_claim_with_its_trace` PASS; `test_slice9_step1::test_a_rejection_writes_no_claim` PASS.
+Held by: `test_slice9_step1::test_propose_stores_the_trace_of_the_frozen_list` PASS; `test_slice9_step1::test_approving_an_attribute_writes_one_declared_claim_with_its_trace` PASS; `test_slice9_step1::test_a_rejection_writes_no_claim` PASS; `test_slice9_step6::test_a_models_reading_is_stored_with_its_trace_and_its_place_in_the_text` PASS.
 
 ## 4. The other rules (plan §5)
 
@@ -94,6 +106,14 @@ Held by: `test_slice9_step1::test_propose_stores_the_trace_of_the_frozen_list` P
 | an image's digest is the server's, and the image is kept nowhere | `test_slice9_step5::test_the_image_itself_is_kept_nowhere` | PASS |
 | an image's digest is the server's, and the image is kept nowhere | `test_slice9_step5::test_what_is_no_image_is_422_and_writes_nothing` | PASS |
 | an image's digest is the server's, and the image is kept nowhere | `test_slice9_step5::test_two_people_at_once_leave_one_image_and_one_evidence` | PASS |
+| the provider layer (a stand-in written in the test): what a model may not do | `test_slice9_step6::test_no_provider_is_connected` | PASS |
+| the provider layer (a stand-in written in the test): what a model may not do | `test_slice9_step6::test_any_other_name_is_503_and_never_the_rules_in_its_place` | PASS |
+| the provider layer (a stand-in written in the test): what a model may not do | `test_slice9_step6::test_phones_and_addresses_are_masked_before_the_text_leaves` | PASS |
+| the provider layer (a stand-in written in the test): what a model may not do | `test_slice9_step6::test_what_a_model_invents_is_dropped_and_the_rest_kept` | PASS |
+| the provider layer (a stand-in written in the test): what a model may not do | `test_slice9_step6::test_where_our_rules_read_the_quote_their_reading_stands` | PASS |
+| the provider layer (a stand-in written in the test): what a model may not do | `test_slice9_step6::test_a_denial_outside_the_quote_is_still_a_denial` | PASS |
+| the provider layer (a stand-in written in the test): what a model may not do | `test_slice9_step6::test_an_answer_out_of_shape_is_503_and_writes_nothing` | PASS |
+| the provider layer (a stand-in written in the test): what a model may not do | `test_slice9_step6::test_a_person_decides_a_models_proposal_as_any_other` | PASS |
 
 ## 5. Computed from the tree
 
@@ -120,14 +140,14 @@ An inventory of the application's statements under `src/`, read by this generato
 
 - **`truth.record_claim`,** the one way from a proposal to a claim, is called by: `src/turab/api/routes/truth.py`, `src/turab/services/ai_proposals.py`.
 - **Modules under `src/` that import a network client, an AI provider's library, or a way to start another program:** none. The names searched for are listed in the generator; the database driver is reached through SQLAlchemy and is not one of them.
+- **Connected providers** (`CONNECTED` in `src/turab/assistance/provider.py`): none.
 
 ## 6. Limits (never PASS)
 
 **Declared, not delivered:**
 
-- **a language model, or any outside provider** (Q9-1): a deterministic extractor stands in its place.
-- **semantic candidate discovery**; pgvector, pg_trgm and a perceptual image hash (frozen deferral, Spec §28): only images of the same bytes are found identical.
-- **summaries of calls and messages** (Q9-1; message content lives under its own consent, G7-9).
+- **no language model is connected** (Q9-1, decided by the user on 2026-12-26): the layer is complete and tested with stand-ins written in the tests; connecting a real one waits for R-1 and is a decision of its own, and how well one would read is unknown.
+- **pgvector, pg_trgm and a perceptual image hash** (frozen deferral, Spec §28): discovery is by a closed vocabulary, and only images of the same bytes are found identical.
 
 **Carried:**
 
@@ -141,8 +161,8 @@ An inventory of the application's statements under `src/`, read by this generato
 ## 7. The contract
 
 - **ADD-SLICE9** is bound to `docs/gate/drafts/CONTRACT_DELTA_SLICE9_ai_assistance.md` (sha256 `97db32296cee20299a974fb312e22cb906dddbe220827db8a0e9659d29a3f426`), our text, not independently reviewed.
-- **ADD-SLICE9-B** is bound to `docs/gate/drafts/CONTRACT_DELTA_SLICE9_deferred_rows.md` (sha256 `a11d4c85ef085d64b49554ab3ccfcdf10d0c2b1a100089e6b3a32f8fa9cf7de7`), our text, not independently reviewed.
+- **ADD-SLICE9-B** is bound to `docs/gate/drafts/CONTRACT_DELTA_SLICE9_deferred_rows.md` (sha256 `7204ebcb676d045a4ec9ca753985207ec75af4f21b93674f2b2cb7ab500e0383`), our text, not independently reviewed.
 - **CORRECTION-010** changes the default of `algorithm_version` to `rules-0.3.0` (`docs/contract/CORRECTION-010-identity-default-version.md`).
-- **The operations:** `postObservationsObservationIdAiProposals` routed, `getObservationsObservationIdAiProposals` routed, `postAiProposalsProposalIdDecision` routed, `getMatchesMatchIdNarrative` routed, `getPropertiesPropertyIdAssistanceFlags` routed, `getRequestsRequestIdAssistanceFlags` routed, `postPropertiesPropertyIdImages` routed.
+- **The operations:** `postObservationsObservationIdAiProposals` routed, `getObservationsObservationIdAiProposals` routed, `postAiProposalsProposalIdDecision` routed, `getMatchesMatchIdNarrative` routed, `getPropertiesPropertyIdAssistanceFlags` routed, `getRequestsRequestIdAssistanceFlags` routed, `postPropertiesPropertyIdImages` routed, `getRequestsRequestIdDiscovery` routed, `getCommunicationThreadsThreadIdSummary` routed.
 
 **This document is not a release authorization.**
