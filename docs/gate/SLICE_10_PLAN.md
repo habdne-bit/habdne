@@ -1,11 +1,12 @@
 # Slice 10 — Pilot Instrumentation
-## Implementation plan — **revision 2**
+## Implementation plan — **revision 3**
 
 **Status: APPROVED by the user on 2026-12-26, with Q10-1 to Q10-4 settled as
 recommended (§10), and its four steps ordered.** Asked «هل توافق على الخطة
 بالتوصيات الأربع الأولى، وعلى أن أبدأ تنفيذ خطواتها الأربع؟» ("do you approve the
 plan with its first four recommendations, and that I start its four steps?"),
-the user answered «نعم واصل» ("yes, continue"). The approval covers neither R-1,
+the user answered «نعم واصل» ("yes, continue"). **The four steps are delivered,
+and the closure is proposed, not decided.** The approval covers neither R-1,
 K06, OQ8-1, a scope beyond SALE, a release nor a pull request. The plan is written
 and reviewed by us (§9); **nothing here is independently reviewed.**
 
@@ -16,6 +17,7 @@ secret); K06 UNPROVEN; OQ8-1 open; SALE only; **not a release authorization.**
 |---|---|---|
 | 1 | `b824578` | the plan, with our own review (§9); the measurements; the draft Contract Delta |
 | 2 | `0317a9a` | the user's approval; Q10-1 to Q10-4 settled as recommended; Q10-5 stays open. No design change |
+| 3 | (named by the next commit) | the four steps delivered; one bound run for the four, a departure from §7 (`SLICE_10_STEP3_DELIVERY.md` §6); the closure proposed at `70f59d0`, for the user to decide (`SLICE_10_CLOSURE.md`) |
 
 ---
 
