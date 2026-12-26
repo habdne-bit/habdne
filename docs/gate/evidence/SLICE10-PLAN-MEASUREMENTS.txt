@@ -1,0 +1,30 @@
+TURAB: Slice 10 plan, the facts its decisions rest on, measured before any code
+===============================================================================
+Recorded : 2026-12-26 19:28:53 UTC
+Tree     : commit 1dc1d0c, in a throwaway worktree; the only file added to it is
+           the probe, SLICE10-PLAN-MEASUREMENTS.py
+Database : turab_r9s0, a test database, dropped and rebuilt by tests/conftest.py
+           at the start of the run (frozen schema v0.2.3, migrations to 0011,
+           fixtures). Synthetic data only.
+Server   : PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+Command  : pytest -p no:cacheprovider -q -s, the probe file alone
+
+M1 contract, served, missing: (80, 76, ['getAudit', 'getLocations', 'getMasterCriterionDefinitions', 'postOpportunitiesOpportunityIdResponses'])
+M2 POST responses today: (404, 'NOT_FOUND')
+M3 insert a response by SQL: accepted, 1 row
+M3 rewrite it: accepted, 1 row
+M3 delete it: accepted, 1 row
+M4 SHARED -> ENGAGED by SQL: accepted, 1 row
+M4 ENGAGED -> SHARED by SQL: refused: Opportunity history: this status change is not a permitted edge
+M5 request 40 days old: [{'stored': 'VALID', 'days': {'request': 30, 'property': 30, 'offer_terms': 14}, 'request_stale': True}]
+M5 opportunity queue lists it: (200, False)
+M6 match rows for ONE pair: first run, same inputs again, after a changed area: (1, 1, 2)
+M7 create: 201
+M7 audit rows that show ACTIVE: [{'action': 'INSERT', 'before': None, 'after': 'RAW'}, {'action': 'UPDATE', 'before': 'RAW', 'after': 'CONTACTED'}, {'action': 'UPDATE', 'before': 'CONTACTED', 'after': 'QUALIFIED'}, {'action': 'UPDATE', 'before': 'QUALIFIED', 'after': 'ACTIVE'}, {'action': 'UPDATE', 'before': 'ACTIVE', 'after': 'PAUSED'}]
+M7 columns of requests holding that time: [{'column_name': 'closed_at'}, {'column_name': 'created_at'}, {'column_name': 'last_confirmed_at'}, {'column_name': 'updated_at'}]
+M8 its provenance: [{'channel': 'STAFF_RECORDED', 'source_id': None}]
+M8 property's provenance: [{'channel': 'STAFF_RECORDED', 'source_id': None}]
+M9 snapshot: read committed
+M10 active reason codes stored; answered by GET /reason-codes: (45, 200, 0)
+M10 ACTIVE requests stored; items in GET /backoffice/queues/requests: (7, 200, 0)
+5 passed, 2 warnings in 4.80s
