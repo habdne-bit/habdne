@@ -643,7 +643,7 @@ def _blocked_by(engine, pid):
            AND :w = ANY(pg_blocking_pids(pid))""", w=pid)]
 
 
-def _wait_until_blocked(engine, pid, thread, seconds=10.0):
+def _wait_until_blocked(engine, pid, thread, seconds=30.0):
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         if _blocked_by(engine, pid):

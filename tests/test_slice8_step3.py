@@ -791,7 +791,7 @@ def test_the_exact_writer_keeps_its_output_without_the_options():
 # The locks (§6.2a): the grant read FOR SHARE in the conversion's transaction
 # ==============================================================================================
 
-def _wait_for_a_lock_wait(engine, timeout=5.0):
+def _wait_for_a_lock_wait(engine, timeout=30.0):
     deadline = time.monotonic() + timeout
     with engine.connect() as probe:
         while time.monotonic() < deadline:

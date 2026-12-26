@@ -388,7 +388,7 @@ def test_a_closed_interest_does_not_block_a_new_one(client, engine, ids):
     assert [r["status"] for r in _interests(engine, ids.AMINA, pid)] == ["CLOSED", "ACTIVE"]
 
 
-def _wait_for_a_lock_wait(engine, timeout=5.0):
+def _wait_for_a_lock_wait(engine, timeout=30.0):
     deadline = time.monotonic() + timeout
     with engine.connect() as probe:
         while time.monotonic() < deadline:

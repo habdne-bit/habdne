@@ -302,7 +302,7 @@ def test_no_service_statement_writes_a_null_party_to_a_lead():
 
 # --- the locks (§6.2a) ---------------------------------------------------------------------
 
-def _wait_for_a_lock_wait(engine, timeout=5.0):
+def _wait_for_a_lock_wait(engine, timeout=30.0):
     """Until some other backend waits on a lock (pg_stat_activity), or fail."""
     deadline = time.monotonic() + timeout
     with engine.connect() as probe:

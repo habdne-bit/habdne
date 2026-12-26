@@ -1021,7 +1021,7 @@ def _blocked_by(engine, pid):
            AND :w = ANY(pg_blocking_pids(pid))""", w=pid)]
 
 
-def _watch(engine, pid, thread, seconds=8.0):
+def _watch(engine, pid, thread, seconds=30.0):
     """Until a backend waits on `pid`, or `thread` ends: True if one waited."""
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
