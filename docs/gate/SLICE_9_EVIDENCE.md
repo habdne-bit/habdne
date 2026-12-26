@@ -4,8 +4,8 @@
 
 > Slice 9, AI Assistance / Advanced Identity Signals. **Not a STOP GATE.** **No language model is connected.** **R-1 is UNMET: no real event may be received.** **K06 UNPROVEN.** **SALE only.** The deferred rows and the carried limits of §6 are never PASS. **Not a release authorization.**
 
-- The JUnit run is recorded at commit `3b686d2f767a9dac2b69f21e43d7e23b3f29a3cc`, source fingerprint `1bf6a8d8c1900746400e7f00b6dce96cad2876b07f7c19ae94394902d05436e1`, report sha256 `c54800299a3de0b1e3041c55cf83ede751dc7979a71b0a5ef31d72cac79d7d13` (`docs/gate/evidence/TEST-RUN-PROVENANCE.txt`, which names the server too).
-- Counted in the report: 5119 test cases, 0 failures, 0 errors, 0 skipped (none is accepted).
+- The JUnit run is recorded at commit `5f19e5b7ae69e3a9ebcc7def52fdec682c519b26`, source fingerprint `6705612af7315bceba8ae5391c033eee6a930d58e8ed1c6def39b576ef0efcaf`, report sha256 `e62bf1836c195be8764ebbea36a957c12ffd2cd539f4d6e15ea883c58da9189b` (`docs/gate/evidence/TEST-RUN-PROVENANCE.txt`, which names the server too).
+- Counted in the report: 5259 test cases, 0 failures, 0 errors, 0 skipped (none is accepted).
 - Binding (`db/gate/run_binding.py`): the report's digest and counts are the recorded ones, and the current tree's source fingerprint is the run's and the gate run's.
 - Tests are named `module::name`.
 - These are our runs. Nobody else has re-run them, and no step of Slice 9 has been independently reviewed.
@@ -17,6 +17,8 @@
 | extract proposed structured fields from Arabic/French/Algerian text | `test_slice9_step1::test_attribute_is_read` | PASS |
 | extract proposed structured fields from Arabic/French/Algerian text | `test_slice9_step1::test_area_is_read_with_its_unit_and_its_basis` | PASS |
 | extract proposed structured fields from Arabic/French/Algerian text | `test_slice9_step1::test_a_whole_advertisement` | PASS |
+| extract proposed structured fields from Arabic/French/Algerian text | `test_slice9_step5::test_the_state_of_construction_is_read` | PASS |
+| extract proposed structured fields from Arabic/French/Algerian text | `test_slice9_step5::test_what_does_not_say_the_buildings_state_proposes_none` | PASS |
 | extract proposed structured fields from Arabic/French/Algerian text | `test_slice9_step2::test_propose_answers_every_proposal_in_the_addendums_shape` | PASS |
 | normalize local expressions and prices | `test_slice9_step1::test_price_with_its_unit_is_read_in_dinars` | PASS |
 | normalize local expressions and prices | `test_slice9_step1::test_price_without_its_unit_is_ambiguous` | PASS |
@@ -28,7 +30,9 @@
 | propose property-identity candidates | `test_slice9_step3::test_a_verified_phone_shared_by_two_offerers_is_strong` | PASS |
 | propose property-identity candidates | `test_slice9_step3::test_the_same_number_of_floors_is_medium_and_another_is_no_contradiction` | PASS |
 | propose property-identity candidates | `test_slice9_step3::test_two_confirmed_floors_that_differ_are_a_contradiction` | PASS |
-| propose property-identity candidates | `test_slice9_step3::test_the_default_answers_as_before_whatever_the_new_version_would_see` | PASS |
+| propose property-identity candidates | `test_slice9_step5::test_several_identical_images_are_strong_evidence_and_one_is_none` | PASS |
+| propose property-identity candidates | `test_slice9_step5::test_an_omitted_version_is_the_new_default` | PASS |
+| propose property-identity candidates | `test_slice9_step3::test_the_first_version_answers_as_before_whatever_the_new_one_would_see` | PASS |
 | summarize calls/messages | none | deferred (§6) |
 | verbalize deterministic explanation | `test_slice9_step2::test_the_narrative_has_one_line_for_the_verdict_and_each_criterion_and_reason` | PASS |
 | verbalize deterministic explanation | `test_slice9_step2::test_a_real_match_is_narrated_without_a_number` | PASS |
@@ -86,6 +90,10 @@ Held by: `test_slice9_step1::test_propose_stores_the_trace_of_the_frozen_list` P
 | an ambiguous proposal is never approved; a decision is final | `test_slice9_step2::test_a_decision_replays_with_its_key_and_is_final_without` | PASS |
 | two people at once: one decision and one claim; one row for each field | `test_slice9_step1::test_two_people_deciding_at_once_leave_one_decision_and_one_claim` | PASS |
 | two people at once: one decision and one claim; one row for each field | `test_slice9_step1::test_two_people_proposing_at_once_leave_one_row_each_field` | PASS |
+| an image's digest is the server's, and the image is kept nowhere | `test_slice9_step5::test_an_images_digest_type_and_size_are_recorded` | PASS |
+| an image's digest is the server's, and the image is kept nowhere | `test_slice9_step5::test_the_image_itself_is_kept_nowhere` | PASS |
+| an image's digest is the server's, and the image is kept nowhere | `test_slice9_step5::test_what_is_no_image_is_422_and_writes_nothing` | PASS |
+| an image's digest is the server's, and the image is kept nowhere | `test_slice9_step5::test_two_people_at_once_leave_one_image_and_one_evidence` | PASS |
 
 ## 5. Computed from the tree
 
@@ -99,6 +107,9 @@ An inventory of the application's statements under `src/`, read by this generato
 | `ai_proposal_decisions` | INSERT | `src/turab/services/ai_proposals.py` | `src/turab/services/ai_proposals.py` | as decided |
 | `ai_proposal_decisions` | UPDATE | none | none | as decided |
 | `ai_proposal_decisions` | DELETE | none | none | as decided |
+| `property_images` | INSERT | `src/turab/services/property_images.py` | `src/turab/services/property_images.py` | as decided |
+| `property_images` | UPDATE | none | none | as decided |
+| `property_images` | DELETE | none | none | as decided |
 | `opportunities` | INSERT | `src/turab/services/match_review.py` | `src/turab/services/match_review.py` | as decided |
 | `request_criteria` | INSERT | `src/turab/services/requests.py` | `src/turab/services/requests.py` | as decided |
 | `request_criteria` | UPDATE | `src/turab/services/requests.py` | `src/turab/services/requests.py` | as decided |
@@ -115,16 +126,13 @@ An inventory of the application's statements under `src/`, read by this generato
 **Declared, not delivered:**
 
 - **a language model, or any outside provider** (Q9-1): a deterministic extractor stands in its place.
-- **semantic candidate discovery**; pgvector, pg_trgm and image hash (frozen deferral, Spec §28).
+- **semantic candidate discovery**; pgvector, pg_trgm and a perceptual image hash (frozen deferral, Spec §28): only images of the same bytes are found identical.
 - **summaries of calls and messages** (Q9-1; message content lives under its own consent, G7-9).
-- **`CONSTRUCTION_STATE`:** the registry seeds no option for it (F9-3, Q9-2).
-- **identical images as an identity signal:** no operation stores one (F9-4).
-- **`rules-0.3.0` as the default** (Q9-3): it runs only when asked for by name.
 
 **Carried:**
 
 - **R-1 is UNMET** (`R1_CLOSURE_RECORD.md`): no real event may be received, so every text read here is synthetic and ours; no accuracy figure is claimed.
-- **K06 is UNPROVEN** (EN-02): `0010`'s refusals are trigger- and constraint-level, never counted as K06.
+- **K06 is UNPROVEN** (EN-02): `0010`'s and `0011`'s refusals are trigger- and constraint-level, never counted as K06.
 - **G4-5R is open:** the scope is SALE only; a text that speaks of renting proposes no price.
 - **OQ8-1:** `raw_text` capture is not widened.
 - **The results are ours;** no step and no run has been independently reviewed or re-run.
@@ -133,6 +141,8 @@ An inventory of the application's statements under `src/`, read by this generato
 ## 7. The contract
 
 - **ADD-SLICE9** is bound to `docs/gate/drafts/CONTRACT_DELTA_SLICE9_ai_assistance.md` (sha256 `97db32296cee20299a974fb312e22cb906dddbe220827db8a0e9659d29a3f426`), our text, not independently reviewed.
-- **The operations:** `postObservationsObservationIdAiProposals` routed, `getObservationsObservationIdAiProposals` routed, `postAiProposalsProposalIdDecision` routed, `getMatchesMatchIdNarrative` routed, `getPropertiesPropertyIdAssistanceFlags` routed, `getRequestsRequestIdAssistanceFlags` routed.
+- **ADD-SLICE9-B** is bound to `docs/gate/drafts/CONTRACT_DELTA_SLICE9_deferred_rows.md` (sha256 `a11d4c85ef085d64b49554ab3ccfcdf10d0c2b1a100089e6b3a32f8fa9cf7de7`), our text, not independently reviewed.
+- **CORRECTION-010** changes the default of `algorithm_version` to `rules-0.3.0` (`docs/contract/CORRECTION-010-identity-default-version.md`).
+- **The operations:** `postObservationsObservationIdAiProposals` routed, `getObservationsObservationIdAiProposals` routed, `postAiProposalsProposalIdDecision` routed, `getMatchesMatchIdNarrative` routed, `getPropertiesPropertyIdAssistanceFlags` routed, `getRequestsRequestIdAssistanceFlags` routed, `postPropertiesPropertyIdImages` routed.
 
 **This document is not a release authorization.**
