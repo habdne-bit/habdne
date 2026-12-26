@@ -349,7 +349,7 @@ def close_opportunity(request: Request, opportunity_id: uuid.UUID, body: CloseIn
 
 # --- Slice 10 step 1: the customer's answer --------------------------------------------
 
-ANSWER = opportunity_responses.OPERATION
+ANSWER = "postOpportunitiesOpportunityIdResponses"
 
 
 class OpportunityResponseInput(_NoNull):
