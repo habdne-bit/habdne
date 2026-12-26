@@ -19,7 +19,7 @@ SALE only; **not a release authorization.**
 | 3 | `ddcbca0` | step 2 delivered: the addendum active, the six operations, the switch |
 | 4 | `d268bec` | step 3 delivered: `rules-0.3.0`, asked for by name only |
 | 5 | `d08c030` | step 4 delivered: the closure evidence; the closure record proposed |
-| 6 | (named by the next commit) | the user's decision to deliver every deferred row before closing: §11, the second Contract Delta |
+| 6 | `de50b70` | the user's decision to deliver every deferred row before closing: §11, the second Contract Delta |
 
 ---
 

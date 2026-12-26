@@ -1618,3 +1618,7 @@ docs/gate/SLICE_8_EVIDENCE.md                                  --    9a1d163a425
 docs/gate/SLICE_9_EVIDENCE.md                                  new   2e1d1dd3e8ee0a4a804a374e92e08087d266aee790a1c85fd210038b05e051c2
 docs/gate/SLICE_9_CLOSURE.md                                   new   da6235e7b9f51fbe048ac6d9b063d5650ee98b933b7fd4ae12d880d7b5923b60
 docs/gate/SLICE_9_PLAN.md                                      rev5  c52dfda0ef36d2cf581bb2e99ce5785468ed288f73ff0387e0a7dcb916f1e1e3
+--- Slice 9 plan revision 6, 2026-12-26 ---
+docs/gate/drafts/CONTRACT_DELTA_SLICE9_deferred_rows.md        new   a11d4c85ef085d64b49554ab3ccfcdf10d0c2b1a100089e6b3a32f8fa9cf7de7
+docs/gate/SLICE_9_CLOSURE.md                                   rev   08a8b81a0a9dde3adc157f49eb6f25cfaf80ceb6d970ae016d1169adcd7a1e8d
+docs/gate/SLICE_9_PLAN.md                                      rev6  066e213fc90716b1b4aa3e6d20140235da5f546d949463f109a65ca84f63ea78
