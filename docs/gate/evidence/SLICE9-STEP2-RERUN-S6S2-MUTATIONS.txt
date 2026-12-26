@@ -1,0 +1,35 @@
+TURAB — Slice 6 step 2: the task list and the completion
+============================================================
+Base commit       : 7592fdc5f082155f09e337cbd2b8d2ab0e81d3c4
+Source fingerprint: 36110f7cad8bfe4fe719714a3553d12fd9cab3001c51c20a2fa7c62181652c58
+Working tree      : CLEAN
+Recorded          : 2026-12-26 13:46:27 UTC
+Test file         : tests/test_slice6_step2.py
+
+=== baseline (no mutation) ===
+   50 passed, 2 warnings in 12.43s
+== G6 the list is not audited [src/turab/services/access.py, 1 site(s)]  restored: sha256 20d65345565778c8 identical
+   1 failed, 49 passed, 2 warnings in 12.46s
+   FAILED test_the_list_read_is_audited_once_with_its_count
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== R4 an unknown task's denial is not recorded [src/turab/services/command.py, 1 site(s)]  restored: sha256 d7c5244b45aee1f9 identical
+   1 failed, 49 passed, 2 warnings in 12.99s
+   FAILED test_an_unknown_task_is_403_and_the_denial_is_recorded
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+
+SURVIVING MUTATIONS: none
+
+TURAB — Slice 6 step 2: the loader's extension (CORRECTION-005)
+============================================================
+Base commit       : 7592fdc5f082155f09e337cbd2b8d2ab0e81d3c4
+Source fingerprint: 36110f7cad8bfe4fe719714a3553d12fd9cab3001c51c20a2fa7c62181652c58
+Working tree      : CLEAN
+Recorded          : 2026-12-26 13:47:14 UTC
+Test file         : tests/test_correction_005.py
+
+=== baseline (no mutation) ===
+   29 passed, 1 warning in 6.15s
+
+SURVIVING MUTATIONS: none

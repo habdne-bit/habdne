@@ -1,0 +1,163 @@
+TURAB — Slice 9 step 1: which test refuses which weakening of the extractor and the service
+============================================================
+Base commit       : 7592fdc5f082155f09e337cbd2b8d2ab0e81d3c4
+Source fingerprint: 36110f7cad8bfe4fe719714a3553d12fd9cab3001c51c20a2fa7c62181652c58
+Working tree      : CLEAN
+Recorded          : 2026-12-26 13:37:09 UTC
+Test file         : tests/test_slice9_step1.py
+
+=== baseline (no mutation) ===
+   310 passed in 4.75s
+== E14 a corrected price no column holds [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 3.99s
+   FAILED test_a_corrected_value_its_kind_does_not_admit_is_refused[PRICE-value7]
+   cause: E   Failed: DID NOT RAISE Exception
+   cause: Failed: DID NOT RAISE Exception
+== S1 an inactive place proposed [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 4.21s
+   FAILED test_propose_leaves_out_an_inactive_location_and_an_unconfirmed_alias
+   cause: AssertionError: only the active place the words can name
+   cause: E   AssertionError: only the active place the words can name
+== S2 an unconfirmed alias used [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 4.23s
+   FAILED test_propose_leaves_out_an_inactive_location_and_an_unconfirmed_alias
+   cause: AssertionError: only the active place the words can name
+   cause: E   AssertionError: only the active place the words can name
+== S3 an attribute that does not apply stored [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 4.02s
+   FAILED test_propose_leaves_out_an_attribute_that_does_not_apply
+   cause: AssertionError: assert not ({'FLOOR_NUMBER', 'ROOMS'} & {'AREA', 'DOCUMENT_TYPE', 'FLOOR_NUMBER', 'LOCATION', 'PRICE', 'ROOMS'})
+   cause: E   AssertionError: assert not ({'FLOOR_NUMBER', 'ROOMS'} & {'AREA', 'DOCUMENT_TYPE', 'FLOOR_NUMBER', 'LOCATION', 'PRICE', 'ROOMS'})
+== S4 a blank text read [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   2 failed, 308 passed in 4.08s
+   FAILED test_propose_on_an_observation_without_text[
+   FAILED test_propose_on_an_observation_without_text[]
+   cause: E   Failed: DID NOT RAISE AssistanceError
+   cause: Failed: DID NOT RAISE AssistanceError
+== S5 the length not bounded [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 3.94s
+   FAILED test_propose_reads_20000_characters_and_no_more
+   cause: E   Failed: DID NOT RAISE AssistanceError
+   cause: Failed: DID NOT RAISE AssistanceError
+== S6 the lock on the proposal not taken [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 3.98s
+   FAILED test_two_people_deciding_at_once_leave_one_decision_and_one_claim
+   cause: AssertionError: assert ['gkpj'] == ['AI_PROPOSAL_DECIDED']
+   cause: E   AssertionError: assert ['gkpj'] == ['AI_PROPOSAL_DECIDED']
+== S7 a second decision reaches the claim [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   2 failed, 308 passed in 4.29s
+   FAILED test_a_decision_is_final
+   FAILED test_two_people_deciding_at_once_leave_one_decision_and_one_claim
+   cause: AssertionError: assert ['gkpj'] == ['AI_PROPOSAL_DECIDED']
+   cause: E   AssertionError: assert ['gkpj'] == ['AI_PROPOSAL_DECIDED']
+   cause: E   psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "ai_proposal_decisions_pkey"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "ai_proposal_decisions_pkey"
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "ai_proposal_decisions_pkey"
+== S8 an ambiguous proposal reaches the claim [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 4.04s
+   FAILED test_an_ambiguous_proposal_cannot_be_approved_and_can_be_corrected
+   cause: E   psycopg.errors.RaiseException: an ambiguous proposal cannot be approved, only corrected or rejected
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) an ambiguous proposal cannot be approved, only corrected or rejected
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) an ambiguous proposal cannot be approved, only corrected or rejected
+== S9 a price writes a claim [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   5 failed, 305 passed in 3.94s
+   FAILED test_an_ambiguous_proposal_cannot_be_approved_and_can_be_corrected
+   FAILED test_approving_anything_else_changes_nothing_but_the_record[AREA]
+   FAILED test_approving_anything_else_changes_nothing_but_the_record[LOCATION]
+   FAILED test_approving_anything_else_changes_nothing_but_the_record[PRICE]
+   FAILED test_no_stored_row_copies_the_text
+   cause: E   turab.services.ai_proposals.AssistanceError: attribute_code is not a registered attribute
+   cause: E   turab.services.truth.Invalid: attribute_code is not a registered attribute
+   cause: turab.services.ai_proposals.AssistanceError: attribute_code is not a registered attribute
+== S10 a rejection writes a claim [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 3.83s
+   FAILED test_a_rejection_writes_no_claim
+   cause: E   psycopg.errors.CheckViolation: new row for relation "ai_proposal_decisions" violates check constraint "ck_ai_decision_shape"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "ai_proposal_decisions" violates check constraint "ck_ai_decision_shape"
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "ai_proposal_decisions" violates check constraint "ck_ai_decision_shape"
+== S11 a corrected claim signed by the extractor [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 3.91s
+   FAILED test_a_corrected_attribute_is_the_persons_claim_not_the_extractors
+   cause: AssertionError: assert ('turab-rules...mal('0.9000')) == (None, None, None)
+   cause: E   AssertionError: assert ('turab-rules...mal('0.9000')) == (None, None, None)
+== S12 the claim holds the proposed value, not the corrected one [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   3 failed, 307 passed in 3.91s
+   FAILED test_a_corrected_attribute_is_the_persons_claim_not_the_extractors
+   FAILED test_a_corrected_value_its_kind_does_not_admit_is_refused[DOCUMENT_TYPE-NOT_AN_OPTION]
+   FAILED test_a_corrected_value_its_kind_does_not_admit_is_refused[ROOMS-three]
+   cause: E   Failed: DID NOT RAISE Exception
+   cause: E   assert 4 == 3
+   cause: Failed: DID NOT RAISE Exception
+   cause: assert 4 == 3
+== S13 the claim without the observation's source [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 3.82s
+   FAILED test_the_claim_keeps_the_observations_source
+   cause: AssertionError: assert None == UUID('7ce6c22c-e881-46b2-a101-71e476ada1dd')
+   cause: E   AssertionError: assert None == UUID('7ce6c22c-e881-46b2-a101-71e476ada1dd')
+== S14 the claim without the observation's time [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 3.99s
+   FAILED test_approving_an_attribute_writes_one_declared_claim_with_its_trace
+   cause: AssertionError: assert None == datetime.datetime(2026, 12, 25, 13, 38, 21, 784596, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC'))
+   cause: E   AssertionError: assert None == datetime.datetime(2026, 12, 25, 13, 38, 21, 784596, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC'))
+== S15 a reason of any category [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 3.85s
+   FAILED test_a_decision_out_of_shape_is_refused[over3]
+   cause: E   psycopg.errors.RaiseException: reason_code is not an AI_PROPOSAL code
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) reason_code is not an AI_PROPOSAL code
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) reason_code is not an AI_PROPOSAL code
+== S16 a rejection without a reason reaches the database [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   3 failed, 307 passed in 3.47s
+   FAILED test_a_decision_out_of_shape_is_refused[over0]
+   FAILED test_a_decision_out_of_shape_is_refused[over2]
+   FAILED test_a_decision_out_of_shape_is_refused[over7]
+   cause: E   psycopg.errors.CheckViolation: new row for relation "ai_proposal_decisions" violates check constraint "ck_ai_decision_shape"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "ai_proposal_decisions" violates check constraint "ck_ai_decision_shape"
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "ai_proposal_decisions" violates check constraint "ck_ai_decision_shape"
+== S17 a corrected value on any decision [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   2 failed, 308 passed in 3.66s
+   FAILED test_a_decision_out_of_shape_is_refused[over1]
+   FAILED test_a_decision_out_of_shape_is_refused[over5]
+   cause: E   psycopg.errors.CheckViolation: new row for relation "ai_proposal_decisions" violates check constraint "ck_ai_decision_shape"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "ai_proposal_decisions" violates check constraint "ck_ai_decision_shape"
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "ai_proposal_decisions" violates check constraint "ck_ai_decision_shape"
+== S18 a corrected location that does not exist [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   2 failed, 308 passed in 3.77s
+   FAILED test_a_corrected_location_may_not_be_inactive
+   FAILED test_a_corrected_value_its_kind_does_not_admit_is_refused[LOCATION-value13]
+   cause: E   Failed: DID NOT RAISE AssistanceError
+   cause: E   Failed: DID NOT RAISE Exception
+   cause: Failed: DID NOT RAISE AssistanceError
+   cause: Failed: DID NOT RAISE Exception
+== S19 a corrected location that is inactive [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 3.97s
+   FAILED test_a_corrected_location_may_not_be_inactive
+   cause: E   Failed: DID NOT RAISE AssistanceError
+   cause: Failed: DID NOT RAISE AssistanceError
+== S20 a corrected price of a fraction [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 3.76s
+   FAILED test_a_corrected_value_its_kind_does_not_admit_is_refused[PRICE-value5]
+   cause: E   Failed: DID NOT RAISE Exception
+   cause: Failed: DID NOT RAISE Exception
+== S21 more than its field in a corrected value [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 3.94s
+   FAILED test_a_corrected_value_its_kind_does_not_admit_is_refused[PRICE-value8]
+   cause: E   Failed: DID NOT RAISE Exception
+   cause: Failed: DID NOT RAISE Exception
+== S22 the words shown past the end of the text [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 3.74s
+   FAILED test_the_list_gives_no_words_when_the_text_is_gone
+   cause: AssertionError: assert {''} == {None}
+   cause: E   AssertionError: assert {''} == {None}
+== S23 a price compared [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   2 failed, 308 passed in 3.72s
+   FAILED test_the_list_cuts_the_words_and_compares_with_the_present
+   FAILED test_the_list_gives_no_words_when_the_text_is_gone
+   cause: E   KeyError: 'PRICE'
+   cause: KeyError: 'PRICE'
+== S24 a difference reported as the same [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   1 failed, 309 passed in 4.19s
+   FAILED test_the_list_cuts_the_words_and_compares_with_the_present
+   cause: AssertionError: assert {'ROOMS': 'SA...: 'SAME', ...} == {'ROOMS': 'SA...FFERENT', ...}
+   cause: E   AssertionError: assert {'ROOMS': 'SA...: 'SAME', ...} == {'ROOMS': 'SA...FFERENT', ...}
+
+SURVIVING MUTATIONS: none

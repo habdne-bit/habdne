@@ -1,0 +1,25 @@
+TURAB — Slice 5 step 2: which test refuses which weakening of the review
+============================================================
+Base commit       : 7592fdc5f082155f09e337cbd2b8d2ab0e81d3c4
+Source fingerprint: 36110f7cad8bfe4fe719714a3553d12fd9cab3001c51c20a2fa7c62181652c58
+Working tree      : CLEAN
+Recorded          : 2026-12-26 13:42:22 UTC
+Test file         : tests/test_slice5_step2.py
+
+=== baseline (no mutation) ===
+   78 passed, 2 warnings in 24.19s
+== Z1 an unknown id is not recorded [src/turab/services/command.py, 1 site(s)]  restored: sha256 d7c5244b45aee1f9 identical
+   1 failed, 77 passed, 2 warnings in 23.37s
+   FAILED test_an_unknown_match_is_403_and_recorded
+   cause: AssertionError: assert [] == [('DENIED', '...H_CANDIDATE')]
+   cause: E   AssertionError: assert [] == [('DENIED', '...H_CANDIDATE')]
+== K1 a refusal ignores a same-key call committed meanwhile [src/turab/services/command.py, 1 site(s)]  restored: sha256 d7c5244b45aee1f9 identical
+   2 failed, 76 passed, 2 warnings in 23.42s
+   FAILED test_a_same_key_review_waiting_on_the_match_lock_is_answered_by_the_key[final-other-body]
+   FAILED test_a_same_key_review_waiting_on_the_match_lock_is_answered_by_the_key[final-same-body]
+   cause: AssertionError: assert 'MATCH_REVIEW_DECIDED' == 'IDEMPOTENCY_KEY_CONFLICT'
+   cause: AssertionError: {"type":"about:blank","title":"Match review is final","status":409,"code":"MATCH_REVIEW_DECIDED","trace_id":"f9cea5afe419463eb41e11c61bc5703e","detail":"t
+   cause: E   AssertionError: assert 'MATCH_REVIEW_DECIDED' == 'IDEMPOTENCY_KEY_CONFLICT'
+   cause: E   AssertionError: {"type":"about:blank","title":"Match review is final","status":409,"code":"MATCH_REVIEW_DECIDED","trace_id":"f9cea5afe419463eb41e11c61bc5703e","detail
+
+SURVIVING MUTATIONS: none

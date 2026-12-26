@@ -1,0 +1,17 @@
+TURAB — Slice 5 step 5: which test refuses which weakening of the opportunity commands and queue
+============================================================
+Base commit       : 7592fdc5f082155f09e337cbd2b8d2ab0e81d3c4
+Source fingerprint: 36110f7cad8bfe4fe719714a3553d12fd9cab3001c51c20a2fa7c62181652c58
+Working tree      : CLEAN
+Recorded          : 2026-12-26 13:44:59 UTC
+Test file         : tests/test_slice5_step5.py
+
+=== baseline (no mutation) ===
+   89 passed, 2 warnings in 31.12s
+== Q8 the queue is not audited [src/turab/services/access.py, 1 site(s)]  restored: sha256 20d65345565778c8 identical
+   1 failed, 88 passed, 2 warnings in 33.71s
+   FAILED test_the_queue_is_staff_only_and_audited_once
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+
+SURVIVING MUTATIONS: none

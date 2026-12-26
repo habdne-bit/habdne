@@ -1,0 +1,563 @@
+TURAB — Slice 9 step 2: which test refuses which weakening of the six operations
+============================================================
+Base commit       : 7592fdc5f082155f09e337cbd2b8d2ab0e81d3c4
+Source fingerprint: 36110f7cad8bfe4fe719714a3553d12fd9cab3001c51c20a2fa7c62181652c58
+Working tree      : CLEAN
+Recorded          : 2026-12-26 13:16:20 UTC
+Test file         : tests/test_slice9_step2.py
+
+=== baseline (no mutation) ===
+   166 passed, 2 warnings in 17.44s
+== R1 proposing without the role check [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   5 failed, 161 passed, 2 warnings in 16.15s
+   FAILED test_a_role_outside_the_contract_is_refused_before_any_object_is_read[postObservationsObservationIdAiProposals-ACC_AMINA]
+   FAILED test_a_role_outside_the_contract_is_refused_before_any_object_is_read[postObservationsObservationIdAiProposals-ACC_REVIEWER]
+   FAILED test_an_account_holding_both_roles_is_refused_on_a_command[postObservationsObservationIdAiProposals]
+   FAILED test_off_the_role_is_still_checked_first[postObservationsObservationIdAiProposals]
+   FAILED test_the_routes_write_their_checks_in_the_deltas_order
+   cause: AssertionError: assert (201, None) == (403, 'ROLE_C...TION_ANOMALY')
+   cause: AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+   cause: E   AssertionError: assert (201, None) == (403, 'ROLE_C...TION_ANOMALY')
+   cause: E   AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: E   AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+== R2 deciding without the role check [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   4 failed, 162 passed, 2 warnings in 17.02s
+   FAILED test_a_role_outside_the_contract_is_refused_before_any_object_is_read[postAiProposalsProposalIdDecision-ACC_AMINA]
+   FAILED test_a_role_outside_the_contract_is_refused_before_any_object_is_read[postAiProposalsProposalIdDecision-ACC_REVIEWER]
+   FAILED test_an_account_holding_both_roles_is_refused_on_a_command[postAiProposalsProposalIdDecision]
+   FAILED test_the_routes_write_their_checks_in_the_deltas_order
+   cause: AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+   cause: E   AssertionError: assert (201, None) == (403, 'ROLE_C...TION_ANOMALY')
+   cause: E   AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: E   AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+   cause: E   psycopg.errors.ForeignKeyViolation: update or delete on table "user_accounts" violates foreign key constraint "ai_proposal_decisions_decided_by_account_id_fkey" on ta
+== R3 the list without the role check [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   3 failed, 163 passed, 2 warnings in 18.10s
+   FAILED test_a_role_outside_the_contract_is_refused_before_any_object_is_read[getObservationsObservationIdAiProposals-ACC_AMINA]
+   FAILED test_a_role_outside_the_contract_is_refused_before_any_object_is_read[getObservationsObservationIdAiProposals-ACC_REVIEWER]
+   FAILED test_the_routes_write_their_checks_in_the_deltas_order
+   cause: AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+   cause: E   AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: E   AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+== R4 the narrative without the role check [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   3 failed, 163 passed, 2 warnings in 23.86s
+   FAILED test_a_role_outside_the_contract_is_refused_before_any_object_is_read[getMatchesMatchIdNarrative-ACC_AMINA]
+   FAILED test_off_the_role_is_still_checked_first[getMatchesMatchIdNarrative]
+   FAILED test_the_routes_write_their_checks_in_the_deltas_order
+   cause: AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: AssertionError: assert (503, 'AI_ASS...NCE_DISABLED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+   cause: E   AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: E   AssertionError: assert (503, 'AI_ASS...NCE_DISABLED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: E   AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+== R5 a property's flags without the role check [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   3 failed, 163 passed, 2 warnings in 18.50s
+   FAILED test_a_role_outside_the_contract_is_refused_before_any_object_is_read[getPropertiesPropertyIdAssistanceFlags-ACC_AMINA]
+   FAILED test_off_the_role_is_still_checked_first[getPropertiesPropertyIdAssistanceFlags]
+   FAILED test_the_routes_write_their_checks_in_the_deltas_order
+   cause: AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: AssertionError: assert (503, 'AI_ASS...NCE_DISABLED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+   cause: E   AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: E   AssertionError: assert (503, 'AI_ASS...NCE_DISABLED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: E   AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+== R6 a request's flags without the role check [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   3 failed, 163 passed, 2 warnings in 18.94s
+   FAILED test_a_role_outside_the_contract_is_refused_before_any_object_is_read[getRequestsRequestIdAssistanceFlags-ACC_AMINA]
+   FAILED test_off_the_role_is_still_checked_first[getRequestsRequestIdAssistanceFlags]
+   FAILED test_the_routes_write_their_checks_in_the_deltas_order
+   cause: AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: AssertionError: assert (503, 'AI_ASS...NCE_DISABLED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+   cause: E   AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: E   AssertionError: assert (503, 'AI_ASS...NCE_DISABLED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: E   AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+== R7 proposing while switched off [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   2 failed, 164 passed, 2 warnings in 19.79s
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[postObservationsObservationIdAiProposals]
+   FAILED test_the_routes_write_their_checks_in_the_deltas_order
+   cause: AssertionError: assert (201, None) == (503, 'AI_ASS...NCE_DISABLED')
+   cause: AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+   cause: E   AssertionError: assert (201, None) == (503, 'AI_ASS...NCE_DISABLED')
+   cause: E   AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+== R8 the narrative while switched off [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   2 failed, 164 passed, 2 warnings in 22.38s
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[getMatchesMatchIdNarrative]
+   FAILED test_the_routes_write_their_checks_in_the_deltas_order
+   cause: AssertionError: assert (200, None) == (503, 'AI_ASS...NCE_DISABLED')
+   cause: AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+   cause: E   AssertionError: assert (200, None) == (503, 'AI_ASS...NCE_DISABLED')
+   cause: E   AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+== R9 a property's flags while switched off [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   11 failed, 155 passed, 2 warnings in 21.33s
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[getPropertiesPropertyIdAssistanceFlags]
+   FAILED test_only_the_exact_word_on_switches_on[
+   FAILED test_only_the_exact_word_on_switches_on[1]
+   FAILED test_only_the_exact_word_on_switches_on[None]
+   FAILED test_only_the_exact_word_on_switches_on[ON]
+   FAILED test_only_the_exact_word_on_switches_on[On]
+   FAILED test_only_the_exact_word_on_switches_on[]
+   FAILED test_only_the_exact_word_on_switches_on[off]
+   FAILED test_only_the_exact_word_on_switches_on[on
+   FAILED test_only_the_exact_word_on_switches_on[true]
+   FAILED test_the_routes_write_their_checks_in_the_deltas_order
+   cause: AssertionError: assert (200, None) == (503, 'AI_ASS...NCE_DISABLED')
+   cause: AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+   cause: E   AssertionError: assert (200, None) == (503, 'AI_ASS...NCE_DISABLED')
+   cause: E   AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+== R10 a request's flags while switched off [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   2 failed, 164 passed, 2 warnings in 22.34s
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[getRequestsRequestIdAssistanceFlags]
+   FAILED test_the_routes_write_their_checks_in_the_deltas_order
+   cause: AssertionError: assert (200, None) == (503, 'AI_ASS...NCE_DISABLED')
+   cause: AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+   cause: E   AssertionError: assert (200, None) == (503, 'AI_ASS...NCE_DISABLED')
+   cause: E   AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+== R11 an unknown observation not checked before the command [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   2 failed, 164 passed, 2 warnings in 21.34s
+   FAILED test_an_id_that_names_nothing_is_403_recorded_and_writes_nothing[postObservationsObservationIdAiProposals]
+   FAILED test_the_routes_write_their_checks_in_the_deltas_order
+   cause: AssertionError: assert 'not an available property' == 'not an available observation'
+   cause: AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+   cause: E   AssertionError: assert 'not an available property' == 'not an available observation'
+   cause: E   AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+== R12 an unknown property not checked before the command [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   2 failed, 164 passed, 2 warnings in 21.43s
+   FAILED test_a_property_that_names_nothing_is_403_recorded
+   FAILED test_the_routes_write_their_checks_in_the_deltas_order
+   cause: AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+   cause: E   AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== R13 an unknown proposal not checked before the command [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   2 failed, 164 passed, 2 warnings in 21.24s
+   FAILED test_an_id_that_names_nothing_is_403_recorded_and_writes_nothing[postAiProposalsProposalIdDecision]
+   FAILED test_the_routes_write_their_checks_in_the_deltas_order
+   cause: AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+   cause: E   AssertionError: assert {'propose': [...rative'], ...} == {'propose': [...rative'], ...}
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== R14 the denial of an unknown object not recorded [src/turab/services/command.py, 1 site(s)]  restored: sha256 d7c5244b45aee1f9 identical
+   3 failed, 163 passed, 2 warnings in 21.53s
+   FAILED test_a_property_that_names_nothing_is_403_recorded
+   FAILED test_an_id_that_names_nothing_is_403_recorded_and_writes_nothing[postAiProposalsProposalIdDecision]
+   FAILED test_an_id_that_names_nothing_is_403_recorded_and_writes_nothing[postObservationsObservationIdAiProposals]
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== R15 a read not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 20d65345565778c8 identical
+   8 failed, 158 passed, 2 warnings in 21.01s
+   FAILED test_a_real_match_is_narrated_without_a_number[{'confirmed':
+   FAILED test_a_real_match_is_narrated_without_a_number[{'consent':
+   FAILED test_a_real_match_is_narrated_without_a_number[{'document':
+   FAILED test_a_real_match_is_narrated_without_a_number[{'price':
+   FAILED test_a_real_match_is_narrated_without_a_number[{'target':
+   FAILED test_a_real_match_is_narrated_without_a_number[{}-ELIGIBLE]
+   FAILED test_the_list_adds_the_words_and_the_comparison
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== R16 an unknown object of a read not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 20d65345565778c8 identical
+   2 failed, 164 passed, 2 warnings in 19.52s
+   FAILED test_an_id_that_names_nothing_is_403_recorded_and_writes_nothing[getMatchesMatchIdNarrative]
+   FAILED test_an_id_that_names_nothing_is_403_recorded_and_writes_nothing[getObservationsObservationIdAiProposals]
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== R17 a vanished row answered 404 [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 b557ded6142f98f8 identical
+   3 failed, 163 passed, 2 warnings in 21.90s
+   FAILED test_a_row_gone_after_the_check_is_answered_as_the_check_answers[postAiProposalsProposalIdDecision-authorize_proposal_exists]
+   FAILED test_a_row_gone_after_the_check_is_answered_as_the_check_answers[postObservationsObservationIdAiProposals-authorize_observation_exists]
+   FAILED test_a_row_gone_after_the_check_is_answered_as_the_check_answers[postObservationsObservationIdAiProposals-authorize_property_exists]
+   cause: AssertionError: assert (404, 'NOT_FOUND') == (403, 'OBJECT_NOT_AUTHORIZED')
+   cause: E   AssertionError: assert (404, 'NOT_FOUND') == (403, 'OBJECT_NOT_AUTHORIZED')
+== R18 proposing not separation-sensitive [src/turab/auth/roles.py, 1 site(s)]  restored: sha256 c05c572b78e92022 identical
+   2 failed, 164 passed, 2 warnings in 22.69s
+   FAILED test_an_account_holding_both_roles_is_refused_on_a_command[postObservationsObservationIdAiProposals]
+   FAILED test_the_two_commands_are_separation_sensitive_and_the_reads_are_not
+   cause: AssertionError: assert (201, None) == (403, 'ROLE_C...TION_ANOMALY')
+   cause: AssertionError: assert frozenset({'p...lIdDecision'}) == {'postAiPropo...dAiProposals'}
+   cause: E   AssertionError: assert (201, None) == (403, 'ROLE_C...TION_ANOMALY')
+   cause: E   AssertionError: assert frozenset({'p...lIdDecision'}) == {'postAiPropo...dAiProposals'}
+== R19 deciding not separation-sensitive [src/turab/auth/roles.py, 1 site(s)]  restored: sha256 c05c572b78e92022 identical
+   2 failed, 164 passed, 2 warnings in 23.23s
+   FAILED test_an_account_holding_both_roles_is_refused_on_a_command[postAiProposalsProposalIdDecision]
+   FAILED test_the_two_commands_are_separation_sensitive_and_the_reads_are_not
+   cause: AssertionError: assert frozenset({'p...AiProposals'}) == {'postAiPropo...dAiProposals'}
+   cause: E   AssertionError: assert (201, None) == (403, 'ROLE_C...TION_ANOMALY')
+   cause: E   AssertionError: assert frozenset({'p...AiProposals'}) == {'postAiPropo...dAiProposals'}
+   cause: E   psycopg.errors.ForeignKeyViolation: update or delete on table "user_accounts" violates foreign key constraint "ai_proposal_decisions_decided_by_account_id_fkey" on ta
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.ForeignKeyViolation) update or delete on table "user_accounts" violates foreign key constraint "ai_proposal_decisions_d
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.ForeignKeyViolation) update or delete on table "user_accounts" violates foreign key constraint "ai_proposal_decisions_decid
+== R20 an unknown field ignored [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   2 failed, 164 passed, 2 warnings in 22.41s
+   FAILED test_a_decision_out_of_shape_is_422_and_writes_nothing[{'level':
+   FAILED test_a_propose_body_out_of_shape_is_422[body4]
+   cause: AssertionError: assert 201 == 422
+   cause: AssertionError: assert 403 == 422
+   cause: E   AssertionError: assert 201 == 422
+   cause: E   AssertionError: assert 403 == 422
+== R21 a corrected value with any decision [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   3 failed, 163 passed, 2 warnings in 22.88s
+   FAILED test_a_decision_out_of_shape_is_422_and_writes_nothing[{'decision':
+   FAILED test_the_decision_body_is_judged_as_the_addendum_judges_it
+   cause: AssertionError: [({'decision': 'APPROVED', 'corrected_value': None}, 403), ({'decision': 'APPROVED', 'corrected_value': 3}, 403), ({'d...: 'AI_VALUE_WRONG'}, 403), ({'dec
+   cause: AssertionError: assert 201 == 422
+   cause: E   AssertionError: [({'decision': 'APPROVED', 'corrected_value': None}, 403), ({'decision': 'APPROVED', 'corrected_value': 3}, 403), ({'d...: 'AI_VALUE_WRONG'}, 403), ({
+   cause: E   AssertionError: assert 201 == 422
+== R22 a corrected value of null [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   1 failed, 165 passed, 2 warnings in 22.79s
+   FAILED test_the_decision_body_is_judged_as_the_addendum_judges_it
+   cause: AssertionError: [({'decision': 'CORRECTED', 'corrected_value': None, 'reason_code': 'AI_VALUE_WRONG'}, 403), ({'decision': 'CORRECTED'...MBIGUOUS_SOURCE'}, 403), ({'decis
+   cause: E   AssertionError: [({'decision': 'CORRECTED', 'corrected_value': None, 'reason_code': 'AI_VALUE_WRONG'}, 403), ({'decision': 'CORRECTED'...MBIGUOUS_SOURCE'}, 403), ({'d
+== R23 a reason with an approval [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   1 failed, 165 passed, 2 warnings in 22.91s
+   FAILED test_the_decision_body_is_judged_as_the_addendum_judges_it
+   cause: AssertionError: [({'decision': 'APPROVED', 'reason_code': 'AI_VALUE_WRONG'}, 403), ({'decision': 'APPROVED', 'reason_code': 'AI_NOT_IN...VED', 'reason_code': 'AI_AMBIGUOU
+   cause: E   AssertionError: [({'decision': 'APPROVED', 'reason_code': 'AI_VALUE_WRONG'}, 403), ({'decision': 'APPROVED', 'reason_code': 'AI_NOT_IN...VED', 'reason_code': 'AI_AMBI
+== R24 a decision without its reason [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   1 failed, 165 passed, 2 warnings in 21.41s
+   FAILED test_the_decision_body_is_judged_as_the_addendum_judges_it
+   cause: AssertionError: [({'decision': 'CORRECTED', 'corrected_value': 3}, 403), ({'decision': 'CORRECTED', 'corrected_value': {'amount_dzd': 5}}, 403), ({'decision': 'REJECTED'}
+   cause: E   AssertionError: [({'decision': 'CORRECTED', 'corrected_value': 3}, 403), ({'decision': 'CORRECTED', 'corrected_value': {'amount_dzd': 5}}, 403), ({'decision': 'REJECT
+== R25 a number JSON does not have [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   4 failed, 162 passed, 2 warnings in 20.24s
+   FAILED test_a_number_json_does_not_have_is_422[-Infinity]
+   FAILED test_a_number_json_does_not_have_is_422[1e400]
+   FAILED test_a_number_json_does_not_have_is_422[Infinity]
+   FAILED test_a_number_json_does_not_have_is_422[NaN]
+   cause: E   assert (403, 403) == (403, 422)
+   cause: assert (403, 403) == (403, 422)
+== R26 the words in the command's answer [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   1 failed, 165 passed, 2 warnings in 20.56s
+   FAILED test_propose_answers_every_proposal_in_the_addendums_shape
+   cause: AssertionError: $.proposals[0]: {'matched_text'}
+   cause: E   AssertionError: $.proposals[0]: {'matched_text'}
+== R27 off answers 409 [src/turab/api/problems.py, 1 site(s)]  restored: sha256 077678a0996b42ae identical
+   14 failed, 152 passed, 2 warnings in 20.71s
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[getMatchesMatchIdNarrative]
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[getPropertiesPropertyIdAssistanceFlags]
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[getRequestsRequestIdAssistanceFlags]
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[postObservationsObservationIdAiProposals]
+   FAILED test_only_the_exact_word_on_switches_on[
+   FAILED test_only_the_exact_word_on_switches_on[1]
+   FAILED test_only_the_exact_word_on_switches_on[None]
+   FAILED test_only_the_exact_word_on_switches_on[ON]
+   FAILED test_only_the_exact_word_on_switches_on[On]
+   FAILED test_only_the_exact_word_on_switches_on[]
+   FAILED test_only_the_exact_word_on_switches_on[off]
+   FAILED test_only_the_exact_word_on_switches_on[on
+   FAILED test_only_the_exact_word_on_switches_on[true]
+   FAILED test_the_four_codes_have_their_statuses
+   cause: AssertionError: assert (409, 'AI_ASS...NCE_DISABLED') == (503, 'AI_ASS...NCE_DISABLED')
+   cause: AssertionError: assert {'AI_ASSISTAN...BIGUOUS': 409} == {'AI_ASSISTAN...BIGUOUS': 409}
+   cause: E   AssertionError: assert (409, 'AI_ASS...NCE_DISABLED') == (503, 'AI_ASS...NCE_DISABLED')
+   cause: E   AssertionError: assert {'AI_ASSISTAN...BIGUOUS': 409} == {'AI_ASSISTAN...BIGUOUS': 409}
+== R28 the proposer not named [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 cf631bc9e8bc2faf identical
+   55 failed, 111 passed, 2 warnings in 12.70s
+   FAILED test_a_command_without_a_key_is_400
+   FAILED test_a_decision_out_of_shape_is_422_and_writes_nothing[{'corrected_value':
+   FAILED test_a_decision_out_of_shape_is_422_and_writes_nothing[{'decision':
+   FAILED test_a_decision_out_of_shape_is_422_and_writes_nothing[{'level':
+   FAILED test_a_decision_out_of_shape_is_422_and_writes_nothing[{'reason_code':
+   FAILED test_a_decision_replays_with_its_key_and_is_final_without
+   FAILED test_a_propose_body_out_of_shape_is_422[body0]
+   FAILED test_a_propose_body_out_of_shape_is_422[body1]
+   FAILED test_a_propose_body_out_of_shape_is_422[body2]
+   FAILED test_a_propose_body_out_of_shape_is_422[body3]
+   FAILED test_a_propose_body_out_of_shape_is_422[body4]
+   FAILED test_an_account_holding_both_roles_is_refused_on_a_command[postAiProposalsProposalIdDecision]
+   FAILED test_an_account_holding_both_roles_is_refused_on_a_command[postObservationsObservationIdAiProposals]
+   FAILED test_an_alias_is_409_on_both_commands
+   FAILED test_an_ambiguous_proposal_is_not_approved
+   FAILED test_an_approved_attribute_becomes_one_declared_claim
+   FAILED test_each_role_of_the_contract_is_answered[getMatchesMatchIdNarrative-ACC_ADMIN]
+   FAILED test_each_role_of_the_contract_is_answered[getMatchesMatchIdNarrative-ACC_OPERATOR]
+   FAILED test_each_role_of_the_contract_is_answered[getMatchesMatchIdNarrative-ACC_REVIEWER]
+   FAILED test_each_role_of_the_contract_is_answered[getObservationsObservationIdAiProposals-ACC_ADMIN]
+   FAILED test_each_role_of_the_contract_is_answered[getObservationsObservationIdAiProposals-ACC_OPERATOR]
+   FAILED test_each_role_of_the_contract_is_answered[getPropertiesPropertyIdAssistanceFlags-ACC_ADMIN]
+   FAILED test_each_role_of_the_contract_is_answered[getPropertiesPropertyIdAssistanceFlags-ACC_OPERATOR]
+   FAILED test_each_role_of_the_contract_is_answered[getPropertiesPropertyIdAssistanceFlags-ACC_REVIEWER]
+   FAILED test_each_role_of_the_contract_is_answered[getRequestsRequestIdAssistanceFlags-ACC_ADMIN]
+   FAILED test_each_role_of_the_contract_is_answered[getRequestsRequestIdAssistanceFlags-ACC_OPERATOR]
+   FAILED test_each_role_of_the_contract_is_answered[getRequestsRequestIdAssistanceFlags-ACC_REVIEWER]
+   FAILED test_each_role_of_the_contract_is_answered[postAiProposalsProposalIdDecision-ACC_ADMIN]
+   FAILED test_each_role_of_the_contract_is_answered[postAiProposalsProposalIdDecision-ACC_OPERATOR]
+   FAILED test_each_role_of_the_contract_is_answered[postObservationsObservationIdAiProposals-ACC_ADMIN]
+   FAILED test_each_role_of_the_contract_is_answered[postObservationsObservationIdAiProposals-ACC_OPERATOR]
+   FAILED test_off_a_person_still_reads_and_decides
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[getMatchesMatchIdNarrative]
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[getPropertiesPropertyIdAssistanceFlags]
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[getRequestsRequestIdAssistanceFlags]
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[postObservationsObservationIdAiProposals]
+   FAILED test_propose_again_writes_no_second_row_and_a_key_replays
+   FAILED test_propose_answers_every_proposal_in_the_addendums_shape
+   FAILED test_propose_answers_no_word_of_the_text
+   FAILED test_propose_changes_no_other_table_but_the_key
+   FAILED test_the_list_adds_the_words_and_the_comparison
+   FAILED test_the_list_shows_the_decision
+   cause: E   psycopg.errors.NotNullViolation: null value in column "created_by_account_id" of relation "ai_proposals" violates not-null constraint
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.NotNullViolation) null value in column "created_by_account_id" of relation "ai_proposals" violates not-null constraint
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.NotNullViolation) null value in column "created_by_account_id" of relation "ai_proposals" violates not-null constraint
+== N1 a permission worded from its label [src/turab/assistance/narrative.py, 1 site(s)]  restored: sha256 a588ad1882a9a614 identical
+   2 failed, 164 passed, 2 warnings in 16.92s
+   FAILED test_every_permission_basis_of_the_gate_is_worded_and_never_by_its_label
+   FAILED test_the_narrative_has_one_line_for_the_verdict_and_each_criterion_and_reason
+   cause: AssertionError: assert 1 == 3
+   cause: AssertionError: assert ['النتيجة: تل... تأكيد.', ...] == ['النتيجة: تل... تأكيد.', ...]
+   cause: E   AssertionError: assert 1 == 3
+   cause: E   AssertionError: assert ['النتيجة: تل... تأكيد.', ...] == ['النتيجة: تل... تأكيد.', ...]
+== N2 a criterion's importance left out [src/turab/assistance/narrative.py, 1 site(s)]  restored: sha256 a588ad1882a9a614 identical
+   12 failed, 154 passed, 2 warnings in 14.96s
+   FAILED test_each_importance_and_outcome_has_its_word[FAIL-\u063a\u064a\u0631
+   FAILED test_each_importance_and_outcome_has_its_word[PASS-\u0645\u062a\u062d\u0642\u0642-FLEXIBLE-\u0645\u0631\u0646]
+   FAILED test_each_importance_and_outcome_has_its_word[PASS-\u0645\u062a\u062d\u0642\u0642-PREFERRED-\u0645\u0641\u0636\u0644]
+   FAILED test_each_importance_and_outcome_has_its_word[PASS-\u0645\u062a\u062d\u0642\u0642-REQUIRED-\u0625\u0644\u0632\u0627\u0645\u064a]
+   FAILED test_each_importance_and_outcome_has_its_word[UNKNOWN-\u063a\u064a\u0631
+   FAILED test_the_criteria_are_said_by_code_then_ordinal_whatever_the_stored_order
+   FAILED test_the_narrative_has_one_line_for_the_verdict_and_each_criterion_and_reason
+   FAILED test_the_words_come_from_the_registry
+   cause: AssertionError: assert 'نوع الوثيقة: غير متحقق.' == 'نوع الوثيقة ...): غير متحقق.'
+   cause: AssertionError: assert 'نوع الوثيقة: غير معلوم.' == 'نوع الوثيقة ...): غير معلوم.'
+   cause: AssertionError: assert 'نوع الوثيقة: متحقق.' == 'نوع الوثيقة (إلزامي): متحقق.'
+   cause: AssertionError: assert 'نوع الوثيقة: متحقق.' == 'نوع الوثيقة (مرن): متحقق.'
+   cause: AssertionError: assert 'نوع الوثيقة: متحقق.' == 'نوع الوثيقة (مفضل): متحقق.'
+   cause: AssertionError: assert ['الحد الأقصى...ثيقة: متحقق.'] == ['الحد الأقصى...مرن): متحقق.']
+== N3 a criterion's reason left out [src/turab/assistance/narrative.py, 1 site(s)]  restored: sha256 a588ad1882a9a614 identical
+   2 failed, 164 passed, 2 warnings in 15.09s
+   FAILED test_the_narrative_has_one_line_for_the_verdict_and_each_criterion_and_reason
+   FAILED test_the_words_come_from_the_registry
+   cause: AssertionError: assert ['النتيجة: تل... تأكيد.', ...] == ['النتيجة: تل... تأكيد.', ...]
+   cause: E   AssertionError: assert ['النتيجة: تل... تأكيد.', ...] == ['النتيجة: تل... تأكيد.', ...]
+   cause: E   assert False
+   cause: assert False
+== N4 a criterion left to a person not said [src/turab/assistance/narrative.py, 1 site(s)]  restored: sha256 a588ad1882a9a614 identical
+   2 failed, 164 passed, 2 warnings in 16.13s
+   FAILED test_a_real_match_is_narrated_without_a_number[{'target':
+   FAILED test_the_narrative_has_one_line_for_the_verdict_and_each_criterion_and_reason
+   cause: AssertionError: assert 4 == (((1 + 3) + 1) + 0)
+   cause: AssertionError: assert ['النتيجة: تل...من قبل.', ...] == ['النتيجة: تل... تأكيد.', ...]
+   cause: E   AssertionError: assert 4 == (((1 + 3) + 1) + 0)
+   cause: E   AssertionError: assert ['النتيجة: تل...من قبل.', ...] == ['النتيجة: تل... تأكيد.', ...]
+== N5 a criterion's reason said twice [src/turab/assistance/narrative.py, 1 site(s)]  restored: sha256 a588ad1882a9a614 identical
+   3 failed, 163 passed, 2 warnings in 18.43s
+   FAILED test_a_real_match_is_narrated_without_a_number[{'document':
+   FAILED test_a_real_match_is_narrated_without_a_number[{'price':
+   FAILED test_the_narrative_has_one_line_for_the_verdict_and_each_criterion_and_reason
+   cause: AssertionError: assert 5 == (((1 + 3) + 0) + 0)
+   cause: AssertionError: assert ['النتيجة: تل... معلوم.', ...] == ['النتيجة: تل... تأكيد.', ...]
+   cause: E   AssertionError: assert 5 == (((1 + 3) + 0) + 0)
+   cause: E   AssertionError: assert ['النتيجة: تل... معلوم.', ...] == ['النتيجة: تل... تأكيد.', ...]
+== N6 a freshness reason not said [src/turab/assistance/narrative.py, 1 site(s)]  restored: sha256 a588ad1882a9a614 identical
+   5 failed, 161 passed, 2 warnings in 22.46s
+   FAILED test_a_real_match_is_narrated_without_a_number[{'confirmed':
+   FAILED test_a_subject_never_confirmed_is_named[OFFER-\u0627\u0644\u0639\u0631\u0636]
+   FAILED test_a_subject_never_confirmed_is_named[PROPERTY-\u0627\u0644\u0639\u0642\u0627\u0631]
+   FAILED test_a_subject_never_confirmed_is_named[REQUEST-\u0627\u0644\u0637\u0644\u0628]
+   FAILED test_the_narrative_has_one_line_for_the_verdict_and_each_criterion_and_reason
+   cause: AssertionError: assert 4 == (((1 + 3) + 0) + 1)
+   cause: AssertionError: assert ['النتيجة: تل...سريانها بعد.'] == ['النتيجة: تل... تأكيد.', ...]
+   cause: E   AssertionError: assert 4 == (((1 + 3) + 0) + 1)
+   cause: E   AssertionError: assert ['النتيجة: تل...سريانها بعد.'] == ['النتيجة: تل... تأكيد.', ...]
+   cause: E   ValueError: not enough values to unpack (expected 2, got 1)
+   cause: ValueError: not enough values to unpack (expected 2, got 1)
+== N7 the criteria in the stored order [src/turab/assistance/narrative.py, 1 site(s)]  restored: sha256 a588ad1882a9a614 identical
+   1 failed, 165 passed, 2 warnings in 25.82s
+   FAILED test_the_criteria_are_said_by_code_then_ordinal_whatever_the_stored_order
+   cause: AssertionError: assert ['نوع الوثيقة...امي): متحقق.'] == ['الحد الأقصى...مرن): متحقق.']
+   cause: E   AssertionError: assert ['نوع الوثيقة...امي): متحقق.'] == ['الحد الأقصى...مرن): متحقق.']
+== N8 an unknown said as unmet [src/turab/assistance/narrative.py, 1 site(s)]  restored: sha256 a588ad1882a9a614 identical
+   4 failed, 162 passed, 2 warnings in 27.91s
+   FAILED test_each_importance_and_outcome_has_its_word[UNKNOWN-\u063a\u064a\u0631
+   FAILED test_the_narrative_has_one_line_for_the_verdict_and_each_criterion_and_reason
+   cause: AssertionError: assert 'نوع الوثيقة ...): غير متحقق.' == 'نوع الوثيقة ...): غير معلوم.'
+   cause: AssertionError: assert ['النتيجة: تل... تأكيد.', ...] == ['النتيجة: تل... تأكيد.', ...]
+   cause: E   AssertionError: assert 'نوع الوثيقة ...): غير متحقق.' == 'نوع الوثيقة ...): غير معلوم.'
+   cause: E   AssertionError: assert ['النتيجة: تل... تأكيد.', ...] == ['النتيجة: تل... تأكيد.', ...]
+== N9 an eligible match without the person [src/turab/assistance/narrative.py, 1 site(s)]  restored: sha256 a588ad1882a9a614 identical
+   1 failed, 165 passed, 2 warnings in 27.22s
+   FAILED test_an_eligible_match_is_said_to_need_a_person
+   cause: AssertionError: assert 'مراجعة بشرية' in 'النتيجة: مطابقة مؤهلة وفق القواعد.'
+   cause: E   AssertionError: assert 'مراجعة بشرية' in 'النتيجة: مطابقة مؤهلة وفق القواعد.'
+== N10 the rule's explanation in a line [src/turab/assistance/narrative.py, 1 site(s)]  restored: sha256 a588ad1882a9a614 identical
+   18 failed, 148 passed, 2 warnings in 26.65s
+   FAILED test_a_real_match_is_narrated_without_a_number[{'confirmed':
+   FAILED test_a_real_match_is_narrated_without_a_number[{'consent':
+   FAILED test_a_real_match_is_narrated_without_a_number[{'document':
+   FAILED test_a_real_match_is_narrated_without_a_number[{'price':
+   FAILED test_a_real_match_is_narrated_without_a_number[{'target':
+   FAILED test_a_real_match_is_narrated_without_a_number[{}-ELIGIBLE]
+   FAILED test_each_importance_and_outcome_has_its_word[FAIL-\u063a\u064a\u0631
+   FAILED test_each_importance_and_outcome_has_its_word[PASS-\u0645\u062a\u062d\u0642\u0642-FLEXIBLE-\u0645\u0631\u0646]
+   FAILED test_each_importance_and_outcome_has_its_word[PASS-\u0645\u062a\u062d\u0642\u0642-PREFERRED-\u0645\u0641\u0636\u0644]
+   FAILED test_each_importance_and_outcome_has_its_word[PASS-\u0645\u062a\u062d\u0642\u0642-REQUIRED-\u0625\u0644\u0632\u0627\u0645\u064a]
+   FAILED test_each_importance_and_outcome_has_its_word[UNKNOWN-\u063a\u064a\u0631
+   FAILED test_the_criteria_are_said_by_code_then_ordinal_whatever_the_stored_order
+   FAILED test_the_narrative_has_one_line_for_the_verdict_and_each_criterion_and_reason
+   cause: AssertionError: a code or a word that is not Arabic
+   cause: E   AssertionError: a code or a word that is not Arabic
+   cause: E   assert "نوع الوثيقة ...ce': 123456}." == 'نوع الوثيقة (إلزامي): متحقق.'
+   cause: E   assert "نوع الوثيقة ...ce': 123456}." == 'نوع الوثيقة (مرن): متحقق.'
+   cause: E   assert "نوع الوثيقة ...ce': 123456}." == 'نوع الوثيقة (مفضل): متحقق.'
+   cause: E   assert "نوع الوثيقة ...ce': 123456}." == 'نوع الوثيقة ...): غير متحقق.'
+== F1 on unless switched off [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   12 failed, 154 passed, 2 warnings in 25.95s
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[getMatchesMatchIdNarrative]
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[getPropertiesPropertyIdAssistanceFlags]
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[getRequestsRequestIdAssistanceFlags]
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[postObservationsObservationIdAiProposals]
+   FAILED test_only_the_exact_word_on_switches_on[
+   FAILED test_only_the_exact_word_on_switches_on[1]
+   FAILED test_only_the_exact_word_on_switches_on[None]
+   FAILED test_only_the_exact_word_on_switches_on[ON]
+   FAILED test_only_the_exact_word_on_switches_on[On]
+   FAILED test_only_the_exact_word_on_switches_on[]
+   FAILED test_only_the_exact_word_on_switches_on[on
+   FAILED test_only_the_exact_word_on_switches_on[true]
+   cause: AssertionError: assert (200, None) == (503, 'AI_ASS...NCE_DISABLED')
+   cause: AssertionError: assert (201, None) == (503, 'AI_ASS...NCE_DISABLED')
+   cause: E   AssertionError: assert (200, None) == (503, 'AI_ASS...NCE_DISABLED')
+   cause: E   AssertionError: assert (201, None) == (503, 'AI_ASS...NCE_DISABLED')
+== F2 the switch read loosely [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   4 failed, 162 passed, 2 warnings in 26.67s
+   FAILED test_only_the_exact_word_on_switches_on[
+   FAILED test_only_the_exact_word_on_switches_on[ON]
+   FAILED test_only_the_exact_word_on_switches_on[On]
+   FAILED test_only_the_exact_word_on_switches_on[on
+   cause: AssertionError: assert (200, None) == (503, 'AI_ASS...NCE_DISABLED')
+   cause: E   AssertionError: assert (200, None) == (503, 'AI_ASS...NCE_DISABLED')
+== F3 an area missing when either is [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   4 failed, 162 passed, 2 warnings in 25.36s
+   FAILED test_a_filled_property_has_no_flag
+   FAILED test_an_alias_answers_as_its_canonical_property
+   FAILED test_either_area_is_enough[over0-MISSING_AREA]
+   FAILED test_either_area_is_enough[over1-MISSING_AREA]
+   cause: AssertionError: assert {('MISSING_AR...ATION', None)} == {('MISSING_AT...ATION', None)}
+   cause: AssertionError: assert {('MISSING_AREA', None)} == set()
+   cause: E   AssertionError: assert {('MISSING_AR...ATION', None)} == {('MISSING_AT...ATION', None)}
+   cause: E   AssertionError: assert {('MISSING_AREA', None)} == set()
+== F4 a missing location not said [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   16 failed, 150 passed, 2 warnings in 23.57s
+   FAILED test_a_bare_property_misses_the_four
+   FAILED test_a_value_that_says_not_known_is_missing[DOCUMENT_TYPE-UNKNOWN]
+   FAILED test_a_value_that_says_not_known_is_missing[DOCUMENT_TYPE-UNSPECIFIED_DOCUMENT]
+   FAILED test_a_value_that_says_not_known_is_missing[RIGHT_TYPE-UNKNOWN]
+   FAILED test_an_alias_answers_as_its_canonical_property
+   FAILED test_claims_that_do_not_contradict_now[agrees
+   FAILED test_claims_that_do_not_contradict_now[another
+   FAILED test_claims_that_do_not_contradict_now[no
+   FAILED test_claims_that_do_not_contradict_now[not
+   FAILED test_claims_that_do_not_contradict_now[resolved
+   FAILED test_claims_that_do_not_contradict_now[says
+   FAILED test_claims_that_do_not_contradict_now[the
+   FAILED test_either_area_is_enough[over0-MISSING_AREA]
+   FAILED test_either_area_is_enough[over1-MISSING_AREA]
+   cause: AssertionError: assert {('MISSING_AR...'RIGHT_TYPE')} == {('MISSING_AR...ATION', None)}
+   cause: AssertionError: assert {('MISSING_AT...'RIGHT_TYPE')} == {('MISSING_AT...ATION', None)}
+   cause: E   AssertionError: assert {('MISSING_AR...'RIGHT_TYPE')} == {('MISSING_AR...ATION', None)}
+   cause: E   AssertionError: assert {('MISSING_AT...'RIGHT_TYPE')} == {('MISSING_AT...ATION', None)}
+== F5 not known read as known [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   3 failed, 163 passed, 2 warnings in 25.36s
+   FAILED test_a_value_that_says_not_known_is_missing[DOCUMENT_TYPE-UNKNOWN]
+   FAILED test_a_value_that_says_not_known_is_missing[DOCUMENT_TYPE-UNSPECIFIED_DOCUMENT]
+   FAILED test_a_value_that_says_not_known_is_missing[RIGHT_TYPE-UNKNOWN]
+   cause: AssertionError: assert {('MISSING_AR...ATION', None)} == {('MISSING_AR...ATION', None)}
+   cause: E   AssertionError: assert {('MISSING_AR...ATION', None)} == {('MISSING_AR...ATION', None)}
+== F6 a claim not active contradicts [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   1 failed, 165 passed, 2 warnings in 27.35s
+   FAILED test_claims_that_do_not_contradict_now[not
+   cause: AssertionError: assert {('CONTRADICT...ATION', None)} == {('MISSING_AR...ATION', None)}
+   cause: E   AssertionError: assert {('CONTRADICT...ATION', None)} == {('MISSING_AR...ATION', None)}
+== F7 a claim no longer valid contradicts [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   1 failed, 165 passed, 2 warnings in 25.26s
+   FAILED test_claims_that_do_not_contradict_now[no
+   cause: AssertionError: assert {('CONTRADICT...ATION', None)} == {('MISSING_AR...ATION', None)}
+   cause: E   AssertionError: assert {('CONTRADICT...ATION', None)} == {('MISSING_AR...ATION', None)}
+== F8 a claim not yet valid contradicts [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   1 failed, 165 passed, 2 warnings in 23.20s
+   FAILED test_claims_that_do_not_contradict_now[not
+   cause: AssertionError: assert {('CONTRADICT...ATION', None)} == {('MISSING_AR...ATION', None)}
+   cause: E   AssertionError: assert {('CONTRADICT...ATION', None)} == {('MISSING_AR...ATION', None)}
+== F9 a resolution settles nothing [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   2 failed, 164 passed, 2 warnings in 22.60s
+   FAILED test_claims_that_do_not_contradict_now[agrees
+   FAILED test_claims_that_do_not_contradict_now[resolved
+   cause: AssertionError: assert {('CONTRADICT...ATION', None)} == {('MISSING_AR...ATION', None)}
+   cause: E   AssertionError: assert {('CONTRADICT...ATION', None)} == {('MISSING_AR...ATION', None)}
+== F10 a claim against the resolved value unseen [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   24 failed, 142 passed, 2 warnings in 20.16s
+   FAILED test_a_bare_property_misses_the_four
+   FAILED test_a_claim_after_the_resolution_opens_the_contradiction_again
+   FAILED test_a_filled_property_has_no_flag
+   FAILED test_a_value_that_says_not_known_is_missing[DOCUMENT_TYPE-UNKNOWN]
+   FAILED test_a_value_that_says_not_known_is_missing[DOCUMENT_TYPE-UNSPECIFIED_DOCUMENT]
+   FAILED test_a_value_that_says_not_known_is_missing[RIGHT_TYPE-UNKNOWN]
+   FAILED test_an_alias_answers_as_its_canonical_property
+   FAILED test_claims_that_do_not_contradict_now[agrees
+   FAILED test_claims_that_do_not_contradict_now[another
+   FAILED test_claims_that_do_not_contradict_now[no
+   FAILED test_claims_that_do_not_contradict_now[not
+   FAILED test_claims_that_do_not_contradict_now[resolved
+   FAILED test_claims_that_do_not_contradict_now[says
+   FAILED test_claims_that_do_not_contradict_now[the
+   FAILED test_each_role_of_the_contract_is_answered[getPropertiesPropertyIdAssistanceFlags-ACC_ADMIN]
+   FAILED test_each_role_of_the_contract_is_answered[getPropertiesPropertyIdAssistanceFlags-ACC_OPERATOR]
+   FAILED test_each_role_of_the_contract_is_answered[getPropertiesPropertyIdAssistanceFlags-ACC_REVIEWER]
+   FAILED test_either_area_is_enough[over0-MISSING_AREA]
+   FAILED test_either_area_is_enough[over1-MISSING_AREA]
+   FAILED test_off_the_four_that_generate_answer_503_and_write_nothing[getPropertiesPropertyIdAssistanceFlags]
+   FAILED test_one_claim_against_the_resolved_value_is_a_contradiction
+   FAILED test_two_claims_that_differ_are_flagged_once_for_their_attribute
+   cause: E   psycopg.errors.UndefinedColumn: column "value" does not exist
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedColumn) column "value" does not exist
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedColumn) column "value" does not exist
+== F11 a claim of not known contradicts [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   1 failed, 165 passed, 2 warnings in 22.16s
+   FAILED test_claims_that_do_not_contradict_now[says
+   cause: AssertionError: assert {('CONTRADICT...ATION', None)} == {('MISSING_AR...ATION', None)}
+   cause: E   AssertionError: assert {('CONTRADICT...ATION', None)} == {('MISSING_AR...ATION', None)}
+== F12 two rejections are enough [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   7 failed, 159 passed, 2 warnings in 21.74s
+   FAILED test_a_property_and_its_alias_count_once
+   FAILED test_m14_three_rejections_in_one_place_are_flagged_and_the_request_unchanged
+   FAILED test_what_is_not_a_third_rejection_in_the_place[another
+   FAILED test_what_is_not_a_third_rejection_in_the_place[no
+   FAILED test_what_is_not_a_third_rejection_in_the_place[still
+   cause: AssertionError: $.flags[0].count
+   cause: E   AssertionError: $.flags[0].count
+== F13 any closing reason [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   2 failed, 164 passed, 2 warnings in 20.86s
+   FAILED test_what_is_not_a_third_rejection_in_the_place[another
+   FAILED test_what_is_not_a_third_rejection_in_the_place[still
+   cause: AssertionError: assert [{'code': 'PO..., 'count': 3}] == []
+   cause: E   AssertionError: assert [{'code': 'PO..., 'count': 3}] == []
+== F14 one property counted at each rejection [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   2 failed, 164 passed, 2 warnings in 18.54s
+   FAILED test_a_property_and_its_alias_count_once
+   FAILED test_one_property_rejected_three_times_counts_once
+   cause: AssertionError: $.flags[0].count
+   cause: E   AssertionError: $.flags[0].count
+== F15 an alias counted apart [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   1 failed, 165 passed, 2 warnings in 19.54s
+   FAILED test_a_property_and_its_alias_count_once
+   cause: AssertionError: assert [{'code': 'PO..., 'count': 3}] == []
+   cause: E   AssertionError: assert [{'code': 'PO..., 'count': 3}] == []
+== F16 properties without a place grouped as one [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   1 failed, 165 passed, 2 warnings in 20.79s
+   FAILED test_what_is_not_a_third_rejection_in_the_place[no
+   cause: E   ValueError: badly formed hexadecimal UUID string
+   cause: ValueError: badly formed hexadecimal UUID string
+== F17 every request's opportunities [src/turab/services/assistance.py, 1 site(s)]  restored: sha256 dff582a24642a52c identical
+   7 failed, 159 passed, 2 warnings in 20.74s
+   FAILED test_a_property_and_its_alias_count_once
+   FAILED test_one_property_rejected_three_times_counts_once
+   FAILED test_what_is_not_a_third_rejection_in_the_place[another
+   FAILED test_what_is_not_a_third_rejection_in_the_place[no
+   FAILED test_what_is_not_a_third_rejection_in_the_place[still
+   cause: AssertionError: assert 3 == 1
+   cause: AssertionError: assert [{'code': 'PO..., 'count': 3}] == []
+   cause: E   AssertionError: assert 3 == 1
+   cause: E   AssertionError: assert [{'code': 'PO..., 'count': 3}] == []
+
+SURVIVING MUTATIONS: none

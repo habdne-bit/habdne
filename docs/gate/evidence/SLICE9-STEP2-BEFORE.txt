@@ -1,0 +1,41 @@
+TURAB — Slice 9 step 2 (the six operations, the switch): its tests, run BEFORE
+its code
+===========================================================================
+Recorded : 2026-12-26 13:15:50 UTC (run 1) and 2026-12-26 13:16:01 UTC (run 2)
+Base     : commit 6b25675 (step 1 delivered), in ISOLATED worktrees (git
+           worktree, detached at 6b25675), into which only the step's own test
+           file was copied, as committed in 7592fdc; PYTHONPATH set to the
+           worktree's src, so the base's code is what is imported.
+Tests    : tests/test_slice9_step2.py (166 tests)
+             sha256 379aed364cd9e87533f2182b2d459aed6fe49b2cb30a86a10031875104a51e87
+Command  : pytest -p no:cacheprovider -q -rfE --tb=line tests/test_slice9_step2.py
+Database : each run its own, built by the suite's own conftest (frozen schema,
+           seed, fixtures, stamp 0001, upgrade head = 0010).
+Server   : PostgreSQL 16
+Result   : run 1: 164 failed, 2 passed;  run 2: 164 failed, 2 passed;
+           the same 164 tests failed in both (the FAILED lists compared).
+           0 errors.
+
+What this measures. The 164 fail on their own statement, none in its setup.
+It shows that nothing of the step existed; it does NOT show that each test
+tells a right implementation from a wrong one. That is what the mutation
+records are for. The tests were written and seen to fail before the code,
+except two (five cases) added or rewritten after the first mutation trial;
+those are seen failing at the base here. These are our runs; nobody else has
+re-run them.
+
+The two that pass hold what the step must not change:
+  test_the_core_answers_alike_with_the_assistance_off
+  test_the_values_read_as_not_known_are_those_of_matching
+
+Read (each failure's own message, counted):
+ 135  the operation answers 404 NOT_FOUND where its success, or its own
+      refusal (401, 403, 409, 422, 503), is expected: there is no route
+  20  turab.assistance.narrative does not exist
+   3  the command layer has no check that an observation, a property or a
+      proposal exists
+   2  the addendum ADD-SLICE9 does not exist
+   1  the six operations are not in the contract
+   1  no operation of the six is separation-sensitive
+   1  the four problem codes do not exist
+   1  the route module does not exist

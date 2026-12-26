@@ -1,0 +1,28 @@
+TURAB — Slice 4 step 7: which run decision, refusal or record fails which test
+============================================================
+Base commit       : 7592fdc5f082155f09e337cbd2b8d2ab0e81d3c4
+Source fingerprint: 36110f7cad8bfe4fe719714a3553d12fd9cab3001c51c20a2fa7c62181652c58
+Working tree      : CLEAN
+Recorded          : 2026-12-26 13:39:06 UTC
+Test file         : tests/test_slice4_step7.py
+
+=== baseline (no mutation) ===
+   90 passed, 2 warnings in 15.80s
+== R4 the refusals decided before the replay lookup [src/turab/services/command.py, 1 site(s)]  restored: sha256 d7c5244b45aee1f9 identical
+   2 failed, 88 passed, 2 warnings in 17.25s
+   FAILED test_a_replay_is_returned_even_after_the_request_stopped_being_matchable
+   FAILED test_property_ids_null_is_refused_and_absent_or_empty_keep_their_meaning
+   cause: AssertionError: {"type":"about:blank","title":"Request not matchable","status":409,"code":"REQUEST_NOT_MATCHABLE","trace_id":"57812dd9ffe44a2e8f31de81a32fdb70","detail":"
+   cause: E   AssertionError: {"type":"about:blank","title":"Request not matchable","status":409,"code":"REQUEST_NOT_MATCHABLE","trace_id":"57812dd9ffe44a2e8f31de81a32fdb70","detai
+   cause: E   assert [None, None, [], []] == [None, []]
+   cause: assert [None, None, [], []] == [None, []]
+== C1 a taken key not handled [src/turab/services/command.py, 1 site(s)]  restored: sha256 d7c5244b45aee1f9 identical
+   2 failed, 88 passed, 2 warnings in 15.71s
+   FAILED test_one_key_and_one_body_in_two_concurrent_calls_return_the_original_result
+   FAILED test_one_key_with_another_body_in_a_concurrent_call_is_409
+   cause: AssertionError: IntegrityError('(psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "idempotency_records_a...ST /requests/10ee86c9-9cef-4350-b
+   cause: AssertionError: IntegrityError('(psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "idempotency_records_a...ST /requests/7d3dacca-0585-4c4c-9
+   cause: E   AssertionError: IntegrityError('(psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "idempotency_records_a...ST /requests/10ee86c9-9cef-43
+   cause: E   AssertionError: IntegrityError('(psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "idempotency_records_a...ST /requests/7d3dacca-0585-4c
+
+SURVIVING MUTATIONS: none
