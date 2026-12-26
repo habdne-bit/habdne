@@ -1,7 +1,7 @@
 # Slice 9 — AI Assistance / Advanced Identity Signals
-## Implementation plan — **revision 7**
+## Implementation plan — **revision 8**
 
-**Status: revision 7. Steps 1 to 5 delivered; the closure proposed in revision 5
+**Status: revision 8. Steps 1 to 6 delivered; the closure proposed in revision 5
 was not accepted; steps 5 to 7 deliver the deferred rows (§11). Written, reviewed by us (§9) and
 authorized for execution by the user on 2026-12-26:** «أبدأ بكتابة خطة الشريحة 9 ومراجعتها
 وتنفيذها على الوجه الامثل» ("start writing the plan of Slice 9, review it, and
@@ -21,6 +21,7 @@ SALE only; **not a release authorization.**
 | 5 | `d08c030` | step 4 delivered: the closure evidence; the closure record proposed |
 | 6 | `de50b70` | the user's decision to deliver every deferred row before closing: §11, the second Contract Delta |
 | 7 | `d20d085` | step 5 delivered: `0011`, the state of construction, identical images, `rules-0.3.0` the default |
+| 8 | (named by the next commit) | step 6 delivered: discovery, a thread's summary, the provider layer connected to nothing; what building it found (§11.6, rows 24 to 28) |
 
 ---
 
@@ -393,3 +394,13 @@ slice closes, a change is a new version.
 | 21 | a summary by the model, when connected | no consent of the frozen five covers a third party | always by the rules |
 | 22 | archived bodies are read for a summary after a revocation, as the timeline shows them | a new use of the content after consent ended | a consent in force now |
 | 23 | an unknown provider name falls back to the rules | a person would believe a model answered | `503` |
+
+Found while building step 6, in revision 8:
+
+| # | What the first text said | Why not | Settled as |
+|---|---|---|---|
+| 24 | a call's note and an outcome are read on the thread | the commands on an opportunity record them there and name no thread: a summary would show none, ever | those of the thread's opportunity too, for the thread's own person |
+| 25 | `MATCHING_INPUT_REFUSED` is `409` | the matching run answers `422` | `422` |
+| 26 | a model's reading is taken wherever the quote is found | it could settle «3 مليار», which §9.4 leaves to a person, or miss a denial outside its quote | where our rules read the words, their reading of the whole text stands; where a model differs from them, it is ambiguous |
+| 27 | a model may fill any registered attribute | one that holds words could copy a name into a proposal | closed codes, numbers and yes or no only |
+| 28 | step 7 has a round of its own | its code is the evidence's generator, committed with step 6's | one round for both; what follows is documents |
