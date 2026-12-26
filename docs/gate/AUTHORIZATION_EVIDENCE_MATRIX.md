@@ -3,9 +3,9 @@
 **Generated** by `db/gate/authorization_evidence.py` from `reports/junit.xml`.
 **Do not edit.** The status column is a real test result, not an assertion.
 
-- Rules and invariants covered: **238**
-- Distinct tests cited: **812**
-- Suite total: **5442/5442** test cases passing (2358 distinct test functions)
+- Rules and invariants covered: **244**
+- Distinct tests cited: **831**
+- Suite total: **5668/5668** test cases passing (2453 distinct test functions)
 
 A rule whose mapping matches no test is reported **UNPROVEN** and fails the
 check: an evidence matrix that can silently lose its evidence is worse than no
@@ -251,6 +251,12 @@ matrix, because it reads as assurance.
 | `S9-6 / Delta (deferred rows) §2, §3 / INV-1, R5.3b, R6.3` | Discovery is for ADMIN, OPERATOR and REVIEWER, the thread's summary for ADMIN and OPERATOR; off, both answer 503 after the role check; an unknown id is 403, recorded; each read is recorded once and writes nothing | `test_the_two_reads_are_enforced_with_their_roles`<br>`test_who_may_not_read_and_an_unknown_id`<br>`test_discovery_is_recorded_once_and_writes_nothing`<br>`test_no_stored_word_is_quoted_and_nothing_is_written` | PASS |
 | `S9-6 / Spec §12.3 / Rules constrain, semantics discover` | Only the matching engine's candidates are read, and one that fails a REQUIRED criterion never appears; no word of either side is answered | `test_only_the_engines_candidates_are_read`<br>`test_a_property_that_fails_a_required_criterion_never_appears`<br>`test_no_word_of_either_side_is_answered` | PASS |
 | `S9-6 / G7-9 / Message content` | A body is read for a summary only while an archive consent is in force now, and never goes to a provider | `test_no_body_is_read_without_a_consent_in_force_now`<br>`test_a_body_not_marked_archived_is_not_read`<br>`test_a_summary_never_goes_to_a_provider` | PASS |
+| `S10-1 / plan §5.1 / INV-1, INV-2, G5-7 (a)` | A customer answers only a shared opportunity of their own request, and its three refusals are one answer, recorded; staff are told 403; a REVIEWER does not record answers | `test_each_answer_of_each_role_is_recorded`<br>`test_the_customers_three_refusals_are_one_answer`<br>`test_staff_are_told_an_unknown_opportunity_is_not_theirs`<br>`test_a_reviewer_does_not_record_answers`<br>`test_closed_before_it_was_shared_is_closed_for_staff_and_unknown_to_the_customer` | PASS |
+| `S10-1 / API_CONTRACTS §4.11` | An answer rewrites no request, property, offer or match, and is itself never rewritten or deleted | `test_no_answer_rewrites_the_request_or_what_was_matched`<br>`test_an_answer_cannot_be_rewritten`<br>`test_an_answer_cannot_be_deleted` | PASS |
+| `S10-1 / API_CONTRACTS §8 / Privacy` | The customer's comment is in its own row only, and no value of a statement reaches the log of a database error | `test_the_comment_is_kept_in_its_row_and_nowhere_else`<br>`test_an_answer_is_audited_once_with_who_recorded_it`<br>`test_a_database_error_puts_no_value_in_the_log` | PASS |
+| `S10-2 / plan §5.2 / Decision 5, R6.3c` | The reason codes and the requests queue are for staff; the queue is recorded once with its count, names no person and writes nothing | `test_a_customer_does_not_read_the_codes`<br>`test_a_customer_does_not_read_the_queue`<br>`test_an_item_is_the_contracts_and_says_nothing_of_the_person`<br>`test_the_queue_is_recorded_once_with_its_count_and_writes_nothing` | PASS |
+| `S10-3 / Q10-4 / R14` | The pilot report is an addition bound to its text by digest, for ADMIN alone | `test_the_addendum_is_bound_and_the_report_is_for_admin_only`<br>`test_nobody_else_reads_it` | PASS |
+| `S10-3 / plan §5.3 / Privacy, R6.3c` | The report names nobody and no record, is recorded once with no result, and writes nothing | `test_the_answer_is_the_contracts_and_names_nobody`<br>`test_it_is_recorded_once_and_writes_nothing` | PASS |
 
 ## Reading this table
 
