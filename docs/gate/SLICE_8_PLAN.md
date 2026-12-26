@@ -1,12 +1,18 @@
 # Slice 8 — External Acquisition / Assisted Entry / Self-service
-## Implementation plan — **revision 20**
+## Implementation plan — **revision 21**
 
-**Status: revision 20. Slice 8 is closed at `d7b0532` under the delegation of
+**Status: revision 21. Slice 8 is closed at `d7b0532` under the delegation of
 2026-12-18** (below), **the closure accepted by the user on 2026-12-25**, not
 independently reviewed, within the SALE scope only, with the limits and the
-deferred rows of `SLICE_8_CLOSURE.md`. Steps 1 to 6, and step 7 after the
+deferred rows of `SLICE_8_CLOSURE.md`. Steps 1 to 6, and steps 7 and 8 after the
 closure, were delivered with their full evidence. **Nothing under the standing conditions
 changes;** this is not a release authorization.
+- **Revision 21 records step 8, delivered** (`SLICE_8_STEP8_DELIVERY.md`):
+  - **`GET /requests/{id}` shows a number as it is stored,** in a criterion
+    and in its provenance: the limit step 7's note named;
+  - **our recommendation, which the user followed** on 2026-12-26 («دعنا
+    نعمل بتوصياتك واخياراتك»); not independently reviewed;
+  - **no contract change;** the mutation pairs, the bound run `10d4aa6`.
 - **Revision 20 records the user's two decisions of 2026-12-25, and step 7**
   (`SLICE_8_STEP7_DELIVERY.md`):
   - **the closure accepted;**
@@ -198,6 +204,7 @@ changes;** this is not a release authorization.
 
 | rev | commit | what changed |
 |---|---|---|
+| 21 | (named by the next commit) | step 8 delivered (`SLICE_8_STEP8_DELIVERY.md`): `GET /requests/{id}` shows a number as it is stored; sequence row 8 added |
 | 20 | `ff4cfd2` | the closure accepted by the user; Q-C4 decided yes and applied as step 7 (`SLICE_8_STEP7_DELIVERY.md`); a defect of steps 3 and 6 fixed; sequence row 7 added |
 | 19 | `7c8eb22` | the slice's closure recorded, under the delegation, not by a review (`SLICE_8_CLOSURE.md`) |
 | 18 | `d28a525` | step 6 (Q-C3) delivered under the delegation (`SLICE_8_STEP6_DELIVERY.md`): exact parsing on four routes; three defects of step 3's conversion fixed; Q-C4 put for decision; sequence row 6 updated |
@@ -1635,6 +1642,7 @@ reached once the request is `ACTIVE`. Both are tested; nothing is matched.
 | 5 | mandatory tests end to end, closure evidence | **delivered under the delegation** (`d53b26c` to `bd93a83`; bound run `c9990a1`; `SLICE_8_STEP5_DELIVERY.md`); not independently reviewed |
 | 6 | **Q-C3:** `ExactJsonBody` and `validated` on the four `JsonInteger` routes, each route's tests pinned first | **delivered under the delegation** (`a1b53dd` to `f279d38`; bound run `be738ce`; `SLICE_8_STEP6_DELIVERY.md`); not independently reviewed |
 | 7 | **Q-C4:** the same on `POST /requests/{id}/criteria`, after the closure | **delivered** (`cd35d86` to `3c1a8eb`; bound run `6863bf9`; `SLICE_8_STEP7_DELIVERY.md`); decided by the user, not independently reviewed |
+| 8 | `GET /requests/{id}` shows a number as it is stored, after the closure | **delivered** (`1d49b9c` to `911a0f4`; bound run `10d4aa6`; `SLICE_8_STEP8_DELIVERY.md`); our recommendation, followed by the user, not independently reviewed |
 
 ## 9. Document identity
 
