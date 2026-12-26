@@ -117,12 +117,11 @@ def _known(client, ids, prop, code, value, *, level="DETAILS_MATCHED",
 
 
 # ======================================================================================
-# The default does not change
+# The first version does not change
 # ======================================================================================
 
-@pytest.mark.parametrize("asked", [{}, {"algorithm_version": V1}])
-def test_the_default_answers_as_before_whatever_the_new_version_would_see(
-        client, engine, ids, pair, asked):
+def test_the_first_version_answers_as_before_whatever_the_new_one_would_see(
+        client, engine, ids, pair):
     a, b = pair("HOUSE_VILLA")
     one, other = _party(engine), _party(engine)
     _phone(engine, one, other)
@@ -130,7 +129,7 @@ def test_the_default_answers_as_before_whatever_the_new_version_would_see(
     _offer(client, ids, b, other)
     for prop in (a, b):
         _known(client, ids, prop, "FLOORS", 2)
-    (candidate,) = _generate(client, ids, a, **asked)
+    (candidate,) = _generate(client, ids, a, algorithm_version=V1)
     assert candidate["algorithm_version"] == V1
     # As stored: the same keys, the same bytes once ordered.
     assert json.dumps(candidate["signals"], sort_keys=True) == json.dumps(
@@ -159,14 +158,14 @@ def test_v3_holds_every_signal_of_v1_and_names_itself(client, ids, pair):
     assert candidate["algorithm_version"] == V3
     assert candidate["signals"] == {
         **V1_SIGNALS, "shared_verified_phone": False, "floors": "BOTH_UNKNOWN",
-        "confirmed_floor_number": "BOTH_UNKNOWN"}
+        "confirmed_floor_number": "BOTH_UNKNOWN", "identical_images": "UNKNOWN"}
     assert candidate["explanation"] == {**V1_EXPLANATION, "algorithm_version": V3}
 
 
 def test_a_pair_already_proposed_keeps_its_row(client, engine, ids, pair):
     a, _ = pair("LAND")
-    (first,) = _generate(client, ids, a)
-    assert _v3(client, ids, a) == first
+    (first,) = _generate(client, ids, a, algorithm_version=V1)
+    assert _v3(client, ids, a) == first and first["algorithm_version"] == V1
 
 
 def test_v3_proposes_and_a_reviewer_still_decides(client, engine, ids, pair):

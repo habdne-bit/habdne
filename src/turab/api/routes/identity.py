@@ -1,6 +1,9 @@
 """Identity Lite endpoints — Slice 3, step 7.
 
-Ref: the contract's `postIdentityCandidatesGenerate` (ADMIN, OPERATOR),
+Ref: `postPropertiesPropertyIdImages` (Slice 9 step 5, the Contract Delta
+`docs/gate/drafts/CONTRACT_DELTA_SLICE9_deferred_rows.md` §1;
+`services/property_images.py`);
+the contract's `postIdentityCandidatesGenerate` (ADMIN, OPERATOR),
 `getIdentityCandidates` (ADMIN, OPERATOR, REVIEWER) and
 `postIdentityCandidatesCandidateIdReview` (ADMIN, REVIEWER;
 separation-sensitive, INV-2); ADR-03; `services/identity.py`.
@@ -15,9 +18,10 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Query, Request
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from ...services import identity as identity_service
+from ...services import property_images
 from ...services import timeline as timeline_service
 from ..deps import Access, Command
 from ..problems import ProblemCode, coded, for_denial, trace_id_of
@@ -35,7 +39,8 @@ class GenerateInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     property_id: uuid.UUID | None = None
-    #: Omissible; the service writes the contract's default explicitly.
+    #: Omissible; the service writes the effective contract's default
+    #: (CORRECTION-010) explicitly.
     algorithm_version: str = None  # type: ignore[assignment]
 
 
@@ -48,6 +53,16 @@ class IdentityReviewInput(BaseModel):
     canonical_property_id: uuid.UUID | None = None
     reason_code: str | None = None
     reason_text: str | None = None
+
+
+class PropertyImageInput(BaseModel):
+    """The addendum's type, field for field. The digest, the type and the size
+    are the server's to say, so the body has no room for them."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    content_base64: str = Field(max_length=property_images.MAX_ENCODED)
+    observed_at: AwareDatetime = None  # type: ignore[assignment]
 
 
 def _refused(request, decision):
@@ -127,3 +142,27 @@ def review(request: Request, candidate_id: uuid.UUID, body: IdentityReviewInput,
                 f"POST /identity/candidates/{candidate_id}/review",
                 body.model_dump(mode="json", exclude_unset=True), handler, 200,
                 extra_errors=identity_service.IdentityError)
+
+
+@router.post("/properties/{property_id}/images",
+             operation_id="postPropertiesPropertyIdImages", status_code=201)
+def record_image(request: Request, property_id: uuid.UUID, body: PropertyImageInput,
+                 command: Command):
+    """Delta §1: works while the AI assistance is switched off."""
+    operation = "postPropertiesPropertyIdImages"
+    refused = (_refused(request, command.authorize(operation))
+               or _refused(request, command.authorize_staff_only(
+                   operation, "recording an image of a property is a staff action"))
+               or _refused(request, command.authorize_property_exists(
+                   property_id, operation)))
+    if refused is not None:
+        return refused
+
+    def handler(session):
+        return 201, property_images.record(
+            session, property_id=property_id, content_base64=body.content_base64,
+            observed_at=body.observed_at, created_by_account_id=command.subject.account_id)
+
+    return _run(request, command, operation, f"POST /properties/{property_id}/images",
+                body.model_dump(mode="json", exclude_unset=True), handler, 201,
+                extra_errors=property_images.ImageError)

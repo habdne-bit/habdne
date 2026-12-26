@@ -183,6 +183,7 @@ def test_s9_a_stale_document_is_a_problem(tree):
     ("INSERT INTO turab.verification_events (x) VALUES (NULL)", "verification_events INSERT by"),
     ("INSERT INTO turab.property_identity_aliases (x) VALUES (NULL)",
      "property_identity_aliases INSERT by"),
+    ("DELETE FROM turab.property_images WHERE true", "property_images DELETE by"),
 ])
 def test_s9_a_write_not_decided_is_a_problem(tree, sql, problem):
     (tree / "src/turab/services/writer_probe.py").write_text(f'SQL = "{sql}"\n')
@@ -207,11 +208,13 @@ def test_s9_another_caller_making_claims_is_a_problem(tree):
     assert r.returncode == 1 and "record_claim is called by" in r.stderr
 
 
-def test_s9_an_addendum_no_longer_bound_is_a_problem(tree):
-    path = tree / "docs/gate/drafts/CONTRACT_DELTA_SLICE9_ai_assistance.md"
+@pytest.mark.parametrize("delta, addendum", [("ai_assistance", "ADD-SLICE9"),
+                                            ("deferred_rows", "ADD-SLICE9-B")])
+def test_s9_an_addendum_no_longer_bound_is_a_problem(tree, delta, addendum):
+    path = tree / f"docs/gate/drafts/CONTRACT_DELTA_SLICE9_{delta}.md"
     path.write_text(path.read_text() + "changed\n")
     r = _regenerated_with(tree, _all_passing())
-    assert r.returncode == 1 and "ADD-SLICE9 is not bound to its Delta" in r.stderr
+    assert r.returncode == 1 and f"{addendum} is not bound to its Delta" in r.stderr
 
 
 def test_s9_an_operation_without_a_route_is_a_problem(tree):

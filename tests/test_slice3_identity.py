@@ -112,14 +112,15 @@ def _same(client, ids, engine, **kw):
 
 # --- generation ---------------------------------------------------------------
 
-def test_an_omitted_algorithm_version_is_stored_as_the_contract_default(client, ids,
+def test_an_omitted_algorithm_version_is_stored_as_the_effective_default(client, ids,
                                                                         engine):
-    """Plan §3.10: the contract defaults to rules-0.1.0, the column to
-    rules-0.2.0. The service writes the value, so the column never decides."""
+    """Plan §3.10: the service writes the value, so the column's default,
+    rules-0.2.0, never decides. The contract's is rules-0.3.0 since
+    CORRECTION-010."""
     _, a, _ = _pair(client, ids, engine=engine)
     cid = _generate(client, ids, a)[0]["identity_candidate_id"]
     assert _one(engine, "SELECT algorithm_version FROM turab.property_identity_candidates "
-                        "WHERE identity_candidate_id = :c", c=cid) == "rules-0.1.0"
+                        "WHERE identity_candidate_id = :c", c=cid) == "rules-0.3.0"
     assert _one(engine, """SELECT column_default FROM information_schema.columns
                             WHERE table_schema = 'turab'
                               AND table_name = 'property_identity_candidates'

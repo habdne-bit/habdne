@@ -213,12 +213,16 @@ def _alembic(*args):
 
 @pytest.fixture(scope="module")
 def scratch():
-    """Built as `db/dev/reset_db.sh` builds one, dropped afterwards."""
+    """Built as `db/dev/reset_db.sh` builds one, brought down to this revision
+    (a later migration, 0011 on, is not what these tests measure), dropped
+    afterwards."""
     env = {**os.environ, "PGDATABASE": SCRATCH, "PGHOST": PGHOST, "PGUSER": PGUSER,
            "PGPASSWORD": PGPASSWORD, "PATH": f"{ROOT / '.venv' / 'bin'}:{os.environ['PATH']}"}
     built = subprocess.run([str(ROOT / "db" / "dev" / "reset_db.sh")], env=env,
                            capture_output=True, text=True)
     assert built.returncode == 0, built.stdout + built.stderr
+    down = _alembic("downgrade", REVISION)
+    assert down.returncode == 0, (down.stdout + down.stderr)[-800:]
     eng = create_engine(SCRATCH_URL, future=True)
     yield eng
     eng.dispose()
@@ -262,6 +266,6 @@ def test_the_downgrade_is_refused_with_a_proposal_and_runs_without(scratch):
                               "WHERE category = 'AI_PROPOSAL'")).scalar_one() == 0
         assert c.execute(text("SELECT count(*) FROM pg_proc WHERE proname LIKE '%ai_%propos%' OR "
                               "proname LIKE '%ai_decision%'")).scalar_one() == 0
-    up = _alembic("upgrade", "head")
+    up = _alembic("upgrade", REVISION)
     assert up.returncode == 0, (up.stdout + up.stderr)[-800:]
     assert _version(scratch) == REVISION

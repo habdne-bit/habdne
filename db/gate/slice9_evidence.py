@@ -41,17 +41,20 @@ from slice7_evidence import _routed, _status, _writers, parse
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DEFAULT_JUNIT = ROOT / "docs" / "gate" / "evidence" / "junit-run.xml"
 GATE_RUN = ROOT / "docs" / "gate" / "evidence" / "gate-run.txt"
-ADDENDUM = ROOT / "docs" / "contract" / "addenda" / "ADD-SLICE9_ai_assistance.yaml"
+ADDENDA = tuple(ROOT / "docs" / "contract" / "addenda" / name for name in (
+    "ADD-SLICE9_ai_assistance.yaml", "ADD-SLICE9-B_deferred_rows.yaml"))
 OUT = ROOT / "docs" / "gate" / "SLICE_9_EVIDENCE.md"
 
 M10, IDENT = "test_migration_0010_ai_proposals", "test_slice3_identity"
-S1, S2, S3 = (f"test_slice9_step{n}" for n in (1, 2, 3))
+S1, S2, S3, S5 = (f"test_slice9_step{n}" for n in (1, 2, 3, 5))
 
 #: Plan §3, the allowed scope: (the slices document's wording, tests). No test: deferred.
 SCOPE = (
     ("extract proposed structured fields from Arabic/French/Algerian text",
      (f"{S1}::test_attribute_is_read", f"{S1}::test_area_is_read_with_its_unit_and_its_basis",
       f"{S1}::test_a_whole_advertisement",
+      f"{S5}::test_the_state_of_construction_is_read",
+      f"{S5}::test_what_does_not_say_the_buildings_state_proposes_none",
       f"{S2}::test_propose_answers_every_proposal_in_the_addendums_shape")),
     ("normalize local expressions and prices",
      (f"{S1}::test_price_with_its_unit_is_read_in_dinars",
@@ -66,7 +69,9 @@ SCOPE = (
      (f"{S3}::test_a_verified_phone_shared_by_two_offerers_is_strong",
       f"{S3}::test_the_same_number_of_floors_is_medium_and_another_is_no_contradiction",
       f"{S3}::test_two_confirmed_floors_that_differ_are_a_contradiction",
-      f"{S3}::test_the_default_answers_as_before_whatever_the_new_version_would_see")),
+      f"{S5}::test_several_identical_images_are_strong_evidence_and_one_is_none",
+      f"{S5}::test_an_omitted_version_is_the_new_default",
+      f"{S3}::test_the_first_version_answers_as_before_whatever_the_new_one_would_see")),
     ("summarize calls/messages", ()),
     ("verbalize deterministic explanation",
      (f"{S2}::test_the_narrative_has_one_line_for_the_verdict_and_each_criterion_and_reason",
@@ -133,6 +138,11 @@ RULES = (
     ("two people at once: one decision and one claim; one row for each field",
      (f"{S1}::test_two_people_deciding_at_once_leave_one_decision_and_one_claim",
       f"{S1}::test_two_people_proposing_at_once_leave_one_row_each_field")),
+    ("an image's digest is the server's, and the image is kept nowhere",
+     (f"{S5}::test_an_images_digest_type_and_size_are_recorded",
+      f"{S5}::test_the_image_itself_is_kept_nowhere",
+      f"{S5}::test_what_is_no_image_is_422_and_writes_nothing",
+      f"{S5}::test_two_people_at_once_leave_one_image_and_one_evidence")),
 )
 
 PROPOSALS = "src/turab/services/ai_proposals.py"
@@ -140,6 +150,8 @@ PROPOSALS = "src/turab/services/ai_proposals.py"
 WRITES = {
     "ai_proposals": {"INSERT": [PROPOSALS], "UPDATE": [], "DELETE": []},
     "ai_proposal_decisions": {"INSERT": [PROPOSALS], "UPDATE": [], "DELETE": []},
+    "property_images": {"INSERT": ["src/turab/services/property_images.py"], "UPDATE": [],
+                        "DELETE": []},
     "opportunities": {"INSERT": ["src/turab/services/match_review.py"]},
     "request_criteria": {"INSERT": ["src/turab/services/requests.py"],
                          "UPDATE": ["src/turab/services/requests.py"]},
@@ -155,23 +167,21 @@ CONNECTORS = frozenset({
     "urllib", "urllib3", "websockets", "xmlrpc"})
 OPERATIONS = ("postObservationsObservationIdAiProposals", "getObservationsObservationIdAiProposals",
               "postAiProposalsProposalIdDecision", "getMatchesMatchIdNarrative",
-              "getPropertiesPropertyIdAssistanceFlags", "getRequestsRequestIdAssistanceFlags")
+              "getPropertiesPropertyIdAssistanceFlags", "getRequestsRequestIdAssistanceFlags",
+              "postPropertiesPropertyIdImages")
 
 DEFERRED = (
     "**a language model, or any outside provider** (Q9-1): a deterministic extractor stands "
     "in its place",
-    "**semantic candidate discovery**; pgvector, pg_trgm and image hash (frozen deferral, "
-    "Spec §28)",
+    "**semantic candidate discovery**; pgvector, pg_trgm and a perceptual image hash (frozen "
+    "deferral, Spec §28): only images of the same bytes are found identical",
     "**summaries of calls and messages** (Q9-1; message content lives under its own consent, "
     "G7-9)",
-    "**`CONSTRUCTION_STATE`:** the registry seeds no option for it (F9-3, Q9-2)",
-    "**identical images as an identity signal:** no operation stores one (F9-4)",
-    "**`rules-0.3.0` as the default** (Q9-3): it runs only when asked for by name",
 )
 CARRIED = (
     "**R-1 is UNMET** (`R1_CLOSURE_RECORD.md`): no real event may be received, so every text "
     "read here is synthetic and ours; no accuracy figure is claimed",
-    "**K06 is UNPROVEN** (EN-02): `0010`'s refusals are trigger- and constraint-level, never "
+    "**K06 is UNPROVEN** (EN-02): `0010`'s and `0011`'s refusals are trigger- and constraint-level, never "
     "counted as K06",
     "**G4-5R is open:** the scope is SALE only; a text that speaks of renting proposes no "
     "price",
@@ -296,18 +306,22 @@ def render(results: dict[str, str], junit: pathlib.Path) -> tuple[str, list[str]
             "- **The earlier slices' records stay their trees' records.** This generator reads "
             "none of them."]
 
-    bound = yaml.safe_load(ADDENDUM.read_text(encoding="utf-8"))["addendum"]
-    digest = hashlib.sha256((ROOT / bound["delta_document"]).read_bytes()).hexdigest()
-    if digest != bound["delta_sha256"]:
-        problems.append(f"{bound['id']} is not bound to its Delta")
     ops = _routed()
     missing = [o for o in OPERATIONS if o not in ops]
     if missing:
         problems.append(f"Slice 9 operations without a route: {missing}")
-    out += ["", "## 7. The contract", "",
-            f"- **{bound['id']}** is " + ("" if digest == bound["delta_sha256"] else "**NOT** ")
-            + f"bound to `{bound['delta_document']}` (sha256 `{digest}`), our text, not "
-            "independently reviewed.",
+    out += ["", "## 7. The contract", ""]
+    for addendum in ADDENDA:
+        bound = yaml.safe_load(addendum.read_text(encoding="utf-8"))["addendum"]
+        digest = hashlib.sha256((ROOT / bound["delta_document"]).read_bytes()).hexdigest()
+        if digest != bound["delta_sha256"]:
+            problems.append(f"{bound['id']} is not bound to its Delta")
+        out.append(f"- **{bound['id']}** is "
+                   + ("" if digest == bound["delta_sha256"] else "**NOT** ")
+                   + f"bound to `{bound['delta_document']}` (sha256 `{digest}`), our text, not "
+                   "independently reviewed.")
+    out += ["- **CORRECTION-010** changes the default of `algorithm_version` to `rules-0.3.0` "
+            "(`docs/contract/CORRECTION-010-identity-default-version.md`).",
             "- **The operations:** " + ", ".join(
                 f"`{o}`" + (" routed" if o in ops else " **NOT ROUTED**") for o in OPERATIONS)
             + ".", "", "**This document is not a release authorization.**"]

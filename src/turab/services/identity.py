@@ -39,16 +39,19 @@ from sqlalchemy.orm import Session
 
 from . import audit_rows
 
-#: The contract's default (`postIdentityCandidatesGenerate`). The column's
-#: own default is `rules-0.2.0`, and it is never allowed to decide (plan
-#: §3.10): the version is always written explicitly.
+#: The FROZEN contract's default, and the first algorithm. The column's own
+#: default is `rules-0.2.0`, and it is never allowed to decide (plan §3.10):
+#: the version is always written explicitly.
 CONTRACT_DEFAULT_VERSION = "rules-0.1.0"
 
 #: The algorithms this code implements. A version names an algorithm, so
 #: storing one we did not run would misdescribe the candidate.
-#: `rules-0.3.0` (Slice 9 plan §5.4) runs only when asked for by name. It is
-#: not `rules-0.2.0`: the column's default must never pass for a version we run.
+#: `rules-0.3.0` (Slice 9 plan §5.4, §11.4) is not `rules-0.2.0`: the column's
+#: default must never pass for a version we run.
 ADVANCED_VERSION = "rules-0.3.0"
+#: What an omitted version means: the EFFECTIVE contract's default
+#: (CORRECTION-010; `test_the_code_runs_the_default_the_effective_contract_declares`).
+DEFAULT_VERSION = ADVANCED_VERSION
 KNOWN_VERSIONS = frozenset({CONTRACT_DEFAULT_VERSION, ADVANCED_VERSION})
 
 #: rules-0.1.0 area thresholds, as the ratio of the larger area to the
@@ -172,21 +175,30 @@ def _compared(a: Any, b: Any) -> str:
 
 
 def advanced_signals(signals: dict, explanation: dict, a: Mapping[str, Any],
-                     b: Mapping[str, Any], *, shared_phone: bool) -> tuple[dict, dict]:
-    """rules-0.3.0: rules-0.1.0's two objects and three more signals of
+                     b: Mapping[str, Any], *, shared_phone: bool,
+                     common_images: int) -> tuple[dict, dict]:
+    """rules-0.3.0: rules-0.1.0's two objects and four more signals of
     Developer Spec §8.2. Pure and id-free, as `signals_for`; a signal is
     named, and the number behind it is not given.
+
+    §8.2 calls SEVERAL identical images strong («عدة صور متطابقة»). One is
+    named and is no evidence: two units of one project may share its brochure
+    (M-10).
 
     Another number of floors is no contradiction, and the same confirmed floor
     no evidence: §8.2 says neither.
     """
     floors = _compared(a["floors"], b["floors"])
     floor = _compared(a["confirmed_floor"], b["confirmed_floor"])
+    images = ("UNKNOWN" if not (a["has_images"] and b["has_images"]) else
+              "SEVERAL" if common_images > 1 else "ONE" if common_images else "NONE")
     return (
         {**signals, "shared_verified_phone": shared_phone, "floors": floors,
-         "confirmed_floor_number": floor},
+         "confirmed_floor_number": floor, "identical_images": images},
         {**explanation,
-         "strong": explanation["strong"] + (["shared_verified_phone"] if shared_phone else []),
+         "strong": sorted(explanation["strong"]
+                          + (["shared_verified_phone"] if shared_phone else [])
+                          + (["identical_images"] if images == "SEVERAL" else [])),
          "medium": sorted(explanation["medium"]
                           + (["floors_equal"] if floors == "EQUAL" else [])),
          "contradictions": sorted(explanation["contradictions"] + (
@@ -238,7 +250,9 @@ _ADVANCED_FACTS = """
                AND r.valid_to IS NULL AND r.resolution_status = 'CURRENT'
                AND c.status = 'ACTIVE' AND c.claimed_value = r.resolved_value
                AND c.effective_verification_level
-                   IN ('DETAILS_MATCHED', 'PROFESSIONAL_CHECK')) AS confirmed_floor
+                   IN ('DETAILS_MATCHED', 'PROFESSIONAL_CHECK')) AS confirmed_floor,
+           EXISTS (SELECT 1 FROM turab.property_images i
+                    WHERE i.property_id = p.property_id) AS has_images
       FROM turab.properties p WHERE p.property_id = ANY(:ids)
 """
 
@@ -255,6 +269,13 @@ _SHARED_PHONE = """
                       AND pb.party_id <> pa.party_id
                      JOIN turab.property_offers ob ON ob.party_id = pb.party_id
                     WHERE oa.property_id = :a AND ob.property_id = :b)
+"""
+
+#: The images of the same bytes both properties were seen with.
+_COMMON_IMAGES = """
+    SELECT count(*) FROM turab.property_images a
+      JOIN turab.property_images b USING (content_hash)
+     WHERE a.property_id = :a AND b.property_id = :b
 """
 
 _COLUMNS = """identity_candidate_id, property_a_id, property_b_id, generated_at,
@@ -288,7 +309,7 @@ def generate(session: Session, *, property_id: uuid.UUID | None,
       (PostgreSQL 16 documentation, §13.3.2), so the locks do not serialise
       two generators. What decides between them is the pair index.
     """
-    version = CONTRACT_DEFAULT_VERSION if algorithm_version is None else algorithm_version
+    version = DEFAULT_VERSION if algorithm_version is None else algorithm_version
     if version not in KNOWN_VERSIONS:
         raise Invalid("algorithm_version names no implemented algorithm; the "
                       f"implemented ones are {', '.join(sorted(KNOWN_VERSIONS))}")
@@ -317,8 +338,10 @@ def generate(session: Session, *, property_id: uuid.UUID | None,
             signals, explanation = signals_for(facts[a], facts[b], shared_party=shared)
             if version == ADVANCED_VERSION:
                 phone = session.execute(text(_SHARED_PHONE), {"a": a, "b": b}).scalar_one()
+                images = session.execute(text(_COMMON_IMAGES), {"a": a, "b": b}).scalar_one()
                 signals, explanation = advanced_signals(
-                    signals, explanation, advanced[a], advanced[b], shared_phone=phone)
+                    signals, explanation, advanced[a], advanced[b], shared_phone=phone,
+                    common_images=images)
             explanation = {**explanation, "algorithm_version": version}
             try:
                 with session.begin_nested():

@@ -864,6 +864,86 @@ def added_response(entry: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+_DEFAULT_CHANGE_KEYS = frozenset({
+    "id", "decision", "approved", "operation_id", "field", "frozen_default",
+    "effective_default", "rationale", "runtime_rule", "reference",
+})
+
+
+def load_request_default_changes(
+    path: pathlib.Path | None = None, contract: dict[str, Any] | None = None,
+) -> tuple[dict, ...]:
+    """Read and validate the approved changes of a request default
+    (CORRECTION-010; Slice 9 plan §11.2).
+
+    An entry gives ONE field of ONE operation's body another default. It
+    narrows nothing and accepts nothing new: every request stays accepted, and
+    one that omits the field means something else. Refused:
+    - an unknown key; a missing or reused id; a missing decision;
+    - an operation absent from the frozen contract, changed twice, or already
+      marked by a role correction or a body narrowing;
+    - a body not written in the operation itself: changing a shared component
+      would change another operation;
+    - a field the body does not declare, or declares without a default;
+    - a `frozen_default` that differs from what the package declares today;
+    - an effective default equal to it, or of another type."""
+    doc = yaml.safe_load((path or CORRECTIONS_PATH).read_text(encoding="utf-8"))
+    entries = tuple(doc.get("request_default_changes") or ())
+    frozen = contract if contract is not None else load_contract()
+    by_operation = {op.get("operationId"): op for _, _, op in _operations(frozen)}
+    others = {section: doc.get(section) or () for section in (
+        "corrections", "workflow_adoptions", "request_body_narrowings", "response_additions")}
+    taken = {e.get("id") for section in others.values() for e in section}
+    marked = {e.get("operation_id") for section in ("corrections", "request_body_narrowings")
+              for e in others[section]}
+    seen: set[str] = set()
+    changed: set[str] = set()
+    for entry in entries:
+        cid, operation_id = entry.get("id"), entry.get("operation_id")
+        unknown = set(entry) - _DEFAULT_CHANGE_KEYS
+        if unknown:
+            raise ContractError(f"{cid}: unknown key(s) {sorted(unknown)}; a default change "
+                                "only changes one default")
+        if not cid or cid in seen or cid in taken:
+            raise ContractError(f"default change {cid!r}: missing or duplicated id")
+        seen.add(cid)
+        if not entry.get("decision"):
+            raise ContractError(f"{cid}: names no decision")
+        if operation_id not in by_operation:
+            raise ContractError(f"{cid}: {operation_id!r} is not in the frozen contract")
+        if operation_id in changed:
+            raise ContractError(f"{cid}: {operation_id}'s default is already changed")
+        changed.add(operation_id)
+        if operation_id in marked:
+            raise ContractError(f"{cid}: {operation_id} is already corrected; one marker "
+                                "per operation")
+        schema = _inline_body(by_operation[operation_id])
+        if schema is None:
+            raise ContractError(f"{cid}: {operation_id} has no inline body")
+        declared = schema.get("properties", {}).get(entry.get("field"), {})
+        if "default" not in declared:
+            raise ContractError(f"{cid}: {operation_id} declares no default for "
+                                f"{entry.get('field')!r}")
+        was, now = declared["default"], entry.get("effective_default")
+        if entry.get("frozen_default") != was:
+            raise ContractError(
+                f"{cid}: frozen_default {entry.get('frozen_default')!r} but the package "
+                f"declares {was!r}. The correction is stale and must be re-approved "
+                "against the current package.")
+        if type(now) is not type(was):
+            raise ContractError(f"{cid}: the effective default is of another type")
+        if now == was:
+            raise ContractError(f"{cid}: the effective default changes nothing")
+    return entries
+
+
+def _inline_body(op: dict[str, Any]) -> dict[str, Any] | None:
+    """The JSON body schema written in the operation itself, or None."""
+    schema = (op.get("requestBody", {}).get("content", {})
+              .get("application/json", {}).get("schema", {}))
+    return schema if "properties" in schema else None
+
+
 @functools.cache
 def effective_request_body(operation_id: str) -> dict[str, Any] | None:
     """The effective body schema of a narrowed operation, or None. The runtime
@@ -901,6 +981,8 @@ def build_policy_table(path: pathlib.Path | None = None) -> PolicyTable:
     load_request_body_narrowings(contract=doc)
     # And the response additions (CORRECTION-007, CORRECTION-008), likewise.
     load_response_additions(contract=doc)
+    # And the changed defaults (CORRECTION-010).
+    load_request_default_changes(contract=doc)
     policies: dict[str, RoutePolicy] = {}
     unannotated: list[str] = []
     corrected_frozen: dict[str, frozenset[Role]] = {}

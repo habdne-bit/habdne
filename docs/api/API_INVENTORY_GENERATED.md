@@ -3,8 +3,8 @@
 **Do not edit.** Regenerate with `db/gate/generate_api_inventory.py`.
 
 - Source: `docs/api/openapi_effective_v0.2.3.yaml`
-- Source SHA-256: `3c6be23c7d2030ea434ae69cea0637e662da2573c29e9652977c071480a2dbe6`
-- Operations: 77 · role-annotated: 70 · unauthenticated: 6
+- Source SHA-256: `c3ae2d9057fcca35be8e9bc4b90f0912c9a9ee6c25631d7c2b6cbb14b8446b19`
+- Operations: 78 · role-annotated: 71 · unauthenticated: 6
 
 ## Unauthenticated operations
 
@@ -96,6 +96,7 @@ Each needs an explicit policy decision before implementation.
 | `postParties` | POST | `/parties` | `ADMIN`, `OPERATOR` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
 | `postPartiesPartyIdConsents` | POST | `/parties/{party_id}/consents` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
 | `postProperties` | POST | `/properties` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
+| `postPropertiesPropertyIdImages` | POST | `/properties/{property_id}/images` | `ADMIN`, `OPERATOR` | Staff-only and separation-sensitive (INV-2). Works while the AI assistance is switched off. A property_id that names nothing is refused 403 OBJECT_NOT_AUTHORIZED and recorded; never 404. |
 | `postPropertiesPropertyIdOffers` | POST | `/properties/{property_id}/offers` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
 | `postPropertiesPropertyIdReconfirm` | POST | `/properties/{property_id}/reconfirm` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
 | `postPropertiesPropertyIdRelations` | POST | `/properties/{property_id}/relations` | `ADMIN`, `OPERATOR` | Staff-only. The server validates that the party and the property both exist. Creating a relation grants the party's accounts no authority over the property or its offers, and the server must not treat it as an authorization input (RFC-001 R4.5, R4.12). |

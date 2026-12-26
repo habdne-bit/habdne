@@ -314,3 +314,32 @@ response_additions:
       when T1 raises after every check of the request passed.
     reference: docs/contract/CORRECTION-008-webhook-not-ready.md
 
+# ---------------------------------------------------------------------------
+# Changed request defaults (Slice 9 plan §11.2). Each gives ONE field of ONE
+# operation's body another default. Every request stays accepted; one that
+# omits the field means something else. `frozen_default` pins what the package
+# declares today. Validated by
+# `turab.auth.contract.load_request_default_changes`.
+# ---------------------------------------------------------------------------
+
+request_default_changes:
+  - id: CORRECTION-010
+    decision: >-
+      Slice 9 plan §11.1 and §11.2 (docs/gate/SLICE_9_PLAN.md): the user's
+      decision of 2026-12-26 to complete every deferred row of the slice, this
+      one (Q9-3) included. The text of this entry is ours, not independently
+      reviewed.
+    approved: "2026-12-26"
+    operation_id: postIdentityCandidatesGenerate
+    field: algorithm_version
+    frozen_default: rules-0.1.0
+    effective_default: rules-0.3.0
+    rationale: >-
+      rules-0.3.0 answers everything rules-0.1.0 answers and four signals more
+      of Developer Reference Spec §8.2. While it ran by name only, a person who
+      did not name it reviewed a pair without them.
+    runtime_rule: >-
+      A body without algorithm_version runs rules-0.3.0, and the candidate says
+      so. rules-0.1.0 still runs by name and answers as before. A pair that
+      already has a candidate keeps it. Neither version merges anything.
+    reference: docs/contract/CORRECTION-010-identity-default-version.md

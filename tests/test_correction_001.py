@@ -385,9 +385,11 @@ def test_every_added_operation_carries_its_addendum_identity():
              if "x-turab-addendum" in op}
     declared_by = {op["operationId"]: a["addendum"]["id"] for a in load_addenda()
                    for _, _, op in _operations(a)}
-    # ADD-G3-6's three, the Slice 8 addendum's four and the Slice 9 addendum's six.
-    assert set(added) == set(declared_by) and len(declared_by) == 13
-    assert sorted(set(declared_by.values())) == ["ADD-G3-6", "ADD-SLICE8", "ADD-SLICE9"]
+    # ADD-G3-6's three, the Slice 8 addendum's four, the Slice 9 addendum's six,
+    # and the image's operation of Slice 9's deferred rows.
+    assert set(added) == set(declared_by) and len(declared_by) == 14
+    assert sorted(set(declared_by.values())) == [
+        "ADD-G3-6", "ADD-SLICE8", "ADD-SLICE9", "ADD-SLICE9-B"]
     for oid, op in added.items():
         identity = op["x-turab-addendum"]
         assert identity["id"] == declared_by[oid] and identity["kind"] == "ADDITION"
@@ -409,7 +411,10 @@ def test_every_corrected_operation_carries_its_correction_identity():
         if "x-turab-correction" in op
     }
     narrowed = {e["operation_id"] for e in load_request_body_narrowings()}
-    assert set(corrected) == set(load_corrections()) | narrowed
+    from turab.auth.contract import load_request_default_changes
+
+    changed = {e["operation_id"] for e in load_request_default_changes()}
+    assert set(corrected) == set(load_corrections()) | narrowed | changed
     marker = corrected["postParties"]["x-turab-correction"]
     assert marker["id"] == "CORRECTION-001"
     assert marker["decision"] == "D7"
@@ -456,8 +461,9 @@ def test_the_effective_contract_changes_nothing_else():
 
     role_corrected = set(load_corrections())
     narrowings = {e["operation_id"]: e for e in load_request_body_narrowings()}
-    from turab.auth.contract import load_response_additions
+    from turab.auth.contract import load_request_default_changes, load_response_additions
 
+    defaults = {e["operation_id"]: e for e in load_request_default_changes()}
     additions: dict[str, list] = {}
     for entry in load_response_additions():
         additions.setdefault(entry["operation_id"], []).append(entry)
@@ -528,6 +534,13 @@ def test_the_effective_contract_changes_nothing_else():
             other.pop("x-roles", None)
             expected = {k: v for k, v in op.items() if k != "x-roles"}
             assert other == expected, f"{op['operationId']} changed beyond its roles"
+        elif op["operationId"] in defaults:
+            # CORRECTION-010 kind: one field of the inline body has another default.
+            entry = defaults[op["operationId"]]
+            expected = copy.deepcopy(op)
+            expected["requestBody"]["content"]["application/json"]["schema"]["properties"][
+                entry["field"]]["default"] = entry["effective_default"]
+            assert other == expected, f"{op['operationId']} changed beyond its default"
         else:
             assert other == op, f"{op['operationId']} changed unexpectedly"
 
@@ -540,6 +553,8 @@ def test_annotations_appear_only_where_a_correction_names_them():
             e["operation_id"] for e in (corrections.get("corrections") or [])
         } | {
             e["operation_id"] for e in (corrections.get("request_body_narrowings") or [])
+        } | {
+            e["operation_id"] for e in (corrections.get("request_default_changes") or [])
         },
         "x-turab-workflow": {
             e["operation_id"] for e in (corrections.get("workflow_adoptions") or [])

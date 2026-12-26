@@ -23,13 +23,14 @@
 #
 # Source digests at generation time:
 #   openapi_v0.2.3.yaml          b3b1eb864836d14e275d58e312f960e0e45c7e5b80d2170b54c0e8b39c1f7b72
-#   CONTRACT_CORRECTIONS.yaml    5281c8ed5cc9a10f7006fd4d2cc1a155c91f9f979be4de4b69b198f874e6af52
+#   CONTRACT_CORRECTIONS.yaml    3fc9d207880fb26382f07cf21fc8bc78fe6e3967b6b705d80709d6eb778fc189
 #   addenda/ADD-G3-6_party_property_relations.yaml   21ecc93aed0d1a5ad5b34e5e49faf1157f68566f6293bf15fd0c98ec4952d83a
 #   addenda/ADD-SLICE8_external_lead_workflow.yaml   fbb0ae9826a3a3e7e88dc06e44079e5da88f69c2f7e5ed1c51451c033a8d7de6
+#   addenda/ADD-SLICE9-B_deferred_rows.yaml          fc8a24bc8005f568328ce56d1be7bfcf6396d1cece2f4b1f98d4fb1207484401
 #   addenda/ADD-SLICE9_ai_assistance.yaml            998527a35858efe8e74280c7ed454f7548036e499e4f251eef86772289f1a9d0
 #
-# Corrections applied: CORRECTION-001 (postParties), CORRECTION-009 (postExternalLeadsLeadIdConvert), CORRECTION-004 (postRequestsRequestIdMatchingRun), CORRECTION-005 (postTasksTaskIdComplete), CORRECTION-006 (postCommunicationThreads), CORRECTION-007 (postWebhooksWhatsapp 500), CORRECTION-008 (postWebhooksWhatsapp 503), CORRECTION-002 (postRequestsRequestIdState)
-# Additions merged: ADD-G3-6 (getPropertiesPropertyIdRelations), ADD-G3-6 (postPropertiesPropertyIdRelations), ADD-G3-6 (postPropertyRelationEnd), ADD-SLICE8 (postExternalLeadsLeadIdContactAttempts), ADD-SLICE8 (postExternalLeadsLeadIdStatus), ADD-SLICE8 (getExternalLeadsLeadIdCallBrief), ADD-SLICE8 (getBackofficeQueuesExternalLeadsPage), ADD-SLICE9 (getObservationsObservationIdAiProposals), ADD-SLICE9 (postObservationsObservationIdAiProposals), ADD-SLICE9 (postAiProposalsProposalIdDecision), ADD-SLICE9 (getMatchesMatchIdNarrative), ADD-SLICE9 (getPropertiesPropertyIdAssistanceFlags), ADD-SLICE9 (getRequestsRequestIdAssistanceFlags)
+# Corrections applied: CORRECTION-001 (postParties), CORRECTION-009 (postExternalLeadsLeadIdConvert), CORRECTION-004 (postRequestsRequestIdMatchingRun), CORRECTION-005 (postTasksTaskIdComplete), CORRECTION-006 (postCommunicationThreads), CORRECTION-010 (postIdentityCandidatesGenerate), CORRECTION-007 (postWebhooksWhatsapp 500), CORRECTION-008 (postWebhooksWhatsapp 503), CORRECTION-002 (postRequestsRequestIdState)
+# Additions merged: ADD-G3-6 (getPropertiesPropertyIdRelations), ADD-G3-6 (postPropertiesPropertyIdRelations), ADD-G3-6 (postPropertyRelationEnd), ADD-SLICE8 (postExternalLeadsLeadIdContactAttempts), ADD-SLICE8 (postExternalLeadsLeadIdStatus), ADD-SLICE8 (getExternalLeadsLeadIdCallBrief), ADD-SLICE8 (getBackofficeQueuesExternalLeadsPage), ADD-SLICE9-B (postPropertiesPropertyIdImages), ADD-SLICE9 (getObservationsObservationIdAiProposals), ADD-SLICE9 (postObservationsObservationIdAiProposals), ADD-SLICE9 (postAiProposalsProposalIdDecision), ADD-SLICE9 (getMatchesMatchIdNarrative), ADD-SLICE9 (getPropertiesPropertyIdAssistanceFlags), ADD-SLICE9 (getRequestsRequestIdAssistanceFlags)
 # =============================================================================
 openapi: 3.1.0
 info:
@@ -1509,7 +1510,7 @@ paths:
                 property_id: *id002
                 algorithm_version:
                   type: string
-                  default: rules-0.1.0
+                  default: rules-0.3.0
       responses:
         '201':
           description: Generated
@@ -1531,6 +1532,20 @@ paths:
       operationId: postIdentityCandidatesGenerate
       parameters:
       - $ref: '#/components/parameters/IdempotencyKey'
+      x-turab-correction:
+        id: CORRECTION-010
+        kind: REQUEST_DEFAULT_CHANGE
+        decision: 'Slice 9 plan §11.1 and §11.2 (docs/gate/SLICE_9_PLAN.md): the user''s decision of 2026-12-26
+          to complete every deferred row of the slice, this one (Q9-3) included. The text of this entry
+          is ours, not independently reviewed.'
+        approved: '2026-12-26'
+        field: algorithm_version
+        frozen-default: rules-0.1.0
+        effective-default: rules-0.3.0
+        runtime-rule: A body without algorithm_version runs rules-0.3.0, and the candidate says so. rules-0.1.0
+          still runs by name and answers as before. A pair that already has a candidate keeps it. Neither
+          version merges anything.
+        reference: docs/contract/CORRECTION-010-identity-default-version.md
   /identity/candidates/{candidate_id}/review:
     post:
       summary: Human identity decision
@@ -3654,6 +3669,59 @@ paths:
           (plan revision 12), accepted under the delegation, not independently reviewed.
         delta_document: docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md
         delta_sha256: 7cc9eabe5bdf5896cbc0050e6f3215e9e7d5f0c97fa06ac7b32c23c552496b90
+  /properties/{property_id}/images:
+    post:
+      operationId: postPropertiesPropertyIdImages
+      summary: Record that an image was seen for a property; its digest is kept, not the image
+      tags:
+      - Identity
+      security:
+      - BearerAuth: []
+      x-roles:
+      - ADMIN
+      - OPERATOR
+      x-authorization: Staff-only and separation-sensitive (INV-2). Works while the AI assistance is switched
+        off. A property_id that names nothing is refused 403 OBJECT_NOT_AUTHORIZED and recorded; never
+        404.
+      parameters:
+      - name: property_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PropertyImageInput'
+      responses:
+        '201':
+          description: The record of this image for this property, written now or before
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropertyImage'
+        '400':
+          $ref: '#/components/responses/DeferredRowProblem'
+        '401':
+          $ref: '#/components/responses/DeferredRowProblem'
+        '403':
+          $ref: '#/components/responses/DeferredRowProblem'
+        '409':
+          $ref: '#/components/responses/DeferredRowProblem'
+        '422':
+          $ref: '#/components/responses/DeferredRowProblem'
+      x-turab-addendum:
+        id: ADD-SLICE9-B
+        kind: ADDITION
+        decision: Slice 9 plan §11, on the user's decision of 2026-12-26 to complete the deferred rows
+          before the slice closes. The Contract Delta was written with plan revision 6; reviewed by us,
+          not independently.
+        delta_document: docs/gate/drafts/CONTRACT_DELTA_SLICE9_deferred_rows.md
+        delta_sha256: a11d4c85ef085d64b49554ab3ccfcdf10d0c2b1a100089e6b3a32f8fa9cf7de7
   /observations/{observation_id}/ai-proposals:
     get:
       operationId: getObservationsObservationIdAiProposals
@@ -6174,6 +6242,51 @@ components:
           type:
           - string
           - 'null'
+    PropertyImageInput:
+      type: object
+      additionalProperties: false
+      required:
+      - content_base64
+      properties:
+        content_base64:
+          type: string
+          maxLength: 6990508
+          description: The image, JPEG, PNG or WebP, 5 MiB at most once decoded
+        observed_at:
+          type: string
+          format: date-time
+    PropertyImage:
+      type: object
+      additionalProperties: false
+      required:
+      - property_image_id
+      - property_id
+      - content_hash
+      - media_type
+      - byte_size
+      - created_at
+      properties:
+        property_image_id:
+          type: string
+          format: uuid
+        property_id:
+          type: string
+          format: uuid
+        content_hash:
+          type: string
+          description: The SHA-256 of the image's bytes, computed by the server
+        media_type:
+          type: string
+          enum:
+          - image/jpeg
+          - image/png
+          - image/webp
+        byte_size:
+          type: integer
+          minimum: 1
+        created_at:
+          type: string
+          format: date-time
     AiProposeInput:
       type: object
       additionalProperties: false
@@ -6547,6 +6660,12 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     LeadWorkflowProblem:
+      description: Request rejected
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    DeferredRowProblem:
       description: Request rejected
       content:
         application/problem+json:

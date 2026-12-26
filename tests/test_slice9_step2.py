@@ -457,7 +457,7 @@ def test_propose_answers_every_proposal_in_the_addendums_shape(client, engine, i
     assert {p["proposal_id"] for p in answer["proposals"]} == {r["id"] for r in stored}
     assert found["PRICE"]["value"] == {"amount_dzd": 12_000_000}
     assert (found["ROOMS"]["kind"], found["ROOMS"]["value"]) == ("ATTRIBUTE", 4)
-    assert all(p["decision"] is None and p["parser_version"] == "extract-0.1.0"
+    assert all(p["decision"] is None and p["parser_version"] == "extract-0.2.0"
                and p["provider"] == "turab-rules" for p in answer["proposals"])
 
 

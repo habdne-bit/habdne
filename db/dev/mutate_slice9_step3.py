@@ -12,9 +12,9 @@ SVC = "src/turab/services/identity.py"
 TESTS = "tests/test_slice9_step3.py"
 
 MUTATIONS = [
- ("V1 the new version is the default", SVC,
-  "    version = CONTRACT_DEFAULT_VERSION if algorithm_version is None",
-  "    version = ADVANCED_VERSION if algorithm_version is None"),
+ ("V1 the version asked for by name is not the one run", SVC,
+  "    version = DEFAULT_VERSION if algorithm_version is None",
+  "    version = DEFAULT_VERSION if algorithm_version != 'x'"),
  ("V2 the new signals under the old name", SVC,
   "            if version == ADVANCED_VERSION:\n",
   "            advanced = advanced or {r['property_id']: r for r in session.execute(\n"

@@ -52,6 +52,9 @@ AUDITED_BY_COMMAND = {
     # Slice 8 step 4 (plan §5A.7): the Direct Interest. `interests` has no
     # audit trigger in the frozen schema.
     "interests": "interest_id",
+    # Slice 9 step 5 (plan §11.3): the evidence row of an image.
+    # `property_images` has its own trigger.
+    "evidence_artifacts": "evidence_id",
 }
 
 #: Columns a command-layer audit row leaves out. The review of 6c6e614

@@ -1447,6 +1447,23 @@ RULES: tuple[Rule, ...] = (
           "test_what_is_not_a_third_rejection_in_the_place",
           "test_a_property_and_its_alias_count_once",
           "test_one_property_rejected_three_times_counts_once")),
+    # --- Slice 9, step 5: the images of a property (plan §11.3) ------------------------------
+    Rule("S9-5 / Delta (deferred rows) §1 / INV-1, INV-2",
+         "Recording an image is for ADMIN and OPERATOR, separation-sensitive; an unknown "
+         "property is 403, recorded; an alias 409; the digest is the server's and the image "
+         "is kept nowhere",
+         ("test_the_addendum_is_bound_and_its_operation_enforced_with_its_roles",
+          "test_who_may_not_and_what_is_not_there",
+          "test_a_property_gone_after_the_check_is_answered_as_the_check_answers",
+          "test_an_alias_is_409",
+          "test_a_body_out_of_shape_is_422",
+          "test_the_image_itself_is_kept_nowhere",
+          "test_both_rows_are_audited_with_the_person")),
+    Rule("S9-5 / §8.2, §8.3 / M-10",
+         "Several identical images are strong evidence and one is none; the candidate names "
+         "no digest and no count, and a person still decides",
+         ("test_several_identical_images_are_strong_evidence_and_one_is_none",
+          "test_the_signal_names_no_digest_and_no_count")),
 )
 
 

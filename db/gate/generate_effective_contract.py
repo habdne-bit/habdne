@@ -283,6 +283,31 @@ def build() -> tuple[str, list[str]]:
             narrowed.append(f"{entry['id']} ({op['operationId']})")
     applied += narrowed
 
+    # Changed request defaults (CORRECTION-010), validated by the runtime's
+    # loader.
+    from turab.auth.contract import _inline_body, load_request_default_changes
+
+    changes = {e["operation_id"]: e for e in load_request_default_changes(CORRECTIONS, doc)}
+    for item in doc.get("paths", {}).values():
+        for method in _METHODS:
+            op = item.get(method)
+            if not isinstance(op, dict) or op.get("operationId") not in changes:
+                continue
+            entry = changes[op["operationId"]]
+            _inline_body(op)["properties"][entry["field"]]["default"] = entry["effective_default"]
+            op["x-turab-correction"] = {
+                "id": entry["id"],
+                "kind": "REQUEST_DEFAULT_CHANGE",
+                "decision": " ".join(entry["decision"].split()),
+                "approved": str(entry.get("approved", "")),
+                "field": entry["field"],
+                "frozen-default": entry["frozen_default"],
+                "effective-default": entry["effective_default"],
+                "runtime-rule": " ".join(entry["runtime_rule"].split()),
+                "reference": entry.get("reference"),
+            }
+            applied.append(f"{entry['id']} ({op['operationId']})")
+
     # Response additions (CORRECTION-007, CORRECTION-008; G7-17 (vi)).
     # Validated by the runtime's loader; each adds ONE error response,
     # annotated on the response itself, so two additions to one operation

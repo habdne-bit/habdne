@@ -42,6 +42,8 @@ SEPARATION_SENSITIVE_OPERATIONS: frozenset[str] = frozenset(
         # easier way to one than `postClaims`.
         "postObservationsObservationIdAiProposals",
         "postAiProposalsProposalIdDecision",
+        # ADD-SLICE9-B: an image is evidence for an identity decision.
+        "postPropertiesPropertyIdImages",
         "postOpportunitiesOpportunityIdShare",
         "getAudit",
     }

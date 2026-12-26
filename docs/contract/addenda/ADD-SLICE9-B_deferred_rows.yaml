@@ -1,0 +1,82 @@
+# Approved contract ADDITION — not a correction. Slice 9, the deferred rows.
+#
+# The frozen openapi_v0.2.3.yaml is not modified, and no existing operation
+# changes here. Step 5 activates the image's operation; step 6 adds the two
+# reads of the same Contract Delta.
+#
+# Binding: `delta_sha256` is the sha256 of the Contract Delta.
+# src/turab/auth/contract.py refuses to start if the Delta changes without
+# this addendum being re-bound.
+addendum:
+  id: ADD-SLICE9-B
+  kind: ADDITION
+  decision: >-
+    Slice 9 plan §11, on the user's decision of 2026-12-26 to complete the
+    deferred rows before the slice closes. The Contract Delta was written with
+    plan revision 6; reviewed by us, not independently.
+  delta_document: docs/gate/drafts/CONTRACT_DELTA_SLICE9_deferred_rows.md
+  delta_sha256: a11d4c85ef085d64b49554ab3ccfcdf10d0c2b1a100089e6b3a32f8fa9cf7de7
+
+paths:
+  /properties/{property_id}/images:
+    post:
+      operationId: postPropertiesPropertyIdImages
+      summary: Record that an image was seen for a property; its digest is kept, not the image
+      tags: [Identity]
+      security: [{BearerAuth: []}]
+      x-roles: [ADMIN, OPERATOR]
+      x-authorization: >-
+        Staff-only and separation-sensitive (INV-2). Works while the AI
+        assistance is switched off. A property_id that names nothing is refused
+        403 OBJECT_NOT_AUTHORIZED and recorded; never 404.
+      parameters:
+        - {name: property_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PropertyImageInput'}
+      responses:
+        '201':
+          description: The record of this image for this property, written now or before
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PropertyImage'}
+        '400': {$ref: '#/components/responses/DeferredRowProblem'}
+        '401': {$ref: '#/components/responses/DeferredRowProblem'}
+        '403': {$ref: '#/components/responses/DeferredRowProblem'}
+        '409': {$ref: '#/components/responses/DeferredRowProblem'}
+        '422': {$ref: '#/components/responses/DeferredRowProblem'}
+
+components:
+  responses:
+    DeferredRowProblem:
+      description: Request rejected
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+  schemas:
+    PropertyImageInput:
+      type: object
+      additionalProperties: false
+      required: [content_base64]
+      properties:
+        content_base64:
+          type: string
+          maxLength: 6990508
+          description: The image, JPEG, PNG or WebP, 5 MiB at most once decoded
+        observed_at: {type: string, format: date-time}
+    PropertyImage:
+      type: object
+      additionalProperties: false
+      required: [property_image_id, property_id, content_hash, media_type, byte_size, created_at]
+      properties:
+        property_image_id: {type: string, format: uuid}
+        property_id: {type: string, format: uuid}
+        content_hash:
+          type: string
+          description: The SHA-256 of the image's bytes, computed by the server
+        media_type: {type: string, enum: [image/jpeg, image/png, image/webp]}
+        byte_size: {type: integer, minimum: 1}
+        created_at: {type: string, format: date-time}

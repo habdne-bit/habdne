@@ -291,9 +291,9 @@ def test_a_document_says_nothing_of_the_right(words):
 
 
 @pytest.mark.parametrize("words", ["كركاسة", "الهيكل الخرساني", "carcasse"])
-def test_a_shell_is_not_a_property_type_nor_a_value_with_no_option(words):
-    """§9.2; F9-3: CONSTRUCTION_STATE has no option to store."""
-    assert _found(words) == {}
+def test_a_shell_is_a_state_and_not_a_property_type(words):
+    """§9.2: «كركاسة» is not a type of property (step 5 gave the state its options)."""
+    assert set(_found(words)) == {"CONSTRUCTION_STATE"}
 
 
 def test_two_documents_named_are_one_ambiguous_proposal():
@@ -459,7 +459,7 @@ def test_propose_stores_the_trace_of_the_frozen_list(session, ids):
     assert set(found) == {"ROOMS", "LOCATION", "FLOOR_NUMBER", "AREA", "DOCUMENT_TYPE", "PRICE"}
     row = found["PRICE"]
     assert (row["provider"], row["model"], row["model_version"], row["parser_version"]) == (
-        "turab-rules", "deterministic-extractor", "0.1.0", "extract-0.1.0")
+        "turab-rules", "deterministic-extractor", "0.1.0", "extract-0.2.0")
     assert (row["observation_id"], row["property_id"]) == (observation, prop)
     assert row["value"] == {"amount_dzd": 12_000_000}
     assert row["extraction_confidence"] == Decimal("0.9000")
@@ -564,7 +564,7 @@ def test_approving_an_attribute_writes_one_declared_claim_with_its_trace(session
     assert (claim["observation_id"], claim["asserted_by_party_id"]) == (observation, None)
     assert (claim["extracted_by"], claim["extraction_model_version"],
             claim["extraction_confidence"]) == (
-        "turab-rules/deterministic-extractor", "0.1.0+extract-0.1.0", Decimal("0.9000"))
+        "turab-rules/deterministic-extractor", "0.1.0+extract-0.2.0", Decimal("0.9000"))
     assert claim["recorded_by_account_id"] == ids.ACC_OPERATOR
     assert claim["observed_at"] == session.execute(text(
         "SELECT observed_at FROM turab.observations WHERE observation_id = :o"),

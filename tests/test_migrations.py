@@ -43,7 +43,7 @@ VERSIONS = REPO_ROOT / "db" / "migrations" / "versions"
 sys.path.insert(0, str(REPO_ROOT / "db" / "gate"))
 from migration_deltas import DELTAS, for_revision, split_row  # noqa: E402
 BASELINE = "0001_frozen_baseline_v0_2_3"
-HEAD = "0010_ai_proposals"
+HEAD = "0011_deferred_rows"
 
 PGHOST = os.environ.get("PGHOST", "127.0.0.1")
 PGUSER = os.environ.get("PGUSER", "turab")
@@ -766,6 +766,21 @@ def test_the_closure_reason_migration_is_additive(migrated):
     # This database has the schema but not the master seed, so the historical
     # OTHER row is absent — and the migration must not have invented one.
     assert touched_other == 0, "the migration must not create or alter OTHER"
+
+
+def test_0011_gives_the_state_its_options_on_a_database_not_yet_seeded(migrated):
+    """The attribute is the master seed's row, so on a database migrated first
+    the migration writes that same row, and the seed then changes nothing."""
+    with migrated.connect() as c:
+        row = c.execute(text(
+            "SELECT code, label_ar, label_fr, value_type::text, unit, applies_to "
+            "FROM turab.attribute_definitions WHERE code = 'CONSTRUCTION_STATE'")).one()
+        options = c.execute(text(
+            "SELECT count(*) FROM turab.attribute_options JOIN turab.attribute_definitions d "
+            "USING (attribute_definition_id) WHERE d.code = 'CONSTRUCTION_STATE'")).scalar_one()
+    seed = (REPO_ROOT / "docs/handoff/04_DATABASE/seed_master_data_v0.2.3.sql").read_text("utf-8")
+    written = ",".join("NULL" if v is None else f"'{v}'" for v in row)
+    assert f"({written})" in seed and options == 4
 
 
 def test_0002_body_re_executed_inserts_nothing_twice():

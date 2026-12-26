@@ -33,7 +33,7 @@ MODEL = "deterministic-extractor"
 MODEL_VERSION = "0.1.0"
 #: A change to any rule below is a new parser version: a stored proposal names
 #: the rules that made it.
-PARSER_VERSION = "extract-0.1.0"
+PARSER_VERSION = "extract-0.2.0"
 
 EXPLICIT, WEAKER, AMBIGUOUS = Decimal("0.9"), Decimal("0.6"), Decimal("0.3")
 
@@ -372,6 +372,41 @@ def _papers(folded: str) -> Iterator[_Mention]:
                 yield _Mention("ATTRIBUTE", "RIGHT_TYPE", (code,), confidence, *m.span())
 
 
+# --- the state of construction (§9.2) ---------------------------------------------------
+
+_BUILDING = (r"(?:(?<!\w)(?:ال|لل)?(?:فيلا|منزل|دار|بيت|مسكن|سكن|شقة|عمارة|بناية|بناء|محل)"
+             r"|(?<!\w)(?:villa|maison|appartement|immeuble|logement|duplex|construction|batiment))")
+#: What may stand between the building and its state: a word that describes the
+#: building, never another noun, so «فيلا بوثائق مكتملة» says nothing of the villa.
+_DESCRIBED = (r"(?:\s(?:ال)?(?:جديد|كبير|جميل|عائلي|فردي|فاخر|واسع|تجاري)[هة]?|\s(?:neuve?|grande?|belle?"
+              r"|individuelle?|familiale?)|\s[ft]\d|\sr\s?\+\s?\d{1,2}){0,3}")
+#: "70%" finished is not finished.
+_PARTLY = (r"(?!\s{0,3}(?:بنسبة\s|ب|a\s)?\s?(?!100(?!\d))\d{1,3}\s?"
+           r"(?:%|بالمئة|بالمائة|في المئة|في المائة|pour cent))")
+_ENDED = r"(?:ال)?(?:مكتمل|منتهي)[هة]?(?!\w)"
+_ENDED_FR = r"(?:finie?|terminee?|achevee?)(?!\w)"
+_STATES: tuple[tuple[str, re.Pattern, Decimal], ...] = (
+    ("SHELL", _p(rf"{_AL}كا?ركاس(?:ة|ات)?(?!\w)|{_AL}هيكل (?:ال)?خرساني(?!\w)"
+                 r"|(?<!\w)carcasses?(?!\w)(?! metalli)|(?<!\w)gros (?:œ|oe)uvres?(?!\w)"), EXPLICIT),
+    ("SEMI_FINISHED", _p(rf"(?<!\w)(?:ال)?نصف {_ENDED}|(?<!\w)semi[- ]?{_ENDED_FR}"), EXPLICIT),
+    ("FINISHED", _p(rf"{_BUILDING}{_DESCRIBED}\s(?:{_ENDED}|{_ENDED_FR}){_PARTLY}"
+                    rf"|(?<!نصف )(?<!غير )(?<!\w){_ENDED} (?:ال)?بناء(?!\w){_PARTLY}"), EXPLICIT),
+    ("UNDER_CONSTRUCTION",
+     _p(rf"{_BUILDING}{_DESCRIBED}\s(?:(?:قيد|في طور) (?:ال)?(?:إنجاز|بناء)(?!\w)"
+        r"|en cours de (?:construction|realisation)(?!\w))"), EXPLICIT),
+    #: Said of no building beside it: it may be the mosque's across the street.
+    ("UNDER_CONSTRUCTION",
+     _p(r"(?<!\w)(?:قيد|في طور) (?:ال)?بناء(?!\w)|(?<!\w)en cours de construction(?!\w)"), WEAKER),
+)
+
+
+def _states(folded: str) -> Iterator[_Mention]:
+    for state, pattern, confidence in _STATES:
+        for m in pattern.finditer(folded):
+            if not _negated(folded, m):
+                yield _Mention("ATTRIBUTE", "CONSTRUCTION_STATE", (state,), confidence, *m.span())
+
+
 # --- places (§9, §9.1) ------------------------------------------------------------------
 
 #: Words that say what kind of place a name is. Without them two places can
@@ -456,7 +491,7 @@ def extract(text: str, locations: Iterable[LocationName] = ()) -> list[Proposal]
     order = {i: (depth(i), i) for i in parent}
     fields: dict[tuple, list[_Mention]] = {}
     for rule in (_prices(folded), _areas(folded), _counts(folded), _papers(folded),
-                 _places(folded, locations)):
+                 _states(folded), _places(folded, locations)):
         for m in rule:
             fields.setdefault((m.kind, m.attribute_code), []).append(m)
     found = [_settle(sorted(ms, key=lambda m: (m.start, m.end)), origin, order)
