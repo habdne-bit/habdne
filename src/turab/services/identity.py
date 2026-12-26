@@ -46,7 +46,10 @@ CONTRACT_DEFAULT_VERSION = "rules-0.1.0"
 
 #: The algorithms this code implements. A version names an algorithm, so
 #: storing one we did not run would misdescribe the candidate.
-KNOWN_VERSIONS = frozenset({CONTRACT_DEFAULT_VERSION})
+#: `rules-0.3.0` (Slice 9 plan §5.4) runs only when asked for by name. It is
+#: not `rules-0.2.0`: the column's default must never pass for a version we run.
+ADVANCED_VERSION = "rules-0.3.0"
+KNOWN_VERSIONS = frozenset({CONTRACT_DEFAULT_VERSION, ADVANCED_VERSION})
 
 #: rules-0.1.0 area thresholds, as the ratio of the larger area to the
 #: smaller. Developer Spec §8.2 gives the categories ("مساحة متقاربة" medium;
@@ -158,6 +161,38 @@ def signals_for(a: Mapping[str, Any], b: Mapping[str, Any], *,
     return signals, explanation
 
 
+# --- rules-0.3.0 -----------------------------------------------------------
+
+def _compared(a: Any, b: Any) -> str:
+    if a is None and b is None:
+        return "BOTH_UNKNOWN"
+    if a is None or b is None:
+        return "ONE_UNKNOWN"
+    return "EQUAL" if a == b else "DIFFERENT"
+
+
+def advanced_signals(signals: dict, explanation: dict, a: Mapping[str, Any],
+                     b: Mapping[str, Any], *, shared_phone: bool) -> tuple[dict, dict]:
+    """rules-0.3.0: rules-0.1.0's two objects and three more signals of
+    Developer Spec §8.2. Pure and id-free, as `signals_for`; a signal is
+    named, and the number behind it is not given.
+
+    Another number of floors is no contradiction, and the same confirmed floor
+    no evidence: §8.2 says neither.
+    """
+    floors = _compared(a["floors"], b["floors"])
+    floor = _compared(a["confirmed_floor"], b["confirmed_floor"])
+    return (
+        {**signals, "shared_verified_phone": shared_phone, "floors": floors,
+         "confirmed_floor_number": floor},
+        {**explanation,
+         "strong": explanation["strong"] + (["shared_verified_phone"] if shared_phone else []),
+         "medium": sorted(explanation["medium"]
+                          + (["floors_equal"] if floors == "EQUAL" else [])),
+         "contradictions": sorted(explanation["contradictions"] + (
+             ["floor_number_contradiction"] if floor == "DIFFERENT" else []))})
+
+
 # Blocking (Developer Spec §8.1 step 2): the same property type and the same
 # known canonical location. Each unordered pair appears once, as (LEAST,
 # GREATEST). "Neither is an alias" is decided in `_lock_and_recheck`, AFTER
@@ -186,6 +221,39 @@ _FACTS = """
 _SHARED_PARTY = """
     SELECT EXISTS (SELECT 1 FROM turab.property_offers oa
                      JOIN turab.property_offers ob ON ob.party_id = oa.party_id
+                    WHERE oa.property_id = :a AND ob.property_id = :b)
+"""
+
+#: A floor is CONFIRMED when the current value is the one its source claim
+#: holds, the claim is still ACTIVE, and a person matched its details or a
+#: professional checked it. A resolution may cite a claim of another value.
+_ADVANCED_FACTS = """
+    SELECT p.property_id,
+           (SELECT r.resolved_value FROM turab.resolved_values r
+             WHERE r.property_id = p.property_id AND r.attribute_code = 'FLOORS'
+               AND r.valid_to IS NULL AND r.resolution_status = 'CURRENT') AS floors,
+           (SELECT r.resolved_value FROM turab.resolved_values r
+              JOIN turab.claims c ON c.claim_id = r.source_claim_id
+             WHERE r.property_id = p.property_id AND r.attribute_code = 'FLOOR_NUMBER'
+               AND r.valid_to IS NULL AND r.resolution_status = 'CURRENT'
+               AND c.status = 'ACTIVE' AND c.claimed_value = r.resolved_value
+               AND c.effective_verification_level
+                   IN ('DETAILS_MATCHED', 'PROFESSIONAL_CHECK')) AS confirmed_floor
+      FROM turab.properties p WHERE p.property_id = ANY(:ids)
+"""
+
+#: Two DIFFERENT offering parties holding one phone whose control was
+#: verified. One party offering both is `shared_offer_party` already.
+_SHARED_PHONE = """
+    SELECT EXISTS (SELECT 1 FROM turab.property_offers oa
+                     JOIN turab.party_contact_points pa ON pa.party_id = oa.party_id
+                     JOIN turab.contact_points cp
+                       ON cp.contact_point_id = pa.contact_point_id
+                      AND cp.kind = 'PHONE' AND cp.control_status = 'VERIFIED_CONTROL'
+                     JOIN turab.party_contact_points pb
+                       ON pb.contact_point_id = pa.contact_point_id
+                      AND pb.party_id <> pa.party_id
+                     JOIN turab.property_offers ob ON ob.party_id = pb.party_id
                     WHERE oa.property_id = :a AND ob.property_id = :b)
 """
 
@@ -223,7 +291,7 @@ def generate(session: Session, *, property_id: uuid.UUID | None,
     version = CONTRACT_DEFAULT_VERSION if algorithm_version is None else algorithm_version
     if version not in KNOWN_VERSIONS:
         raise Invalid("algorithm_version names no implemented algorithm; the "
-                      f"implemented one is {CONTRACT_DEFAULT_VERSION}")
+                      f"implemented ones are {', '.join(sorted(KNOWN_VERSIONS))}")
     if property_id is not None:
         exists = session.execute(text(
             "SELECT 1 FROM turab.properties WHERE property_id = :p"),
@@ -237,6 +305,9 @@ def generate(session: Session, *, property_id: uuid.UUID | None,
     pairs = _lock_and_recheck(session, pairs, property_id)
     facts = {r["property_id"]: r for r in session.execute(
         text(_FACTS), {"ids": list({x for pair in pairs for x in pair})}).mappings()}
+    advanced = {} if version != ADVANCED_VERSION else {
+        r["property_id"]: r for r in session.execute(
+            text(_ADVANCED_FACTS), {"ids": list(facts)}).mappings()}
 
     out = []
     for a, b in pairs:
@@ -244,6 +315,10 @@ def generate(session: Session, *, property_id: uuid.UUID | None,
         if existing is None:
             shared = session.execute(text(_SHARED_PARTY), {"a": a, "b": b}).scalar_one()
             signals, explanation = signals_for(facts[a], facts[b], shared_party=shared)
+            if version == ADVANCED_VERSION:
+                phone = session.execute(text(_SHARED_PHONE), {"a": a, "b": b}).scalar_one()
+                signals, explanation = advanced_signals(
+                    signals, explanation, advanced[a], advanced[b], shared_phone=phone)
             explanation = {**explanation, "algorithm_version": version}
             try:
                 with session.begin_nested():
