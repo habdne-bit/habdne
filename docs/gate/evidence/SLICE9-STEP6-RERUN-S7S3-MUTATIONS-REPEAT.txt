@@ -1,0 +1,39 @@
+TURAB — Slice 7 step 3: the WhatsApp webhook
+============================================================
+Base commit       : 297616302397951576d11dbc4e36455435d620d0
+Source fingerprint: 1df806c5b7c1d7b54262cef494a5f63e6dbae5a97d8709732eb9a7076f8fe4c9
+Working tree      : CLEAN
+Recorded          : 2026-12-26 19:06:21 UTC
+Test file         : tests/test_slice7_step3.py
+Deselected        : test_mandatory_test_1_concurrent_deliveries_make_one_message
+
+=== baseline (no mutation) ===
+   144 passed, 1 deselected, 2 warnings in 27.73s
+== R8 the 503's code a 500 [src/turab/api/problems.py, 1 site(s)]  restored: sha256 cba8750c503c6d68 identical
+   5 failed, 139 passed, 1 deselected, 2 warnings in 27.15s
+   FAILED test_ii_a_missing_or_empty_secret_is_503_with_no_event_row[None]
+   FAILED test_ii_a_missing_or_empty_secret_is_503_with_no_event_row[]
+   FAILED test_ii_the_503_comes_after_the_size_and_before_the_signature
+   FAILED test_iv_t1_failing_before_its_commit_is_503_then_a_redelivery_completes_it
+   FAILED test_iv_t1_whose_commit_answer_is_lost_is_503_then_a_redelivery_completes_it_once
+   cause: AssertionError: {"type":"about:blank","title":"Webhook not ready","status":500,"code":"WEBHOOK_NOT_READY","trace_id":"1994756dfb6c49e7b250d27f841198b8","detail":"The even
+   cause: AssertionError: {"type":"about:blank","title":"Webhook not ready","status":500,"code":"WEBHOOK_NOT_READY","trace_id":"311863479a7248fb8e691e7738ff86b4","detail":"The even
+   cause: AssertionError: {"type":"about:blank","title":"Webhook not ready","status":500,"code":"WEBHOOK_NOT_READY","trace_id":"5eef9aa484cf4f0c89e14887effc50be","detail":"The even
+   cause: AssertionError: {"type":"about:blank","title":"Webhook not ready","status":500,"code":"WEBHOOK_NOT_READY","trace_id":"6cf5aef1b4234108964c10d7c5c5b1d3","detail":"The even
+   cause: AssertionError: {"type":"about:blank","title":"Webhook not ready","status":500,"code":"WEBHOOK_NOT_READY","trace_id":"d55b89b65e0a437f96db1053c43e9b40","detail":"The even
+   cause: E   AssertionError: {"type":"about:blank","title":"Webhook not ready","status":500,"code":"WEBHOOK_NOT_READY","trace_id":"1994756dfb6c49e7b250d27f841198b8","detail":"The 
+
+SURVIVING MUTATIONS: none
+
+TURAB — Slice 7 step 3: CORRECTION-007 and CORRECTION-008, the response_additions loader
+============================================================
+Base commit       : 297616302397951576d11dbc4e36455435d620d0
+Source fingerprint: 1df806c5b7c1d7b54262cef494a5f63e6dbae5a97d8709732eb9a7076f8fe4c9
+Working tree      : CLEAN
+Recorded          : 2026-12-26 19:07:28 UTC
+Test file         : tests/test_correction_007_008.py
+
+=== baseline (no mutation) ===
+   29 passed, 1 warning in 4.34s
+
+SURVIVING MUTATIONS: none

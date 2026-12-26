@@ -1,0 +1,443 @@
+TURAB — Slice 9 step 6: which test refuses which weakening of discovery, a thread's summary and the provider layer
+============================================================
+Base commit       : 297616302397951576d11dbc4e36455435d620d0
+Source fingerprint: 1df806c5b7c1d7b54262cef494a5f63e6dbae5a97d8709732eb9a7076f8fe4c9
+Working tree      : CLEAN
+Recorded          : 2026-12-26 18:51:50 UTC
+Test file         : tests/test_slice9_step6.py
+
+=== baseline (no mutation) ===
+   178 passed, 2 warnings in 10.71s
+== V1 a place named with nothing near it [src/turab/assistance/concepts.py, 1 site(s)]  restored: sha256 86d6b272e9bf0863 identical
+   2 failed, 176 passed, 2 warnings in 10.20s
+   FAILED test_what_is_denied_or_is_a_name_is_no_concept[\u062d\u064a
+   FAILED test_what_is_denied_or_is_a_name_is_no_concept[\u0642\u0631\u064a\u0628
+   cause: AssertionError: assert ['NEAR_MOSQUE'] == []
+   cause: E   AssertionError: assert ['NEAR_MOSQUE'] == []
+== V2 a garden across the street is the property's [src/turab/assistance/concepts.py, 1 site(s)]  restored: sha256 86d6b272e9bf0863 identical
+   1 failed, 177 passed, 2 warnings in 11.19s
+   FAILED test_what_is_denied_or_is_a_name_is_no_concept[\u0642\u0631\u0628
+   cause: AssertionError: assert ['GARDEN'] == []
+   cause: E   AssertionError: assert ['GARDEN'] == []
+== V3 a denial not seen [src/turab/assistance/concepts.py, 1 site(s)]  restored: sha256 86d6b272e9bf0863 identical
+   9 failed, 169 passed, 2 warnings in 9.74s
+   FAILED test_what_is_denied_or_is_a_name_is_no_concept[\u0628\u062f\u0648\u0646
+   FAILED test_what_is_denied_or_is_a_name_is_no_concept[\u0628\u0639\u064a\u062f
+   FAILED test_what_is_denied_or_is_a_name_is_no_concept[\u0628\u0644\u0627
+   FAILED test_what_is_denied_or_is_a_name_is_no_concept[\u063a\u064a\u0631
+   FAILED test_what_is_denied_or_is_a_name_is_no_concept[pas
+   FAILED test_what_is_denied_or_is_a_name_is_no_concept[sans
+   cause: AssertionError: assert ['ELECTRICITY', 'WATER'] == []
+   cause: AssertionError: assert ['ELECTRICITY...GAS', 'WATER'] == []
+   cause: AssertionError: assert ['GARAGE'] == []
+   cause: AssertionError: assert ['GARDEN'] == []
+   cause: AssertionError: assert ['GAS', 'WATER'] == []
+   cause: AssertionError: assert ['MAIN_ROAD'] == []
+== V4 a denial after the word not seen [src/turab/assistance/concepts.py, 1 site(s)]  restored: sha256 86d6b272e9bf0863 identical
+   2 failed, 176 passed, 2 warnings in 10.57s
+   FAILED test_a_denial_ends_with_its_own_words
+   FAILED test_what_is_denied_or_is_a_name_is_no_concept[\u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0621
+   cause: AssertionError: assert ['ELECTRICITY'] == []
+   cause: AssertionError: assert ['GAS', 'WATER'] == ['WATER']
+   cause: E   AssertionError: assert ['ELECTRICITY'] == []
+   cause: E   AssertionError: assert ['GAS', 'WATER'] == ['WATER']
+== V5 a denial reaches the whole clause [src/turab/assistance/concepts.py, 1 site(s)]  restored: sha256 86d6b272e9bf0863 identical
+   1 failed, 177 passed, 2 warnings in 10.76s
+   FAILED test_a_denial_ends_with_its_own_words
+   cause: AssertionError: assert ['WATER'] == ['GAS', 'WATER']
+   cause: E   AssertionError: assert ['WATER'] == ['GAS', 'WATER']
+== V6 a list ends at its first word [src/turab/assistance/concepts.py, 1 site(s)]  restored: sha256 86d6b272e9bf0863 identical
+   6 failed, 172 passed, 2 warnings in 9.90s
+   FAILED test_a_concept_is_read_in_arabic_dialect_and_french[\u0642\u0631\u064a\u0628
+   FAILED test_a_concept_is_read_in_arabic_dialect_and_french[\u0642\u0631\u064a\u0628\u0629
+   FAILED test_a_concept_is_read_in_arabic_dialect_and_french[pr\xe8s
+   FAILED test_what_is_denied_or_is_a_name_is_no_concept[\u0628\u062f\u0648\u0646
+   FAILED test_what_is_denied_or_is_a_name_is_no_concept[\u0628\u0644\u0627
+   FAILED test_what_is_denied_or_is_a_name_is_no_concept[sans
+   cause: AssertionError: assert ['ELECTRICITY', 'GAS'] == []
+   cause: AssertionError: assert ['ELECTRICITY'] == []
+   cause: AssertionError: assert ['GAS'] == []
+   cause: AssertionError: assert ['NEAR_MOSQUE'] == ['NEAR_MOSQUE', 'NEAR_SCHOOL']
+   cause: AssertionError: assert ['NEAR_SCHOOL'] == ['NEAR_MARKET', 'NEAR_SCHOOL']
+   cause: E   AssertionError: assert ['ELECTRICITY', 'GAS'] == []
+== V7 what came before a denial denies what follows [src/turab/assistance/concepts.py, 1 site(s)]  restored: sha256 86d6b272e9bf0863 identical
+   1 failed, 177 passed, 2 warnings in 9.16s
+   FAILED test_a_denial_ends_with_its_own_words
+   cause: AssertionError: assert [] == ['WATER']
+   cause: E   AssertionError: assert [] == ['WATER']
+== V8 one common word is enough for a place [src/turab/assistance/concepts.py, 1 site(s)]  restored: sha256 86d6b272e9bf0863 identical
+   1 failed, 177 passed, 2 warnings in 10.04s
+   FAILED test_two_place_details_are_alike[\u0627\u0644\u0645\u0637\u0627\u0631-\u0637\u0631\u064a\u0642
+   cause: AssertionError: assert (True is False)
+   cause: E   AssertionError: assert (True is False)
+== V9 common words tell places apart [src/turab/assistance/concepts.py, 1 site(s)]  restored: sha256 86d6b272e9bf0863 identical
+   1 failed, 177 passed, 2 warnings in 9.70s
+   FAILED test_two_place_details_are_alike[\u062d\u064a-\u062d\u064a-False]
+   cause: AssertionError: assert (True is False)
+   cause: E   AssertionError: assert (True is False)
+== V10 a concept in common makes places alike [src/turab/assistance/concepts.py, 1 site(s)]  restored: sha256 86d6b272e9bf0863 identical
+   1 failed, 177 passed, 2 warnings in 9.55s
+   FAILED test_two_place_details_are_alike[\u0642\u0631\u064a\u0628
+   cause: AssertionError: assert (True is False)
+   cause: E   AssertionError: assert (True is False)
+== V11 «حي الهادي» is quiet [src/turab/assistance/concepts.py, 1 site(s)]  restored: sha256 86d6b272e9bf0863 identical
+   1 failed, 177 passed, 2 warnings in 10.11s
+   FAILED test_what_is_denied_or_is_a_name_is_no_concept[\u062d\u064a
+   cause: AssertionError: assert ['QUIET'] == []
+   cause: E   AssertionError: assert ['QUIET'] == []
+== D1 a property that fails a REQUIRED criterion shown [src/turab/services/discovery.py, 1 site(s)]  restored: sha256 af933124d6464178 identical
+   3 failed, 175 passed, 2 warnings in 9.05s
+   FAILED test_a_failing_property_does_not_take_a_place
+   FAILED test_a_property_that_fails_a_required_criterion_never_appears
+   FAILED test_the_answers_are_the_addendums_types
+   cause: AssertionError: $.properties[2].hard_gate_status: 'FAIL'
+   cause: AssertionError: assert (0 == 1)
+   cause: AssertionError: assert {'34d0e196-4c...f3dd': 'PASS'} == {'e935c739-18...a': 'UNKNOWN'}
+   cause: E   AssertionError: $.properties[2].hard_gate_status: 'FAIL'
+   cause: E   AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert {'34d0e196-4c...f3dd': 'PASS'} == {'e935c739-18...a': 'UNKNOWN'}
+== D2 only those that pass every criterion [src/turab/services/discovery.py, 1 site(s)]  restored: sha256 af933124d6464178 identical
+   1 failed, 177 passed, 2 warnings in 8.83s
+   FAILED test_a_property_that_fails_a_required_criterion_never_appears
+   cause: AssertionError: assert {'dc1b79ed-b4...e448': 'PASS'} == {'dc1b79ed-b4...6': 'UNKNOWN'}
+   cause: E   AssertionError: assert {'dc1b79ed-b4...e448': 'PASS'} == {'dc1b79ed-b4...6': 'UNKNOWN'}
+== D3 more than twenty [src/turab/services/discovery.py, 1 site(s)]  restored: sha256 af933124d6464178 identical
+   2 failed, 176 passed, 2 warnings in 8.66s
+   FAILED test_the_answers_are_the_addendums_types
+   FAILED test_twenty_at_most_and_those_with_more_in_common_first
+   cause: AssertionError: $.properties
+   cause: AssertionError: assert 21 == 20
+   cause: E   AssertionError: $.properties
+   cause: E   AssertionError: assert 21 == 20
+== D4 a failing property takes a place [src/turab/services/discovery.py, 1 site(s)]  restored: sha256 af933124d6464178 identical
+   1 failed, 177 passed, 2 warnings in 9.04s
+   FAILED test_a_failing_property_does_not_take_a_place
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== D5 any claim, whatever its status [src/turab/services/discovery.py, 1 site(s)]  restored: sha256 af933124d6464178 identical
+   1 failed, 177 passed, 2 warnings in 9.24s
+   FAILED test_only_the_words_behind_an_active_claim_speak_for_the_property
+   cause: AssertionError: status = 'SUPERSEDED'
+   cause: E   AssertionError: status = 'SUPERSEDED'
+== D6 a claim whose time ended [src/turab/services/discovery.py, 1 site(s)]  restored: sha256 af933124d6464178 identical
+   1 failed, 177 passed, 2 warnings in 9.89s
+   FAILED test_only_the_words_behind_an_active_claim_speak_for_the_property
+   cause: AssertionError: status = 'ACTIVE', valid_to = now() - interval '1 hour'
+   cause: E   AssertionError: status = 'ACTIVE', valid_to = now() - interval '1 hour'
+== D7 a claim whose time has not come [src/turab/services/discovery.py, 1 site(s)]  restored: sha256 af933124d6464178 identical
+   1 failed, 177 passed, 2 warnings in 10.32s
+   FAILED test_only_the_words_behind_an_active_claim_speak_for_the_property
+   cause: AssertionError: valid_to = NULL, valid_from = now() + interval '1 day'
+   cause: E   AssertionError: valid_to = NULL, valid_from = now() + interval '1 day'
+== D8 the text of a proposal speaks for the property [src/turab/services/discovery.py, 1 site(s)]  restored: sha256 af933124d6464178 identical
+   1 failed, 177 passed, 2 warnings in 9.57s
+   FAILED test_only_the_words_behind_an_active_claim_speak_for_the_property
+   cause: AssertionError: assert ['ELEVATOR'] == []
+   cause: E   AssertionError: assert ['ELEVATOR'] == []
+== D9 the free criteria not read [src/turab/services/discovery.py, 1 site(s)]  restored: sha256 af933124d6464178 identical
+   2 failed, 176 passed, 2 warnings in 9.65s
+   FAILED test_a_structured_criterion_is_not_read_as_words
+   FAILED test_the_free_criteria_are_read_whatever_their_shape
+   cause: AssertionError: assert 'حي السلام' == 'حي السلام\nمصعد'
+   cause: AssertionError: assert [] == ['ELEVATOR', 'QUIET']
+   cause: E   AssertionError: assert 'حي السلام' == 'حي السلام\nمصعد'
+   cause: E   AssertionError: assert [] == ['ELEVATOR', 'QUIET']
+== D10 every criterion read as words [src/turab/services/discovery.py, 1 site(s)]  restored: sha256 af933124d6464178 identical
+   1 failed, 177 passed, 2 warnings in 9.62s
+   FAILED test_a_structured_criterion_is_not_read_as_words
+   cause: AssertionError: assert 'حي السلام\nGARAGE\nمصعد' == 'حي السلام\nمصعد'
+   cause: E   AssertionError: assert 'حي السلام\nGARAGE\nمصعد' == 'حي السلام\nمصعد'
+== D11 what it has and nobody asked for [src/turab/services/discovery.py, 1 site(s)]  restored: sha256 af933124d6464178 identical
+   3 failed, 175 passed, 2 warnings in 10.11s
+   FAILED test_a_property_is_found_by_what_its_words_mean
+   FAILED test_a_request_that_says_nothing_finds_nothing
+   FAILED test_no_word_of_either_side_is_answered
+   cause: AssertionError: assert ([], [{'prope...e, ...}, ...]) == ([], [])
+   cause: AssertionError: assert [{'property_i...': True, ...}] == [{'property_i...ARAGE'], ...}]
+   cause: AssertionError: the premise: found by its place
+   cause: E   AssertionError: assert ([], [{'prope...e, ...}, ...]) == ([], [])
+   cause: E   AssertionError: assert [{'property_i...': True, ...}] == [{'property_i...ARAGE'], ...}]
+   cause: E   AssertionError: the premise: found by its place
+== D12 the least in common first [src/turab/services/discovery.py, 1 site(s)]  restored: sha256 af933124d6464178 identical
+   2 failed, 176 passed, 2 warnings in 9.76s
+   FAILED test_a_property_is_found_by_what_its_words_mean
+   FAILED test_twenty_at_most_and_those_with_more_in_common_first
+   cause: AssertionError: assert '027bcdac-cb6...-8705bb4ced79' == '89bf0ad3-d9c...-8b4951785c1b'
+   cause: AssertionError: assert [{'property_i...': True, ...}] == [{'property_i...ARAGE'], ...}]
+   cause: E   AssertionError: assert '027bcdac-cb6...-8705bb4ced79' == '89bf0ad3-d9c...-8b4951785c1b'
+   cause: E   AssertionError: assert [{'property_i...': True, ...}] == [{'property_i...ARAGE'], ...}]
+== D13 a property with nothing in common shown [src/turab/services/discovery.py, 1 site(s)]  restored: sha256 af933124d6464178 identical
+   2 failed, 176 passed, 2 warnings in 9.44s
+   FAILED test_a_property_is_found_by_what_its_words_mean
+   FAILED test_a_request_that_says_nothing_finds_nothing
+   cause: AssertionError: assert ([], [{'prope...e, ...}, ...]) == ([], [])
+   cause: AssertionError: assert [{'property_i...: False, ...}] == [{'property_i...ARAGE'], ...}]
+   cause: E   AssertionError: assert ([], [{'prope...e, ...}, ...]) == ([], [])
+   cause: E   AssertionError: assert [{'property_i...: False, ...}] == [{'property_i...ARAGE'], ...}]
+== D14 a similar place alone not shown [src/turab/services/discovery.py, 1 site(s)]  restored: sha256 af933124d6464178 identical
+   5 failed, 173 passed, 2 warnings in 9.54s
+   FAILED test_a_failing_property_does_not_take_a_place
+   FAILED test_a_property_that_fails_a_required_criterion_never_appears
+   FAILED test_no_word_of_either_side_is_answered
+   FAILED test_only_the_engines_candidates_are_read
+   FAILED test_only_the_words_behind_an_active_claim_speak_for_the_property
+   cause: AssertionError: assert (0 == 1)
+   cause: AssertionError: assert [] == ['b54f8060-f6...7e7e2a648eda']
+   cause: AssertionError: assert {} == {'21709fe3-d0...c': 'UNKNOWN'}
+   cause: AssertionError: the premise: found by its place
+   cause: E   AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert [] == ['b54f8060-f6...7e7e2a648eda']
+== T1 a body read without a consent [src/turab/services/thread_summary.py, 1 site(s)]  restored: sha256 b7524bd8509bfeef identical
+   1 failed, 177 passed, 2 warnings in 9.27s
+   FAILED test_no_body_is_read_without_a_consent_in_force_now
+   cause: AssertionError: assert ('NO_CONSENT'...924e97f9b7e']) == ('NO_CONSENT'...924e97f9b7e'])
+   cause: E   AssertionError: assert ('NO_CONSENT'...924e97f9b7e']) == ('NO_CONSENT'...924e97f9b7e'])
+== T2 a body not marked archived read [src/turab/services/thread_summary.py, 1 site(s)]  restored: sha256 b7524bd8509bfeef identical
+   1 failed, 177 passed, 2 warnings in 9.68s
+   FAILED test_a_body_not_marked_archived_is_not_read
+   cause: AssertionError: assert ('READ', [{'k...s': [], ...}]) == ('NONE', [])
+   cause: E   AssertionError: assert ('READ', [{'k...s': [], ...}]) == ('NONE', [])
+== T3 no consent answered as nothing said [src/turab/services/thread_summary.py, 1 site(s)]  restored: sha256 b7524bd8509bfeef identical
+   2 failed, 176 passed, 2 warnings in 9.44s
+   FAILED test_a_thread_is_counted_and_dated
+   FAILED test_no_body_is_read_without_a_consent_in_force_now
+   cause: AssertionError: assert ('NONE', [], ...364bab1a8f0']) == ('NO_CONSENT'...364bab1a8f0'])
+   cause: AssertionError: assert {'thread_id':...y': True, ...} == {'thread_id':...y': True, ...}
+   cause: E   AssertionError: assert ('NONE', [], ...364bab1a8f0']) == ('NO_CONSENT'...364bab1a8f0'])
+   cause: E   AssertionError: assert {'thread_id':...y': True, ...} == {'thread_id':...y': True, ...}
+== T4 the opportunity's records left out [src/turab/services/thread_summary.py, 1 site(s)]  restored: sha256 b7524bd8509bfeef identical
+   1 failed, 177 passed, 2 warnings in 9.60s
+   FAILED test_what_the_opportunitys_commands_record_is_on_its_buyers_thread_only
+   cause: AssertionError: assert (None, [], 1) == ('BUYER_REJEC...['GARAGE'], 1)
+   cause: E   AssertionError: assert (None, [], 1) == ('BUYER_REJEC...['GARAGE'], 1)
+== T5 the buyer's records on the seller's thread [src/turab/services/thread_summary.py, 1 site(s)]  restored: sha256 b7524bd8509bfeef identical
+   1 failed, 177 passed, 2 warnings in 9.12s
+   FAILED test_what_the_opportunitys_commands_record_is_on_its_buyers_thread_only
+   cause: AssertionError: assert ('BUYER_REJEC...s': [], ...}]) == (None, [], [])
+   cause: E   AssertionError: assert ('BUYER_REJEC...s': [], ...}]) == (None, [], [])
+== T6 an internal note awaits a reply [src/turab/services/thread_summary.py, 1 site(s)]  restored: sha256 b7524bd8509bfeef identical
+   1 failed, 177 passed, 2 warnings in 9.26s
+   FAILED test_a_thread_is_counted_and_dated
+   cause: AssertionError: assert {'thread_id':...': False, ...} == {'thread_id':...y': True, ...}
+   cause: E   AssertionError: assert {'thread_id':...': False, ...} == {'thread_id':...y': True, ...}
+== T7 the first outcome instead of the last [src/turab/services/thread_summary.py, 1 site(s)]  restored: sha256 b7524bd8509bfeef identical
+   1 failed, 177 passed, 2 warnings in 8.60s
+   FAILED test_a_thread_is_counted_and_dated
+   cause: AssertionError: assert {'thread_id':...y': True, ...} == {'thread_id':...y': True, ...}
+   cause: E   AssertionError: assert {'thread_id':...y': True, ...} == {'thread_id':...y': True, ...}
+== T8 any record is a call [src/turab/services/thread_summary.py, 1 site(s)]  restored: sha256 b7524bd8509bfeef identical
+   2 failed, 176 passed, 2 warnings in 8.35s
+   FAILED test_a_thread_is_counted_and_dated
+   FAILED test_what_the_opportunitys_commands_record_is_on_its_buyers_thread_only
+   cause: AssertionError: assert ('BUYER_REJEC...['GARAGE'], 3) == ('BUYER_REJEC...['GARAGE'], 1)
+   cause: AssertionError: assert {'thread_id':...y': True, ...} == {'thread_id':...y': True, ...}
+   cause: E   AssertionError: assert ('BUYER_REJEC...['GARAGE'], 3) == ('BUYER_REJEC...['GARAGE'], 1)
+   cause: E   AssertionError: assert {'thread_id':...y': True, ...} == {'thread_id':...y': True, ...}
+== T9 said twice, given twice [src/turab/services/thread_summary.py, 1 site(s)]  restored: sha256 b7524bd8509bfeef identical
+   3 failed, 175 passed, 2 warnings in 8.54s
+   FAILED test_a_fact_said_twice_is_given_once_from_where_it_was_said_last
+   FAILED test_the_answers_are_the_addendums_types
+   FAILED test_the_facts_and_topics_of_archived_messages_and_of_calls
+   cause: AssertionError: $.facts[0]: {'at'}
+   cause: AssertionError: assert [{'kind': 'AR...00000}], ...}] == [{'kind': 'AR...00000}], ...}]
+   cause: E   AssertionError: $.facts[0]: {'at'}
+   cause: E   AssertionError: assert [{'kind': 'AR...00000}], ...}] == [{'kind': 'AR...00000}], ...}]
+   cause: E   ValueError: too many values to unpack (expected 1)
+   cause: ValueError: too many values to unpack (expected 1)
+== T10 given from where it was said first [src/turab/services/thread_summary.py, 1 site(s)]  restored: sha256 b7524bd8509bfeef identical
+   1 failed, 177 passed, 2 warnings in 8.65s
+   FAILED test_a_fact_said_twice_is_given_once_from_where_it_was_said_last
+   cause: AssertionError: assert ('LAND_BOOK',...fb45becb8bcb') == ('LAND_BOOK',...abbeeb71b6d8')
+   cause: E   AssertionError: assert ('LAND_BOOK',...fb45becb8bcb') == ('LAND_BOOK',...abbeeb71b6d8')
+== T11 notes before messages, whatever the time [src/turab/services/thread_summary.py, 1 site(s)]  restored: sha256 b7524bd8509bfeef identical
+   1 failed, 177 passed, 2 warnings in 8.68s
+   FAILED test_the_facts_and_topics_of_archived_messages_and_of_calls
+   cause: AssertionError: assert [{'kind': 'AT...es': [], ...}] == [{'kind': 'AR...00000}], ...}]
+   cause: E   AssertionError: assert [{'kind': 'AT...es': [], ...}] == [{'kind': 'AR...00000}], ...}]
+== R1 discovery while switched off [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 f565c865d87cad2a identical
+   1 failed, 177 passed, 2 warnings in 8.20s
+   FAILED test_who_may_not_read_and_an_unknown_id[getRequestsRequestIdDiscovery-REQUEST-not
+   cause: AssertionError: assert (200, None) == (503, 'AI_ASS...NCE_DISABLED')
+   cause: E   AssertionError: assert (200, None) == (503, 'AI_ASS...NCE_DISABLED')
+== R2 a summary while switched off [src/turab/api/routes/ai_assistance.py, 1 site(s)]  restored: sha256 f565c865d87cad2a identical
+   1 failed, 177 passed, 2 warnings in 8.58s
+   FAILED test_who_may_not_read_and_an_unknown_id[getCommunicationThreadsThreadIdSummary-COMMUNICATION_THREAD-not
+   cause: AssertionError: assert (200, None) == (503, 'AI_ASS...NCE_DISABLED')
+   cause: E   AssertionError: assert (200, None) == (503, 'AI_ASS...NCE_DISABLED')
+== R3 the read of a thread not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 54bbadc07185837a identical
+   2 failed, 176 passed, 2 warnings in 8.76s
+   FAILED test_no_stored_word_is_quoted_and_nothing_is_written
+   FAILED test_who_may_not_read_and_an_unknown_id[getCommunicationThreadsThreadIdSummary-COMMUNICATION_THREAD-not
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== R4 a REVIEWER reads a thread's facts [docs/contract/addenda/ADD-SLICE9-B_deferred_rows.yaml, 1 site(s)]  restored: sha256 04e4cb1b8485ef7a identical
+   2 failed, 176 passed, 2 warnings in 8.85s
+   FAILED test_the_two_reads_are_enforced_with_their_roles
+   FAILED test_who_may_not_read_and_an_unknown_id[getCommunicationThreadsThreadIdSummary-COMMUNICATION_THREAD-not
+   cause: AssertionError: assert (200, None) == (403, 'ROLE_NOT_PERMITTED')
+   cause: AssertionError: assert ['ADMIN', 'OP...', 'REVIEWER'] == ['ADMIN', 'OPERATOR']
+   cause: E   AssertionError: assert (200, None) == (403, 'ROLE_NOT_PERMITTED')
+   cause: E   AssertionError: assert ['ADMIN', 'OP...', 'REVIEWER'] == ['ADMIN', 'OPERATOR']
+== P1 an unknown name read by the rules [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   5 failed, 173 passed, 2 warnings in 8.95s
+   FAILED test_any_other_name_is_503_and_never_the_rules_in_its_place[
+   FAILED test_any_other_name_is_503_and_never_the_rules_in_its_place[RULES]
+   FAILED test_any_other_name_is_503_and_never_the_rules_in_its_place[]
+   FAILED test_any_other_name_is_503_and_never_the_rules_in_its_place[anthropic]
+   FAILED test_any_other_name_is_503_and_never_the_rules_in_its_place[openai]
+   cause: AssertionError: assert (201, None) == (503, 'AI_PRO...OT_CONNECTED')
+   cause: E   AssertionError: assert (201, None) == (503, 'AI_PRO...OT_CONNECTED')
+== P2 an empty name is the rules [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   1 failed, 177 passed, 2 warnings in 8.25s
+   FAILED test_any_other_name_is_503_and_never_the_rules_in_its_place[]
+   cause: AssertionError: assert (201, None) == (503, 'AI_PRO...OT_CONNECTED')
+   cause: E   AssertionError: assert (201, None) == (503, 'AI_PRO...OT_CONNECTED')
+== P3 the text handed over as it is [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   1 failed, 177 passed, 2 warnings in 8.60s
+   FAILED test_phones_and_addresses_are_masked_before_the_text_leaves
+   cause: AssertionError: assert not <re.Match object; span=(12, 13), match='٠'>
+   cause: E   AssertionError: assert not <re.Match object; span=(12, 13), match='٠'>
+== P4 an address not masked [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   1 failed, 177 passed, 2 warnings in 8.27s
+   FAILED test_phones_and_addresses_are_masked_before_the_text_leaves
+   cause: AssertionError: assert not <re.Match object; span=(41, 46), match='ahmed'>
+   cause: E   AssertionError: assert not <re.Match object; span=(41, 46), match='ahmed'>
+== P5 a number abroad not masked [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   1 failed, 177 passed, 2 warnings in 9.13s
+   FAILED test_a_number_abroad_is_masked_and_a_price_is_not
+   cause: AssertionError: assert '+33 6 12 34 ...00 دج، 110 م2' == '############...00 دج، 110 م2'
+   cause: E   AssertionError: assert '+33 6 12 34 ...00 دج، 110 م2' == '############...00 دج، 110 م2'
+== P6 a quote that is not there [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   2 failed, 176 passed, 2 warnings in 8.23s
+   FAILED test_a_denial_outside_the_quote_is_still_a_denial
+   FAILED test_what_a_model_invents_is_dropped_and_the_rest_kept[item0]
+   cause: E   psycopg.errors.CheckViolation: new row for relation "ai_proposals" violates check constraint "ck_ai_proposal_span"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "ai_proposals" violates check constraint "ck_ai_proposal_span"
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "ai_proposals" violates check constraint "ck_ai_proposal_span"
+== P7 an empty quote [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   2 failed, 176 passed, 2 warnings in 8.76s
+   FAILED test_what_a_model_invents_is_dropped_and_the_rest_kept[item1]
+   FAILED test_what_a_model_invents_is_dropped_and_the_rest_kept[item2]
+   cause: AssertionError: assert {'ROOMS': 3, ...OR_NUMBER': 2} == {'FLOOR_NUMBER': 2}
+   cause: E   AssertionError: assert {'ROOMS': 3, ...OR_NUMBER': 2} == {'FLOOR_NUMBER': 2}
+== P8 a rent is a price [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   1 failed, 177 passed, 2 warnings in 8.45s
+   FAILED test_a_rent_is_no_price_to_a_model_either
+   cause: AssertionError: assert {'PRICE': {'p...'PRICE', ...}} == {}
+   cause: E   AssertionError: assert {'PRICE': {'p...'PRICE', ...}} == {}
+== P9 a model overrules the rules on what they read [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   3 failed, 175 passed, 2 warnings in 7.87s
+   FAILED test_a_denial_outside_the_quote_is_still_a_denial
+   FAILED test_a_place_is_the_one_our_rules_read_in_the_quote
+   FAILED test_where_our_rules_read_the_quote_their_reading_stands
+   cause: AssertionError: assert None == 'LAND_BOOK'
+   cause: AssertionError: assert {'DOCUMENT_TYPE'} == set()
+   cause: E   AssertionError: assert None == 'LAND_BOOK'
+   cause: E   AssertionError: assert {'DOCUMENT_TYPE'} == set()
+   cause: E   KeyError: 'LOCATION'
+   cause: KeyError: 'LOCATION'
+== P10 a model settles what the rules find ambiguous [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   1 failed, 177 passed, 2 warnings in 7.77s
+   FAILED test_what_our_rules_find_ambiguous_a_model_does_not_settle
+   cause: AssertionError: assert (None, [{'amo...00000}, None]) == (None, [{'amo... 3000000000}])
+   cause: E   AssertionError: assert (None, [{'amo...00000}, None]) == (None, [{'amo... 3000000000}])
+== P11 a denial outside the quote forgotten [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   1 failed, 177 passed, 2 warnings in 8.54s
+   FAILED test_a_denial_outside_the_quote_is_still_a_denial
+   cause: AssertionError: assert {'DOCUMENT_TYPE'} == set()
+   cause: E   AssertionError: assert {'DOCUMENT_TYPE'} == set()
+== P12 the rules' other reading forgotten [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   1 failed, 177 passed, 2 warnings in 8.68s
+   FAILED test_a_model_that_differs_from_the_rules_leaves_it_to_a_person
+   cause: E   assert (3, []) == (None, [3, 4])
+   cause: assert (3, []) == (None, [3, 4])
+== P13 an option outside the registry [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   1 failed, 177 passed, 2 warnings in 8.11s
+   FAILED test_an_invented_option_does_not_spoil_a_true_one
+   cause: E   KeyError: 'DOCUMENT_TYPE'
+   cause: KeyError: 'DOCUMENT_TYPE'
+== P14 a number of any size or sign [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   2 failed, 176 passed, 2 warnings in 8.83s
+   FAILED test_what_a_model_invents_is_dropped_and_the_rest_kept[item6]
+   FAILED test_what_a_model_invents_is_dropped_and_the_rest_kept[item8]
+   cause: AssertionError: assert {'ROOMS': -3,...OR_NUMBER': 2} == {'FLOOR_NUMBER': 2}
+   cause: AssertionError: assert {'ROOMS': 100...OR_NUMBER': 2} == {'FLOOR_NUMBER': 2}
+   cause: E   AssertionError: assert {'ROOMS': -3,...OR_NUMBER': 2} == {'FLOOR_NUMBER': 2}
+   cause: E   AssertionError: assert {'ROOMS': 100...OR_NUMBER': 2} == {'FLOOR_NUMBER': 2}
+== P15 another key passed over [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   1 failed, 177 passed, 2 warnings in 8.77s
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>7]
+   cause: AssertionError: assert (201, None) == (503, 'AI_PROVIDER_FAILED')
+   cause: E   AssertionError: assert (201, None) == (503, 'AI_PROVIDER_FAILED')
+== P16 an item's other key passed over [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   1 failed, 177 passed, 2 warnings in 8.15s
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>12]
+   cause: AssertionError: assert (201, None) == (503, 'AI_PROVIDER_FAILED')
+   cause: E   AssertionError: assert (201, None) == (503, 'AI_PROVIDER_FAILED')
+== P17 an answer of any length [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   1 failed, 177 passed, 2 warnings in 7.85s
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>14]
+   cause: AssertionError: assert (201, None) == (503, 'AI_PROVIDER_FAILED')
+   cause: E   AssertionError: assert (201, None) == (503, 'AI_PROVIDER_FAILED')
+== P18 any number of items [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   1 failed, 177 passed, 2 warnings in 8.38s
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>13]
+   cause: AssertionError: assert (201, None) == (503, 'AI_PROVIDER_FAILED')
+   cause: E   AssertionError: assert (201, None) == (503, 'AI_PROVIDER_FAILED')
+== P19 not JSON, taken [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   1 failed, 177 passed, 2 warnings in 8.54s
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>9]
+   cause: AssertionError: assert (201, None) == (503, 'AI_PROVIDER_FAILED')
+   cause: E   AssertionError: assert (201, None) == (503, 'AI_PROVIDER_FAILED')
+== P20 a nest too deep is a 500 [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   1 failed, 177 passed, 2 warnings in 8.38s
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>8]
+   cause: E   RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+   cause: RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+== P21 the transport's error let out [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   2 failed, 176 passed, 2 warnings in 8.89s
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[_raises]
+   FAILED test_the_rules_are_never_put_in_the_place_of_a_model_that_fails
+   cause: E   RuntimeError: the secret of the transport
+   cause: RuntimeError: the secret of the transport
+== P22 the model's version not in the trace's key [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   2 failed, 176 passed, 2 warnings in 8.34s
+   FAILED test_a_models_reading_is_stored_with_its_trace_and_its_place_in_the_text
+   FAILED test_another_model_version_reads_again
+   cause: AssertionError: assert ('stand-in', ...n-model', 0.6) == ('stand-in', ...model/7', 0.6)
+   cause: AssertionError: assert [('7', 3), ('7', 3)] == [('7', 3), ('8', 4)]
+   cause: E   AssertionError: assert ('stand-in', ...n-model', 0.6) == ('stand-in', ...model/7', 0.6)
+   cause: E   AssertionError: assert [('7', 3), ('7', 3)] == [('7', 3), ('8', 4)]
+== P23 the rules in the place of a model that fails [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 9f0d5315fb59d7e8 identical
+   17 failed, 161 passed, 2 warnings in 7.60s
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>0]
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>10]
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>11]
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>12]
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>13]
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>14]
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>1]
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>2]
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>3]
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>4]
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>5]
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>6]
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>7]
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>8]
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[<lambda>9]
+   FAILED test_an_answer_out_of_shape_is_503_and_writes_nothing[_raises]
+   FAILED test_the_rules_are_never_put_in_the_place_of_a_model_that_fails
+   cause: AssertionError: assert (201, None) == (503, 'AI_PROVIDER_FAILED')
+   cause: E   AssertionError: assert (201, None) == (503, 'AI_PROVIDER_FAILED')
+== P24 an attribute that could hold words [src/turab/services/ai_proposals.py, 1 site(s)]  restored: sha256 9f0d5315fb59d7e8 identical
+   1 failed, 177 passed, 2 warnings in 8.06s
+   FAILED test_an_attribute_that_could_hold_words_is_not_taken
+   cause: AssertionError: assert ('NOTE_F262D1E0' not in 'You read on...em for each.'
+   cause: E   AssertionError: assert ('NOTE_F262D1E0' not in 'You read on...em for each.'
+== P25 a price beyond the column [src/turab/assistance/provider.py, 1 site(s)]  restored: sha256 2f3b43ce155fbaae identical
+   1 failed, 177 passed, 2 warnings in 8.17s
+   FAILED test_what_a_model_invents_is_dropped_and_the_rest_kept[item12]
+   cause: AssertionError: assert {'PRICE': {'a...OR_NUMBER': 2} == {'FLOOR_NUMBER': 2}
+   cause: E   AssertionError: assert {'PRICE': {'a...OR_NUMBER': 2} == {'FLOOR_NUMBER': 2}
+
+SURVIVING MUTATIONS: none

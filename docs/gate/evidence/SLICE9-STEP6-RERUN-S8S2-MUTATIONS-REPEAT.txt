@@ -1,0 +1,39 @@
+TURAB — Slice 8 step 2: which test refuses which weakening of the four operations
+============================================================
+Base commit       : 297616302397951576d11dbc4e36455435d620d0
+Source fingerprint: 1df806c5b7c1d7b54262cef494a5f63e6dbae5a97d8709732eb9a7076f8fe4c9
+Working tree      : CLEAN
+Recorded          : 2026-12-26 19:06:48 UTC
+Test file         : tests/test_slice8_step2.py
+
+=== baseline (no mutation) ===
+   160 passed, 2 warnings in 26.94s
+== T45 the unknown lead's brief denial not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 54bbadc07185837a identical
+   1 failed, 159 passed, 2 warnings in 28.75s
+   FAILED test_an_unknown_lead_has_no_brief_and_the_denial_is_recorded
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== T46 the brief's read not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 54bbadc07185837a identical
+   1 failed, 159 passed, 2 warnings in 29.85s
+   FAILED test_the_brief_is_audited_once_and_writes_nothing
+   cause: AssertionError: assert [] == [('EXTERNAL_L...ec4684c3c1'))]
+   cause: E   AssertionError: assert [] == [('EXTERNAL_L...ec4684c3c1'))]
+== T47 the page's list access not recorded [src/turab/services/access.py, 1 site(s)]  restored: sha256 54bbadc07185837a identical
+   1 failed, 159 passed, 2 warnings in 30.73s
+   FAILED test_each_page_is_audited_once_without_the_cursor
+   cause: AssertionError: assert [] == [('getBackoff...NAL_LEAD', 1)]
+   cause: E   AssertionError: assert [] == [('getBackoff...NAL_LEAD', 1)]
+== T49 a terminal lead's attempt answered 422 [src/turab/api/problems.py, 1 site(s)]  restored: sha256 cba8750c503c6d68 identical
+   4 failed, 156 passed, 2 warnings in 30.19s
+   FAILED test_an_attempt_on_a_terminal_lead_is_409_and_writes_nothing[CLOSED]
+   FAILED test_an_attempt_on_a_terminal_lead_is_409_and_writes_nothing[CONVERTED]
+   FAILED test_an_attempt_on_a_terminal_lead_is_409_and_writes_nothing[DECLINED]
+   FAILED test_the_three_codes_are_409
+   cause: AssertionError: assert {'EXTERNAL_LE...CURRENT': 409} == {'EXTERNAL_LE...CURRENT': 409}
+   cause: AssertionError: {"type":"about:blank","title":"External lead closed","status":422,"code":"EXTERNAL_LEAD_TERMINAL","trace_id":"01bfd04d3f1240fbad39bfcb4a518b2d","detail":"
+   cause: AssertionError: {"type":"about:blank","title":"External lead closed","status":422,"code":"EXTERNAL_LEAD_TERMINAL","trace_id":"387da78c47cd42da87745f09d3857a0a","detail":"
+   cause: AssertionError: {"type":"about:blank","title":"External lead closed","status":422,"code":"EXTERNAL_LEAD_TERMINAL","trace_id":"d30a30c6f33540329f0196682c20fa1e","detail":"
+   cause: E   AssertionError: assert {'EXTERNAL_LE...CURRENT': 409} == {'EXTERNAL_LE...CURRENT': 409}
+   cause: E   AssertionError: {"type":"about:blank","title":"External lead closed","status":422,"code":"EXTERNAL_LEAD_TERMINAL","trace_id":"01bfd04d3f1240fbad39bfcb4a518b2d","detai
+
+SURVIVING MUTATIONS: none

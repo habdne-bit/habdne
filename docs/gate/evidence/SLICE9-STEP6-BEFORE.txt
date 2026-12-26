@@ -1,0 +1,40 @@
+TURAB — Slice 9 step 6 (discovery, summaries, the provider layer): its tests, run BEFORE its code
+===========================================================================
+Recorded : 2026-12-26 18:04:45 UTC (run 1) and 2026-12-26 18:04:45 UTC (run 2),
+           the two at the same time, each in its own worktree and database
+Base     : commit 5f19e5b (step 5's code), in ISOLATED worktrees (git
+           worktree, detached at 5f19e5b), into which only the two test files
+           below were copied, as committed in step 6; PYTHONPATH set to the
+           worktree's src, so the base's code is what is imported.
+Tests    : tests/test_slice9_step6.py (178), new
+             sha256 b588ead0ab9d2d97ba10819e4f1a3f30976123d1bab758d02d4d99fc9779d6ed
+           tests/test_slice9_step2.py (166), whose shape checker step 6 widens
+             sha256 985ff165d68f3a06bd27625842298f627ca7f76ade2fd8bf0103c14276c257c6
+Command  : pytest -p no:cacheprovider -q -rfE --tb=line <the two files>
+Database : each run its own, built by the suite's own conftest (upgrade head =
+           0011).
+Server   : PostgreSQL 16
+Result   : run 1: 177 failed, 167 passed;  run 2: 177 failed, 167 passed;
+           the same 177 tests failed in both (the FAILED lists compared).
+           0 errors. Of the step's own 178: 176 failed, 2 passed.
+
+What this measures. No test errored in a fixture. It shows that the
+vocabulary, the two reads and the provider layer did not exist; it does NOT
+show that each test tells a right implementation from a wrong one. That is
+what the mutation records are for. The tests were written and seen to fail
+before the code; some were added, strengthened or corrected after it (the
+delivery note §6), and this record is of the files as committed.
+These are our runs; nobody else has re-run them.
+
+The 2 of its own that pass hold what the step must not change:
+  test_unset_or_rules_is_the_extractor (2)
+Of step 2's file 165 pass; the one that fails is the order of the checks in the
+route module, which now holds the two reads too.
+
+Read (each failure's own message, counted; 177 in all):
+  89  turab.assistance.concepts does not exist
+  58  turab.assistance.provider does not exist (one of them as a missing file)
+  21  the two reads answer 404 NOT_FOUND, no such route
+   5  a provider's name is ignored: 201 where 503 is expected
+   4  one each: 78 operations, not 80; no turab.services.discovery; the
+      addendum declares no Concept; the route module lacks the two reads

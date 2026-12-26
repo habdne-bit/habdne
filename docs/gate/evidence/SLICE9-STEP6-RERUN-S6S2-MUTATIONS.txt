@@ -1,0 +1,30 @@
+TURAB — Slice 6 step 2: the task list and the completion
+============================================================
+Base commit       : 297616302397951576d11dbc4e36455435d620d0
+Source fingerprint: 1df806c5b7c1d7b54262cef494a5f63e6dbae5a97d8709732eb9a7076f8fe4c9
+Working tree      : CLEAN
+Recorded          : 2026-12-26 18:50:09 UTC
+Test file         : tests/test_slice6_step2.py
+
+=== baseline (no mutation) ===
+   50 passed, 2 warnings in 13.39s
+== G6 the list is not audited [src/turab/services/access.py, 1 site(s)]  restored: sha256 54bbadc07185837a identical
+   1 failed, 49 passed, 2 warnings in 13.07s
+   FAILED test_the_list_read_is_audited_once_with_its_count
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+
+SURVIVING MUTATIONS: none
+
+TURAB — Slice 6 step 2: the loader's extension (CORRECTION-005)
+============================================================
+Base commit       : 297616302397951576d11dbc4e36455435d620d0
+Source fingerprint: 1df806c5b7c1d7b54262cef494a5f63e6dbae5a97d8709732eb9a7076f8fe4c9
+Working tree      : CLEAN
+Recorded          : 2026-12-26 18:50:41 UTC
+Test file         : tests/test_correction_005.py
+
+=== baseline (no mutation) ===
+   29 passed, 1 warning in 8.46s
+
+SURVIVING MUTATIONS: none
