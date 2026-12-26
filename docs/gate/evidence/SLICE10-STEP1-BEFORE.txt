@@ -1,0 +1,143 @@
+TURAB — Slice 10 step 1 (the customer's answer): its tests, run BEFORE its code
+===========================================================================
+Recorded : 2026-12-26 20:51:39 UTC (run 1) and 2026-12-26 20:51:39 UTC (run 2),
+           the two at the same time, each in its own worktree and database
+Base     : commit a2ce77e (the plan's approval), in ISOLATED worktrees (git worktree,
+           detached at a2ce77e), into which only the test files below were
+           copied, as committed in 73c0c28; PYTHONPATH set to the worktree's src,
+           so the base's code is what is imported.
+Tests    :
+           tests/test_migration_0012_opportunity_responses.py
+             sha256 8190d1f119e461f2cbf235cd0bc6fece9429b64c64fade0a4443dd5562ab589a
+           tests/test_slice10_step1.py
+             sha256 15b6d069f05d26cf533a44c704dde00926056379140df037766da59c0e0e41ce
+           tests/test_contract_add_all_of.py
+             sha256 516c1f26c1c137d8b3cc1610e1c1bce902f2ba6c41b659ef923fb44abb923cfa
+           tests/test_observability.py
+             sha256 6a40d79c2f5797490d8dc21924c250443add73cacf4df05a894e997217719bbf
+Command  : pytest -p no:cacheprovider -q -rfE --tb=line <the files>
+Database : each run its own, built by the suite's own conftest.
+Server   : PostgreSQL 16
+Result   : run 1: 98 failed, 95 passed;  run 2: 98 failed, 95 passed;
+           the same 98 tests failed in both (the FAILED lists compared).
+           0 errors.
+
+What this measures. That the behaviour did not exist before the code; NOT that
+each test tells a right implementation from a wrong one. That is what the
+mutation records are for. The tests were written before the code; some were
+added, strengthened or corrected after it, and this record is of the files as
+committed. These are our runs; nobody else has re-run them.
+
+Read (each failure's own message, counted; 98 in all):
+  54  the operation answers 404 NOT_FOUND, no such route (two of them where
+      another refusal is expected)
+  20  CORRECTION-011 is not in the corrections file, or the contract gives no
+      body schema for the operation
+   8  an UPDATE or a DELETE of an answer is accepted
+   5  the reason codes are not seeded: the foreign key refuses them
+   3  one is that `add_all_of` accepts an addition that requires nothing; two
+      that CORRECTION-009 is still alone in using it
+   3  no answer waits for the opportunity's row, or is written at all
+   2  a database error's log line carries the statement's value
+   3  one each: no migration 0012; its codes absent; no
+      `services/opportunity_responses.py`
+
+The failed tests:
+  FAILED tests/test_contract_add_all_of.py::test_an_entry_may_narrow_by_its_branches_alone
+  FAILED tests/test_contract_add_all_of.py::test_only_corrections_009_and_011_use_add_all_of_and_009_is_the_effective_body
+  FAILED tests/test_contract_add_all_of.py::test_the_draft_correction_009_entry_is_accepted_by_the_loader
+  FAILED tests/test_migration_0012_opportunity_responses.py::test_an_answer_accepts_each_feedback_code[AREA]
+  FAILED tests/test_migration_0012_opportunity_responses.py::test_an_answer_accepts_each_feedback_code[CONDITION]
+  FAILED tests/test_migration_0012_opportunity_responses.py::test_an_answer_accepts_each_feedback_code[DOCUMENT]
+  FAILED tests/test_migration_0012_opportunity_responses.py::test_an_answer_accepts_each_feedback_code[LOCATION]
+  FAILED tests/test_migration_0012_opportunity_responses.py::test_an_answer_accepts_each_feedback_code[PRICE]
+  FAILED tests/test_migration_0012_opportunity_responses.py::test_an_answer_cannot_be_deleted
+  FAILED tests/test_migration_0012_opportunity_responses.py::test_an_answer_cannot_be_rewritten[comment = 'rewritten']
+  FAILED tests/test_migration_0012_opportunity_responses.py::test_an_answer_cannot_be_rewritten[comment = NULL]
+  FAILED tests/test_migration_0012_opportunity_responses.py::test_an_answer_cannot_be_rewritten[party_id = NULL]
+  FAILED tests/test_migration_0012_opportunity_responses.py::test_an_answer_cannot_be_rewritten[reason_code = NULL]
+  FAILED tests/test_migration_0012_opportunity_responses.py::test_an_answer_cannot_be_rewritten[responded_at = responded_at
+  FAILED tests/test_migration_0012_opportunity_responses.py::test_an_answer_cannot_be_rewritten[response = 'INTERESTED']
+  FAILED tests/test_migration_0012_opportunity_responses.py::test_the_downgrade_is_refused
+  FAILED tests/test_migration_0012_opportunity_responses.py::test_the_five_feedback_codes_are_seeded_exactly
+  FAILED tests/test_migration_0012_opportunity_responses.py::test_the_party_who_answered_is_kept
+  FAILED tests/test_observability.py::test_a_database_error_puts_no_value_in_the_log[SELECT 1 / 0, CAST(:v AS text)-22012]
+  FAILED tests/test_observability.py::test_a_database_error_puts_no_value_in_the_log[SELECT CAST(:v AS integer)-22P02]
+  FAILED tests/test_slice10_step1.py::test_a_closed_opportunity_is_not_answered
+  FAILED tests/test_slice10_step1.py::test_a_code_that_is_not_request_feedback_is_refused[BUYER_REJECTED]
+  FAILED tests/test_slice10_step1.py::test_a_code_that_is_not_request_feedback_is_refused[NO_SUCH_CODE]
+  FAILED tests/test_slice10_step1.py::test_a_code_that_is_not_request_feedback_is_refused[TASK_INFORMATION_OBTAINED]
+  FAILED tests/test_slice10_step1.py::test_a_code_that_is_not_request_feedback_is_refused[]
+  FAILED tests/test_slice10_step1.py::test_a_code_that_is_not_request_feedback_is_refused[price]
+  FAILED tests/test_slice10_step1.py::test_a_refusal_then_an_interest_engages
+  FAILED tests/test_slice10_step1.py::test_a_refusal_without_a_reason_is_refused
+  FAILED tests/test_slice10_step1.py::test_a_retry_after_the_close_returns_the_first_answer
+  FAILED tests/test_slice10_step1.py::test_a_retry_writes_once_and_another_body_conflicts
+  FAILED tests/test_slice10_step1.py::test_a_reviewer_does_not_record_answers
+  FAILED tests/test_slice10_step1.py::test_an_answer_is_audited_once_with_who_recorded_it[ACC_BRAHIM]
+  FAILED tests/test_slice10_step1.py::test_an_answer_is_audited_once_with_who_recorded_it[ACC_OPERATOR]
+  FAILED tests/test_slice10_step1.py::test_an_answer_needs_a_key
+  FAILED tests/test_slice10_step1.py::test_an_answer_that_waited_for_a_close_is_refused
+  FAILED tests/test_slice10_step1.py::test_an_engaged_opportunity_stays_engaged_whatever_comes_next
+  FAILED tests/test_slice10_step1.py::test_an_opportunity_that_is_not_valid_can_be_answered[INVALID]
+  FAILED tests/test_slice10_step1.py::test_an_opportunity_that_is_not_valid_can_be_answered[NEEDS_CONFIRMATION]
+  FAILED tests/test_slice10_step1.py::test_closed_before_it_was_shared_is_closed_for_staff_and_unknown_to_the_customer
+  FAILED tests/test_slice10_step1.py::test_correction_011_adds_one_condition_and_nothing_else
+  FAILED tests/test_slice10_step1.py::test_each_answer_of_each_role_is_recorded[INTERESTED-ACC_ADMIN-STAFF]
+  FAILED tests/test_slice10_step1.py::test_each_answer_of_each_role_is_recorded[INTERESTED-ACC_BRAHIM-CUSTOMER]
+  FAILED tests/test_slice10_step1.py::test_each_answer_of_each_role_is_recorded[INTERESTED-ACC_OPERATOR-STAFF]
+  FAILED tests/test_slice10_step1.py::test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_ADMIN-STAFF]
+  FAILED tests/test_slice10_step1.py::test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_BRAHIM-CUSTOMER]
+  FAILED tests/test_slice10_step1.py::test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_OPERATOR-STAFF]
+  FAILED tests/test_slice10_step1.py::test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_ADMIN-STAFF]
+  FAILED tests/test_slice10_step1.py::test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_BRAHIM-CUSTOMER]
+  FAILED tests/test_slice10_step1.py::test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_OPERATOR-STAFF]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[INTERESTED-AREA]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[INTERESTED-CONDITION]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[INTERESTED-DOCUMENT]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[INTERESTED-LOCATION]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[INTERESTED-OTHER]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[INTERESTED-PRICE]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-AREA]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-CONDITION]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-DOCUMENT]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-LOCATION]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-OTHER]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-PRICE]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-AREA]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-CONDITION]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-DOCUMENT]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-LOCATION]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-OTHER]
+  FAILED tests/test_slice10_step1.py::test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-PRICE]
+  FAILED tests/test_slice10_step1.py::test_no_answer_rewrites_the_request_or_what_was_matched
+  FAILED tests/test_slice10_step1.py::test_q10_1_only_interest_and_a_question_engage[INTERESTED]
+  FAILED tests/test_slice10_step1.py::test_q10_1_only_interest_and_a_question_engage[NEED_MORE_INFORMATION]
+  FAILED tests/test_slice10_step1.py::test_q10_1_only_interest_and_a_question_engage[NOT_SUITABLE]
+  FAILED tests/test_slice10_step1.py::test_staff_are_told_an_unknown_opportunity_is_not_theirs
+  FAILED tests/test_slice10_step1.py::test_staff_cannot_record_an_answer_to_what_was_not_shared
+  FAILED tests/test_slice10_step1.py::test_text_the_database_cannot_hold_is_refused
+  FAILED tests/test_slice10_step1.py::test_the_comment_is_kept_in_its_row_and_nowhere_else
+  FAILED tests/test_slice10_step1.py::test_the_customers_three_refusals_are_one_answer
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"reason_code": "PRICE"}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": "INTERESTED", "comment": ""}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": "INTERESTED", "comment": "\\u0646\\u0635"}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": "INTERESTED", "comment": 1}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": "INTERESTED", "comment": null}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": "INTERESTED", "party_id": "00000000-0000-0000-0]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": "INTERESTED", "reason_code": 1}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": "INTERESTED", "reason_code": null}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": "INTERESTED"}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": "MAYBE"}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": "NEED_MORE_INFORMATION"}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": "NOT_SUITABLE", "comment": "no reason"}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": "NOT_SUITABLE", "reason_code": "PRICE"}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": "NOT_SUITABLE", "reason_code": null}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": "NOT_SUITABLE"}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": 1}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": ["INTERESTED"]}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{"response": null}]
+  FAILED tests/test_slice10_step1.py::test_the_route_and_the_effective_contract_give_one_verdict[{}]
+  FAILED tests/test_slice10_step1.py::test_the_six_are_the_seeded_category_and_other
+  FAILED tests/test_slice10_step1.py::test_the_whole_path_through_the_real_commands
+  FAILED tests/test_slice10_step1.py::test_two_answers_at_once_are_both_kept_in_the_order_they_took_effect

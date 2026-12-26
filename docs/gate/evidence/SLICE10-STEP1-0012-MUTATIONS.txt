@@ -1,0 +1,70 @@
+TURAB — Slice 10 step 1: which test refuses which weakened guard of migration 0012
+============================================================
+Base commit       : 73c0c287abf19da76bc379f82c4f50ed94f5bd71
+Source fingerprint: 4d7152daeb71a3f64533f1e322596071c0e25eff01c32e66895f888a82184179
+Working tree      : CLEAN
+Recorded          : 2026-12-26 20:17:17 UTC
+Test file         : tests/test_migration_0012_opportunity_responses.py
+
+=== baseline (no mutation) ===
+   17 passed in 1.93s
+== A1 an answer may be rewritten [db/migrations/versions/0012_opportunity_responses.py, 1 site(s)]  restored: sha256 82731de0c9163c8f identical
+   7 failed, 10 passed in 2.16s
+   FAILED test_an_answer_cannot_be_rewritten[comment
+   FAILED test_an_answer_cannot_be_rewritten[party_id
+   FAILED test_an_answer_cannot_be_rewritten[reason_code
+   FAILED test_an_answer_cannot_be_rewritten[responded_at
+   FAILED test_an_answer_cannot_be_rewritten[response
+   FAILED test_the_party_who_answered_is_kept
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== A2 an answer may be deleted [db/migrations/versions/0012_opportunity_responses.py, 1 site(s)]  restored: sha256 82731de0c9163c8f identical
+   1 failed, 16 passed in 2.11s
+   FAILED test_an_answer_cannot_be_deleted
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== A3 only the comment is kept [db/migrations/versions/0012_opportunity_responses.py, 1 site(s)]  restored: sha256 82731de0c9163c8f identical
+   5 failed, 12 passed in 2.13s
+   FAILED test_an_answer_cannot_be_rewritten[party_id
+   FAILED test_an_answer_cannot_be_rewritten[reason_code
+   FAILED test_an_answer_cannot_be_rewritten[responded_at
+   FAILED test_an_answer_cannot_be_rewritten[response
+   FAILED test_the_party_who_answered_is_kept
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B1 a reason missing [db/migrations/versions/0012_opportunity_responses.py, 1 site(s)]  restored: sha256 82731de0c9163c8f identical
+   2 failed, 15 passed in 2.40s
+   FAILED test_an_answer_accepts_each_feedback_code[AREA]
+   FAILED test_the_five_feedback_codes_are_seeded_exactly
+   cause: AssertionError: assert {'DOCUMENT': ...عر', 'Price')} == {'PRICE': ('ا...dition'), ...}
+   cause: E   AssertionError: assert {'DOCUMENT': ...عر', 'Price')} == {'PRICE': ('ا...dition'), ...}
+   cause: E   psycopg.errors.ForeignKeyViolation: insert or update on table "opportunity_responses" violates foreign key constraint "opportunity_responses_reason_code_fkey"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.ForeignKeyViolation) insert or update on table "opportunity_responses" violates foreign key constraint "opportunity_res
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.ForeignKeyViolation) insert or update on table "opportunity_responses" violates foreign key constraint "opportunity_respons
+== B2 another category [db/migrations/versions/0012_opportunity_responses.py, 1 site(s)]  restored: sha256 82731de0c9163c8f identical
+   1 failed, 16 passed in 2.23s
+   FAILED test_the_five_feedback_codes_are_seeded_exactly
+   cause: AssertionError: assert {} == {'PRICE': ('ا...dition'), ...}
+   cause: E   AssertionError: assert {} == {'PRICE': ('ا...dition'), ...}
+== B3 the reasons inactive [db/migrations/versions/0012_opportunity_responses.py, 1 site(s)]  restored: sha256 82731de0c9163c8f identical
+   1 failed, 16 passed in 2.34s
+   FAILED test_the_five_feedback_codes_are_seeded_exactly
+   cause: E   assert False
+   cause: assert False
+== B4 the labels exchanged [db/migrations/versions/0012_opportunity_responses.py, 1 site(s)]  restored: sha256 82731de0c9163c8f identical
+   1 failed, 16 passed in 1.97s
+   FAILED test_the_five_feedback_codes_are_seeded_exactly
+   cause: AssertionError: assert {'AREA': ('Ar...الموقع'), ...} == {'PRICE': ('ا...dition'), ...}
+   cause: E   AssertionError: assert {'AREA': ('Ar...الموقع'), ...} == {'PRICE': ('ا...dition'), ...}
+== B5 OTHER deactivated on the way [db/migrations/versions/0012_opportunity_responses.py, 1 site(s)]  restored: sha256 82731de0c9163c8f identical
+   1 failed, 16 passed in 2.16s
+   FAILED test_other_is_the_frozen_seeds_row_unchanged
+   cause: AssertionError: assert ('GENERAL', False) == ('GENERAL', True)
+   cause: E   AssertionError: assert ('GENERAL', False) == ('GENERAL', True)
+== G1 a downgrade that does nothing [db/migrations/versions/0012_opportunity_responses.py, 1 site(s)]  restored: sha256 82731de0c9163c8f identical
+   1 failed, 16 passed in 2.06s
+   FAILED test_the_downgrade_is_refused
+   cause: E   Failed: DID NOT RAISE RuntimeError
+   cause: Failed: DID NOT RAISE RuntimeError
+
+SURVIVING MUTATIONS: none

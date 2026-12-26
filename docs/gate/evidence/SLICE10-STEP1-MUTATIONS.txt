@@ -1,0 +1,399 @@
+TURAB — Slice 10 step 1: which test refuses which weakened rule of the answer
+============================================================
+Base commit       : 73c0c287abf19da76bc379f82c4f50ed94f5bd71
+Source fingerprint: 4d7152daeb71a3f64533f1e322596071c0e25eff01c32e66895f888a82184179
+Working tree      : CLEAN
+Recorded          : 2026-12-26 20:17:45 UTC
+Test file         : tests/test_slice10_step1.py
+
+=== baseline (no mutation) ===
+   78 passed, 2 warnings in 30.12s
+== R1 any code is a reason [src/turab/services/opportunity_responses.py, 1 site(s)]  restored: sha256 cb16746ca6d2367d identical
+   6 failed, 72 passed, 2 warnings in 30.87s
+   FAILED test_a_code_that_is_not_request_feedback_is_refused[BUYER_REJECTED]
+   FAILED test_a_code_that_is_not_request_feedback_is_refused[NO_SUCH_CODE]
+   FAILED test_a_code_that_is_not_request_feedback_is_refused[TASK_INFORMATION_OBTAINED]
+   FAILED test_a_code_that_is_not_request_feedback_is_refused[]
+   FAILED test_a_code_that_is_not_request_feedback_is_refused[price]
+   FAILED test_text_the_database_cannot_hold_is_refused
+   cause: AssertionError: {"opportunity_response_id":"9d8c1c20-4a18-46cb-bb21-8ad3ef9b0e72","response":"NOT_SUITABLE"}
+   cause: AssertionError: {"opportunity_response_id":"b8e0c530-4cbd-4e2f-880e-c3da2590f160","response":"NOT_SUITABLE"}
+   cause: E   AssertionError: {"opportunity_response_id":"9d8c1c20-4a18-46cb-bb21-8ad3ef9b0e72","response":"NOT_SUITABLE"}
+   cause: E   AssertionError: {"opportunity_response_id":"b8e0c530-4cbd-4e2f-880e-c3da2590f160","response":"NOT_SUITABLE"}
+   cause: E   psycopg.DataError: PostgreSQL text fields cannot contain NUL (0x00) bytes
+   cause: E   psycopg.errors.ForeignKeyViolation: insert or update on table "opportunity_responses" violates foreign key constraint "opportunity_responses_reason_code_fkey"
+== R2 OTHER is not a reason [src/turab/services/opportunity_responses.py, 1 site(s)]  restored: sha256 cb16746ca6d2367d identical
+   5 failed, 73 passed, 2 warnings in 30.51s
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-OTHER]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-OTHER]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-OTHER]
+   FAILED test_no_answer_rewrites_the_request_or_what_was_matched
+   FAILED test_the_six_are_the_seeded_category_and_other
+   cause: AssertionError: assert {'AREA', 'CON...ION', 'PRICE'} == {'AREA', 'CON...HER', 'PRICE'}
+   cause: E   AssertionError: assert {'AREA', 'CON...ION', 'PRICE'} == {'AREA', 'CON...HER', 'PRICE'}
+   cause: HTTP 422 field error: one of ['PRICE', 'LOCATION', 'AREA', 'CONDITION', 'DOCUMENT']
+== R3 the reason of a refusal only [src/turab/services/opportunity_responses.py, 1 site(s)]  restored: sha256 cb16746ca6d2367d identical
+   12 failed, 66 passed, 2 warnings in 29.42s
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-AREA]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-CONDITION]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-DOCUMENT]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-LOCATION]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-OTHER]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-PRICE]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-AREA]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-CONDITION]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-DOCUMENT]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-LOCATION]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-OTHER]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-PRICE]
+   cause: AssertionError: assert None == 'AREA'
+   cause: AssertionError: assert None == 'CONDITION'
+   cause: AssertionError: assert None == 'DOCUMENT'
+   cause: AssertionError: assert None == 'LOCATION'
+   cause: AssertionError: assert None == 'OTHER'
+   cause: AssertionError: assert None == 'PRICE'
+== S1 an unshared opportunity is answered [src/turab/services/opportunity_responses.py, 1 site(s)]  restored: sha256 cb16746ca6d2367d identical
+   1 failed, 77 passed, 2 warnings in 29.77s
+   FAILED test_staff_cannot_record_an_answer_to_what_was_not_shared
+   cause: AssertionError: {"opportunity_response_id":"255e53dd-884d-4d35-9296-ca3eb3dfb26f","response":"INTERESTED"}
+   cause: E   AssertionError: {"opportunity_response_id":"255e53dd-884d-4d35-9296-ca3eb3dfb26f","response":"INTERESTED"}
+== S2 a refusal engages [src/turab/services/opportunity_responses.py, 1 site(s)]  restored: sha256 cb16746ca6d2367d identical
+   4 failed, 74 passed, 2 warnings in 28.52s
+   FAILED test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_ADMIN-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_BRAHIM-CUSTOMER]
+   FAILED test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_OPERATOR-STAFF]
+   FAILED test_q10_1_only_interest_and_a_question_engage[NOT_SUITABLE]
+   cause: AssertionError: assert {'response': ...'SHARED', ...} == {'source_oper...'SHARED', ...}
+   cause: AssertionError: nothing else of the opportunity changes
+   cause: E   AssertionError: assert {'response': ...'SHARED', ...} == {'source_oper...'SHARED', ...}
+   cause: E   AssertionError: nothing else of the opportunity changes
+== S3 a question does not engage [src/turab/services/opportunity_responses.py, 1 site(s)]  restored: sha256 cb16746ca6d2367d identical
+   5 failed, 73 passed, 2 warnings in 30.49s
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_ADMIN-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_BRAHIM-CUSTOMER]
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_OPERATOR-STAFF]
+   FAILED test_q10_1_only_interest_and_a_question_engage[NEED_MORE_INFORMATION]
+   FAILED test_the_whole_path_through_the_real_commands
+   cause: AssertionError: assert ('CLOSED' == 'CLOSED'
+   cause: AssertionError: assert {'response': ...'SHARED', ...} == {'source_oper...'SHARED', ...}
+   cause: AssertionError: nothing else of the opportunity changes
+   cause: E   AssertionError: assert ('CLOSED' == 'CLOSED'
+   cause: E   AssertionError: assert {'response': ...'SHARED', ...} == {'source_oper...'SHARED', ...}
+   cause: E   AssertionError: nothing else of the opportunity changes
+
+SURVIVING MUTATIONS: none
+TURAB — Slice 10 step 1: which test refuses which weakened rule of the answer
+============================================================
+Base commit       : 73c0c287abf19da76bc379f82c4f50ed94f5bd71
+Source fingerprint: 4d7152daeb71a3f64533f1e322596071c0e25eff01c32e66895f888a82184179
+Working tree      : CLEAN
+Recorded          : 2026-12-26 20:18:43 UTC
+Test file         : tests/test_slice10_step1.py
+
+=== baseline (no mutation) ===
+   78 passed, 2 warnings in 29.58s
+== S4 the first engagement is re-dated [src/turab/services/opportunity_responses.py, 1 site(s)]  restored: sha256 cb16746ca6d2367d identical
+   2 failed, 76 passed, 2 warnings in 27.76s
+   FAILED test_an_engaged_opportunity_stays_engaged_whatever_comes_next
+   FAILED test_no_answer_rewrites_the_request_or_what_was_matched
+   cause: E   psycopg.errors.RaiseException: Opportunity history: engaged_at is set only on SHARED -> ENGAGED, and never changed
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) Opportunity history: engaged_at is set only on SHARED -> ENGAGED, and never changed
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) Opportunity history: engaged_at is set only on SHARED -> ENGAGED, and never changed
+== S5 the transaction's time [src/turab/services/opportunity_responses.py, 1 site(s)]  restored: sha256 cb16746ca6d2367d identical
+   1 failed, 77 passed, 2 warnings in 30.06s
+   FAILED test_two_answers_at_once_are_both_kept_in_the_order_they_took_effect
+   cause: AssertionError: assert ['NOT_SUITABLE', 'INTERESTED'] == ['INTERESTED', 'NOT_SUITABLE']
+   cause: E   AssertionError: assert ['NOT_SUITABLE', 'INTERESTED'] == ['INTERESTED', 'NOT_SUITABLE']
+== S6 the opportunity is not locked [src/turab/services/opportunity_responses.py, 1 site(s)]  restored: sha256 cb16746ca6d2367d identical
+   4 failed, 74 passed, 3 warnings in 29.16s
+   FAILED test_a_closed_opportunity_is_not_answered
+   FAILED test_an_answer_that_waited_for_a_close_is_refused
+   FAILED test_closed_before_it_was_shared_is_closed_for_staff_and_unknown_to_the_customer
+   FAILED test_two_answers_at_once_are_both_kept_in_the_order_they_took_effect
+   cause: AssertionError: assert ['NOT_SUITABLE', 'INTERESTED'] == ['INTERESTED', 'NOT_SUITABLE']
+   cause: E   AssertionError: assert ['NOT_SUITABLE', 'INTERESTED'] == ['INTERESTED', 'NOT_SUITABLE']
+   cause: E   KeyError: 'r'
+   cause: E   psycopg.errors.RaiseException: Opportunity history: a CLOSED opportunity is final
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) Opportunity history: a CLOSED opportunity is final
+   cause: KeyError: 'r'
+== W1 the activity is not dated [src/turab/services/opportunity_responses.py, 1 site(s)]  restored: sha256 cb16746ca6d2367d identical
+   3 failed, 75 passed, 2 warnings in 29.01s
+   FAILED test_q10_1_only_interest_and_a_question_engage[INTERESTED]
+   FAILED test_q10_1_only_interest_and_a_question_engage[NEED_MORE_INFORMATION]
+   FAILED test_q10_1_only_interest_and_a_question_engage[NOT_SUITABLE]
+   cause: AssertionError: nothing else of the opportunity changes
+   cause: E   AssertionError: nothing else of the opportunity changes
+== W2 no audit row [src/turab/services/opportunity_responses.py, 1 site(s)]  restored: sha256 cb16746ca6d2367d identical
+   2 failed, 76 passed, 2 warnings in 29.56s
+   FAILED test_an_answer_is_audited_once_with_who_recorded_it[ACC_BRAHIM]
+   FAILED test_an_answer_is_audited_once_with_who_recorded_it[ACC_OPERATOR]
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== W3 the comment in the audit row [src/turab/services/audit_rows.py, 1 site(s)]  restored: sha256 73f6989816177f43 identical
+   3 failed, 75 passed, 2 warnings in 28.06s
+   FAILED test_an_answer_is_audited_once_with_who_recorded_it[ACC_BRAHIM]
+   FAILED test_an_answer_is_audited_once_with_who_recorded_it[ACC_OPERATOR]
+   FAILED test_the_comment_is_kept_in_its_row_and_nowhere_else
+   cause: AssertionError: assert ('comment' not in {'comment': 'c', 'party_id': 'f1000000-0000-4000-8000-000000000002', 'response': 'NOT_SUITABLE', 'reason_code': 'PRICE', ...})
+   cause: AssertionError: assert not 1
+   cause: E   AssertionError: assert ('comment' not in {'comment': 'c', 'party_id': 'f1000000-0000-4000-8000-000000000002', 'response': 'NOT_SUITABLE', 'reason_code': 'PRICE', ...}
+   cause: E   AssertionError: assert not 1
+
+SURVIVING MUTATIONS: none
+TURAB — Slice 10 step 1: which test refuses which weakened rule of the answer
+============================================================
+Base commit       : 73c0c287abf19da76bc379f82c4f50ed94f5bd71
+Source fingerprint: 4d7152daeb71a3f64533f1e322596071c0e25eff01c32e66895f888a82184179
+Working tree      : CLEAN
+Recorded          : 2026-12-26 20:21:46 UTC
+Test file         : tests/test_slice10_step1.py
+
+=== baseline (no mutation) ===
+   78 passed, 2 warnings in 28.07s
+== W4 the comment in the interaction [src/turab/services/opportunity_responses.py, 1 site(s)]  restored: sha256 cb16746ca6d2367d identical
+   1 failed, 77 passed, 2 warnings in 29.07s
+   FAILED test_the_comment_is_kept_in_its_row_and_nowhere_else
+   cause: E   assert 'comment-be0...550 00 00 00' not in '[{\'interac...ponses"}\'}]'
+   cause: assert 'comment-be0...550 00 00 00' not in '[{\'interac...ponses"}\'}]'
+== W5 a customer recorded as staff [src/turab/services/opportunity_responses.py, 1 site(s)]  restored: sha256 cb16746ca6d2367d identical
+   3 failed, 75 passed, 2 warnings in 28.37s
+   FAILED test_each_answer_of_each_role_is_recorded[INTERESTED-ACC_BRAHIM-CUSTOMER]
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_BRAHIM-CUSTOMER]
+   FAILED test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_BRAHIM-CUSTOMER]
+   cause: AssertionError: assert {'response': ...'SHARED', ...} == {'source_oper...'SHARED', ...}
+   cause: E   AssertionError: assert {'response': ...'SHARED', ...} == {'source_oper...'SHARED', ...}
+== W6 a question is an ordinary note [src/turab/services/opportunity_responses.py, 1 site(s)]  restored: sha256 cb16746ca6d2367d identical
+   4 failed, 74 passed, 2 warnings in 27.93s
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_ADMIN-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_BRAHIM-CUSTOMER]
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_OPERATOR-STAFF]
+   FAILED test_the_whole_path_through_the_real_commands
+   cause: AssertionError: assert 'OTHER' == 'INFO_REQUEST'
+   cause: AssertionError: assert ['STATUS_CHAN...TATUS_CHANGE'] == ['STATUS_CHAN...TATUS_CHANGE']
+   cause: E   AssertionError: assert 'OTHER' == 'INFO_REQUEST'
+   cause: E   AssertionError: assert ['STATUS_CHAN...TATUS_CHANGE'] == ['STATUS_CHAN...TATUS_CHANGE']
+== W7 the comment lost [src/turab/services/opportunity_responses.py, 1 site(s)]  restored: sha256 cb16746ca6d2367d identical
+   1 failed, 77 passed, 2 warnings in 28.58s
+   FAILED test_the_comment_is_kept_in_its_row_and_nowhere_else
+   cause: AssertionError: assert None == 'comment-dc65f86b44ee4a2787a8850392ee7813 0550 00 00 00'
+   cause: E   AssertionError: assert None == 'comment-dc65f86b44ee4a2787a8850392ee7813 0550 00 00 00'
+== W8 the answer rewrites the request [src/turab/services/opportunity_responses.py, 1 site(s)]  restored: sha256 cb16746ca6d2367d identical
+   47 failed, 31 passed, 3 warnings in 25.90s
+   FAILED test_a_refusal_then_an_interest_engages
+   FAILED test_a_retry_after_the_close_returns_the_first_answer
+   FAILED test_a_retry_writes_once_and_another_body_conflicts
+   FAILED test_an_answer_is_audited_once_with_who_recorded_it[ACC_BRAHIM]
+   FAILED test_an_answer_is_audited_once_with_who_recorded_it[ACC_OPERATOR]
+   FAILED test_an_engaged_opportunity_stays_engaged_whatever_comes_next
+   FAILED test_an_opportunity_that_is_not_valid_can_be_answered[INVALID]
+   FAILED test_an_opportunity_that_is_not_valid_can_be_answered[NEEDS_CONFIRMATION]
+   FAILED test_each_answer_of_each_role_is_recorded[INTERESTED-ACC_ADMIN-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[INTERESTED-ACC_BRAHIM-CUSTOMER]
+   FAILED test_each_answer_of_each_role_is_recorded[INTERESTED-ACC_OPERATOR-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_ADMIN-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_BRAHIM-CUSTOMER]
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_OPERATOR-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_ADMIN-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_BRAHIM-CUSTOMER]
+   FAILED test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_OPERATOR-STAFF]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-AREA]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-CONDITION]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-DOCUMENT]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-LOCATION]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-OTHER]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-PRICE]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-AREA]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-CONDITION]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-DOCUMENT]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-LOCATION]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-OTHER]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-PRICE]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-AREA]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-CONDITION]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-DOCUMENT]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-LOCATION]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-OTHER]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-PRICE]
+   FAILED test_no_answer_rewrites_the_request_or_what_was_matched
+   FAILED test_q10_1_only_interest_and_a_question_engage[INTERESTED]
+   FAILED test_q10_1_only_interest_and_a_question_engage[NEED_MORE_INFORMATION]
+   FAILED test_q10_1_only_interest_and_a_question_engage[NOT_SUITABLE]
+   FAILED test_the_comment_is_kept_in_its_row_and_nowhere_else
+   FAILED test_the_route_and_the_effective_contract_give_one_verdict[{"response":
+   FAILED test_the_whole_path_through_the_real_commands
+   FAILED test_two_answers_at_once_are_both_kept_in_the_order_they_took_effect
+   cause: E   KeyError: 'waiting'
+   cause: E   psycopg.errors.UndefinedColumn: column "notes" of relation "requests" does not exist
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedColumn) column "notes" of relation "requests" does not exist
+   cause: KeyError: 'waiting'
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedColumn) column "notes" of relation "requests" does not exist
+== A1 a customer answers any opportunity [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   2 failed, 76 passed, 2 warnings in 29.78s
+   FAILED test_closed_before_it_was_shared_is_closed_for_staff_and_unknown_to_the_customer
+   FAILED test_the_customers_three_refusals_are_one_answer
+   cause: AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (404, 'NOT_FOUND')
+   cause: AssertionError: {"type":"about:blank","title":"Opportunity closed","status":409,"code":"OPPORTUNITY_CLOSED","trace_id":"df42af06419a40f38dec40c167a7a1d4","detail":"this o
+   cause: E   AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (404, 'NOT_FOUND')
+   cause: E   AssertionError: {"type":"about:blank","title":"Opportunity closed","status":409,"code":"OPPORTUNITY_CLOSED","trace_id":"df42af06419a40f38dec40c167a7a1d4","detail":"th
+
+SURVIVING MUTATIONS: none
+TURAB — Slice 10 step 1: which test refuses which weakened rule of the answer
+============================================================
+Base commit       : 73c0c287abf19da76bc379f82c4f50ed94f5bd71
+Source fingerprint: 4d7152daeb71a3f64533f1e322596071c0e25eff01c32e66895f888a82184179
+Working tree      : CLEAN
+Recorded          : 2026-12-26 20:22:38 UTC
+Test file         : tests/test_slice10_step1.py
+
+=== baseline (no mutation) ===
+   78 passed, 2 warnings in 28.55s
+== A2 staff are not told apart [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   11 failed, 67 passed, 2 warnings in 26.70s
+   FAILED test_a_closed_opportunity_is_not_answered
+   FAILED test_an_answer_is_audited_once_with_who_recorded_it[ACC_OPERATOR]
+   FAILED test_closed_before_it_was_shared_is_closed_for_staff_and_unknown_to_the_customer
+   FAILED test_each_answer_of_each_role_is_recorded[INTERESTED-ACC_ADMIN-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[INTERESTED-ACC_OPERATOR-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_ADMIN-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_OPERATOR-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_ADMIN-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_OPERATOR-STAFF]
+   FAILED test_no_answer_rewrites_the_request_or_what_was_matched
+   FAILED test_staff_cannot_record_an_answer_to_what_was_not_shared
+   cause: AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"056c579dffdb49f8ab651544e5ffdfb8","detail":"not an a
+   cause: AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"0eeb2cac1fdf46d6ac5b3457e0a4327b","detail":"not an a
+   cause: AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"1fc8c887c6ff4892a689bff79e00af0f","detail":"not an a
+   cause: AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"2bb67ee0c6484c55a32c7c0e982acf8c","detail":"not an a
+   cause: AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"2f1a4e50f87a4c4ca705f4e609a4e7fd","detail":"not an a
+   cause: AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"2fd7453e498d47c58407dbbf56c6652b","detail":"not an a
+== A3 the customer's refusal is not recorded [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   1 failed, 77 passed, 2 warnings in 29.18s
+   FAILED test_the_customers_three_refusals_are_one_answer
+   cause: AssertionError: assert set() == {UUID('2e6f9c...486782ec9ad')}
+   cause: E   AssertionError: assert set() == {UUID('2e6f9c...486782ec9ad')}
+== A4 the role is not checked [src/turab/api/routes/matching.py, 1 site(s)]  restored: sha256 ae7e711f71a0dd98 identical
+   61 failed, 17 passed, 4 warnings in 26.30s
+   FAILED test_a_closed_opportunity_is_not_answered
+   FAILED test_a_code_that_is_not_request_feedback_is_refused[BUYER_REJECTED]
+   FAILED test_a_code_that_is_not_request_feedback_is_refused[NO_SUCH_CODE]
+   FAILED test_a_code_that_is_not_request_feedback_is_refused[TASK_INFORMATION_OBTAINED]
+   FAILED test_a_code_that_is_not_request_feedback_is_refused[]
+   FAILED test_a_code_that_is_not_request_feedback_is_refused[price]
+   FAILED test_a_refusal_then_an_interest_engages
+   FAILED test_a_retry_after_the_close_returns_the_first_answer
+   FAILED test_a_retry_writes_once_and_another_body_conflicts
+   FAILED test_a_reviewer_does_not_record_answers
+   FAILED test_an_answer_is_audited_once_with_who_recorded_it[ACC_BRAHIM]
+   FAILED test_an_answer_is_audited_once_with_who_recorded_it[ACC_OPERATOR]
+   FAILED test_an_answer_needs_a_key
+   FAILED test_an_answer_that_waited_for_a_close_is_refused
+   FAILED test_an_engaged_opportunity_stays_engaged_whatever_comes_next
+   FAILED test_an_opportunity_that_is_not_valid_can_be_answered[INVALID]
+   FAILED test_an_opportunity_that_is_not_valid_can_be_answered[NEEDS_CONFIRMATION]
+   FAILED test_closed_before_it_was_shared_is_closed_for_staff_and_unknown_to_the_customer
+   FAILED test_each_answer_of_each_role_is_recorded[INTERESTED-ACC_ADMIN-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[INTERESTED-ACC_BRAHIM-CUSTOMER]
+   FAILED test_each_answer_of_each_role_is_recorded[INTERESTED-ACC_OPERATOR-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_ADMIN-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_BRAHIM-CUSTOMER]
+   FAILED test_each_answer_of_each_role_is_recorded[NEED_MORE_INFORMATION-ACC_OPERATOR-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_ADMIN-STAFF]
+   FAILED test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_BRAHIM-CUSTOMER]
+   FAILED test_each_answer_of_each_role_is_recorded[NOT_SUITABLE-ACC_OPERATOR-STAFF]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-AREA]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-CONDITION]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-DOCUMENT]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-LOCATION]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-OTHER]
+   FAILED test_each_reason_is_kept_with_any_answer[INTERESTED-PRICE]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-AREA]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-CONDITION]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-DOCUMENT]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-LOCATION]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-OTHER]
+   FAILED test_each_reason_is_kept_with_any_answer[NEED_MORE_INFORMATION-PRICE]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-AREA]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-CONDITION]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-DOCUMENT]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-LOCATION]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-OTHER]
+   FAILED test_each_reason_is_kept_with_any_answer[NOT_SUITABLE-PRICE]
+   FAILED test_no_answer_rewrites_the_request_or_what_was_matched
+   FAILED test_q10_1_only_interest_and_a_question_engage[INTERESTED]
+   FAILED test_q10_1_only_interest_and_a_question_engage[NEED_MORE_INFORMATION]
+   FAILED test_q10_1_only_interest_and_a_question_engage[NOT_SUITABLE]
+   FAILED test_staff_are_told_an_unknown_opportunity_is_not_theirs
+   FAILED test_staff_cannot_record_an_answer_to_what_was_not_shared
+   FAILED test_text_the_database_cannot_hold_is_refused
+   FAILED test_the_comment_is_kept_in_its_row_and_nowhere_else
+   FAILED test_the_customers_three_refusals_are_one_answer
+   FAILED test_the_route_and_the_effective_contract_give_one_verdict[{"response":
+   FAILED test_the_whole_path_through_the_real_commands
+   FAILED test_two_answers_at_once_are_both_kept_in_the_order_they_took_effect
+   cause: AssertionError: the answer never waited for the row
+   cause: E   AssertionError: the answer never waited for the row
+   cause: E   TypeError: 'Decision' object is not iterable
+   cause: TypeError: 'Decision' object is not iterable
+== A5 the customer is told it exists [src/turab/api/routes/matching.py, 1 site(s)]  restored: sha256 ae7e711f71a0dd98 identical
+   2 failed, 76 passed, 2 warnings in 26.74s
+   FAILED test_closed_before_it_was_shared_is_closed_for_staff_and_unknown_to_the_customer
+   FAILED test_the_customers_three_refusals_are_one_answer
+   cause: AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (404, 'NOT_FOUND')
+   cause: AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"6d0b1334efc24f3f904f45af9fcff520","detail":"not an a
+   cause: E   AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (404, 'NOT_FOUND')
+   cause: E   AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"6d0b1334efc24f3f904f45af9fcff520","detail":"not 
+== B1 a refusal without a reason [src/turab/api/routes/matching.py, 1 site(s)]  restored: sha256 ae7e711f71a0dd98 identical
+   3 failed, 75 passed, 2 warnings in 32.18s
+   FAILED test_a_refusal_without_a_reason_is_refused
+   FAILED test_the_route_and_the_effective_contract_give_one_verdict[{"response":
+   cause: AssertionError: {"opportunity_response_id":"2b93a9f1-7d19-40d0-9f01-826a62f883d9","response":"NOT_SUITABLE"}
+   cause: AssertionError: {"opportunity_response_id":"3d9a3c6d-c974-483e-ac9b-11d98bf1e5f3","response":"NOT_SUITABLE"}
+   cause: AssertionError: {"opportunity_response_id":"e8ed6957-d457-4941-9b24-f4386765a56f","response":"NOT_SUITABLE"}
+   cause: E   AssertionError: {"opportunity_response_id":"2b93a9f1-7d19-40d0-9f01-826a62f883d9","response":"NOT_SUITABLE"}
+   cause: E   AssertionError: {"opportunity_response_id":"3d9a3c6d-c974-483e-ac9b-11d98bf1e5f3","response":"NOT_SUITABLE"}
+   cause: E   AssertionError: {"opportunity_response_id":"e8ed6957-d457-4941-9b24-f4386765a56f","response":"NOT_SUITABLE"}
+== B2 NUL reaches the database [src/turab/api/routes/matching.py, 1 site(s)]  restored: sha256 ae7e711f71a0dd98 identical
+   1 failed, 77 passed, 2 warnings in 28.42s
+   FAILED test_text_the_database_cannot_hold_is_refused
+   cause: E   psycopg.DataError: PostgreSQL text fields cannot contain NUL (0x00) bytes
+   cause: E   sqlalchemy.exc.DataError: (psycopg.DataError) PostgreSQL text fields cannot contain NUL (0x00) bytes
+   cause: sqlalchemy.exc.DataError: (psycopg.DataError) PostgreSQL text fields cannot contain NUL (0x00) bytes
+
+SURVIVING MUTATIONS: none
+TURAB — Slice 10 step 1: which test refuses which weakened rule of the answer
+============================================================
+Base commit       : 73c0c287abf19da76bc379f82c4f50ed94f5bd71
+Source fingerprint: 4d7152daeb71a3f64533f1e322596071c0e25eff01c32e66895f888a82184179
+Working tree      : CLEAN
+Recorded          : 2026-12-26 20:25:36 UTC
+Test file         : tests/test_slice10_step1.py
+
+=== baseline (no mutation) ===
+   78 passed, 2 warnings in 33.67s
+== B3 an open body [src/turab/api/routes/matching.py, 1 site(s)]  restored: sha256 ae7e711f71a0dd98 identical
+   1 failed, 77 passed, 2 warnings in 28.05s
+   FAILED test_the_route_and_the_effective_contract_give_one_verdict[{"response":
+   cause: AssertionError: {"opportunity_response_id":"854c5dc9-5e58-4c65-9f1d-45fdb8aba0db","response":"INTERESTED"}
+   cause: E   AssertionError: {"opportunity_response_id":"854c5dc9-5e58-4c65-9f1d-45fdb8aba0db","response":"INTERESTED"}
+== B4 a comment may be null [src/turab/api/routes/matching.py, 1 site(s)]  restored: sha256 ae7e711f71a0dd98 identical
+   1 failed, 77 passed, 2 warnings in 33.92s
+   FAILED test_the_route_and_the_effective_contract_give_one_verdict[{"response":
+   cause: AssertionError: {"opportunity_response_id":"14b25df8-91d5-4cfe-b83f-0013a40f4df2","response":"INTERESTED"}
+   cause: E   AssertionError: {"opportunity_response_id":"14b25df8-91d5-4cfe-b83f-0013a40f4df2","response":"INTERESTED"}
+== C1 the condition on another answer [docs/contract/CONTRACT_CORRECTIONS.yaml, 1 site(s)]  restored: sha256 adfab4b8e640aac2 identical
+   6 failed, 72 passed, 2 warnings in 33.42s
+   FAILED test_correction_011_adds_one_condition_and_nothing_else
+   FAILED test_the_route_and_the_effective_contract_give_one_verdict[{"response":
+   cause: AssertionError: assert {'type': 'obj...': False, ...} == {'type': 'obj...': False, ...}
+   cause: AssertionError: {"opportunity_response_id":"2854c094-d039-4ba8-9884-4f24524ad1b8","response":"INTERESTED"}
+   cause: AssertionError: {"opportunity_response_id":"6b978622-8a5f-43cb-a508-8ac8f3728184","response":"INTERESTED"}
+   cause: AssertionError: {"opportunity_response_id":"8fa532ab-2f2f-4a7a-9b1c-9a629add4275","response":"INTERESTED"}
+   cause: E   AssertionError: assert {'type': 'obj...': False, ...} == {'type': 'obj...': False, ...}
+   cause: E   AssertionError: {"opportunity_response_id":"2854c094-d039-4ba8-9884-4f24524ad1b8","response":"INTERESTED"}
+== C2 a condition alone is refused [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 1fdf52be0b25b614 identical
+   1 failed, 1 passed, 2 warnings, 76 errors in 7.50s
+   FAILED test_correction_011_adds_one_condition_and_nothing_else
+   cause: E   turab.auth.contract.ContractError: CORRECTION-011: requires nothing
+   cause: turab.auth.contract.ContractError: CORRECTION-011: requires nothing
+
+SURVIVING MUTATIONS: none

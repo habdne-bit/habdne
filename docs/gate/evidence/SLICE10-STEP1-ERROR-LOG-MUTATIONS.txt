@@ -1,0 +1,24 @@
+TURAB — a database error puts no statement value in the log
+============================================================
+Base commit       : 73c0c287abf19da76bc379f82c4f50ed94f5bd71
+Source fingerprint: 4d7152daeb71a3f64533f1e322596071c0e25eff01c32e66895f888a82184179
+Working tree      : CLEAN
+Recorded          : 2026-12-26 20:17:17 UTC
+Test file         : tests/test_observability.py
+
+=== baseline (no mutation) ===
+   19 passed, 2 warnings in 4.23s
+== L1 a database error's own text in the log [src/turab/observability.py, 1 site(s)]  restored: sha256 c6cc958e10d97cd4 identical
+   2 failed, 17 passed, 2 warnings in 3.97s
+   FAILED test_a_database_error_puts_no_value_in_the_log[SELECT
+   cause: AssertionError: assert {'type': 'Dat...e/e/21/9h9h)'} == {'type': 'Dat...ate': '22012'}
+   cause: E   AssertionError: assert {'type': 'Dat...e/e/21/9h9h)'} == {'type': 'Dat...ate': '22012'}
+   cause: E   assert 'comment-259...5ddbfd432f87' not in '{"ts": "202.../21/9h9h)"}}'
+   cause: assert 'comment-259...5ddbfd432f87' not in '{"ts": "202.../21/9h9h)"}}'
+== L2 the engine's errors carry the parameters [src/turab/db/session.py, 1 site(s)]  restored: sha256 786c3d45d63b7bc5 identical
+   2 failed, 17 passed, 2 warnings in 3.98s
+   FAILED test_a_database_error_puts_no_value_in_the_log[SELECT
+   cause: AssertionError: assert '[parameters:' not in '(psycopg.er...e/e/21/9h9h)'
+   cause: E   AssertionError: assert '[parameters:' not in '(psycopg.er...e/e/21/9h9h)'
+
+SURVIVING MUTATIONS: none
