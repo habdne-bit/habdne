@@ -17,7 +17,7 @@ secret); K06 UNPROVEN; OQ8-1 open; SALE only; **not a release authorization.**
 |---|---|---|
 | 1 | `b824578` | the plan, with our own review (§9); the measurements; the draft Contract Delta |
 | 2 | `0317a9a` | the user's approval; Q10-1 to Q10-4 settled as recommended; Q10-5 stays open. No design change |
-| 3 | (named by the next commit) | the four steps delivered; one bound run for the four, a departure from §7 (`SLICE_10_STEP3_DELIVERY.md` §6); the closure proposed at `70f59d0`, for the user to decide (`SLICE_10_CLOSURE.md`) |
+| 3 | `995ca6f` | the four steps delivered; one bound run for the four, a departure from §7 (`SLICE_10_STEP3_DELIVERY.md` §6); the closure proposed at `70f59d0`, for the user to decide (`SLICE_10_CLOSURE.md`) |
 
 ---
 

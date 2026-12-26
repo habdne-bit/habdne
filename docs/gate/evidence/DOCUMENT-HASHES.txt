@@ -1714,3 +1714,11 @@ docs/gate/evidence/SLICE10-PLAN-MEASUREMENTS.py                new   843d6681718
 docs/gate/evidence/SLICE10-PLAN-MEASUREMENTS.txt               new   cd96a8bd7911bb99d592789edd9b05e0edd9252ad917268d7e8705ec257b75ee
 --- Slice 10 plan revision 2 (approved), 2026-12-26 ---
 docs/gate/SLICE_10_PLAN.md                                     rev2  0ee544598dc67df0f67fbd88099db537e65cf6feedc8d413bee801054e2c2311
+--- Slice 10 plan revision 3 (the four steps; closure proposed), 2026-12-26 ---
+docs/gate/SLICE_10_STEP1_DELIVERY.md                           new   adfeb7c5bd330485da75b7ad9631d6f86a20a545fef79ed50dbabaa654e901e3
+docs/gate/SLICE_10_STEP2_DELIVERY.md                           new   cd8d38db6606a5b5749023bafd996df8f41fa413e87822f95d1badd0dba7e452
+docs/gate/SLICE_10_STEP3_DELIVERY.md                           new   3a3fe3cfe63b287f6825b0ca44cb9829331346a63126941be1658e1a9db67d52
+docs/gate/SLICE_10_CLOSURE.md                                  new   44c30979f63bd8fd8bc5d151d7375679f515823e25090bc1fb7ad3c58c364830
+docs/gate/SLICE_10_EVIDENCE.md                                 new   e0b1e063306d52590a9fd9ea175a4290bd7ba7b9e003138a43a1401eee3eeb3b
+docs/gate/drafts/CONTRACT_DELTA_SLICE10_pilot_report.md        bound be0b068ca997d8834d99e11935c3d9148cbc96a5390fb06e7c49408afd6d2037
+docs/gate/SLICE_10_PLAN.md                                     rev3  202ca03283a25aeaedc6b7a66b8ea7fceda47cad9322a4713df3a505553e5077
