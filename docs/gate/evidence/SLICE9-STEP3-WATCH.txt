@@ -1,0 +1,103 @@
+TURAB — the race tests' watch: a failed witness, measured, and its remedy
+===========================================================================
+Ours; nobody else has run it. PostgreSQL 16; a cloud container, 4 CPUs.
+
+1. THE FAILURE (step 2's first matrix run, full suite, at 7592fdc)
+---------------------------------------------------------------------------
+reports/junit.xml sha256: dd995cb81464a364ede15642a104ed927bcf3ebc0e3a4c98f876d2358a36410c
+totals: 5058 tests, 1 failure, 0 errors, 0 skipped
+FAILED: tests/test_slice5_step5.py
+        test_two_shares_on_one_property_serialize_and_both_succeed
+AssertionError: the second share never waited on the first
+
+`_watch` returns False in two cases: the second share ended without waiting
+(a defect), or it was not seen waiting before the watch closed, after 8 s. The
+message does not tell them apart; the test's duration does: 9.159 s.
+
+2. THE CAUSE: the whole container paused
+---------------------------------------------------------------------------
+The bound suite ran at the same commit beside it: another process, another
+database, no lock in common. Its run of the same test, at the same moment,
+took 9.293 s and passed. Tests that took over 3 s more than in the previous
+bound run (a592fed), in seconds, at the time since each run's start:
+
+  matrix run         suite run          each one's usual time
+  at 237: 3.5        at 236: 3.9        0.1
+  at 266: 3.9        at 266: 4.1        0.1 to 0.2
+  at 300: 5.7        at 300: 5.8        0.2 to 0.3
+  at 356: 6.5        at 354: 6.2        0.2 to 0.3
+  at 419: 9.2        at 416: 9.3        1.0
+  at 581: 9.8        at 580: 9.2        0.2 to 0.3
+  at 636: 9.9        at 635: 10.3       0.3
+  at 933: 15.0       at 929: 14.9       0.1
+
+Both stop together, on tests that share nothing. What pauses the container is
+not known to us; the server's log shows no long checkpoint and no deadlock.
+Without a pause, the same test repeated 47 times: the second share was seen
+waiting 47 times, after 0.16 s (median) and 1.4 s at most.
+
+3. SHOWN ON PURPOSE
+---------------------------------------------------------------------------
+A probe outside the tree calls the same test with 9 s of sleep put before the
+second share. A second probe watches a thread that takes no lock: it must be
+reported at once, whatever the cap.
+
+
+  at 19a7f06
+  def _watch(engine, pid, thread, seconds=8.0):
+  2026-12-26 14:01:26 UTC
+  E   AssertionError: the second share never waited on the first
+  FAILED tests/test_witness_probe.py::test_probe_a_stall_before_the_second_share
+  PASSED tests/test_witness_probe.py::test_probe_a_thread_that_takes_no_lock_is_seen_at_once
+  1 failed, 1 passed, 89 deselected, 2 warnings in 14.29s
+
+  at 19a7f06
+  def _watch(engine, pid, thread, seconds=8.0):
+  2026-12-26 14:01:42 UTC
+  E   AssertionError: the second share never waited on the first
+  FAILED tests/test_witness_probe.py::test_probe_a_stall_before_the_second_share
+  PASSED tests/test_witness_probe.py::test_probe_a_thread_that_takes_no_lock_is_seen_at_once
+  1 failed, 1 passed, 89 deselected, 2 warnings in 14.02s
+
+  at 3f0785b
+  def _watch(engine, pid, thread, seconds=30.0):
+  2026-12-26 14:01:26 UTC
+  PASSED tests/test_witness_probe.py::test_probe_a_stall_before_the_second_share
+  PASSED tests/test_witness_probe.py::test_probe_a_thread_that_takes_no_lock_is_seen_at_once
+  2 passed, 89 deselected, 2 warnings in 13.94s
+
+  at 3f0785b
+  def _watch(engine, pid, thread, seconds=30.0):
+  2026-12-26 14:01:41 UTC
+  PASSED tests/test_witness_probe.py::test_probe_a_stall_before_the_second_share
+  PASSED tests/test_witness_probe.py::test_probe_a_thread_that_takes_no_lock_is_seen_at_once
+  2 passed, 89 deselected, 2 warnings in 14.35s
+
+The probe (sha256 942ee96dad96dba5a3e07de5997870d2b01ffe410209ffcade32a4c0d251c6d0):
+
+  """The share race of Slice 5 step 5, a stall of 9 s put before the second share."""
+  import threading, time
+  import pytest
+  import tests.test_slice5_step5 as m
+  from tests.test_slice5_step5 import *  # noqa: F403 (the module's fixtures)
+
+  STALL = 9.0
+
+
+  def test_probe_a_stall_before_the_second_share(client, engine, ids, monkeypatch):
+      real = m._in_thread
+
+      def stalled(engine, out, name, call):
+          if name != "second":
+              return real(engine, out, name, call)
+          return real(engine, out, name, lambda c: (time.sleep(STALL), call(c))[1])
+      monkeypatch.setattr(m, "_in_thread", stalled)
+      m.test_two_shares_on_one_property_serialize_and_both_succeed(client, engine, ids, monkeypatch)
+
+
+  def test_probe_a_thread_that_takes_no_lock_is_seen_at_once(engine):
+      done = threading.Thread(target=lambda: time.sleep(0.2))
+      done.start()
+      start = time.monotonic()
+      assert m._watch(engine, 1, done) is False
+      assert time.monotonic() - start < 3

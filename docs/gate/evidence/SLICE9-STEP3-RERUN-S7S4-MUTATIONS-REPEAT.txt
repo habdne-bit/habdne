@@ -1,0 +1,67 @@
+TURAB — Slice 7 step 4: interactions, the backfill, the timeline, the confirmation link
+============================================================
+Base commit       : b50b1ab73f4f2087ed073aa892d12e3dfd96ac52
+Source fingerprint: f35c58b646c0f0a481d4249130e8b35a3224ee115d88885e8fa3cb2381650c52
+Working tree      : CLEAN
+Recorded          : 2026-12-26 14:25:43 UTC
+Test file         : tests/test_slice7_step4.py
+
+=== baseline (no mutation) ===
+   62 passed, 2 warnings in 16.25s
+== B1 no advisory lock [src/turab/services/message_interactions.py, 1 site(s)]  restored: sha256 a5b6f19024b59ef3 identical
+   3 failed, 59 passed, 2 warnings in 17.07s
+   FAILED test_ix_no_message_has_two_interactions_and_each_names_an_existing_message
+   FAILED test_v_two_backfills_at_once_write_each_interaction_once
+   FAILED test_v_two_backfills_on_a_repeatable_read_default_write_each_interaction_once
+   cause: AssertionError: no message has two interactions
+   cause: AssertionError: the second waits
+   cause: E   AssertionError: no message has two interactions
+   cause: E   AssertionError: the second waits
+== B2 every message backfilled again [src/turab/services/message_interactions.py, 1 site(s)]  restored: sha256 a5b6f19024b59ef3 identical
+   5 failed, 57 passed, 2 warnings in 16.66s
+   FAILED test_ix_no_message_has_two_interactions_and_each_names_an_existing_message
+   FAILED test_v_a_backfill_concurrent_with_a_message_makes_no_duplicate
+   FAILED test_v_the_backfill_writes_one_interaction_per_earlier_message_and_a_rerun_none
+   FAILED test_v_two_backfills_at_once_write_each_interaction_once
+   FAILED test_v_two_backfills_on_a_repeatable_read_default_write_each_interaction_once
+   cause: AssertionError: a re-run writes nothing
+   cause: AssertionError: assert 2 == 1
+   cause: AssertionError: no message has two interactions
+   cause: E   AssertionError: a re-run writes nothing
+   cause: E   AssertionError: assert 2 == 1
+   cause: E   AssertionError: no message has two interactions
+== B3 the backfill reports nothing written [src/turab/services/message_interactions.py, 1 site(s)]  restored: sha256 a5b6f19024b59ef3 identical
+   4 failed, 58 passed, 2 warnings in 16.50s
+   FAILED test_v_the_backfill_runs_read_committed_whatever_the_connections_default
+   FAILED test_v_the_backfill_writes_one_interaction_per_earlier_message_and_a_rerun_none
+   FAILED test_v_two_backfills_at_once_write_each_interaction_once
+   FAILED test_v_two_backfills_on_a_repeatable_read_default_write_each_interaction_once
+   cause: E   assert (0 >= 3)
+   cause: E   assert 0 >= 1
+   cause: E   assert 0 >= 2
+   cause: assert (0 >= 3)
+   cause: assert 0 >= 1
+   cause: assert 0 >= 2
+== B4 the backfill's isolation not imposed [src/turab/services/message_interactions.py, 1 site(s)]  restored: sha256 a5b6f19024b59ef3 identical
+   2 failed, 60 passed, 3 warnings in 36.67s
+   FAILED test_v_the_backfill_runs_read_committed_whatever_the_connections_default
+   FAILED test_v_two_backfills_on_a_repeatable_read_default_write_each_interaction_once
+   cause: E   assert False
+   cause: E   turab.services.message_interactions.BackfillIsolationRefused: the backfill runs under READ COMMITTED only, not repeatable read
+   cause: assert False
+   cause: turab.services.message_interactions.BackfillIsolationRefused: the backfill runs under READ COMMITTED only, not repeatable read
+== L9 an observation before the decision [src/turab/services/communication.py, 1 site(s)]  restored: sha256 5b09cc6297bac84a identical
+   2 failed, 60 passed, 2 warnings in 16.77s
+   FAILED test_vii_a_change_to_the_observation_in_flight_is_waited_for_then_seen
+   FAILED test_vii_the_observation_must_be_linkable[before
+   cause: AssertionError: {"message_id":"aeee3ec5-3926-4359-8cd2-383dcd37bbf4","delivery_status":"UNKNOWN"}
+   cause: E   AssertionError: {"message_id":"aeee3ec5-3926-4359-8cd2-383dcd37bbf4","delivery_status":"UNKNOWN"}
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== L11 the observation not locked [src/turab/services/communication.py, 1 site(s)]  restored: sha256 5b09cc6297bac84a identical
+   1 failed, 61 passed, 2 warnings in 16.64s
+   FAILED test_vii_a_change_to_the_observation_in_flight_is_waited_for_then_seen
+   cause: AssertionError: the link waits for the observation
+   cause: E   AssertionError: the link waits for the observation
+
+SURVIVING MUTATIONS: none

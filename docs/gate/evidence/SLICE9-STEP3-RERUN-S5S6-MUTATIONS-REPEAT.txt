@@ -1,0 +1,46 @@
+TURAB — Slice 5 step 6: which test refuses which weakening (L-S5-3a, L-S5-3b, the request lock, E04)
+============================================================
+Base commit       : b50b1ab73f4f2087ed073aa892d12e3dfd96ac52
+Source fingerprint: f35c58b646c0f0a481d4249130e8b35a3224ee115d88885e8fa3cb2381650c52
+Working tree      : CLEAN
+Recorded          : 2026-12-26 14:28:24 UTC
+Test file         : tests/test_slice5_step6.py
+
+=== baseline (no mutation) ===
+   15 passed, 2 warnings in 9.59s
+== R1 the approval takes no request lock [src/turab/services/match_review.py, 1 site(s)]  restored: sha256 2cf47d7e274001f3 identical
+   2 failed, 13 passed, 2 warnings in 10.15s
+   FAILED test_l_s5_3b_a_run_while_an_approval_is_held_waits_for_it
+   FAILED test_l_s5_3b_an_approval_waits_for_a_run_in_flight_and_is_refused_superseded
+   cause: AssertionError: {'approval_waited_on_the_run': False, 'approval_answered_while_the_run_was_held': True, 'run': 201, 'approve': (200, 'APPROVED'), ...}
+   cause: AssertionError: {'run_waited_on_the_approval': False, 'run_committed_while_the_approval_was_held': True, 'approve': 200, 'run': 201, ...}
+   cause: E   AssertionError: {'approval_waited_on_the_run': False, 'approval_answered_while_the_run_was_held': True, 'run': 201, 'approve': (200, 'APPROVED'), ...}
+   cause: E   AssertionError: {'run_waited_on_the_approval': False, 'run_committed_while_the_approval_was_held': True, 'approve': 200, 'run': 201, ...}
+== R2 the request lock does not conflict with FOR KEY SHARE [src/turab/services/match_review.py, 1 site(s)]  restored: sha256 2cf47d7e274001f3 identical
+   2 failed, 13 passed, 2 warnings in 9.59s
+   FAILED test_l_s5_3b_a_run_while_an_approval_is_held_waits_for_it
+   FAILED test_l_s5_3b_an_approval_waits_for_a_run_in_flight_and_is_refused_superseded
+   cause: AssertionError: {'approval_waited_on_the_run': False, 'approval_answered_while_the_run_was_held': True, 'run': 201, 'approve': (200, 'APPROVED'), ...}
+   cause: AssertionError: {'run_waited_on_the_approval': False, 'run_committed_while_the_approval_was_held': True, 'approve': 200, 'run': 201, ...}
+   cause: E   AssertionError: {'approval_waited_on_the_run': False, 'approval_answered_while_the_run_was_held': True, 'run': 201, 'approve': (200, 'APPROVED'), ...}
+   cause: E   AssertionError: {'run_waited_on_the_approval': False, 'run_committed_while_the_approval_was_held': True, 'approve': 200, 'run': 201, ...}
+== R3 the request lock is taken after the supersession check [src/turab/services/match_review.py, 1 site(s)]  restored: sha256 2cf47d7e274001f3 identical
+   2 failed, 13 passed, 2 warnings in 9.09s
+   FAILED test_l_s5_3b_a_run_while_an_approval_is_held_waits_for_it
+   FAILED test_l_s5_3b_an_approval_waits_for_a_run_in_flight_and_is_refused_superseded
+   cause: AssertionError: {'approval_waited_on_the_run': True, 'approval_answered_while_the_run_was_held': False, 'run': 201, 'approve': (200, 'APPROVED'), ...}
+   cause: AssertionError: {'run_waited_on_the_approval': False, 'run_committed_while_the_approval_was_held': True, 'approve': 200, 'run': 201, ...}
+   cause: E   AssertionError: {'approval_waited_on_the_run': True, 'approval_answered_while_the_run_was_held': False, 'run': 201, 'approve': (200, 'APPROVED'), ...}
+   cause: E   AssertionError: {'run_waited_on_the_approval': False, 'run_committed_while_the_approval_was_held': True, 'approve': 200, 'run': 201, ...}
+== C1 the currency check does not lock the request [src/turab/services/currency.py, 1 site(s)]  restored: sha256 b274da5218a2c998 identical
+   1 failed, 14 passed, 2 warnings in 9.08s
+   FAILED test_a_revalidate_waits_for_a_request_writer_and_reads_its_commit
+   cause: AssertionError: the revalidate never waited on the request writer
+   cause: E   AssertionError: the revalidate never waited on the request writer
+== E1 the consolidation task names no duplicate [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   1 failed, 14 passed, 2 warnings in 9.02s
+   FAILED test_e04_consolidation_with_two_real_open_opportunities_surfaces_work_and_closes_none
+   cause: AssertionError: assert ('OPPORTUNITY...81410e5f', []) == ('OPPORTUNITY...bb30e927399'])
+   cause: E   AssertionError: assert ('OPPORTUNITY...81410e5f', []) == ('OPPORTUNITY...bb30e927399'])
+
+SURVIVING MUTATIONS: none

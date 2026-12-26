@@ -1,0 +1,70 @@
+TURAB — Slice 8 step 3: which test refuses which weakening of the REQUEST conversion
+============================================================
+Base commit       : b50b1ab73f4f2087ed073aa892d12e3dfd96ac52
+Source fingerprint: f35c58b646c0f0a481d4249130e8b35a3224ee115d88885e8fa3cb2381650c52
+Working tree      : CLEAN
+Recorded          : 2026-12-26 14:19:47 UTC
+Test file         : tests/test_slice8_step3.py
+
+=== baseline (no mutation) ===
+   94 passed, 2 warnings in 13.99s
+== T13 the lead read without its lock [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   1 failed, 93 passed, 2 warnings in 14.78s
+   FAILED test_two_conversions_of_one_lead_at_once_make_one_request
+   cause: AssertionError: {'error': ProgrammingError("(psycopg.errors.RaiseException) a terminal lead's workflow columns are frozen (a link may only become NULL)
+   cause: E   AssertionError: {'error': ProgrammingError("(psycopg.errors.RaiseException) a terminal lead's workflow columns are frozen (a link may only become NULL)
+== T16 a terminal lead not answered as terminal [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   4 failed, 90 passed, 2 warnings in 15.37s
+   FAILED test_a_terminal_lead_is_not_converted[CLOSED]
+   FAILED test_a_terminal_lead_is_not_converted[CONVERTED]
+   FAILED test_a_terminal_lead_is_not_converted[DECLINED]
+   FAILED test_two_conversions_of_one_lead_at_once_make_one_request
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"0d65f66fd8454c67b0ef102
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"878403421f1b4cd69017bb6
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"ee9337c374a648a389e6bba
+   cause: AssertionError: {'error': TransitionNotAllowed('a lead does not move from CONVERTED to CONVERTED')}
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"0d65f66fd8454c67b0e
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"878403421f1b4cd6901
+== T20 the grant read without FOR SHARE [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   2 failed, 92 passed, 2 warnings in 18.79s
+   FAILED test_a_conversion_waits_for_a_revocation_in_progress_then_refuses
+   FAILED test_a_revocation_waits_for_the_conversion_that_read_the_grant
+   cause: AssertionError: converted under a grant being revoked
+   cause: E   AssertionError: converted under a grant being revoked
+   cause: E   Failed: DID NOT RAISE any of (OperationalError, DBAPIError)
+   cause: Failed: DID NOT RAISE any of (OperationalError, DBAPIError)
+== T21 a revoked grant accepted [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   2 failed, 92 passed, 2 warnings in 15.93s
+   FAILED test_a_conversion_waits_for_a_revocation_in_progress_then_refuses
+   FAILED test_without_a_current_grant_of_the_leads_party_nothing_is_converted[revoked
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"98c6548786eb4a5192006835d3b31f2f","detail":"Consent 
+   cause: AssertionError: {'error': ConsentBindingRejected('Consent grant must exist and be GRANTED')}
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"98c6548786eb4a5192006835d3b31f2f","detail":"Cons
+   cause: E   AssertionError: {'error': ConsentBindingRejected('Consent grant must exist and be GRANTED')}
+== T26 the grant not bound to the request [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   5 failed, 89 passed, 2 warnings in 16.16s
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[CONSENTED]
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[PENDING_INFO]
+   FAILED test_a_revocation_waits_for_the_conversion_that_read_the_grant
+   FAILED test_the_grant_is_bound_to_the_request_for_assisted_entry
+   FAILED test_two_conversions_of_one_lead_at_once_make_one_request
+   cause: AssertionError: assert 0 == 1
+   cause: AssertionError: assert [] == [{'consent_id...': None, ...}]
+   cause: E   AssertionError: assert 0 == 1
+   cause: E   AssertionError: assert [] == [{'consent_id...': None, ...}]
+   cause: E   assert 4 == (4 + 1)
+   cause: assert 4 == (4 + 1)
+== T32 the lead left at its status [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 7e4f1de218bad1dd identical
+   4 failed, 90 passed, 2 warnings in 15.56s
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[CONSENTED]
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[PENDING_INFO]
+   FAILED test_the_command_is_audited_with_the_produced_request
+   FAILED test_two_conversions_of_one_lead_at_once_make_one_request
+   cause: AssertionError: a second request from one lead
+   cause: AssertionError: assert {'old': 'CONS...000002'), ...} == {'old': 'CONS...000002'), ...}
+   cause: AssertionError: assert {'status': 'C...rty_id': None} == {'status': 'C...rty_id': None}
+   cause: AssertionError: assert {'status': 'P...rty_id': None} == {'status': 'C...rty_id': None}
+   cause: E   AssertionError: a second request from one lead
+   cause: E   AssertionError: assert {'old': 'CONS...000002'), ...} == {'old': 'CONS...000002'), ...}
+
+SURVIVING MUTATIONS: none

@@ -1,0 +1,31 @@
+TURAB — Slice 9 step 3 (rules-0.3.0): its tests, run BEFORE its code
+===========================================================================
+Recorded : 2026-12-26 14:01:09 UTC (run 1) and 2026-12-26 14:01:17 UTC (run 2)
+Base     : commit b9efa10 (step 2 delivered), in ISOLATED worktrees (git
+           worktree, detached at b9efa10), into which only the step's own test
+           file was copied, as committed in 19a7f06; PYTHONPATH set to the
+           worktree's src, so the base's code is what is imported.
+Tests    : tests/test_slice9_step3.py (30 tests)
+             sha256 a5096f4a7c4c54f9eb16b8ada8033511959e4343a3836fc9cbfd5566ff23abf4
+Command  : pytest -p no:cacheprovider -q -rfE --tb=line tests/test_slice9_step3.py
+Database : each run its own, built by the suite's own conftest (frozen schema,
+           seed, fixtures, stamp 0001, upgrade head = 0010).
+Server   : PostgreSQL 16
+Result   : run 1: 28 failed, 2 passed;  run 2: 28 failed, 2 passed;
+           the same 28 tests failed in both (the FAILED lists compared).
+           0 errors.
+
+What this measures. The 28 fail on their own statement, none in its setup. It
+shows that the version did not exist; it does NOT show that each test tells a
+right implementation from a wrong one. That is what the mutation records are
+for. The tests were written and seen to fail before the code; one case was
+made stricter after the first mutation trial (V8). These are our runs; nobody
+else has re-run them.
+
+The two that pass hold what the step must not change: the default's answer,
+with no version asked for and with rules-0.1.0 asked for by name
+  test_the_default_answers_as_before_whatever_the_new_version_would_see (2)
+
+Read (each failure's own message, counted):
+  28  422 VALIDATION_FAILED: rules-0.3.0 names no implemented algorithm, or
+      the refusal of another version does not name the two we run

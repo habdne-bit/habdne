@@ -1,0 +1,96 @@
+TURAB — Slice 5 step 5: which test refuses which weakening of the opportunity commands and queue
+============================================================
+Base commit       : b50b1ab73f4f2087ed073aa892d12e3dfd96ac52
+Source fingerprint: f35c58b646c0f0a481d4249130e8b35a3224ee115d88885e8fa3cb2381650c52
+Working tree      : CLEAN
+Recorded          : 2026-12-26 14:21:38 UTC
+Test file         : tests/test_slice5_step5.py
+
+=== baseline (no mutation) ===
+   89 passed, 2 warnings in 35.20s
+== S3 a revoked consent is answered as not valid [src/turab/services/opportunity_commands.py, 1 site(s)]  restored: sha256 5837cc9bd904c0c4 identical
+   2 failed, 87 passed, 2 warnings in 32.44s
+   FAILED test_a_revoked_consent_and_another_failing_fact_answer_consent_revoked
+   FAILED test_b03_h05_a_share_after_a_revocation_is_refused_and_changes_nothing
+   cause: HTTP 409 field error: OFFER_STATUS is PAUSED: NEEDS_CONFIRMATION
+   cause: HTTP 409 field error: PERMISSION is FAIL: INVALID
+== S6 contact before sharing is ignored [src/turab/services/opportunity_commands.py, 1 site(s)]  restored: sha256 5837cc9bd904c0c4 identical
+   5 failed, 84 passed, 2 warnings in 30.26s
+   FAILED test_a_revalidate_note_is_not_a_recorded_contact
+   FAILED test_g5_8_iii_a_current_contact_before_sharing_binding_refuses_the_share
+   FAILED test_g5_8_iii_an_interaction_recorded_by_a_share_is_not_a_recorded_contact
+   FAILED test_r_s5_5_01_b_a_share_waits_for_a_binding_in_flight_and_reads_it[PROPERTY]
+   FAILED test_r_s5_5_01_b_a_share_waits_for_a_binding_in_flight_and_reads_it[PROPERTY_OFFER]
+   cause: AssertionError: {"opportunity_id":"27f0727f-f7d4-46f0-8b97-6889a7efde94","request_id":"c30bc6ea-ffc7-414a-b47a-dda4f1fbc029","property_id":"ee843e69-7983-43bb-9665-e17ce8
+   cause: AssertionError: {"opportunity_id":"31ea094e-b392-443d-ad34-71e4e4eb50c7","request_id":"17b9e5fb-9fad-49c8-870a-973a22aa8bd0","property_id":"dd43f664-2536-41b7-9dc6-fbaba3
+   cause: AssertionError: {"opportunity_id":"6b816ce0-6c13-4ea7-8955-dd6068c2b538","request_id":"fd342674-50ea-474f-a294-91ca929a1349","property_id":"b20d530d-8950-49bf-8315-7f2677
+   cause: AssertionError: {'share_waited_on_the_binding': True, 'share_answered_while_the_binding_was_held': False, 'bind': 200, 'share': (200, 'SHARED'), ...}
+   cause: E   AssertionError: {"opportunity_id":"27f0727f-f7d4-46f0-8b97-6889a7efde94","request_id":"c30bc6ea-ffc7-414a-b47a-dda4f1fbc029","property_id":"ee843e69-7983-43bb-9665-e1
+   cause: E   AssertionError: {"opportunity_id":"31ea094e-b392-443d-ad34-71e4e4eb50c7","request_id":"17b9e5fb-9fad-49c8-870a-973a22aa8bd0","property_id":"dd43f664-2536-41b7-9dc6-fb
+== S10 share never moves NEW to SHARED [src/turab/services/opportunity_commands.py, 1 site(s)]  restored: sha256 5837cc9bd904c0c4 identical
+   13 failed, 76 passed, 2 warnings in 31.54s
+   FAILED test_a_refused_share_consumes_no_key_and_the_same_key_is_evaluated_afresh
+   FAILED test_a_stored_needs_confirmation_is_refused_until_revalidate_records_valid
+   FAILED test_close_from_shared_and_from_engaged_keeps_the_event_stamps
+   FAILED test_close_from_shared_records_its_own_status_before
+   FAILED test_g5_8_i_a_share_writes_one_status_change_interaction
+   FAILED test_g5_8_i_each_successful_share_records_its_own_channel_and_note
+   FAILED test_g5_8_iii_a_current_contact_before_sharing_binding_refuses_the_share
+   FAILED test_r_s5_5_01_a_binding_created_while_a_share_is_held_waits_for_it[PROPERTY]
+   FAILED test_r_s5_5_01_a_binding_created_while_a_share_is_held_waits_for_it[PROPERTY_OFFER]
+   FAILED test_share_moves_new_to_shared_once_and_a_later_share_moves_activity_only
+   FAILED test_share_writes_no_validity_binding_or_confirmation
+   FAILED test_the_queue_has_no_time_based_membership
+   FAILED test_the_queue_holds_exactly_the_three_cases_with_their_vocabulary
+   cause: AssertionError: assert '500da98d-6e99-48f5-b9bd-072875f76609' not in {'02d2b997-5083-4733-9375-62f2fc0d5a5d', '0a4cf312-354d-4aa2-bca4-2348700ea571', '0fa87ee6-e8dc-4877-
+   cause: AssertionError: assert 'NEW' == 'SHARED'
+   cause: AssertionError: assert ('NEW', 'NEW') == ('SHARED', 'SHARED')
+   cause: AssertionError: assert [('STATUS_CHA...W', 'CLOSED')] == [('STATUS_CHA...D', 'CLOSED')]
+   cause: AssertionError: assert [('WEB', 'fir...'NEW', 'NEW')] == [('WEB', 'fir...D', 'SHARED')]
+   cause: AssertionError: assert datetime.datetime(2026, 12, 26, 14, 23, 43, 765639, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC')) == None
+== W1 the share takes the shared lock [src/turab/services/opportunity_commands.py, 1 site(s)]  restored: sha256 5837cc9bd904c0c4 identical
+   7 failed, 82 passed, 3 warnings in 61.84s (0:01:01)
+   FAILED test_a_matching_run_on_the_property_waits_for_a_held_share_and_completes
+   FAILED test_an_approval_on_the_same_property_waits_for_a_held_share_and_both_succeed
+   FAILED test_r_s5_5_01_a_binding_created_while_a_share_is_held_waits_for_it[PROPERTY]
+   FAILED test_r_s5_5_01_a_binding_created_while_a_share_is_held_waits_for_it[PROPERTY_OFFER]
+   FAILED test_r_s5_5_01_b_a_share_waits_for_a_binding_in_flight_and_reads_it[PROPERTY]
+   FAILED test_r_s5_5_01_b_a_share_waits_for_a_binding_in_flight_and_reads_it[PROPERTY_OFFER]
+   FAILED test_two_shares_on_one_property_serialize_and_both_succeed
+   cause: AssertionError: the approval never waited on the share
+   cause: AssertionError: the run never waited on the share
+   cause: AssertionError: the second share never waited on the first
+   cause: AssertionError: {'binding_waited_on_the_share': False, 'binding_committed_while_the_share_was_held': True, 'share': (200, 'SHARED'), 'bind': 200, ...}
+   cause: AssertionError: {'share_waited_on_the_binding': False, 'share_answered_while_the_binding_was_held': True, 'bind': 200, 'share': (200, 'SHARED'), ...}
+   cause: E   AssertionError: the approval never waited on the share
+== W2 the exclusive lock does not conflict with FOR KEY SHARE [src/turab/services/currency.py, 1 site(s)]  restored: sha256 b274da5218a2c998 identical
+   5 failed, 84 passed, 2 warnings in 30.66s
+   FAILED test_a_matching_run_on_the_property_waits_for_a_held_share_and_completes
+   FAILED test_r_s5_5_01_a_binding_created_while_a_share_is_held_waits_for_it[PROPERTY]
+   FAILED test_r_s5_5_01_a_binding_created_while_a_share_is_held_waits_for_it[PROPERTY_OFFER]
+   FAILED test_r_s5_5_01_b_a_share_waits_for_a_binding_in_flight_and_reads_it[PROPERTY]
+   FAILED test_r_s5_5_01_b_a_share_waits_for_a_binding_in_flight_and_reads_it[PROPERTY_OFFER]
+   cause: AssertionError: the run never waited on the share
+   cause: AssertionError: {'binding_waited_on_the_share': False, 'binding_committed_while_the_share_was_held': True, 'share': (200, 'SHARED'), 'bind': 200, ...}
+   cause: AssertionError: {'share_waited_on_the_binding': False, 'share_answered_while_the_binding_was_held': True, 'bind': 200, 'share': (200, 'SHARED'), ...}
+   cause: E   AssertionError: the run never waited on the share
+   cause: E   AssertionError: {'binding_waited_on_the_share': False, 'binding_committed_while_the_share_was_held': True, 'share': (200, 'SHARED'), 'bind': 200, ...}
+   cause: E   AssertionError: {'share_waited_on_the_binding': False, 'share_answered_while_the_binding_was_held': True, 'bind': 200, 'share': (200, 'SHARED'), ...}
+== W3 the share locks the offer only [src/turab/services/currency.py, 1 site(s)]  restored: sha256 b274da5218a2c998 identical
+   2 failed, 87 passed, 2 warnings in 31.54s
+   FAILED test_r_s5_5_01_a_binding_created_while_a_share_is_held_waits_for_it[PROPERTY]
+   FAILED test_r_s5_5_01_b_a_share_waits_for_a_binding_in_flight_and_reads_it[PROPERTY]
+   cause: AssertionError: {'binding_waited_on_the_share': False, 'binding_committed_while_the_share_was_held': True, 'share': (200, 'SHARED'), 'bind': 200, ...}
+   cause: AssertionError: {'share_waited_on_the_binding': False, 'share_answered_while_the_binding_was_held': True, 'bind': 200, 'share': (200, 'SHARED'), ...}
+   cause: E   AssertionError: {'binding_waited_on_the_share': False, 'binding_committed_while_the_share_was_held': True, 'share': (200, 'SHARED'), 'bind': 200, ...}
+   cause: E   AssertionError: {'share_waited_on_the_binding': False, 'share_answered_while_the_binding_was_held': True, 'bind': 200, 'share': (200, 'SHARED'), ...}
+== W4 the share locks the property only [src/turab/services/currency.py, 1 site(s)]  restored: sha256 b274da5218a2c998 identical
+   2 failed, 87 passed, 2 warnings in 31.25s
+   FAILED test_r_s5_5_01_a_binding_created_while_a_share_is_held_waits_for_it[PROPERTY_OFFER]
+   FAILED test_r_s5_5_01_b_a_share_waits_for_a_binding_in_flight_and_reads_it[PROPERTY_OFFER]
+   cause: AssertionError: {'binding_waited_on_the_share': False, 'binding_committed_while_the_share_was_held': True, 'share': (200, 'SHARED'), 'bind': 200, ...}
+   cause: AssertionError: {'share_waited_on_the_binding': False, 'share_answered_while_the_binding_was_held': True, 'bind': 200, 'share': (200, 'SHARED'), ...}
+   cause: E   AssertionError: {'binding_waited_on_the_share': False, 'binding_committed_while_the_share_was_held': True, 'share': (200, 'SHARED'), 'bind': 200, ...}
+   cause: E   AssertionError: {'share_waited_on_the_binding': False, 'share_answered_while_the_binding_was_held': True, 'bind': 200, 'share': (200, 'SHARED'), ...}
+
+SURVIVING MUTATIONS: none

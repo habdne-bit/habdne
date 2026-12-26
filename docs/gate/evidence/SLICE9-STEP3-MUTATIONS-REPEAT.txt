@@ -1,0 +1,140 @@
+TURAB — Slice 9 step 3: which test refuses which weakening of rules-0.3.0
+============================================================
+Base commit       : b50b1ab73f4f2087ed073aa892d12e3dfd96ac52
+Source fingerprint: f35c58b646c0f0a481d4249130e8b35a3224ee115d88885e8fa3cb2381650c52
+Working tree      : CLEAN
+Recorded          : 2026-12-26 14:21:31 UTC
+Test file         : tests/test_slice9_step3.py
+
+=== baseline (no mutation) ===
+   30 passed, 2 warnings in 6.90s
+== V1 the new version is the default [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   1 failed, 29 passed, 2 warnings in 6.52s
+   FAILED test_the_default_answers_as_before_whatever_the_new_version_would_see[asked0]
+   cause: AssertionError: assert 'rules-0.3.0' == 'rules-0.1.0'
+   cause: E   AssertionError: assert 'rules-0.3.0' == 'rules-0.1.0'
+== V2 the new signals under the old name [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   2 failed, 28 passed, 2 warnings in 7.59s
+   FAILED test_the_default_answers_as_before_whatever_the_new_version_would_see[asked0]
+   FAILED test_the_default_answers_as_before_whatever_the_new_version_would_see[asked1]
+   cause: E   assert '{"blocking":...phone": true}' == '{"blocking":...arty": false}'
+   cause: assert '{"blocking":...phone": true}' == '{"blocking":...arty": false}'
+== V3 the old signals under the new name [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   22 failed, 8 passed, 2 warnings in 7.77s
+   FAILED test_a_confirmed_floor_later_found_in_conflict_is_not_confirmed
+   FAILED test_a_floor_not_confirmed_gives_no_contradiction[{'cite':
+   FAILED test_a_floor_not_confirmed_gives_no_contradiction[{'claimed':
+   FAILED test_a_floor_not_confirmed_gives_no_contradiction[{'level':
+   FAILED test_a_floor_not_confirmed_gives_no_contradiction[{'outcome':
+   FAILED test_a_number_of_floors_since_replaced_is_not_read
+   FAILED test_a_verified_phone_shared_by_two_offerers_is_strong
+   FAILED test_one_party_offering_both_is_one_strong_signal_not_two
+   FAILED test_the_same_number_of_floors_is_medium_and_another_is_no_contradiction[2-2-EQUAL]
+   FAILED test_the_same_number_of_floors_is_medium_and_another_is_no_contradiction[2-2.0-EQUAL]
+   FAILED test_the_same_number_of_floors_is_medium_and_another_is_no_contradiction[2-3-DIFFERENT]
+   FAILED test_the_same_number_of_floors_is_medium_and_another_is_no_contradiction[2-None-ONE_UNKNOWN]
+   FAILED test_the_same_number_of_floors_is_medium_and_another_is_no_contradiction[None-2-ONE_UNKNOWN]
+   FAILED test_two_confirmed_floors_alike_are_no_contradiction_and_no_new_reason
+   FAILED test_two_confirmed_floors_that_differ_are_a_contradiction[DETAILS_MATCHED]
+   FAILED test_two_confirmed_floors_that_differ_are_a_contradiction[PROFESSIONAL_CHECK]
+   FAILED test_v3_holds_every_signal_of_v1_and_names_itself
+   FAILED test_what_is_not_a_shared_verified_phone[a
+   FAILED test_what_is_not_a_shared_verified_phone[an
+   FAILED test_what_is_not_a_shared_verified_phone[two
+   FAILED test_what_is_not_a_shared_verified_phone[unverified]
+   cause: AssertionError: assert {'blocking': ...': False, ...} == {'blocking': ...': False, ...}
+   cause: E   AssertionError: assert {'blocking': ...': False, ...} == {'blocking': ...': False, ...}
+   cause: E   KeyError: 'confirmed_floor_number'
+   cause: E   KeyError: 'floors'
+   cause: E   KeyError: 'shared_verified_phone'
+   cause: KeyError: 'confirmed_floor_number'
+== V4 the column's default version accepted [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   1 failed, 29 passed, 2 warnings in 8.64s
+   FAILED test_a_version_we_do_not_run_is_refused_and_the_two_we_run_are_named[rules-0.2.0]
+   cause: AssertionError: [{"identity_candidate_id":"158f962c-38a8-4b9e-8e4d-b85d125369ac","property_a_id":"496bbe5a-f1ad-4837-9895-73d578e69e2a","property_b_id":"fab6893d-7ed2-477
+   cause: E   AssertionError: [{"identity_candidate_id":"158f962c-38a8-4b9e-8e4d-b85d125369ac","property_a_id":"496bbe5a-f1ad-4837-9895-73d578e69e2a","property_b_id":"fab6893d-7ed2
+== V5 an unverified phone [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   1 failed, 29 passed, 2 warnings in 7.45s
+   FAILED test_what_is_not_a_shared_verified_phone[unverified]
+   cause: E   assert True is False
+   cause: assert True is False
+== V6 an e-mail address [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   1 failed, 29 passed, 2 warnings in 8.08s
+   FAILED test_what_is_not_a_shared_verified_phone[an
+   cause: E   assert True is False
+   cause: assert True is False
+== V7 one party counted as two [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   1 failed, 29 passed, 2 warnings in 7.61s
+   FAILED test_one_party_offering_both_is_one_strong_signal_not_two
+   cause: E   assert True is False
+   cause: assert True is False
+== V8 a phone of a party that offers nothing [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   1 failed, 29 passed, 2 warnings in 6.99s
+   FAILED test_what_is_not_a_shared_verified_phone[a
+   cause: E   assert True is False
+   cause: assert True is False
+== V9 a floor of any level [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   3 failed, 27 passed, 2 warnings in 6.53s
+   FAILED test_a_floor_not_confirmed_gives_no_contradiction[{'level':
+   FAILED test_a_floor_not_confirmed_gives_no_contradiction[{'outcome':
+   cause: AssertionError: assert 'DIFFERENT' == 'ONE_UNKNOWN'
+   cause: E   AssertionError: assert 'DIFFERENT' == 'ONE_UNKNOWN'
+== V10 a document seen confirms a floor [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   1 failed, 29 passed, 2 warnings in 6.81s
+   FAILED test_a_floor_not_confirmed_gives_no_contradiction[{'level':
+   cause: AssertionError: assert 'DIFFERENT' == 'ONE_UNKNOWN'
+   cause: E   AssertionError: assert 'DIFFERENT' == 'ONE_UNKNOWN'
+== V11 a professional's check does not confirm [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   1 failed, 29 passed, 2 warnings in 6.49s
+   FAILED test_two_confirmed_floors_that_differ_are_a_contradiction[PROFESSIONAL_CHECK]
+   cause: AssertionError: assert 'ONE_UNKNOWN' == 'DIFFERENT'
+   cause: E   AssertionError: assert 'ONE_UNKNOWN' == 'DIFFERENT'
+== V12 a floor in conflict is confirmed [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   1 failed, 29 passed, 2 warnings in 6.58s
+   FAILED test_a_confirmed_floor_later_found_in_conflict_is_not_confirmed
+   cause: AssertionError: assert 'DIFFERENT' == 'ONE_UNKNOWN'
+   cause: E   AssertionError: assert 'DIFFERENT' == 'ONE_UNKNOWN'
+== V13 a floor other than the confirmed one [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   1 failed, 29 passed, 2 warnings in 6.93s
+   FAILED test_a_floor_not_confirmed_gives_no_contradiction[{'claimed':
+   cause: AssertionError: assert 'DIFFERENT' == 'ONE_UNKNOWN'
+   cause: E   AssertionError: assert 'DIFFERENT' == 'ONE_UNKNOWN'
+== V14 a number of floors since replaced [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   1 failed, 29 passed, 2 warnings in 6.83s
+   FAILED test_a_number_of_floors_since_replaced_is_not_read
+   cause: AssertionError: assert 'EQUAL' == 'DIFFERENT'
+   cause: E   AssertionError: assert 'EQUAL' == 'DIFFERENT'
+== V15 another number of floors contradicts [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   1 failed, 29 passed, 2 warnings in 6.83s
+   FAILED test_the_same_number_of_floors_is_medium_and_another_is_no_contradiction[2-3-DIFFERENT]
+   cause: AssertionError: assert ['floor_number_contradiction'] == []
+   cause: E   AssertionError: assert ['floor_number_contradiction'] == []
+== V16 the same floor is evidence [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   1 failed, 29 passed, 2 warnings in 6.58s
+   FAILED test_two_confirmed_floors_alike_are_no_contradiction_and_no_new_reason
+   cause: AssertionError: assert {'note': 'sig...ons': [], ...} == {'algorithm_v...cation'], ...}
+   cause: E   AssertionError: assert {'note': 'sig...ons': [], ...} == {'algorithm_v...cation'], ...}
+== V17 a contradiction not said [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   2 failed, 28 passed, 2 warnings in 6.47s
+   FAILED test_two_confirmed_floors_that_differ_are_a_contradiction[DETAILS_MATCHED]
+   FAILED test_two_confirmed_floors_that_differ_are_a_contradiction[PROFESSIONAL_CHECK]
+   cause: AssertionError: assert [] == ['floor_number_contradiction']
+   cause: E   AssertionError: assert [] == ['floor_number_contradiction']
+== V18 a shared phone not said [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   1 failed, 29 passed, 2 warnings in 7.18s
+   FAILED test_a_verified_phone_shared_by_two_offerers_is_strong
+   cause: AssertionError: assert [] == ['shared_verified_phone']
+   cause: E   AssertionError: assert [] == ['shared_verified_phone']
+== V19 one unknown read as different [src/turab/services/identity.py, 1 site(s)]  restored: sha256 1a6b69b0c3870d86 identical
+   8 failed, 22 passed, 2 warnings in 6.70s
+   FAILED test_a_confirmed_floor_later_found_in_conflict_is_not_confirmed
+   FAILED test_a_floor_not_confirmed_gives_no_contradiction[{'cite':
+   FAILED test_a_floor_not_confirmed_gives_no_contradiction[{'claimed':
+   FAILED test_a_floor_not_confirmed_gives_no_contradiction[{'level':
+   FAILED test_a_floor_not_confirmed_gives_no_contradiction[{'outcome':
+   FAILED test_the_same_number_of_floors_is_medium_and_another_is_no_contradiction[2-None-ONE_UNKNOWN]
+   FAILED test_the_same_number_of_floors_is_medium_and_another_is_no_contradiction[None-2-ONE_UNKNOWN]
+   cause: AssertionError: assert 'DIFFERENT' == 'ONE_UNKNOWN'
+   cause: E   AssertionError: assert 'DIFFERENT' == 'ONE_UNKNOWN'
+
+SURVIVING MUTATIONS: none
