@@ -3,9 +3,9 @@
 **Generated** by `db/gate/authorization_evidence.py` from `reports/junit.xml`.
 **Do not edit.** The status column is a real test result, not an assertion.
 
-- Rules and invariants covered: **227**
-- Distinct tests cited: **766**
-- Suite total: **4886/4886** test cases passing (2172 distinct test functions)
+- Rules and invariants covered: **233**
+- Distinct tests cited: **793**
+- Suite total: **5058/5058** test cases passing (2231 distinct test functions)
 
 A rule whose mapping matches no test is reported **UNPROVEN** and fails the
 check: an evidence matrix that can silently lose its evidence is worse than no
@@ -240,6 +240,12 @@ matrix, because it reads as assurance.
 | `S8-5 / §6.1 / §3.2 / C02 / mandatory test 2` | Over HTTP, an interest on a listed property is one ACTIVE interests row and nothing else; it replays, and a new key is 409 writing nothing; no operation and no statement under src/ converts an interest (G8-8 deferred) | `test_mandatory_2_an_interest_on_a_listed_property_stays_an_interest`<br>`test_mandatory_2_no_operation_converts_an_interest` | PASS |
 | `S8-5 / §6.1 / §3.3 / C05 / mandatory test 3` | Over HTTP, from the discovery to the claim, the converted request is claimed in place: the same id, one claim event, no copy; a PROPERTY claim is 403 CLAIM_NOT_ELIGIBLE writing nothing (G3-2) | `test_mandatory_3_from_discovery_to_claim_the_request_keeps_its_id`<br>`test_mandatory_3_a_property_claim_stays_refused_and_writes_nothing` | PASS |
 | `S8-5 / §6.1 / §3.4 / D04 / 6b / mandatory test 4` | For each ineligibility, the public list omits the property and the interest answers as for an absent one, writing nothing; a property still PUBLIC is not listed by PUBLIC alone | `test_mandatory_4_the_list_and_the_interest_agree_and_public_alone_is_not_enough` | PASS |
+| `S9-2 / Delta §1.1 / INV-1, INV-2` | The six operations are enforced with the contract's roles; without a token 401; a role outside them is refused before any object is read; an account holding the separated roles is refused on both commands | `test_the_policy_table_enforces_the_six_operations_with_their_roles`<br>`test_the_two_commands_are_separation_sensitive_and_the_reads_are_not`<br>`test_a_role_outside_the_contract_is_refused_before_any_object_is_read`<br>`test_each_role_of_the_contract_is_answered`<br>`test_an_account_holding_both_roles_is_refused_on_a_command`<br>`test_the_routes_write_their_checks_in_the_deltas_order` | PASS |
+| `S9-2 / Delta §1.2 / RFC-001 R5.3b` | An id that names nothing is 403 OBJECT_NOT_AUTHORIZED, recorded once with its kind, never 404; nothing is written and the key stays free | `test_an_id_that_names_nothing_is_403_recorded_and_writes_nothing`<br>`test_a_property_that_names_nothing_is_403_recorded`<br>`test_a_row_gone_after_the_check_is_answered_as_the_check_answers` | PASS |
+| `S9-2 / Delta §1.3 / H (Spec §26)` | Off unless the variable is exactly `on`: the four that generate answer 503 after the role check and write nothing; a person still reads and decides; the core answers alike with the assistance on or off | `test_only_the_exact_word_on_switches_on`<br>`test_off_the_four_that_generate_answer_503_and_write_nothing`<br>`test_off_the_role_is_still_checked_first`<br>`test_off_a_person_still_reads_and_decides`<br>`test_the_core_answers_alike_with_the_assistance_off` | PASS |
+| `S9-2 / Delta §2, §4 / A person decides` | Proposing changes no table but its own and the key's; the decision is final; only an approved or corrected ATTRIBUTE writes, one DECLARED claim; an ambiguous proposal is not approved | `test_propose_changes_no_other_table_but_the_key`<br>`test_an_approved_attribute_becomes_one_declared_claim`<br>`test_approving_anything_else_changes_nothing_but_the_record`<br>`test_a_decision_replays_with_its_key_and_is_final_without`<br>`test_an_ambiguous_proposal_is_not_approved` | PASS |
+| `S9-2 / Delta §2, §5 / Privacy` | The command answers no word of the observation's text; the narrative holds no number, and does not tell a private expectation from a public price | `test_propose_answers_no_word_of_the_text`<br>`test_no_stored_row_copies_the_text`<br>`test_a_real_match_is_narrated_without_a_number`<br>`test_the_narrative_does_not_tell_a_private_expectation_from_a_public_price` | PASS |
+| `S9-2 / Delta §7 / M-14` | Three different properties of one place rejected by the buyer are flagged as a possible mismatch; the request is unchanged | `test_m14_three_rejections_in_one_place_are_flagged_and_the_request_unchanged`<br>`test_what_is_not_a_third_rejection_in_the_place`<br>`test_a_property_and_its_alias_count_once`<br>`test_one_property_rejected_three_times_counts_once` | PASS |
 
 ## Reading this table
 
