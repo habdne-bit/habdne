@@ -15,7 +15,7 @@ secret); K06 UNPROVEN; OQ8-1 open; SALE only; **not a release authorization.**
 | Rev | Commit | What changed |
 |---|---|---|
 | 1 | `b824578` | the plan, with our own review (§9); the measurements; the draft Contract Delta |
-| 2 | (named by the next commit) | the user's approval; Q10-1 to Q10-4 settled as recommended; Q10-5 stays open. No design change |
+| 2 | `0317a9a` | the user's approval; Q10-1 to Q10-4 settled as recommended; Q10-5 stays open. No design change |
 
 ---
 
