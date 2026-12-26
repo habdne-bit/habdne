@@ -1,7 +1,7 @@
 # Slice 9 — AI Assistance / Advanced Identity Signals
-## Implementation plan — **revision 6**
+## Implementation plan — **revision 7**
 
-**Status: revision 6. Steps 1 to 4 delivered; the closure proposed in revision 5
+**Status: revision 7. Steps 1 to 5 delivered; the closure proposed in revision 5
 was not accepted; steps 5 to 7 deliver the deferred rows (§11). Written, reviewed by us (§9) and
 authorized for execution by the user on 2026-12-26:** «أبدأ بكتابة خطة الشريحة 9 ومراجعتها
 وتنفيذها على الوجه الامثل» ("start writing the plan of Slice 9, review it, and
@@ -20,6 +20,7 @@ SALE only; **not a release authorization.**
 | 4 | `d268bec` | step 3 delivered: `rules-0.3.0`, asked for by name only |
 | 5 | `d08c030` | step 4 delivered: the closure evidence; the closure record proposed |
 | 6 | `de50b70` | the user's decision to deliver every deferred row before closing: §11, the second Contract Delta |
+| 7 | (named by the next commit) | step 5 delivered: `0011`, the state of construction, identical images, `rules-0.3.0` the default |
 
 ---
 

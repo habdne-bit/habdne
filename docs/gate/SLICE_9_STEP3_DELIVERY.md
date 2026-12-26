@@ -97,7 +97,10 @@ step must not change: the default's answer, asked for by name or not.
   survived it. The test put such a phone on one side of the pair only, and
   which side the query starts from depends on the ids. It now covers both.
 - **All ran at `b50b1ab`,** each run in a clean worktree, on a database
-  built for it. The outcomes of the two runs are identical.
+  built for it. The outcomes of the two runs are identical, except for one
+  mutant. **Corrected on 2026-12-26 (step 5's note, §5):** this note first said
+  all were. I37 of `mutate_identity.py` failed 6 tests in one run and 3 in the
+  other; the two tests written for it failed in both.
 
 ## 6. The evidence round
 
