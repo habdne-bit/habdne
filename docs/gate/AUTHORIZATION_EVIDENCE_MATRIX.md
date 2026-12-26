@@ -3,9 +3,9 @@
 **Generated** by `db/gate/authorization_evidence.py` from `reports/junit.xml`.
 **Do not edit.** The status column is a real test result, not an assertion.
 
-- Rules and invariants covered: **233**
-- Distinct tests cited: **793**
-- Suite total: **5119/5119** test cases passing (2260 distinct test functions)
+- Rules and invariants covered: **235**
+- Distinct tests cited: **802**
+- Suite total: **5259/5259** test cases passing (2304 distinct test functions)
 
 A rule whose mapping matches no test is reported **UNPROVEN** and fails the
 check: an evidence matrix that can silently lose its evidence is worse than no
@@ -246,6 +246,8 @@ matrix, because it reads as assurance.
 | `S9-2 / Delta §2, §4 / A person decides` | Proposing changes no table but its own and the key's; the decision is final; only an approved or corrected ATTRIBUTE writes, one DECLARED claim; an ambiguous proposal is not approved | `test_propose_changes_no_other_table_but_the_key`<br>`test_an_approved_attribute_becomes_one_declared_claim`<br>`test_approving_anything_else_changes_nothing_but_the_record`<br>`test_a_decision_replays_with_its_key_and_is_final_without`<br>`test_an_ambiguous_proposal_is_not_approved` | PASS |
 | `S9-2 / Delta §2, §5 / Privacy` | The command answers no word of the observation's text; the narrative holds no number, and does not tell a private expectation from a public price | `test_propose_answers_no_word_of_the_text`<br>`test_no_stored_row_copies_the_text`<br>`test_a_real_match_is_narrated_without_a_number`<br>`test_the_narrative_does_not_tell_a_private_expectation_from_a_public_price` | PASS |
 | `S9-2 / Delta §7 / M-14` | Three different properties of one place rejected by the buyer are flagged as a possible mismatch; the request is unchanged | `test_m14_three_rejections_in_one_place_are_flagged_and_the_request_unchanged`<br>`test_what_is_not_a_third_rejection_in_the_place`<br>`test_a_property_and_its_alias_count_once`<br>`test_one_property_rejected_three_times_counts_once` | PASS |
+| `S9-5 / Delta (deferred rows) §1 / INV-1, INV-2` | Recording an image is for ADMIN and OPERATOR, separation-sensitive; an unknown property is 403, recorded; an alias 409; the digest is the server's and the image is kept nowhere | `test_the_addendum_is_bound_and_its_operation_enforced_with_its_roles`<br>`test_who_may_not_and_what_is_not_there`<br>`test_a_property_gone_after_the_check_is_answered_as_the_check_answers`<br>`test_an_alias_is_409`<br>`test_a_body_out_of_shape_is_422`<br>`test_the_image_itself_is_kept_nowhere`<br>`test_both_rows_are_audited_with_the_person` | PASS |
+| `S9-5 / §8.2, §8.3 / M-10` | Several identical images are strong evidence and one is none; the candidate names no digest and no count, and a person still decides | `test_several_identical_images_are_strong_evidence_and_one_is_none`<br>`test_the_signal_names_no_digest_and_no_count` | PASS |
 
 ## Reading this table
 
