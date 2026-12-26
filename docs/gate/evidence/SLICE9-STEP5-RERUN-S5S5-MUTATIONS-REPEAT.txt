@@ -1,0 +1,19 @@
+TURAB — Slice 5 step 5: which test refuses which weakening of the opportunity commands and queue
+============================================================
+Base commit       : 5f19e5b7ae69e3a9ebcc7def52fdec682c519b26
+Source fingerprint: 6705612af7315bceba8ae5391c033eee6a930d58e8ed1c6def39b576ef0efcaf
+Working tree      : CLEAN
+Recorded          : 2026-12-26 18:17:05 UTC
+Test file         : tests/test_slice5_step5.py
+
+=== baseline (no mutation) ===
+   89 passed, 2 warnings in 30.62s
+== I5 the audit row carries the note [src/turab/services/audit_rows.py, 1 site(s)]  restored: sha256 a43b07d9581f7d19 identical
+   3 failed, 86 passed, 2 warnings in 32.02s
+   FAILED test_close_note_is_kept_in_one_status_change_interaction
+   FAILED test_g5_8_i_the_note_is_kept_in_the_interaction_only
+   FAILED test_revalidate_note_is_kept_in_one_note_interaction
+   cause: AssertionError: assert not 1
+   cause: E   AssertionError: assert not 1
+
+SURVIVING MUTATIONS: none

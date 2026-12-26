@@ -1,0 +1,100 @@
+TURAB — preparatory step: exact numbers (Slice 8 plan Q-C1 (a))
+============================================================
+Base commit       : 5f19e5b7ae69e3a9ebcc7def52fdec682c519b26
+Source fingerprint: 6705612af7315bceba8ae5391c033eee6a930d58e8ed1c6def39b576ef0efcaf
+Working tree      : CLEAN
+Recorded          : 2026-12-26 18:02:35 UTC
+Test file         : tests/test_exact_numbers.py
+
+=== baseline (no mutation) ===
+   58 passed, 2 warnings in 15.42s
+== E1 a Decimal not a number [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   9 failed, 49 passed, 2 warnings in 13.07s
+   FAILED test_an_integer_beyond_4300_digits_is_kept_exactly
+   FAILED test_in_a_conversion_body_the_budget_is_judged_as_the_schema_judges_it[1.0]
+   FAILED test_in_a_conversion_body_the_budget_is_judged_as_the_schema_judges_it[1e400]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[-0.0]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1.0]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1E+2]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1e400]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[777777777777777777777777]
+   FAILED test_the_judge_reads_a_decimal_as_a_json_number
+   cause: AssertionError: ('-0.0', ['body: not of type integer'])
+   cause: AssertionError: ('1.0', ['body.payload.budget_max_dzd: not of type integer'])
+   cause: AssertionError: ('1.0', ['body: not of type integer'])
+   cause: AssertionError: ('1E+2', ['body: not of type integer'])
+   cause: AssertionError: ('1e400', ['body.payload.budget_max_dzd: not of type integer'])
+   cause: AssertionError: ('1e400', ['body: not of type integer'])
+== E2 a non-finite Decimal a number [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   1 failed, 57 passed, 2 warnings in 13.96s
+   FAILED test_the_judge_reads_a_decimal_as_a_json_number
+   cause: E   TypeError: '>=' not supported between instances of 'str' and 'int'
+   cause: TypeError: '>=' not supported between instances of 'str' and 'int'
+== E3 a Decimal integral only with a non-negative exponent [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   4 failed, 54 passed, 2 warnings in 19.02s
+   FAILED test_in_a_conversion_body_the_budget_is_judged_as_the_schema_judges_it[1.0]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[-0.0]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1.0]
+   FAILED test_the_judge_reads_a_decimal_as_a_json_number
+   cause: AssertionError: ('-0.0', ['body: not of type integer'])
+   cause: AssertionError: ('1.0', ['body.payload.budget_max_dzd: not of type integer'])
+   cause: AssertionError: ('1.0', ['body: not of type integer'])
+   cause: AssertionError: assert ['body: not of type integer'] == []
+   cause: E   AssertionError: ('-0.0', ['body: not of type integer'])
+   cause: E   AssertionError: ('1.0', ['body.payload.budget_max_dzd: not of type integer'])
+== E4 every Decimal integral [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   8 failed, 50 passed, 2 warnings in 11.14s
+   FAILED test_in_a_conversion_body_the_budget_is_judged_as_the_schema_judges_it[0.99999999999999999]
+   FAILED test_in_a_conversion_body_the_budget_is_judged_as_the_schema_judges_it[1.0000000000000001]
+   FAILED test_in_a_conversion_body_the_budget_is_judged_as_the_schema_judges_it[1e-400]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[0.99999999999999999]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1.0000000000000001]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1.5]
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1e-400]
+   FAILED test_the_judge_reads_a_decimal_as_a_json_number
+   cause: AssertionError: ('0.99999999999999999', [])
+   cause: AssertionError: ('1.0000000000000001', [])
+   cause: AssertionError: ('1.5', [])
+   cause: AssertionError: ('1e-400', [])
+   cause: AssertionError: assert [] == ['body: not of type integer']
+   cause: E   AssertionError: ('0.99999999999999999', [])
+== E5 the fractional digits read one short [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   2 failed, 56 passed, 2 warnings in 13.29s
+   FAILED test_the_judge_agrees_with_the_schema_on_the_exact_value[1.5]
+   FAILED test_the_judge_reads_a_decimal_as_a_json_number
+   cause: AssertionError: ('1.5', [])
+   cause: AssertionError: assert [] == ['body: not of type integer']
+   cause: E   AssertionError: ('1.5', [])
+   cause: E   AssertionError: assert [] == ['body: not of type integer']
+== E6 the schema's inexact numbers admitted [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   5 failed, 53 passed, 2 warnings in 9.20s
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[const]
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[default]
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[enum]
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[minimum]
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[nested
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== E7 minimum not checked for exactness [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   1 failed, 57 passed, 2 warnings in 9.05s
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[minimum]
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== E8 a list's numbers not checked [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   2 failed, 56 passed, 2 warnings in 10.72s
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[enum]
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[nested
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== E9 an object's numbers not checked [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   1 failed, 57 passed, 2 warnings in 13.22s
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[nested
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== E10 an integral float taken for inexact [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   1 failed, 57 passed, 2 warnings in 10.21s
+   FAILED test_an_integral_float_in_the_schema_is_exact_and_admitted
+   cause: E   turab.auth.contract.ContractError: TEST-ADD-ALL-OF: add_all_of: 'minimum' holds a non-integral number, which YAML reads as an inexact binary float
+   cause: turab.auth.contract.ContractError: TEST-ADD-ALL-OF: add_all_of: 'minimum' holds a non-integral number, which YAML reads as an inexact binary float
+
+SURVIVING MUTATIONS: none

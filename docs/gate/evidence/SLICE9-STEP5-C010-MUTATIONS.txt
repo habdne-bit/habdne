@@ -1,0 +1,47 @@
+TURAB — Slice 9 step 5: which check of CORRECTION-010's loader refuses which entry
+============================================================
+Base commit       : 5f19e5b7ae69e3a9ebcc7def52fdec682c519b26
+Source fingerprint: 6705612af7315bceba8ae5391c033eee6a930d58e8ed1c6def39b576ef0efcaf
+Working tree      : CLEAN
+Recorded          : 2026-12-26 18:02:07 UTC
+Test file         : tests/test_correction_010.py
+
+=== baseline (no mutation) ===
+   21 passed in 3.49s
+== D1 an id of another section [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   3 failed, 18 passed in 3.28s
+   FAILED test_the_loader_refuses_what_is_not_one_changed_default[a
+   FAILED test_the_loader_refuses_what_is_not_one_changed_default[an
+   FAILED test_the_loader_refuses_what_is_not_one_changed_default[no
+   cause: AssertionError: Regex pattern did not match.
+   cause: E   AssertionError: Regex pattern did not match.
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== D2 a stale entry [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   2 failed, 19 passed in 3.01s
+   FAILED test_the_loader_refuses_a_package_whose_default_changed
+   FAILED test_the_loader_refuses_what_is_not_one_changed_default[a
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== D3 a change that changes nothing [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   1 failed, 20 passed in 3.13s
+   FAILED test_the_loader_refuses_what_is_not_one_changed_default[the
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== D4 another type [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   1 failed, 20 passed in 2.61s
+   FAILED test_the_loader_refuses_what_is_not_one_changed_default[a
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== D5 an operation already marked [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   2 failed, 19 passed in 3.56s
+   FAILED test_the_loader_refuses_what_is_not_one_changed_default[an
+   cause: AssertionError: Regex pattern did not match.
+   cause: E   AssertionError: Regex pattern did not match.
+== D6 not read at startup [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   1 failed, 20 passed in 2.93s
+   FAILED test_the_application_refuses_to_start_on_a_bad_entry
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+
+SURVIVING MUTATIONS: none

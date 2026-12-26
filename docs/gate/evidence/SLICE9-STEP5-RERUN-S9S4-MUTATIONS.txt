@@ -1,0 +1,98 @@
+TURAB — Slice 9 step 4: the closure evidence's refusals
+============================================================
+Base commit       : 5f19e5b7ae69e3a9ebcc7def52fdec682c519b26
+Source fingerprint: 6705612af7315bceba8ae5391c033eee6a930d58e8ed1c6def39b576ef0efcaf
+Working tree      : CLEAN
+Recorded          : 2026-12-26 18:00:14 UTC
+Test file         : tests/test_slice9_evidence.py
+
+=== baseline (no mutation) ===
+   29 passed in 40.77s
+== E1 a skipped case accepted [db/gate/slice9_evidence.py, 1 site(s)]  restored: sha256 acc1250235466900 identical
+   1 failed, 28 passed in 36.06s
+   FAILED test_s9_a_skipped_case_is_refused
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E2 the binding's problems ignored [db/gate/slice9_evidence.py, 1 site(s)]  restored: sha256 acc1250235466900 identical
+   1 failed, 28 passed in 27.79s
+   FAILED test_s9_a_source_change_after_the_run_is_refused
+   cause: AssertionError: assert (1 == 1 and 'fingerprint' in 'PROBLEM: docs/gate/SLICE_9_EVIDENCE.md is stale; regenerate it\n')
+   cause: E   AssertionError: assert (1 == 1 and 'fingerprint' in 'PROBLEM: docs/gate/SLICE_9_EVIDENCE.md is stale; regenerate it\n')
+== E3 an unbound report accepted [db/gate/slice9_evidence.py, 1 site(s)]  restored: sha256 acc1250235466900 identical
+   1 failed, 28 passed in 43.54s
+   FAILED test_s9_an_unbound_report_is_not_evidence
+   cause: AssertionError: assert (1 == 1 and 'not the committed run' in 'PROBLEM: docs/gate/SLICE_9_EVIDENCE.md is stale; regenerate it\n')
+   cause: E   AssertionError: assert (1 == 1 and 'not the committed run' in 'PROBLEM: docs/gate/SLICE_9_EVIDENCE.md is stale; regenerate it\n')
+== E4 a writer not decided accepted [db/gate/slice9_evidence.py, 1 site(s)]  restored: sha256 acc1250235466900 identical
+   7 failed, 22 passed in 40.37s
+   FAILED test_s9_a_write_not_decided_is_a_problem[DELETE
+   FAILED test_s9_a_write_not_decided_is_a_problem[INSERT
+   FAILED test_s9_a_write_not_decided_is_a_problem[UPDATE
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E5 a write kind not looked for [db/gate/slice9_evidence.py, 1 site(s)]  restored: sha256 acc1250235466900 identical
+   1 failed, 28 passed in 38.14s
+   FAILED test_s9_a_write_not_decided_is_a_problem[UPDATE
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E6 another caller making claims accepted [db/gate/slice9_evidence.py, 1 site(s)]  restored: sha256 acc1250235466900 identical
+   1 failed, 28 passed in 32.64s
+   FAILED test_s9_another_caller_making_claims_is_a_problem
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E7 a way out of the process accepted [db/gate/slice9_evidence.py, 1 site(s)]  restored: sha256 acc1250235466900 identical
+   5 failed, 24 passed in 36.31s
+   FAILED test_s9_a_way_out_of_the_process_is_a_problem[
+   FAILED test_s9_a_way_out_of_the_process_is_a_problem[from
+   FAILED test_s9_a_way_out_of_the_process_is_a_problem[import
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E8 an import inside a function not read [db/gate/slice9_evidence.py, 1 site(s)]  restored: sha256 acc1250235466900 identical
+   1 failed, 28 passed in 21.57s
+   FAILED test_s9_a_way_out_of_the_process_is_a_problem[
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E9 a from-import not read [db/gate/slice9_evidence.py, 1 site(s)]  restored: sha256 acc1250235466900 identical
+   2 failed, 27 passed in 25.62s
+   FAILED test_s9_a_way_out_of_the_process_is_a_problem[from
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E10 a submodule not read [db/gate/slice9_evidence.py, 1 site(s)]  restored: sha256 acc1250235466900 identical
+   2 failed, 27 passed in 26.28s
+   FAILED test_s9_a_way_out_of_the_process_is_a_problem[from
+   FAILED test_s9_a_way_out_of_the_process_is_a_problem[import
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E11 an addendum no longer bound accepted [db/gate/slice9_evidence.py, 1 site(s)]  restored: sha256 acc1250235466900 identical
+   2 failed, 27 passed in 28.05s
+   FAILED test_s9_an_addendum_no_longer_bound_is_a_problem[ai_assistance-ADD-SLICE9]
+   FAILED test_s9_an_addendum_no_longer_bound_is_a_problem[deferred_rows-ADD-SLICE9-B]
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E12 an unrouted operation accepted [db/gate/slice9_evidence.py, 1 site(s)]  restored: sha256 acc1250235466900 identical
+   1 failed, 28 passed in 27.46s
+   FAILED test_s9_an_operation_without_a_route_is_a_problem
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E13 a deferred row left out of the limits [db/gate/slice9_evidence.py, 1 site(s)]  restored: sha256 acc1250235466900 identical
+   1 failed, 28 passed in 27.35s
+   FAILED test_s9_the_baseline_states_the_limits_and_never_passes_them
+   cause: AssertionError: **a language model, or any outside provider** (Q9-1): a deterministic extractor stands in its place
+   cause: E   AssertionError: **a language model, or any outside provider** (Q9-1): a deterministic extractor stands in its place
+== E14 a carried limit left out [db/gate/slice9_evidence.py, 1 site(s)]  restored: sha256 acc1250235466900 identical
+   1 failed, 28 passed in 26.48s
+   FAILED test_s9_the_baseline_states_the_limits_and_never_passes_them
+   cause: AssertionError: **R-1 is UNMET** (`R1_CLOSURE_RECORD.md`): no real event may be received, so every text read here is synthetic and ours; no accuracy figure is claimed
+   cause: E   AssertionError: **R-1 is UNMET** (`R1_CLOSURE_RECORD.md`): no real event may be received, so every text read here is synthetic and ours; no accuracy figure is claimed
+== E15 a deferred scope row shown PASS [db/gate/slice9_evidence.py, 1 site(s)]  restored: sha256 acc1250235466900 identical
+   1 failed, 28 passed in 24.27s
+   FAILED test_s9_a_deferred_row_is_never_pass
+   cause: AssertionError: assert [] == ['propose sem...lls/messages']
+   cause: E   AssertionError: assert [] == ['propose sem...lls/messages']
+== E16 a stale document accepted [db/gate/slice9_evidence.py, 1 site(s)]  restored: sha256 acc1250235466900 identical
+   1 failed, 28 passed in 24.17s
+   FAILED test_s9_a_stale_document_is_a_problem
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+
+SURVIVING MUTATIONS: none

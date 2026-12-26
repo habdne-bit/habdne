@@ -1,0 +1,17 @@
+TURAB — Slice 5 step 6: which test refuses which weakening (L-S5-3a, L-S5-3b, the request lock, E04)
+============================================================
+Base commit       : 5f19e5b7ae69e3a9ebcc7def52fdec682c519b26
+Source fingerprint: 6705612af7315bceba8ae5391c033eee6a930d58e8ed1c6def39b576ef0efcaf
+Working tree      : CLEAN
+Recorded          : 2026-12-26 18:18:01 UTC
+Test file         : tests/test_slice5_step6.py
+
+=== baseline (no mutation) ===
+   15 passed, 2 warnings in 10.71s
+== E1 the consolidation task names no duplicate [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 14 passed, 2 warnings in 9.96s
+   FAILED test_e04_consolidation_with_two_real_open_opportunities_surfaces_work_and_closes_none
+   cause: AssertionError: assert ('OPPORTUNITY...a9ccf92c', []) == ('OPPORTUNITY...e8a96519d19'])
+   cause: E   AssertionError: assert ('OPPORTUNITY...a9ccf92c', []) == ('OPPORTUNITY...e8a96519d19'])
+
+SURVIVING MUTATIONS: none

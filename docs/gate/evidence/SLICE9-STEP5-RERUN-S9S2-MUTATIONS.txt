@@ -1,0 +1,30 @@
+TURAB — Slice 9 step 2: which test refuses which weakening of the six operations
+============================================================
+Base commit       : 5f19e5b7ae69e3a9ebcc7def52fdec682c519b26
+Source fingerprint: 6705612af7315bceba8ae5391c033eee6a930d58e8ed1c6def39b576ef0efcaf
+Working tree      : CLEAN
+Recorded          : 2026-12-26 18:06:32 UTC
+Test file         : tests/test_slice9_step2.py
+
+=== baseline (no mutation) ===
+   166 passed, 2 warnings in 16.32s
+== R18 proposing not separation-sensitive [src/turab/auth/roles.py, 1 site(s)]  restored: sha256 f480402c6012548b identical
+   2 failed, 164 passed, 2 warnings in 16.70s
+   FAILED test_an_account_holding_both_roles_is_refused_on_a_command[postObservationsObservationIdAiProposals]
+   FAILED test_the_two_commands_are_separation_sensitive_and_the_reads_are_not
+   cause: AssertionError: assert (201, None) == (403, 'ROLE_C...TION_ANOMALY')
+   cause: AssertionError: assert frozenset({'p...lIdDecision'}) == {'postAiPropo...dAiProposals'}
+   cause: E   AssertionError: assert (201, None) == (403, 'ROLE_C...TION_ANOMALY')
+   cause: E   AssertionError: assert frozenset({'p...lIdDecision'}) == {'postAiPropo...dAiProposals'}
+== R19 deciding not separation-sensitive [src/turab/auth/roles.py, 1 site(s)]  restored: sha256 f480402c6012548b identical
+   2 failed, 164 passed, 2 warnings in 15.83s
+   FAILED test_an_account_holding_both_roles_is_refused_on_a_command[postAiProposalsProposalIdDecision]
+   FAILED test_the_two_commands_are_separation_sensitive_and_the_reads_are_not
+   cause: AssertionError: assert frozenset({'p...AiProposals'}) == {'postAiPropo...dAiProposals'}
+   cause: E   AssertionError: assert (201, None) == (403, 'ROLE_C...TION_ANOMALY')
+   cause: E   AssertionError: assert frozenset({'p...AiProposals'}) == {'postAiPropo...dAiProposals'}
+   cause: E   psycopg.errors.ForeignKeyViolation: update or delete on table "user_accounts" violates foreign key constraint "ai_proposal_decisions_decided_by_account_id_fkey" on ta
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.ForeignKeyViolation) update or delete on table "user_accounts" violates foreign key constraint "ai_proposal_decisions_d
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.ForeignKeyViolation) update or delete on table "user_accounts" violates foreign key constraint "ai_proposal_decisions_decid
+
+SURVIVING MUTATIONS: none

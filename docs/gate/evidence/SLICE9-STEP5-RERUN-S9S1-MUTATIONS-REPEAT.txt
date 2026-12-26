@@ -1,0 +1,412 @@
+TURAB — Slice 9 step 1: which test refuses which weakening of the extractor and the service
+============================================================
+Base commit       : 5f19e5b7ae69e3a9ebcc7def52fdec682c519b26
+Source fingerprint: 6705612af7315bceba8ae5391c033eee6a930d58e8ed1c6def39b576ef0efcaf
+Working tree      : CLEAN
+Recorded          : 2026-12-26 18:07:24 UTC
+Test file         : tests/test_slice9_step1.py
+
+=== baseline (no mutation) ===
+   310 passed in 3.92s
+== E1 diacritics kept [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   8 failed, 302 passed in 4.21s
+   FAILED test_area_is_read_with_its_unit_and_its_basis[150
+   FAILED test_attribute_is_read[1er
+   FAILED test_attribute_is_read[4
+   FAILED test_attribute_is_read[\u0639\u0642\u062f
+   FAILED test_attribute_is_read[au
+   FAILED test_attribute_is_read[rez-de-chauss\xe9e-FLOOR_NUMBER-0]
+   FAILED test_price_nothing_is_proposed[\u0634\u0642\u0629
+   FAILED test_two_documents_named_are_one_ambiguous_proposal
+   cause: AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 40000}, candidates=[], confidence=Decimal('0.9'), span_st
+   cause: AssertionError: assert ('LAND_BOOK' is None)
+   cause: AssertionError: assert ['AREA'] == ['BUILT_AREA']
+   cause: E   AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 40000}, candidates=[], confidence=Decimal('0.9'), spa
+   cause: E   AssertionError: assert ('LAND_BOOK' is None)
+   cause: E   AssertionError: assert ['AREA'] == ['BUILT_AREA']
+== E2 tatweel kept [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.76s
+   FAILED test_the_span_points_at_the_words_in_the_original_text
+   cause: E   KeyError: 'DOCUMENT_TYPE'
+   cause: KeyError: 'DOCUMENT_TYPE'
+== E3 Arabic-Indic digits not read [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   2 failed, 308 passed in 3.75s
+   FAILED test_a_phone_number_is_never_a_value_whatever_follows_it[
+   cause: AssertionError: assert {'PRICE': Pro... span_end=13)} == {}
+   cause: E   AssertionError: assert {'PRICE': Pro... span_end=13)} == {}
+== E4 the span counted in the folded text [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.92s
+   FAILED test_the_span_points_at_the_words_in_the_original_text
+   cause: AssertionError: assert {'ROOMS': 'ة ... 'نتيم، دفتر'} == {'ROOMS': 'F4... 'دفتر عقاري'}
+   cause: E   AssertionError: assert {'ROOMS': 'ة ... 'نتيم، دفتر'} == {'ROOMS': 'F4... 'دفتر عقاري'}
+== E5 phone numbers not blanked [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   37 failed, 273 passed in 3.66s
+   FAILED test_a_phone_number_is_never_a_value_whatever_follows_it[
+   cause: AssertionError: assert {'AREA': Prop... span_end=12)} == {}
+   cause: AssertionError: assert {'AREA': Prop... span_end=15)} == {}
+   cause: AssertionError: assert {'AREA': Prop... span_end=16)} == {}
+   cause: AssertionError: assert {'AREA': Prop... span_end=17)} == {}
+   cause: AssertionError: assert {'AREA': Prop... span_end=21)} == {}
+   cause: AssertionError: assert {'AREA': Prop... span_end=23)} == {}
+== E6 a landline is not a phone number [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   9 failed, 301 passed in 3.83s
+   FAILED test_a_phone_number_is_never_a_value_whatever_follows_it[
+   cause: AssertionError: assert {'AREA': Prop... span_end=12)} == {}
+   cause: AssertionError: assert {'AREA': Prop... span_end=15)} == {}
+   cause: AssertionError: assert {'FLOORS': Pr... span_end=18)} == {}
+   cause: AssertionError: assert {'LAND_AREA':... span_end=18)} == {}
+   cause: AssertionError: assert {'PRICE': Pro... span_end=15)} == {}
+   cause: AssertionError: assert {'PRICE': Pro... span_end=21)} == {}
+== E7 the international form is not a phone number [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   14 failed, 296 passed in 3.92s
+   FAILED test_a_phone_number_is_never_a_value_whatever_follows_it[
+   cause: AssertionError: assert {'AREA': Prop... span_end=21)} == {}
+   cause: AssertionError: assert {'AREA': Prop... span_end=23)} == {}
+   cause: AssertionError: assert {'FLOORS': Pr... span_end=24)} == {}
+   cause: AssertionError: assert {'FLOORS': Pr... span_end=26)} == {}
+   cause: AssertionError: assert {'LAND_AREA':... span_end=24)} == {}
+   cause: AssertionError: assert {'LAND_AREA':... span_end=26)} == {}
+== E8 a price without its unit read as centimes [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   5 failed, 305 passed in 3.79s
+   FAILED test_an_ambiguous_proposal_cannot_be_approved_and_can_be_corrected
+   FAILED test_price_without_its_unit_is_ambiguous[300
+   FAILED test_price_without_its_unit_is_ambiguous[\u0627\u0644\u0633\u0639\u0631
+   FAILED test_price_without_its_unit_is_ambiguous[\u0645\u0644\u064a\u0627\u0631
+   FAILED test_price_without_its_unit_is_ambiguous[prix
+   cause: AssertionError: assert ({'amount_dzd': 12000000} is None)
+   cause: AssertionError: assert ({'amount_dzd': 20000000} is None)
+   cause: AssertionError: assert ({'amount_dzd': 30000000} is None)
+   cause: AssertionError: assert ({'amount_dzd': 3000000} is None)
+   cause: E   AssertionError: assert ({'amount_dzd': 12000000} is None)
+   cause: E   AssertionError: assert ({'amount_dzd': 20000000} is None)
+== E9 centimes read as dinars [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   28 failed, 282 passed in 3.82s
+   FAILED test_a_whole_advertisement
+   FAILED test_price_a_number_that_reads_two_ways_is_ambiguous[1.200
+   FAILED test_price_a_number_that_reads_two_ways_is_ambiguous[2
+   FAILED test_price_an_explicit_mention_settles_a_unitless_one
+   FAILED test_price_digits_that_may_belong_to_the_words_before_are_ambiguous
+   FAILED test_price_nothing_is_proposed[0.00001
+   FAILED test_price_two_different_prices_are_one_ambiguous_proposal
+   FAILED test_price_with_its_unit_is_read_in_dinars[1,5
+   FAILED test_price_with_its_unit_is_read_in_dinars[1.200.000.000
+   FAILED test_price_with_its_unit_is_read_in_dinars[2.5
+   FAILED test_price_with_its_unit_is_read_in_dinars[3
+   FAILED test_price_with_its_unit_is_read_in_dinars[3000000
+   FAILED test_price_with_its_unit_is_read_in_dinars[350
+   FAILED test_price_with_its_unit_is_read_in_dinars[\u0627\u0644\u062b\u0645\u0646:
+   FAILED test_price_with_its_unit_is_read_in_dinars[\u0627\u0644\u0633\u0639\u0631
+   FAILED test_price_with_its_unit_is_read_in_dinars[\u0628\u0640
+   FAILED test_price_with_its_unit_is_read_in_dinars[\u062e\u0645\u0633\u0629
+   FAILED test_price_with_its_unit_is_read_in_dinars[\u0645\u0644\u064a\u0627\u0631
+   FAILED test_price_with_its_unit_is_read_in_dinars[\u0645\u0644\u064a\u0627\u0631\u064a\u0646
+   FAILED test_price_with_its_unit_is_read_in_dinars[prix
+   FAILED test_propose_stores_the_trace_of_the_frozen_list
+   cause: AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 10}, candidates=[], confidence=Decimal('0.9'), span_start
+   cause: AssertionError: assert (None, [{'amo... 1200000000}]) == ({'amount_dzd': 12000000}, [])
+   cause: AssertionError: assert (None, [{'amo... 2000000000}]) == (None, [{'amo...': 20000000}])
+   cause: AssertionError: assert (None, [{'amo...d': 1200000}]) == (None, [{'amo...dzd': 12000}])
+   cause: AssertionError: assert ({'amount_dzd': 3000000}, []) == ({'amount_dzd': 30000}, [])
+   cause: AssertionError: assert ({'amount_dzd': 5000000}, []) == ({'amount_dzd': 50000}, [])
+== E10 a rent read as a price [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   3 failed, 307 passed in 3.69s
+   FAILED test_price_nothing_is_proposed[\u0634\u0642\u0629
+   FAILED test_price_nothing_is_proposed[\u0644\u0644\u0643\u0631\u0627\u0621
+   FAILED test_price_nothing_is_proposed[\xe0
+   cause: AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 30000}, candidates=[], confidence=Decimal('0.9'), span_st
+   cause: AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 40000}, candidates=[], confidence=Decimal('0.9'), span_st
+   cause: E   AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 30000}, candidates=[], confidence=Decimal('0.9'), spa
+   cause: E   AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 40000}, candidates=[], confidence=Decimal('0.9'), spa
+== E11 a price per metre read as the price (after) [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   3 failed, 307 passed in 3.82s
+   FAILED test_price_nothing_is_proposed[25000
+   FAILED test_price_nothing_is_proposed[30
+   FAILED test_price_nothing_is_proposed[5
+   cause: AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 25000}, candidates=[], confidence=Decimal('0.9'), span_st
+   cause: AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 30000}, candidates=[], confidence=Decimal('0.9'), span_st
+   cause: AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 50000}, candidates=[], confidence=Decimal('0.9'), span_st
+   cause: E   AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 25000}, candidates=[], confidence=Decimal('0.9'), spa
+   cause: E   AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 30000}, candidates=[], confidence=Decimal('0.9'), spa
+   cause: E   AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 50000}, candidates=[], confidence=Decimal('0.9'), spa
+== E12 a price per metre read as the price (before) [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   4 failed, 306 passed in 3.65s
+   FAILED test_price_nothing_is_proposed[\u0627\u0644\u0645\u062a\u0631
+   FAILED test_price_nothing_is_proposed[\u062b\u0645\u0646
+   FAILED test_price_nothing_is_proposed[\u0633\u0639\u0631
+   FAILED test_price_nothing_is_proposed[prix
+   cause: AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 25000}, candidates=[], confidence=Decimal('0.9'), span_st
+   cause: AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 50000}, candidates=[], confidence=Decimal('0.9'), span_st
+   cause: E   AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 25000}, candidates=[], confidence=Decimal('0.9'), spa
+   cause: E   AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 50000}, candidates=[], confidence=Decimal('0.9'), spa
+== E13 a fraction of a dinar cut away [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.48s
+   FAILED test_price_nothing_is_proposed[0.00001
+   cause: AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 0}, candidates=[], confidence=Decimal('0.9'), span_start=
+   cause: E   AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 0}, candidates=[], confidence=Decimal('0.9'), span_st
+== E15 «4 200 مليون» read one way [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.51s
+   FAILED test_price_digits_that_may_belong_to_the_words_before_are_ambiguous
+   cause: AssertionError: assert {'amount_dzd': 2000000} is None
+   cause: E   AssertionError: assert {'amount_dzd': 2000000} is None
+== E16 «2 مليار و500» read one way [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   2 failed, 308 passed in 3.54s
+   FAILED test_price_a_number_that_reads_two_ways_is_ambiguous[2
+   cause: AssertionError: assert ({'amount_dzd': 20000000}, []) == (None, [{'amo...': 20000000}])
+   cause: E   AssertionError: assert ({'amount_dzd': 20000000}, []) == (None, [{'amo...': 20000000}])
+== E17 «1.200 مليون» read one way [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.49s
+   FAILED test_price_a_number_that_reads_two_ways_is_ambiguous[1.200
+   cause: AssertionError: assert ({'amount_dzd': 12000}, []) == (None, [{'amo...dzd': 12000}])
+   cause: E   AssertionError: assert ({'amount_dzd': 12000}, []) == (None, [{'amo...dzd': 12000}])
+== E18 an unknown number in words read as one [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   13 failed, 297 passed in 3.63s
+   FAILED test_a_phone_number_is_never_a_value_whatever_follows_it[
+   FAILED test_price_nothing_is_proposed[3
+   FAILED test_price_nothing_is_proposed[\u0627\u0644\u0633\u0639\u0631
+   FAILED test_price_nothing_is_proposed[\u062e\u0645\u0633\u064a\u0646
+   cause: AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 10000000}, candidates=[], confidence=Decimal('0.9'), span
+   cause: AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 10000}, candidates=[], confidence=Decimal('0.9'), span_st
+   cause: AssertionError: assert {'PRICE': Pro... span_end=21)} == {}
+   cause: AssertionError: assert {'PRICE': Pro... span_end=22)} == {}
+   cause: AssertionError: assert {'PRICE': Pro... span_end=24)} == {}
+   cause: AssertionError: assert {'PRICE': Pro... span_end=25)} == {}
+== E19 «مئة و خمسة» read as five [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.40s
+   FAILED test_price_nothing_is_proposed[\u0645\u0626\u0629
+   cause: AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 50000}, candidates=[], confidence=Decimal('0.9'), span_st
+   cause: E   AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 50000}, candidates=[], confidence=Decimal('0.9'), spa
+== E20 a plural with no number read as one [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.59s
+   FAILED test_price_nothing_is_proposed[\u0645\u0644\u0627\u064a\u064a\u0646
+   cause: AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 10000}, candidates=[], confidence=Decimal('0.9'), span_st
+   cause: E   AssertionError: assert 'PRICE' not in {'PRICE': Proposal(kind='PRICE', attribute_code=None, value={'amount_dzd': 10000}, candidates=[], confidence=Decimal('0.9'), spa
+== E21 half left out [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   2 failed, 308 passed in 3.62s
+   FAILED test_price_with_its_unit_is_read_in_dinars[\u0627\u0644\u062b\u0645\u0646:
+   FAILED test_price_with_its_unit_is_read_in_dinars[\u0645\u0644\u064a\u0627\u0631
+   cause: AssertionError: assert ({'amount_dzd': 10000000}, []) == ({'amount_dzd': 15000000}, [])
+   cause: E   AssertionError: assert ({'amount_dzd': 10000000}, []) == ({'amount_dzd': 15000000}, [])
+== E22 the second scale left out [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   5 failed, 305 passed in 3.49s
+   FAILED test_price_with_its_unit_is_read_in_dinars[3
+   FAILED test_price_with_its_unit_is_read_in_dinars[\u0627\u0644\u0633\u0639\u0631
+   FAILED test_price_with_its_unit_is_read_in_dinars[\u0645\u0644\u064a\u0627\u0631
+   FAILED test_price_without_its_unit_is_ambiguous[\u0645\u0644\u064a\u0627\u0631
+   cause: AssertionError: assert (None, [{'amo...': 10000000}]) == ({'amount_dzd': 12000000}, [])
+   cause: AssertionError: assert ({'amount_dzd': 10000000}, []) == ({'amount_dzd': 12000000}, [])
+   cause: AssertionError: assert ({'amount_dzd': 30000000}, []) == ({'amount_dzd': 32000000}, [])
+   cause: AssertionError: assert [{'amount_dzd...: 1000000000}] == [{'amount_dzd...: 1200000000}]
+   cause: E   AssertionError: assert (None, [{'amo...': 10000000}]) == ({'amount_dzd': 12000000}, [])
+   cause: E   AssertionError: assert ({'amount_dzd': 10000000}, []) == ({'amount_dzd': 12000000}, [])
+== E23 a part of a scaled price read again [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.41s
+   FAILED test_price_a_number_that_reads_two_ways_is_ambiguous[2
+   cause: AssertionError: assert (None, [{'amo...unt_dzd': 5}]) == (None, [{'amo...': 20000000}])
+   cause: E   AssertionError: assert (None, [{'amo...unt_dzd': 5}]) == (None, [{'amo...': 20000000}])
+== E24 a bare metre is always an area [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.25s
+   FAILED test_area_nothing_is_proposed[\u0639\u0644\u0649
+   cause: AssertionError: assert not ['AREA']
+   cause: E   AssertionError: assert not ['AREA']
+== E25 a hectare read as a square metre [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   3 failed, 307 passed in 3.64s
+   FAILED test_area_is_read_with_its_unit_and_its_basis[1,5
+   FAILED test_area_is_read_with_its_unit_and_its_basis[2
+   FAILED test_area_nothing_is_proposed[999999999
+   cause: AssertionError: assert not ['LAND_AREA']
+   cause: AssertionError: assert {'area_m2': Decimal('1.5')} == {'area_m2': Decimal('15000')}
+   cause: AssertionError: assert {'area_m2': Decimal('2')} == {'area_m2': Decimal('20000')}
+   cause: E   AssertionError: assert not ['LAND_AREA']
+   cause: E   AssertionError: assert {'area_m2': Decimal('1.5')} == {'area_m2': Decimal('15000')}
+   cause: E   AssertionError: assert {'area_m2': Decimal('2')} == {'area_m2': Decimal('20000')}
+== E26 the built area not told apart [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   4 failed, 306 passed in 3.59s
+   FAILED test_area_is_read_with_its_unit_and_its_basis[150
+   FAILED test_area_is_read_with_its_unit_and_its_basis[\u0627\u0644\u0645\u0633\u0627\u062d\u0629
+   FAILED test_area_land_and_built_are_two_fields_not_a_contradiction[\u0623\u0631\u0636
+   FAILED test_area_land_and_built_are_two_fields_not_a_contradiction[\u0627\u0644\u0645\u0633\u0627\u062d\u0629
+   cause: AssertionError: assert ['AREA'] == ['BUILT_AREA']
+   cause: E   AssertionError: assert ['AREA'] == ['BUILT_AREA']
+   cause: E   KeyError: 'BUILT_AREA'
+   cause: KeyError: 'BUILT_AREA'
+== E27 the land area not told apart [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   8 failed, 302 passed in 3.68s
+   FAILED test_area_is_read_with_its_unit_and_its_basis[1,5
+   FAILED test_area_is_read_with_its_unit_and_its_basis[2
+   FAILED test_area_is_read_with_its_unit_and_its_basis[300
+   FAILED test_area_is_read_with_its_unit_and_its_basis[300m2
+   FAILED test_area_is_read_with_its_unit_and_its_basis[\u0642\u0637\u0639\u0629
+   FAILED test_area_is_read_with_its_unit_and_its_basis[terrain
+   FAILED test_area_land_and_built_are_two_fields_not_a_contradiction[\u0623\u0631\u0636
+   FAILED test_area_land_and_built_are_two_fields_not_a_contradiction[\u0627\u0644\u0645\u0633\u0627\u062d\u0629
+   cause: AssertionError: assert ['AREA'] == ['LAND_AREA']
+   cause: E   AssertionError: assert ['AREA'] == ['LAND_AREA']
+   cause: E   KeyError: 'LAND_AREA'
+   cause: KeyError: 'LAND_AREA'
+== E28 an area no column holds [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.43s
+   FAILED test_area_nothing_is_proposed[999999999
+   cause: AssertionError: assert not ['LAND_AREA']
+   cause: E   AssertionError: assert not ['LAND_AREA']
+== E29 «1.200 م2» read as one metre and a fifth [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   2 failed, 308 passed in 3.61s
+   FAILED test_area_is_read_with_its_unit_and_its_basis[1,200
+   FAILED test_area_is_read_with_its_unit_and_its_basis[1.200
+   cause: AssertionError: assert {'area_m2': Decimal('1.2')} == {'area_m2': Decimal('1200')}
+   cause: E   AssertionError: assert {'area_m2': Decimal('1.2')} == {'area_m2': Decimal('1200')}
+== E30 «4 200 م2» read one way [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.72s
+   FAILED test_area_digits_that_may_belong_to_the_words_before_are_ambiguous
+   cause: AssertionError: assert ({'area_m2': ...l('200')}, []) == (None, [{'are...imal('200')}])
+   cause: E   AssertionError: assert ({'area_m2': ...l('200')}, []) == (None, [{'are...imal('200')}])
+== E31 the words of the mention before count [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.60s
+   FAILED test_area_land_and_built_are_two_fields_not_a_contradiction[\u0627\u0644\u0645\u0633\u0627\u062d\u0629
+   cause: E   KeyError: 'LAND_AREA'
+   cause: KeyError: 'LAND_AREA'
+== E32 R+2 read as two floors [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.36s
+   FAILED test_attribute_is_read[\u062f\u0627\u0631
+   cause: AssertionError: assert ('ATTRIBUTE', 2, []) == ('ATTRIBUTE', 3, [])
+   cause: E   AssertionError: assert ('ATTRIBUTE', 2, []) == ('ATTRIBUTE', 3, [])
+== E33 bedrooms read as rooms [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.39s
+   FAILED test_attribute_is_read[3
+   cause: AssertionError: and nothing else
+   cause: E   AssertionError: and nothing else
+== E34 F3 read as bedrooms [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   22 failed, 288 passed in 3.46s
+   FAILED test_a_corrected_attribute_is_the_persons_claim_not_the_extractors
+   FAILED test_a_corrected_value_its_kind_does_not_admit_is_refused[ROOMS-None]
+   FAILED test_a_corrected_value_its_kind_does_not_admit_is_refused[ROOMS-three]
+   FAILED test_a_decision_is_final
+   FAILED test_a_decision_out_of_shape_is_refused[over0]
+   FAILED test_a_decision_out_of_shape_is_refused[over1]
+   FAILED test_a_decision_out_of_shape_is_refused[over2]
+   FAILED test_a_decision_out_of_shape_is_refused[over3]
+   FAILED test_a_decision_out_of_shape_is_refused[over4]
+   FAILED test_a_decision_out_of_shape_is_refused[over5]
+   FAILED test_a_decision_out_of_shape_is_refused[over6]
+   FAILED test_a_decision_out_of_shape_is_refused[over7]
+   FAILED test_a_decision_out_of_shape_is_refused[over8]
+   FAILED test_a_rejection_writes_no_claim
+   FAILED test_a_whole_advertisement
+   FAILED test_attribute_is_read[T2-ROOMS-2]
+   FAILED test_attribute_is_read[\u0634\u0642\u0629
+   FAILED test_attribute_is_read[appartement
+   FAILED test_f3_is_three_rooms_and_says_nothing_of_bedrooms
+   FAILED test_propose_stores_the_trace_of_the_frozen_list
+   FAILED test_the_list_cuts_the_words_and_compares_with_the_present
+   FAILED test_the_span_points_at_the_words_in_the_original_text
+   cause: AssertionError: KeyError('ROOMS')
+   cause: AssertionError: assert {'AREA', 'BED...ION', 'PRICE'} == {'AREA', 'DOC...ICE', 'ROOMS'}
+   cause: AssertionError: assert {'BEDROOMS': ... 'دفتر عقاري'} == {'ROOMS': 'F4... 'دفتر عقاري'}
+   cause: AssertionError: assert {'BEDROOMS': ...('110')}, ...} == {'ROOMS': 4, ...('110')}, ...}
+   cause: AssertionError: assert {'BEDROOMS'} == {'ROOMS'}
+   cause: E   AssertionError: KeyError('ROOMS')
+== E35 «بوثائق» read as the land book (§9.3) [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   3 failed, 307 passed in 3.60s
+   FAILED test_attribute_is_read[\u062f\u0627\u0631
+   FAILED test_attribute_is_read[avec
+   FAILED test_documents_alone_is_never_the_land_book
+   cause: AssertionError: assert ('ATTRIBUTE', 'LAND_BOOK', []) == ('ATTRIBUTE',...DOCUMENT', [])
+   cause: AssertionError: assert ('LAND_BOOK' == 'UNSPECIFIED_DOCUMENT'
+   cause: E   AssertionError: assert ('ATTRIBUTE', 'LAND_BOOK', []) == ('ATTRIBUTE',...DOCUMENT', [])
+   cause: E   AssertionError: assert ('LAND_BOOK' == 'UNSPECIFIED_DOCUMENT'
+== E36 «بالوثائق» blurs the document it names [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.46s
+   FAILED test_a_named_document_is_not_blurred_by_the_word_documents
+   cause: AssertionError: assert None == 'LAND_BOOK'
+   cause: E   AssertionError: assert None == 'LAND_BOOK'
+== E37 a negation before the document ignored [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   5 failed, 305 passed in 3.49s
+   FAILED test_a_negated_document_proposes_nothing[\u0628\u062f\u0648\u0646
+   FAILED test_a_negated_document_proposes_nothing[\u0628\u0644\u0627
+   FAILED test_a_negated_document_proposes_nothing[\u0645\u0627
+   FAILED test_a_negated_document_proposes_nothing[pas
+   FAILED test_a_negated_document_proposes_nothing[sans
+   cause: AssertionError: assert ('DOCUMENT_TYPE' not in {'DOCUMENT_TYPE': Proposal(kind='ATTRIBUTE', attribute_code='DOCUMENT_TYPE', value='LAND_BOOK', candidates=[], confidence=D
+   cause: AssertionError: assert ('DOCUMENT_TYPE' not in {'DOCUMENT_TYPE': Proposal(kind='ATTRIBUTE', attribute_code='DOCUMENT_TYPE', value='UNSPECIFIED_DOCUMENT', candidates=[], c
+   cause: E   AssertionError: assert ('DOCUMENT_TYPE' not in {'DOCUMENT_TYPE': Proposal(kind='ATTRIBUTE', attribute_code='DOCUMENT_TYPE', value='LAND_BOOK', candidates=[], confiden
+   cause: E   AssertionError: assert ('DOCUMENT_TYPE' not in {'DOCUMENT_TYPE': Proposal(kind='ATTRIBUTE', attribute_code='DOCUMENT_TYPE', value='UNSPECIFIED_DOCUMENT', candidates=[
+== E38 a negation after the document ignored [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   2 failed, 308 passed in 3.50s
+   FAILED test_a_negated_document_proposes_nothing[\u0627\u0644\u062f\u0641\u062a\u0631
+   FAILED test_a_negated_document_proposes_nothing[livret
+   cause: AssertionError: assert ('DOCUMENT_TYPE' not in {'DOCUMENT_TYPE': Proposal(kind='ATTRIBUTE', attribute_code='DOCUMENT_TYPE', value='LAND_BOOK', candidates=[], confidence=D
+   cause: E   AssertionError: assert ('DOCUMENT_TYPE' not in {'DOCUMENT_TYPE': Proposal(kind='ATTRIBUTE', attribute_code='DOCUMENT_TYPE', value='LAND_BOOK', candidates=[], confiden
+== E39 a document in process read as held [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   2 failed, 308 passed in 3.55s
+   FAILED test_a_document_in_process_proposes_its_status_not_the_document[\u0627\u0644\u062f\u0641\u062a\u0631
+   FAILED test_a_document_in_process_proposes_its_status_not_the_document[livret
+   cause: E   KeyError: 'DOCUMENT_STATUS'
+   cause: KeyError: 'DOCUMENT_STATUS'
+== E40 the concession deed says the right too (§9.3) [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   2 failed, 308 passed in 3.70s
+   FAILED test_a_document_says_nothing_of_the_right[\u0639\u0642\u062f
+   FAILED test_attribute_is_read[\u0639\u0642\u062f
+   cause: AssertionError: and nothing else
+   cause: AssertionError: assert 'RIGHT_TYPE' not in {'DOCUMENT_TYPE': Proposal(kind='ATTRIBUTE', attribute_code='DOCUMENT_TYPE', value='AGRICULTURAL_CONCESSION_DEED', can...de='RI
+   cause: E   AssertionError: and nothing else
+   cause: E   AssertionError: assert 'RIGHT_TYPE' not in {'DOCUMENT_TYPE': Proposal(kind='ATTRIBUTE', attribute_code='DOCUMENT_TYPE', value='AGRICULTURAL_CONCESSION_DEED', can...de
+== E41 the possession certificate says the right too [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   2 failed, 308 passed in 3.62s
+   FAILED test_a_document_says_nothing_of_the_right[\u0634\u0647\u0627\u062f\u0629
+   FAILED test_attribute_is_read[\u0634\u0647\u0627\u062f\u0629
+   cause: AssertionError: and nothing else
+   cause: AssertionError: assert 'RIGHT_TYPE' not in {'DOCUMENT_TYPE': Proposal(kind='ATTRIBUTE', attribute_code='DOCUMENT_TYPE', value='POSSESSION_CERTIFICATE', candidate... attri
+   cause: E   AssertionError: and nothing else
+   cause: E   AssertionError: assert 'RIGHT_TYPE' not in {'DOCUMENT_TYPE': Proposal(kind='ATTRIBUTE', attribute_code='DOCUMENT_TYPE', value='POSSESSION_CERTIFICATE', candidate... a
+== E42 a bare name shared by two places settled (§9.1) [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   3 failed, 307 passed in 3.67s
+   FAILED test_location_adrar_alone_is_the_commune_or_the_wilaya
+   FAILED test_location_the_bare_name_tililane_is_never_settled_by_the_parser
+   FAILED test_propose_leaves_out_an_inactive_location_and_an_unconfirmed_alias
+   cause: AssertionError: assert {'location_id': 'c-adrar'} is None
+   cause: AssertionError: only the active place the words can name
+   cause: E   AssertionError: assert {'location_id': 'c-adrar'} is None
+   cause: E   AssertionError: only the active place the words can name
+   cause: E   KeyError: 'LOCATION'
+   cause: KeyError: 'LOCATION'
+== E43 the wider place kept beside the narrower [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   2 failed, 308 passed in 3.45s
+   FAILED test_location_is_mapped_to_one_existing_place[\u0637\u0631\u064a\u0642
+   FAILED test_location_is_mapped_to_one_existing_place[\u0642\u0635\u0631
+   cause: AssertionError: assert (None, [{'loc... 'ksar-til'}]) == ({'location_i...sar-til'}, [])
+   cause: AssertionError: assert (None, [{'loc...: 'airport'}]) == ({'location_i...airport'}, [])
+   cause: E   AssertionError: assert (None, [{'loc... 'ksar-til'}]) == ({'location_i...sar-til'}, [])
+   cause: E   AssertionError: assert (None, [{'loc...: 'airport'}]) == ({'location_i...airport'}, [])
+== E44 a name inside a longer one counted [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.62s
+   FAILED test_location_a_name_inside_a_longer_one_is_not_a_mention
+   cause: AssertionError: assert None == {'location_id': 'hay'}
+   cause: E   AssertionError: assert None == {'location_id': 'hay'}
+== E45 a one-word place name as sure as a full one [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.57s
+   FAILED test_location_a_bare_commune_name_is_the_weaker_form
+   cause: AssertionError: assert ({'location_i...ecimal('0.9')) == ({'location_i...ecimal('0.6'))
+   cause: E   AssertionError: assert ({'location_i...ecimal('0.9')) == ({'location_i...ecimal('0.6'))
+== E46 a contradicting mention ignored [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   2 failed, 308 passed in 3.49s
+   FAILED test_price_two_different_prices_are_one_ambiguous_proposal
+   FAILED test_two_documents_named_are_one_ambiguous_proposal
+   cause: AssertionError: assert ('ADMINISTRATIVE_DEED' is None)
+   cause: AssertionError: assert {'amount_dzd': 40000000} is None
+   cause: E   AssertionError: assert ('ADMINISTRATIVE_DEED' is None)
+   cause: E   AssertionError: assert {'amount_dzd': 40000000} is None
+== E47 a plain mention does not settle an open one [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 309 passed in 3.86s
+   FAILED test_price_an_explicit_mention_settles_a_unitless_one
+   cause: AssertionError: assert None == {'amount_dzd': 30000000}
+   cause: E   AssertionError: assert None == {'amount_dzd': 30000000}
+== E48 an ambiguous proposal as sure as a plain one [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   5 failed, 305 passed in 3.56s
+   FAILED test_price_without_its_unit_is_ambiguous[300
+   FAILED test_price_without_its_unit_is_ambiguous[\u0627\u0644\u0633\u0639\u0631
+   FAILED test_price_without_its_unit_is_ambiguous[\u0645\u0644\u064a\u0627\u0631
+   FAILED test_price_without_its_unit_is_ambiguous[prix
+   FAILED test_two_documents_named_are_one_ambiguous_proposal
+   cause: AssertionError: assert (None is None and Decimal('0.9') == Decimal('0.3'))
+   cause: E   AssertionError: assert (None is None and Decimal('0.9') == Decimal('0.3'))
+
+SURVIVING MUTATIONS: none

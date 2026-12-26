@@ -1,0 +1,321 @@
+TURAB — step 7: which mechanism refuses which case in Identity Lite
+============================================================
+Base commit       : 5f19e5b7ae69e3a9ebcc7def52fdec682c519b26
+Source fingerprint: 6705612af7315bceba8ae5391c033eee6a930d58e8ed1c6def39b576ef0efcaf
+Working tree      : CLEAN
+Recorded          : 2026-12-26 17:45:30 UTC
+Test file         : tests/test_slice3_identity.py
+
+=== baseline (no mutation) ===
+   69 passed, 2 warnings in 18.69s
+== I1 the column default decides the version [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 21.21s
+   FAILED test_an_omitted_algorithm_version_is_stored_as_the_effective_default
+   cause: AssertionError: assert 'rules-0.2.0' == 'rules-0.3.0'
+   cause: E   AssertionError: assert 'rules-0.2.0' == 'rules-0.3.0'
+== I2 an unimplemented version is accepted [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 19.26s
+   FAILED test_an_algorithm_version_that_names_no_implemented_algorithm_is_refused
+   cause: AssertionError: [{"identity_candidate_id":"650d439a-318d-4d0b-b1c3-be1506a4679a","property_a_id":"e1d44536-7632-496f-b28b-3b0230259c23","property_b_id":"e3096d9f-893e-4bb
+   cause: E   AssertionError: [{"identity_candidate_id":"650d439a-318d-4d0b-b1c3-be1506a4679a","property_a_id":"e1d44536-7632-496f-b28b-3b0230259c23","property_b_id":"e3096d9f-893e
+== I3 generation writes a decided status [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   5 failed, 64 passed, 2 warnings in 19.32s
+   FAILED test_a_canonical_record_may_not_become_an_alias
+   FAILED test_generating_the_same_pair_twice_concurrently_yields_one_candidate
+   FAILED test_generating_twice_is_idempotent_for_a_pending_pair
+   FAILED test_generation_only_ever_writes_pending_review
+   FAILED test_the_canonical_must_be_one_of_the_candidate_pair
+   cause: AssertionError: assert 'UNSURE' == 'PENDING_REVIEW'
+   cause: AssertionError: assert ['UNSURE'] == ['PENDING_REVIEW']
+   cause: AssertionError: assert [{'identity_c...', ...}, ...}] == []
+   cause: AssertionError: waited=True holder=['6b6bbf4e-7627-4dec-b257-3ee89c6c028c'] contender=[]
+   cause: E   AssertionError: assert 'UNSURE' == 'PENDING_REVIEW'
+   cause: E   AssertionError: assert ['UNSURE'] == ['PENDING_REVIEW']
+== I4 the pair is not stored least-first [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   4 failed, 65 passed, 2 warnings in 19.13s
+   FAILED test_a_decided_pair_is_not_reopened_by_generation
+   FAILED test_a_pair_is_stored_least_first_whichever_side_generated_it
+   FAILED test_generating_the_same_pair_twice_concurrently_yields_one_candidate
+   FAILED test_generating_twice_is_idempotent_for_a_pending_pair
+   cause: AssertionError: assert ('89d72ff0-f9...ec82a971d552') == ('528d1e73-00...8318ad7707af')
+   cause: AssertionError: waited=True holder=['1da51338-1c8c-4727-b85f-a0fbe372ed69'] contender=raised TypeError: 'NoneType' object is not subscriptable
+   cause: E   AssertionError: assert ('89d72ff0-f9...ec82a971d552') == ('528d1e73-00...8318ad7707af')
+   cause: E   AssertionError: waited=True holder=['1da51338-1c8c-4727-b85f-a0fbe372ed69'] contender=raised TypeError: 'NoneType' object is not subscriptable
+   cause: E   TypeError: 'NoneType' object is not subscriptable
+   cause: TypeError: 'NoneType' object is not subscriptable
+== I5 a pending pair is not returned again [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   2 failed, 67 passed, 2 warnings in 23.31s
+   FAILED test_generating_the_same_pair_twice_concurrently_yields_one_candidate
+   FAILED test_generating_twice_is_idempotent_for_a_pending_pair
+   cause: AssertionError: assert [{'identity_c...', ...}, ...}] == []
+   cause: AssertionError: waited=True holder=['b0eeabf6-9de1-404f-b6fd-ab078b1ef8d6'] contender=[]
+   cause: E   AssertionError: assert [{'identity_c...', ...}, ...}] == []
+   cause: E   AssertionError: waited=True holder=['b0eeabf6-9de1-404f-b6fd-ab078b1ef8d6'] contender=[]
+== I6 a decided pair is returned again [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 27.99s
+   FAILED test_a_decided_pair_is_not_reopened_by_generation
+   cause: AssertionError: assert [{'identity_c...', ...}, ...}] == []
+   cause: E   AssertionError: assert [{'identity_c...', ...}, ...}] == []
+== I7 the pair index violation is not absorbed [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 22.18s
+   FAILED test_generating_the_same_pair_twice_concurrently_yields_one_candidate
+   cause: AssertionError: waited=True holder=['f54cb6ee-8804-42d7-9f16-c53f68e3b2a7'] contender=raised IntegrityError: (psycopg.errors.UniqueViolation) duplicate key value violates
+   cause: E   AssertionError: waited=True holder=['f54cb6ee-8804-42d7-9f16-c53f68e3b2a7'] contender=raised IntegrityError: (psycopg.errors.UniqueViolation) duplicate key value viol
+== I8 blocking ignores the type [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 22.03s
+   FAILED test_generation_locks_only_the_properties_it_may_pair[another_type]
+   cause: AssertionError: LockNotAvailable
+   cause: E   AssertionError: LockNotAvailable
+== I9 blocking ignores the location [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 22.99s
+   FAILED test_generation_locks_only_the_properties_it_may_pair[another_location]
+   cause: AssertionError: LockNotAvailable
+   cause: E   AssertionError: LockNotAvailable
+== I12 CLOSE threshold moved [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 22.58s
+   FAILED test_area_signal_boundaries_of_rules_0_1_0[100-110.01-APART]
+   cause: AssertionError: assert 'CLOSE' == 'APART'
+   cause: E   AssertionError: assert 'CLOSE' == 'APART'
+== I13 CONTRADICTION threshold moved [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 28.33s
+   FAILED test_area_signal_boundaries_of_rules_0_1_0[100-150-CONTRADICTION]
+   cause: AssertionError: assert 'APART' == 'CONTRADICTION'
+   cause: E   AssertionError: assert 'APART' == 'CONTRADICTION'
+== I14 local detail compared raw [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 27.73s
+   FAILED test_the_local_detail_is_compared_normalized
+   cause: AssertionError: assert 'DIFFERENT' == 'EQUAL'
+   cause: E   AssertionError: assert 'DIFFERENT' == 'EQUAL'
+== I15 shared party never found [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 25.56s
+   FAILED test_a_party_offering_on_both_properties_is_a_strong_signal
+   cause: E   assert False is True
+   cause: assert False is True
+== I16 SAME without a canonical allowed [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 28.31s
+   FAILED test_confirmed_same_without_a_canonical_id_is_refused
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"1f9d2fb7bf694b88b002494133035e02","detail":"canonica
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"1f9d2fb7bf694b88b002494133035e02","detail":"cano
+== I17 a canonical outside the pair allowed [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 28.87s
+   FAILED test_the_canonical_must_be_one_of_the_candidate_pair
+   cause: E   psycopg.errors.RaiseException: Alias/canonical pair must match identity candidate pair
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) Alias/canonical pair must match identity candidate pair
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) Alias/canonical pair must match identity candidate pair
+== I18 a canonical with another decision allowed [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   2 failed, 67 passed, 2 warnings in 27.60s
+   FAILED test_a_canonical_id_with_another_decision_is_refused[CONFIRMED_DISTINCT]
+   FAILED test_a_canonical_id_with_another_decision_is_refused[UNSURE]
+   cause: AssertionError: {"identity_candidate_id":"2558b3cb-8005-42a3-8790-dbb8a6864848","property_a_id":"7bc9a475-c16c-4f5d-b0c9-5a104b28d6cf","property_b_id":"c5c3f8ee-9e88-479d
+   cause: AssertionError: {"identity_candidate_id":"b10ae1fb-b3f9-43d5-95ed-89e340d9e798","property_a_id":"51ea92e8-4de9-45d1-bd08-ff8cffd3632c","property_b_id":"9da95b92-f593-4fa0
+   cause: E   AssertionError: {"identity_candidate_id":"2558b3cb-8005-42a3-8790-dbb8a6864848","property_a_id":"7bc9a475-c16c-4f5d-b0c9-5a104b28d6cf","property_b_id":"c5c3f8ee-9e88-
+   cause: E   AssertionError: {"identity_candidate_id":"b10ae1fb-b3f9-43d5-95ed-89e340d9e798","property_a_id":"51ea92e8-4de9-45d1-bd08-ff8cffd3632c","property_b_id":"9da95b92-f593-
+== I19 reason category not checked [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 27.47s
+   FAILED test_a_reason_code_outside_the_identity_category_is_refused[OWNER_REJECTED]
+   cause: AssertionError: {"identity_candidate_id":"d096f843-eff6-47bb-af4f-9c1f23126a44","property_a_id":"7ba24af7-d52a-4ded-81a7-f7e68225aa11","property_b_id":"f8afc58b-c715-4cf7
+   cause: E   AssertionError: {"identity_candidate_id":"d096f843-eff6-47bb-af4f-9c1f23126a44","property_a_id":"7ba24af7-d52a-4ded-81a7-f7e68225aa11","property_b_id":"f8afc58b-c715-
+== I20 a final decision reviewed again [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   4 failed, 65 passed, 2 warnings in 31.24s
+   FAILED test_a_final_decision_is_not_reviewed_again[CONFIRMED_DISTINCT-CONFIRMED_SAME]
+   FAILED test_a_final_decision_is_not_reviewed_again[CONFIRMED_SAME-CONFIRMED_DISTINCT]
+   FAILED test_a_final_decision_is_not_reviewed_again[CONFIRMED_SAME-UNSURE]
+   FAILED test_two_concurrent_reviews_of_one_candidate_leave_one_final_decision
+   cause: AssertionError: waited=True; holder={'identity_candidate_id': UUID('f6c3848e-ec0b-4d6a-87f9-6b2548fa1a67'), 'property_a_id': UUID('181d60f4-91e4-4a98-bb5b-c7c1389d0366'),
+   cause: AssertionError: {"identity_candidate_id":"d93e2379-e576-4ad4-9b62-ac41c61711d3","property_a_id":"7429eb02-fc78-417a-af76-e97053275adf","property_b_id":"eda573ea-eb6f-462d
+   cause: AssertionError: {"type":"about:blank","title":"Alias is not canonical","status":409,"code":"IDENTITY_ALIAS_NOT_CANONICAL","trace_id":"802c2f38c2fc44818c76d32b42f5f468","d
+   cause: AssertionError: {"type":"about:blank","title":"Alias is not canonical","status":409,"code":"IDENTITY_ALIAS_NOT_CANONICAL","trace_id":"c0ce2915e6cb46ff9fd52aaa08867330","d
+   cause: E   AssertionError: waited=True; holder={'identity_candidate_id': UUID('f6c3848e-ec0b-4d6a-87f9-6b2548fa1a67'), 'property_a_id': UUID('181d60f4-91e4-4a98-bb5b-c7c1389d036
+   cause: E   AssertionError: {"identity_candidate_id":"d93e2379-e576-4ad4-9b62-ac41c61711d3","property_a_id":"7429eb02-fc78-417a-af76-e97053275adf","property_b_id":"eda573ea-eb6f-
+== I21 the candidate row not locked [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 37.91s
+   FAILED test_two_concurrent_reviews_of_one_candidate_leave_one_final_decision
+   cause: AssertionError: waited=True; holder={'identity_candidate_id': UUID('481f42db-35fc-4c55-8d05-96ed4841b371'), 'property_a_id': UUID('18c5248f-a3f1-4725-8d2d-c43fdf79a1a6'),
+   cause: E   AssertionError: waited=True; holder={'identity_candidate_id': UUID('481f42db-35fc-4c55-8d05-96ed4841b371'), 'property_a_id': UUID('18c5248f-a3f1-4725-8d2d-c43fdf79a1a
+== I22 the alias not written [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   27 failed, 42 passed, 2 warnings in 34.70s
+   FAILED test_a_candidate_whose_property_has_since_become_an_alias_is_not_decided[CONFIRMED_DISTINCT-None]
+   FAILED test_a_candidate_whose_property_has_since_become_an_alias_is_not_decided[CONFIRMED_SAME-b]
+   FAILED test_a_candidate_whose_property_has_since_become_an_alias_is_not_decided[CONFIRMED_SAME-c]
+   FAILED test_a_candidate_whose_property_has_since_become_an_alias_is_not_decided[UNSURE-None]
+   FAILED test_a_canonical_record_may_not_become_an_alias
+   FAILED test_a_final_decision_is_not_reviewed_again[CONFIRMED_SAME-CONFIRMED_DISTINCT]
+   FAILED test_a_final_decision_is_not_reviewed_again[CONFIRMED_SAME-UNSURE]
+   FAILED test_a_match_whose_latest_review_is_not_rejected_is_still_open
+   FAILED test_a_replayed_review_returns_the_same_answer_and_writes_once
+   FAILED test_a_review_waits_for_a_generation_between_its_lock_and_its_insert
+   FAILED test_an_alias_made_through_the_api_leaves_the_public_list
+   FAILED test_an_alias_made_through_the_api_refuses_writes
+   FAILED test_an_alias_may_not_become_an_alias_again
+   FAILED test_confirmed_same_writes_the_alias_before_the_status
+   FAILED test_confirming_same_raises_review_work_for_affected_open_records
+   FAILED test_e01_confirming_same_deletes_and_rewrites_nothing
+   FAILED test_e02_a_new_match_on_the_alias_is_refused_by_the_schema
+   FAILED test_e04_a_duplicate_open_opportunity_is_surfaced_not_closed
+   FAILED test_every_identity_write_is_audited
+   FAILED test_generation_for_a_property_that_became_an_alias_in_the_window_is_409
+   FAILED test_generation_for_an_alias_is_refused_and_aliases_are_never_paired
+   FAILED test_generation_rechecks_aliases_after_its_lock
+   FAILED test_the_canonical_resolver_returns_the_canonical_for_an_alias
+   FAILED test_the_chosen_canonical_may_not_itself_be_an_alias
+   FAILED test_two_concurrent_reviews_cannot_build_an_alias_chain
+   FAILED test_two_concurrent_reviews_of_one_candidate_leave_one_final_decision
+   FAILED test_unsure_may_be_reviewed_again
+   cause: AssertionError: no property lock serialised them: holder=NoResultFound('No row was found when one was required'); contender=NoResultFound('No row was found when one was r
+   cause: AssertionError: the candidate lock did not serialise them: holder=NoResultFound('No row was found when one was required'); contender={'identity_candidate_id': UUID('697ef
+   cause: AssertionError: waited=True; generator='committed'; review=NoResultFound('No row was found when one was required')
+   cause: E   AssertionError: no property lock serialised them: holder=NoResultFound('No row was found when one was required'); contender=NoResultFound('No row was found when one w
+   cause: E   AssertionError: the candidate lock did not serialise them: holder=NoResultFound('No row was found when one was required'); contender={'identity_candidate_id': UUID('6
+   cause: E   AssertionError: waited=True; generator='committed'; review=NoResultFound('No row was found when one was required')
+== I23 the pair's property rows not locked [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   2 failed, 67 passed, 2 warnings in 31.21s
+   FAILED test_a_review_waits_for_a_generation_between_its_lock_and_its_insert
+   FAILED test_two_concurrent_reviews_cannot_build_an_alias_chain
+   cause: AssertionError: no property lock serialised them: contender={'identity_candidate_id': UUID('1ac311c7-a971-44aa-a5fc-d9fad3a06b15'), 'property_a_id': UUID('24569159-af59-4
+   cause: AssertionError: the review did not wait for the generation: review='committed'; waited=False; generator='committed'
+   cause: E   AssertionError: no property lock serialised them: contender={'identity_candidate_id': UUID('1ac311c7-a971-44aa-a5fc-d9fad3a06b15'), 'property_a_id': UUID('24569159-af
+   cause: E   AssertionError: the review did not wait for the generation: review='committed'; waited=False; generator='committed'
+== I24 canonical-is-alias not named [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 25.37s
+   FAILED test_the_chosen_canonical_may_not_itself_be_an_alias
+   cause: AssertionError: {"type":"about:blank","title":"Alias is not canonical","status":409,"code":"IDENTITY_ALIAS_NOT_CANONICAL","trace_id":"eefedea846f44f74aff16611e5ad21bd","d
+   cause: E   AssertionError: {"type":"about:blank","title":"Alias is not canonical","status":409,"code":"IDENTITY_ALIAS_NOT_CANONICAL","trace_id":"eefedea846f44f74aff16611e5ad21bd
+== I25 a pair member that is an alias not refused [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   6 failed, 63 passed, 2 warnings in 20.12s
+   FAILED test_a_candidate_whose_property_has_since_become_an_alias_is_not_decided[CONFIRMED_DISTINCT-None]
+   FAILED test_a_candidate_whose_property_has_since_become_an_alias_is_not_decided[CONFIRMED_SAME-b]
+   FAILED test_a_candidate_whose_property_has_since_become_an_alias_is_not_decided[CONFIRMED_SAME-c]
+   FAILED test_a_candidate_whose_property_has_since_become_an_alias_is_not_decided[UNSURE-None]
+   FAILED test_an_alias_may_not_become_an_alias_again
+   FAILED test_the_chosen_canonical_may_not_itself_be_an_alias
+   cause: AssertionError: {"identity_candidate_id":"a29100dd-d58a-4e6c-a18c-52d93b6caa56","property_a_id":"0846ccfd-deb4-407e-affb-e4c8a2427f87","property_b_id":"1b8876fe-3eed-44e1
+   cause: AssertionError: {"identity_candidate_id":"c5ccaee1-bde4-4435-bddd-655ddd0dee52","property_a_id":"9ba08501-6f24-4e7a-aa1c-18295d3c5330","property_b_id":"e1aaa553-0f28-4123
+   cause: E   AssertionError: {"identity_candidate_id":"a29100dd-d58a-4e6c-a18c-52d93b6caa56","property_a_id":"0846ccfd-deb4-407e-affb-e4c8a2427f87","property_b_id":"1b8876fe-3eed-
+   cause: E   AssertionError: {"identity_candidate_id":"c5ccaee1-bde4-4435-bddd-655ddd0dee52","property_a_id":"9ba08501-6f24-4e7a-aa1c-18295d3c5330","property_b_id":"e1aaa553-0f28-
+   cause: E   psycopg.errors.RaiseException: Canonical property cannot itself be an alias
+   cause: E   psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "property_identity_aliases_pkey"
+== I26 alias-is-canonical not pre-checked [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   2 failed, 67 passed, 2 warnings in 19.76s
+   FAILED test_a_canonical_record_may_not_become_an_alias
+   FAILED test_two_concurrent_reviews_cannot_build_an_alias_chain
+   cause: AssertionError: waited=True; holder={'identity_candidate_id': UUID('2d7ecf79-fafb-4d23-9864-09a73c20339d'), 'property_a_id': UUID('0f78794b-db0a-48b8-aa5d-19b10e015164'),
+   cause: E   AssertionError: waited=True; holder={'identity_candidate_id': UUID('2d7ecf79-fafb-4d23-9864-09a73c20339d'), 'property_a_id': UUID('0f78794b-db0a-48b8-aa5d-19b10e01516
+   cause: E   psycopg.errors.RaiseException: A property already acting as canonical cannot later become an alias; consolidate explicitly
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) A property already acting as canonical cannot later become an alias; consolidate explicitly
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) A property already acting as canonical cannot later become an alias; consolidate explicitly
+== I35 review checks only CONFIRMED_SAME (the defect reported) [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   2 failed, 67 passed, 2 warnings in 19.56s
+   FAILED test_a_candidate_whose_property_has_since_become_an_alias_is_not_decided[CONFIRMED_DISTINCT-None]
+   FAILED test_a_candidate_whose_property_has_since_become_an_alias_is_not_decided[UNSURE-None]
+   cause: AssertionError: {"identity_candidate_id":"9cd6ec95-5a9c-4374-bf4c-d55511503012","property_a_id":"068a521c-1b5b-4eba-8393-e74839d6812d","property_b_id":"e60298ea-e52d-4c63
+   cause: AssertionError: {"identity_candidate_id":"d3f384bb-f7e2-4b44-9d4c-1dcaa9942c51","property_a_id":"26f98485-09b0-4b5b-83fc-665b08ba7e2c","property_b_id":"46fba253-777b-4a40
+   cause: E   AssertionError: {"identity_candidate_id":"9cd6ec95-5a9c-4374-bf4c-d55511503012","property_a_id":"068a521c-1b5b-4eba-8393-e74839d6812d","property_b_id":"e60298ea-e52d-
+   cause: E   AssertionError: {"identity_candidate_id":"d3f384bb-f7e2-4b44-9d4c-1dcaa9942c51","property_a_id":"26f98485-09b0-4b5b-83fc-665b08ba7e2c","property_b_id":"46fba253-777b-
+== I36 generation does not lock the involved properties [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   4 failed, 65 passed, 2 warnings in 17.14s
+   FAILED test_a_review_waits_for_a_generation_between_its_lock_and_its_insert
+   FAILED test_generation_locks_only_the_properties_it_may_pair[another_location]
+   FAILED test_generation_locks_only_the_properties_it_may_pair[another_type]
+   FAILED test_generations_lock_holds_the_blocking_facts_against_any_writer
+   cause: AssertionError: the UPDATE did not wait for generation: writer='committed'; waited=False; generated=1
+   cause: AssertionError: the related property must be held
+   cause: AssertionError: the review did not wait for the generation: review='committed'; waited=False; generator='committed'
+   cause: E   AssertionError: the UPDATE did not wait for generation: writer='committed'; waited=False; generated=1
+   cause: E   AssertionError: the related property must be held
+   cause: E   AssertionError: the review did not wait for the generation: review='committed'; waited=False; generator='committed'
+== I37 generation does not re-check aliases after its lock [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   4 failed, 65 passed, 2 warnings in 20.59s
+   FAILED test_a_candidate_whose_property_has_since_become_an_alias_is_not_decided[CONFIRMED_SAME-b]
+   FAILED test_a_candidate_whose_property_has_since_become_an_alias_is_not_decided[UNSURE-None]
+   FAILED test_generation_for_an_alias_is_refused_and_aliases_are_never_paired
+   FAILED test_generation_rechecks_aliases_after_its_lock
+   cause: AssertionError: assert {'29a1ba18-23...1983d4a2283f'} == {'8e6f7935-49...1983d4a2283f'}
+   cause: AssertionError: assert {'4134a6a6-ba...06f09c858f75'} == {'53325dda-3f...06f09c858f75'}
+   cause: AssertionError: the alias is not a generation input
+   cause: AssertionError: {'generated': [{'09d156db-28e1-422d-8a87-692fdc1a7235', '914fa816-5f4b-4bed-b321-0a8c554bcabd'}, {'695a2768-c3ae-42be-ac07-3b70e277fa7a', '914fa816-5f4b-4
+   cause: E   AssertionError: assert {'29a1ba18-23...1983d4a2283f'} == {'8e6f7935-49...1983d4a2283f'}
+   cause: E   AssertionError: assert {'4134a6a6-ba...06f09c858f75'} == {'53325dda-3f...06f09c858f75'}
+== I38 a focus that became an alias is not refused after the lock [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   2 failed, 67 passed, 2 warnings in 18.57s
+   FAILED test_generation_for_a_property_that_became_an_alias_in_the_window_is_409
+   FAILED test_generation_for_an_alias_is_refused_and_aliases_are_never_paired
+   cause: AssertionError: {'generated': []}
+   cause: E   AssertionError: {'generated': []}
+   cause: E   assert (201 == 409)
+   cause: assert (201 == 409)
+== I39 blocking not re-checked after the lock [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   2 failed, 67 passed, 2 warnings in 18.16s
+   FAILED test_a_patch_in_generations_window_leaves_no_stale_candidate[canonical_location_id]
+   FAILED test_a_patch_in_generations_window_leaves_no_stale_candidate[property_type]
+   cause: AssertionError: {'generated': [['40497ae0-ef08-4bee-847b-8f70e5588af2', 'fa93da0a-a83c-46db-8d4c-9737dc2fa4cc'], ['f227da07-8655-4723-bc13-aa98bd6ba61a', 'fa93da0a-a83c-4
+   cause: AssertionError: {'generated': [['4ad51b1e-6d38-4347-a725-0e456f87f0b1', '9307443b-6016-4b69-9bc4-61406feb6867'], ['4ad51b1e-6d38-4347-a725-0e456f87f0b1', 'ecff51bb-0069-4
+   cause: E   AssertionError: {'generated': [['40497ae0-ef08-4bee-847b-8f70e5588af2', 'fa93da0a-a83c-46db-8d4c-9737dc2fa4cc'], ['f227da07-8655-4723-bc13-aa98bd6ba61a', 'fa93da0a-a8
+   cause: E   AssertionError: {'generated': [['4ad51b1e-6d38-4347-a725-0e456f87f0b1', '9307443b-6016-4b69-9bc4-61406feb6867'], ['4ad51b1e-6d38-4347-a725-0e456f87f0b1', 'ecff51bb-00
+== I40 generation locks FOR KEY SHARE (the mode before this review) [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   3 failed, 66 passed, 2 warnings in 16.93s
+   FAILED test_generation_locks_only_the_properties_it_may_pair[another_location]
+   FAILED test_generation_locks_only_the_properties_it_may_pair[another_type]
+   FAILED test_generations_lock_holds_the_blocking_facts_against_any_writer
+   cause: AssertionError: the UPDATE did not wait for generation: writer='committed'; waited=False; generated=1
+   cause: AssertionError: the related property must be held
+   cause: E   AssertionError: the UPDATE did not wait for generation: writer='committed'; waited=False; generated=1
+   cause: E   AssertionError: the related property must be held
+== I27 no review work raised [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   4 failed, 65 passed, 2 warnings in 28.32s
+   FAILED test_a_match_whose_latest_review_is_not_rejected_is_still_open
+   FAILED test_confirming_same_raises_review_work_for_affected_open_records
+   FAILED test_e04_a_duplicate_open_opportunity_is_surfaced_not_closed
+   FAILED test_every_identity_write_is_audited
+   cause: AssertionError: assert [('property_i...s', 'UPDATE')] == [('property_i...s', 'INSERT')]
+   cause: AssertionError: assert [] == ['c09d64a2-40...f332e806e10a']
+   cause: AssertionError: assert [] == [('MATCH', 'R...ONSOLIDATED')]
+   cause: E   AssertionError: assert [('property_i...s', 'UPDATE')] == [('property_i...s', 'INSERT')]
+   cause: E   AssertionError: assert [] == ['c09d64a2-40...f332e806e10a']
+   cause: E   AssertionError: assert [] == [('MATCH', 'R...ONSOLIDATED')]
+== I28 a match's EARLIEST review decides [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 25.72s
+   FAILED test_a_match_whose_latest_review_is_not_rejected_is_still_open
+   cause: AssertionError: assert [] == ['1325077e-0d...8797129cce36']
+   cause: E   AssertionError: assert [] == ['1325077e-0d...8797129cce36']
+== I29 rejected matches count as open [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   4 failed, 65 passed, 2 warnings in 18.94s
+   FAILED test_a_match_whose_latest_review_is_not_rejected_is_still_open
+   FAILED test_confirming_same_raises_review_work_for_affected_open_records
+   FAILED test_e04_a_duplicate_open_opportunity_is_surfaced_not_closed
+   FAILED test_every_identity_write_is_audited
+   cause: AssertionError: assert ['053366e1-d6...49e51705503d'] == ['b6038f2f-7a...49e51705503d']
+   cause: AssertionError: assert [('MATCH', 'R...ONSOLIDATED')] == [('MATCH', 'R...ONSOLIDATED')]
+   cause: AssertionError: assert [('property_i...INSERT'), ...] == [('property_i...s', 'INSERT')]
+   cause: E   AssertionError: assert ['053366e1-d6...49e51705503d'] == ['b6038f2f-7a...49e51705503d']
+   cause: E   AssertionError: assert [('MATCH', 'R...ONSOLIDATED')] == [('MATCH', 'R...ONSOLIDATED')]
+   cause: E   AssertionError: assert [('property_i...INSERT'), ...] == [('property_i...s', 'INSERT')]
+== I30 a match carried by an opportunity counts twice [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   2 failed, 67 passed, 2 warnings in 17.58s
+   FAILED test_confirming_same_raises_review_work_for_affected_open_records
+   FAILED test_e04_a_duplicate_open_opportunity_is_surfaced_not_closed
+   cause: AssertionError: assert [('MATCH', 'R...ONSOLIDATED')] == [('MATCH', 'R...ONSOLIDATED')]
+   cause: E   AssertionError: assert [('MATCH', 'R...ONSOLIDATED')] == [('MATCH', 'R...ONSOLIDATED')]
+   cause: E   ValueError: too many values to unpack (expected 1)
+   cause: ValueError: too many values to unpack (expected 1)
+== I31 closed opportunities count as open [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 17.64s
+   FAILED test_confirming_same_raises_review_work_for_affected_open_records
+   cause: AssertionError: assert [('MATCH', 'R...ONSOLIDATED')] == [('MATCH', 'R...ONSOLIDATED')]
+   cause: E   AssertionError: assert [('MATCH', 'R...ONSOLIDATED')] == [('MATCH', 'R...ONSOLIDATED')]
+== I32 duplicates on the canonical not surfaced [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 28.92s
+   FAILED test_e04_a_duplicate_open_opportunity_is_surfaced_not_closed
+   cause: AssertionError: assert [] == ['58d6b0ea-79...d72dd8515eed']
+   cause: E   AssertionError: assert [] == ['58d6b0ea-79...d72dd8515eed']
+== I33 review work not audited [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 33.74s
+   FAILED test_every_identity_write_is_audited
+   cause: AssertionError: assert [('property_i...s', 'UPDATE')] == [('property_i...s', 'INSERT')]
+   cause: E   AssertionError: assert [('property_i...s', 'UPDATE')] == [('property_i...s', 'INSERT')]
+== I34 the status filter ignored [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   1 failed, 68 passed, 2 warnings in 32.02s
+   FAILED test_the_list_filters_by_status_and_pages
+   cause: AssertionError: assert {'CONFIRMED_D...EW', 'UNSURE'} == {'UNSURE'}
+   cause: E   AssertionError: assert {'CONFIRMED_D...EW', 'UNSURE'} == {'UNSURE'}
+
+SURVIVING MUTATIONS: none

@@ -1,0 +1,79 @@
+TURAB — Slice 7 step 3: the WhatsApp webhook
+============================================================
+Base commit       : 5f19e5b7ae69e3a9ebcc7def52fdec682c519b26
+Source fingerprint: 6705612af7315bceba8ae5391c033eee6a930d58e8ed1c6def39b576ef0efcaf
+Working tree      : CLEAN
+Recorded          : 2026-12-26 18:05:18 UTC
+Test file         : tests/test_slice7_step3.py
+Deselected        : test_mandatory_test_1_concurrent_deliveries_make_one_message
+
+=== baseline (no mutation) ===
+   144 passed, 1 deselected, 2 warnings in 31.44s
+
+SURVIVING MUTATIONS: none
+
+TURAB — Slice 7 step 3: CORRECTION-007 and CORRECTION-008, the response_additions loader
+============================================================
+Base commit       : 5f19e5b7ae69e3a9ebcc7def52fdec682c519b26
+Source fingerprint: 6705612af7315bceba8ae5391c033eee6a930d58e8ed1c6def39b576ef0efcaf
+Working tree      : CLEAN
+Recorded          : 2026-12-26 18:05:56 UTC
+Test file         : tests/test_correction_007_008.py
+
+=== baseline (no mutation) ===
+   29 passed, 1 warning in 2.89s
+== L1 an unknown key accepted [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   2 failed, 27 passed, 1 warning in 1.54s
+   FAILED test_the_loader_refuses_what_is_not_one_added_error_response[a
+   FAILED test_the_loader_refuses_what_is_not_one_added_error_response[an
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L2 an id of another section accepted [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   1 failed, 28 passed, 1 warning in 1.89s
+   FAILED test_the_loader_refuses_what_is_not_one_added_error_response[an
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L3 an addition without a decision accepted [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   1 failed, 28 passed, 1 warning in 1.59s
+   FAILED test_the_loader_refuses_what_is_not_one_added_error_response[no
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L4 any status accepted [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   2 failed, 27 passed, 1 warning in 1.76s
+   FAILED test_the_loader_refuses_what_is_not_one_added_error_response[a
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L5 a second addition of a pair accepted [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   1 failed, 28 passed, 1 warning in 1.56s
+   FAILED test_the_loader_refuses_what_is_not_one_added_error_response[the
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L6 a declared status re-added [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   1 failed, 28 passed, 1 warning in 1.57s
+   FAILED test_the_loader_refuses_a_status_the_operation_already_declares
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L7 stale frozen statuses accepted [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   3 failed, 26 passed, 1 warning in 1.74s
+   FAILED test_the_loader_refuses_a_package_whose_statuses_changed
+   FAILED test_the_loader_refuses_what_is_not_one_added_error_response[no
+   FAILED test_the_loader_refuses_what_is_not_one_added_error_response[stale
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L8 a code of any form accepted [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   1 failed, 28 passed, 1 warning in 1.98s
+   FAILED test_the_loader_refuses_what_is_not_one_added_error_response[a
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L9 a blank description accepted [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   1 failed, 28 passed, 1 warning in 1.65s
+   FAILED test_the_loader_refuses_what_is_not_one_added_error_response[an
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L10 the added response not a problem [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 c8d8c60b129e5beb identical
+   1 failed, 28 passed, 1 warning in 2.28s
+   FAILED test_the_effective_operation_is_the_frozen_one_with_the_two_responses
+   cause: AssertionError: assert {'description...-10-27', ...}} == {'description...-10-27', ...}}
+   cause: E   AssertionError: assert {'description...-10-27', ...}} == {'description...-10-27', ...}}
+
+SURVIVING MUTATIONS: none

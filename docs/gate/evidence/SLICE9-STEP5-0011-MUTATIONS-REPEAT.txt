@@ -1,0 +1,114 @@
+TURAB — Slice 9 step 5: which test refuses which weakened guard of migration 0011
+============================================================
+Base commit       : 5f19e5b7ae69e3a9ebcc7def52fdec682c519b26
+Source fingerprint: 6705612af7315bceba8ae5391c033eee6a930d58e8ed1c6def39b576ef0efcaf
+Working tree      : CLEAN
+Recorded          : 2026-12-26 18:09:50 UTC
+Test file         : tests/test_migration_0011_deferred_rows.py
+
+=== baseline (no mutation) ===
+   21 passed in 7.18s
+== O1 an option missing [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 7.27s
+   FAILED test_construction_state_has_the_four_options_the_user_chose
+   cause: AssertionError: assert [('FINISHED',...onstruction')] == [('FINISHED',...onstruction')]
+   cause: E   AssertionError: assert [('FINISHED',...onstruction')] == [('FINISHED',...onstruction')]
+== O2 the options in no order [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 7.58s
+   FAILED test_construction_state_has_the_four_options_the_user_chose
+   cause: AssertionError: assert [('UNDER_CONS...تمل', 'Fini')] == [('FINISHED',...onstruction')]
+   cause: E   AssertionError: assert [('UNDER_CONS...تمل', 'Fini')] == [('FINISHED',...onstruction')]
+== I1 a digest of any shape [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   2 failed, 19 passed in 7.58s
+   FAILED test_an_image_out_of_shape_is_refused[over0-ck_property_image_hash]
+   FAILED test_an_image_out_of_shape_is_refused[over1-ck_property_image_hash]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== I2 another type of file [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 7.35s
+   FAILED test_an_image_out_of_shape_is_refused[over2-ck_property_image_type]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== I3 an image of no byte [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 7.56s
+   FAILED test_an_image_out_of_shape_is_refused[over3-ck_property_image_size]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== I4 the same image twice for a property [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 7.70s
+   FAILED test_one_row_for_a_property_and_a_digest
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== I5 one property for an image [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 7.89s
+   FAILED test_two_properties_may_be_seen_with_the_same_image
+   cause: E   psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "ux_property_image"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "ux_property_image"
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "ux_property_image"
+== I6 an image may be changed [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 8.23s
+   FAILED test_an_image_is_never_changed_or_deleted
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== I7 an image may be deleted [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 8.47s
+   FAILED test_an_image_is_never_changed_or_deleted
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== I8 an image not audited [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 7.67s
+   FAILED test_an_image_is_audited_on_insert
+   cause: AssertionError: assert [] == [('property_i...bababababab')]
+   cause: E   AssertionError: assert [] == [('property_i...bababababab')]
+== I9 the property deleted with its images [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 7.36s
+   FAILED test_the_property_and_the_evidence_of_an_image_are_kept[properties]
+   cause: AssertionError: ON DELETE RESTRICT
+   cause: E   AssertionError: ON DELETE RESTRICT
+== I10 the evidence deleted with its image [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 8.02s
+   FAILED test_the_property_and_the_evidence_of_an_image_are_kept[evidence_artifacts]
+   cause: AssertionError: ON DELETE RESTRICT
+   cause: E   AssertionError: ON DELETE RESTRICT
+== I11 room for the image [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 7.86s
+   FAILED test_the_table_has_no_room_for_the_image
+   cause: AssertionError: assert {('byte_size'... 'uuid'), ...} == {('byte_size'... 'text'), ...}
+   cause: E   AssertionError: assert {('byte_size'... 'uuid'), ...} == {('byte_size'... 'text'), ...}
+== G1 the downgrade runs with one image [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 7.19s
+   FAILED test_the_downgrade_is_refused_while_a_row_would_be_orphaned_and_runs_without
+   cause: AssertionError: ('0011 downgrade refused: 1 image(s)', 'INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+   cause: E   AssertionError: ('0011 downgrade refused: 1 image(s)', 'INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+== G2 a claim is not looked for [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 5.31s
+   FAILED test_the_downgrade_is_refused_while_a_row_would_be_orphaned_and_runs_without
+   cause: AssertionError: ('0011 downgrade refused: claims holds a CONSTRUCTION_STATE', 'INFO  [alembic.runtime.migration] Context impl Postgres...downgrade 0011_deferred_rows -> 0
+   cause: E   AssertionError: ('0011 downgrade refused: claims holds a CONSTRUCTION_STATE', 'INFO  [alembic.runtime.migration] Context impl Postgres...downgrade 0011_deferred_rows 
+== G3 a resolved value is not looked for [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 6.08s
+   FAILED test_the_downgrade_is_refused_while_a_row_would_be_orphaned_and_runs_without
+   cause: AssertionError: ('0011 downgrade refused: resolved_values holds a CONSTRUCTION_STATE', 'INFO  [alembic.runtime.migration] Context impl...downgrade 0011_deferred_rows -> 0
+   cause: E   AssertionError: ('0011 downgrade refused: resolved_values holds a CONSTRUCTION_STATE', 'INFO  [alembic.runtime.migration] Context impl...downgrade 0011_deferred_rows 
+== G4 an attribute is not looked for [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 5.96s
+   FAILED test_the_downgrade_is_refused_while_a_row_would_be_orphaned_and_runs_without
+   cause: AssertionError: ('0011 downgrade refused: property_attributes holds a CONSTRUCTION_STATE', 'INFO  [alembic.runtime.migration] Context ...downgrade 0011_deferred_rows -> 0
+   cause: E   AssertionError: ('0011 downgrade refused: property_attributes holds a CONSTRUCTION_STATE', 'INFO  [alembic.runtime.migration] Context ...downgrade 0011_deferred_rows 
+== G5 a proposal is not looked for [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 6.46s
+   FAILED test_the_downgrade_is_refused_while_a_row_would_be_orphaned_and_runs_without
+   cause: AssertionError: ('0011 downgrade refused: ai_proposals holds a CONSTRUCTION_STATE', 'INFO  [alembic.runtime.migration] Context impl Po...downgrade 0011_deferred_rows -> 0
+   cause: E   AssertionError: ('0011 downgrade refused: ai_proposals holds a CONSTRUCTION_STATE', 'INFO  [alembic.runtime.migration] Context impl Po...downgrade 0011_deferred_rows 
+== G6 the downgrade leaves the options [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 7.50s
+   FAILED test_the_downgrade_is_refused_while_a_row_would_be_orphaned_and_runs_without
+   cause: E   assert 4 == 0
+   cause: assert 4 == 0
+== G7 the downgrade leaves the function [db/migrations/versions/0011_deferred_rows.py, 1 site(s)]  restored: sha256 a0a19ba5ed559e3f identical
+   1 failed, 20 passed in 7.35s
+   FAILED test_the_downgrade_is_refused_while_a_row_would_be_orphaned_and_runs_without
+   cause: E   assert 1 == 0
+   cause: assert 1 == 0
+
+SURVIVING MUTATIONS: none

@@ -1,0 +1,203 @@
+TURAB — Slice 9 step 5: which test refuses which weakening of the state of construction, the images, their signal and the default
+============================================================
+Base commit       : 5f19e5b7ae69e3a9ebcc7def52fdec682c519b26
+Source fingerprint: 6705612af7315bceba8ae5391c033eee6a930d58e8ed1c6def39b576ef0efcaf
+Working tree      : CLEAN
+Recorded          : 2026-12-26 17:41:21 UTC
+Test file         : tests/test_slice9_step5.py
+
+=== baseline (no mutation) ===
+   90 passed, 2 warnings in 5.98s
+== C1 a denied state read [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   2 failed, 88 passed, 2 warnings in 5.78s
+   FAILED test_what_does_not_say_the_buildings_state_proposes_none[\u0628\u062f\u0648\u0646
+   FAILED test_what_does_not_say_the_buildings_state_proposes_none[\u0644\u064a\u0633
+   cause: AssertionError: assert 'CONSTRUCTION_STATE' not in {'CONSTRUCTION_STATE': Proposal(kind='ATTRIBUTE', attribute_code='CONSTRUCTION_STATE', value='SHELL', candidates=[], co
+   cause: E   AssertionError: assert 'CONSTRUCTION_STATE' not in {'CONSTRUCTION_STATE': Proposal(kind='ATTRIBUTE', attribute_code='CONSTRUCTION_STATE', value='SHELL', candidates=[]
+== C2 any noun between the building and its state [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   10 failed, 80 passed, 2 warnings in 5.44s
+   FAILED test_the_state_of_construction_is_read[\u0641\u064a\u0644\u0627
+   FAILED test_the_state_of_construction_is_read[\u0645\u0646\u0632\u0644
+   FAILED test_the_state_of_construction_is_read[villa
+   FAILED test_what_does_not_say_the_buildings_state_proposes_none[\u0641\u064a\u0644\u0627
+   FAILED test_what_does_not_say_the_buildings_state_proposes_none[\u0645\u0646\u0632\u0644
+   FAILED test_what_does_not_say_the_buildings_state_proposes_none[villa
+   cause: AssertionError: assert 'CONSTRUCTION_STATE' not in {'CONSTRUCTION_STATE': Proposal(kind='ATTRIBUTE', attribute_code='CONSTRUCTION_STATE', value='FINISHED', candidates=[],
+   cause: AssertionError: assert 'CONSTRUCTION_STATE' not in {'CONSTRUCTION_STATE': Proposal(kind='ATTRIBUTE', attribute_code='CONSTRUCTION_STATE', value='FINISHED', candidates=[].
+   cause: AssertionError: assert 'CONSTRUCTION_STATE' not in {'CONSTRUCTION_STATE': Proposal(kind='ATTRIBUTE', attribute_code='CONSTRUCTION_STATE', value='UNDER_CONSTRUCTION', can.
+   cause: AssertionError: assert 'CONSTRUCTION_STATE' not in {'CONSTRUCTION_STATE': Proposal(kind='ATTRIBUTE', attribute_code='CONSTRUCTION_STATE', value='UNDER_CONSTRUCTION', cand
+   cause: AssertionError: assert ('ATTRIBUTE',...ecimal('0.3')) == ('ATTRIBUTE',...ecimal('0.9'))
+   cause: E   AssertionError: assert 'CONSTRUCTION_STATE' not in {'CONSTRUCTION_STATE': Proposal(kind='ATTRIBUTE', attribute_code='CONSTRUCTION_STATE', value='FINISHED', candidates
+== C3 a part finished is finished [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   3 failed, 87 passed, 2 warnings in 5.79s
+   FAILED test_what_does_not_say_the_buildings_state_proposes_none[\u0641\u064a\u0644\u0627
+   FAILED test_what_does_not_say_the_buildings_state_proposes_none[villa
+   cause: AssertionError: assert 'CONSTRUCTION_STATE' not in {'CONSTRUCTION_STATE': Proposal(kind='ATTRIBUTE', attribute_code='CONSTRUCTION_STATE', value='FINISHED', candidates=[],
+   cause: E   AssertionError: assert 'CONSTRUCTION_STATE' not in {'CONSTRUCTION_STATE': Proposal(kind='ATTRIBUTE', attribute_code='CONSTRUCTION_STATE', value='FINISHED', candidates
+== C4 a metal frame is a shell [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 89 passed, 2 warnings in 6.55s
+   FAILED test_what_does_not_say_the_buildings_state_proposes_none[hangar
+   cause: AssertionError: assert 'CONSTRUCTION_STATE' not in {'CONSTRUCTION_STATE': Proposal(kind='ATTRIBUTE', attribute_code='CONSTRUCTION_STATE', value='SHELL', candidates=[], co
+   cause: E   AssertionError: assert 'CONSTRUCTION_STATE' not in {'CONSTRUCTION_STATE': Proposal(kind='ATTRIBUTE', attribute_code='CONSTRUCTION_STATE', value='SHELL', candidates=[]
+== C5 «غير مكتمل البناء» read as finished [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 89 passed, 2 warnings in 6.02s
+   FAILED test_what_does_not_say_the_buildings_state_proposes_none[\u063a\u064a\u0631
+   cause: AssertionError: assert 'CONSTRUCTION_STATE' not in {'CONSTRUCTION_STATE': Proposal(kind='ATTRIBUTE', attribute_code='CONSTRUCTION_STATE', value='FINISHED', candidates=[],
+   cause: E   AssertionError: assert 'CONSTRUCTION_STATE' not in {'CONSTRUCTION_STATE': Proposal(kind='ATTRIBUTE', attribute_code='CONSTRUCTION_STATE', value='FINISHED', candidates
+== C6 under construction beside no building is certain [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   2 failed, 88 passed, 2 warnings in 5.92s
+   FAILED test_the_state_of_construction_is_read[\u0642\u064a\u062f
+   FAILED test_the_state_of_construction_is_read[en
+   cause: AssertionError: assert ('ATTRIBUTE',...ecimal('0.9')) == ('ATTRIBUTE',...ecimal('0.6'))
+   cause: E   AssertionError: assert ('ATTRIBUTE',...ecimal('0.9')) == ('ATTRIBUTE',...ecimal('0.6'))
+== C7 «قيد الإنجاز» beside no building [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   6 failed, 84 passed, 2 warnings in 5.93s
+   FAILED test_a_document_in_process_beside_a_finished_house_are_two_facts
+   FAILED test_what_does_not_say_the_buildings_state_proposes_none[\u062f\u0641\u062a\u0631
+   FAILED test_what_does_not_say_the_buildings_state_proposes_none[\u0641\u064a\u0644\u0627
+   FAILED test_what_does_not_say_the_buildings_state_proposes_none[\u0642\u064a\u062f
+   FAILED test_what_does_not_say_the_buildings_state_proposes_none[\u0645\u0646\u0632\u0644
+   cause: AssertionError: assert 'CONSTRUCTION_STATE' not in {'CONSTRUCTION_STATE': Proposal(kind='ATTRIBUTE', attribute_code='CONSTRUCTION_STATE', value='UNDER_CONSTRUCTION', cand
+   cause: AssertionError: assert 'CONSTRUCTION_STATE' not in {'DOCUMENT_STATUS': Proposal(kind='ATTRIBUTE', attribute_code='DOCUMENT_STATUS', value='IN_PROCESS', candidates=[], co.
+   cause: AssertionError: assert (None, 'IN_PROCESS') == ('FINISHED', 'IN_PROCESS')
+   cause: E   AssertionError: assert 'CONSTRUCTION_STATE' not in {'CONSTRUCTION_STATE': Proposal(kind='ATTRIBUTE', attribute_code='CONSTRUCTION_STATE', value='UNDER_CONSTRUCTION', 
+   cause: E   AssertionError: assert 'CONSTRUCTION_STATE' not in {'DOCUMENT_STATUS': Proposal(kind='ATTRIBUTE', attribute_code='DOCUMENT_STATUS', value='IN_PROCESS', candidates=[],
+   cause: E   AssertionError: assert (None, 'IN_PROCESS') == ('FINISHED', 'IN_PROCESS')
+== C8 «œ» not read [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 89 passed, 2 warnings in 6.87s
+   FAILED test_the_state_of_construction_is_read[gros
+   cause: E   KeyError: 'CONSTRUCTION_STATE'
+   cause: KeyError: 'CONSTRUCTION_STATE'
+== C9 half finished not read [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   2 failed, 88 passed, 2 warnings in 6.01s
+   FAILED test_the_state_of_construction_is_read[\u0641\u064a\u0644\u0627
+   FAILED test_the_state_of_construction_is_read[\u0645\u0646\u0632\u0644
+   cause: E   KeyError: 'CONSTRUCTION_STATE'
+   cause: KeyError: 'CONSTRUCTION_STATE'
+== C10 the version kept [src/turab/assistance/extract.py, 1 site(s)]  restored: sha256 fece4f6770ef69e8 identical
+   1 failed, 89 passed, 2 warnings in 6.87s
+   FAILED test_the_rules_changed_so_their_version_did
+   cause: AssertionError: assert 'extract-0.1.0' == 'extract-0.2.0'
+   cause: E   AssertionError: assert 'extract-0.1.0' == 'extract-0.2.0'
+== M1 what is not base64 passed over [src/turab/services/property_images.py, 1 site(s)]  restored: sha256 2241333d160d18b3 identical
+   2 failed, 88 passed, 2 warnings in 6.23s
+   FAILED test_what_is_no_image_is_422_and_writes_nothing[iVBORw0KG*goBAQEB]
+   FAILED test_what_is_no_image_is_422_and_writes_nothing[iVBORw0KGgoBAQEB\n]
+   cause: AssertionError: assert (201, None) == (422, 'VALIDATION_FAILED')
+   cause: E   AssertionError: assert (201, None) == (422, 'VALIDATION_FAILED')
+== M2 one byte over the limit [src/turab/services/property_images.py, 1 site(s)]  restored: sha256 2241333d160d18b3 identical
+   1 failed, 89 passed, 2 warnings in 6.58s
+   FAILED test_an_image_of_exactly_the_limit_is_taken_and_one_byte_more_is_not
+   cause: AssertionError: assert (201, None) == (422, 'VALIDATION_FAILED')
+   cause: E   AssertionError: assert (201, None) == (422, 'VALIDATION_FAILED')
+== M3 the limit itself refused [src/turab/services/property_images.py, 1 site(s)]  restored: sha256 2241333d160d18b3 identical
+   1 failed, 89 passed, 2 warnings in 5.80s
+   FAILED test_an_image_of_exactly_the_limit_is_taken_and_one_byte_more_is_not
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"d6e59251ba02471bb9c872e4c7a8d79e","detail":"the imag
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"d6e59251ba02471bb9c872e4c7a8d79e","detail":"the 
+== M4 any file is an image [src/turab/services/property_images.py, 1 site(s)]  restored: sha256 2241333d160d18b3 identical
+   6 failed, 84 passed, 2 warnings in 6.35s
+   FAILED test_what_is_no_image_is_422_and_writes_nothing[%PDF-1.7]
+   FAILED test_what_is_no_image_is_422_and_writes_nothing[<svg/>]
+   FAILED test_what_is_no_image_is_422_and_writes_nothing[GIF89a\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00]
+   FAILED test_what_is_no_image_is_422_and_writes_nothing[RIFF\x00\x00\x00\x00WAVE]
+   FAILED test_what_is_no_image_is_422_and_writes_nothing[\x89PNG]
+   FAILED test_what_is_no_image_is_422_and_writes_nothing[\xff\xd8]
+   cause: E   psycopg.errors.NotNullViolation: null value in column "media_type" of relation "property_images" violates not-null constraint
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.NotNullViolation) null value in column "media_type" of relation "property_images" violates not-null constraint
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.NotNullViolation) null value in column "media_type" of relation "property_images" violates not-null constraint
+== M5 any RIFF file is a WebP [src/turab/services/property_images.py, 1 site(s)]  restored: sha256 2241333d160d18b3 identical
+   1 failed, 89 passed, 2 warnings in 6.57s
+   FAILED test_what_is_no_image_is_422_and_writes_nothing[RIFF\x00\x00\x00\x00WAVE]
+   cause: AssertionError: assert (201, None) == (422, 'VALIDATION_FAILED')
+   cause: E   AssertionError: assert (201, None) == (422, 'VALIDATION_FAILED')
+== M6 the digest of the text sent [src/turab/services/property_images.py, 1 site(s)]  restored: sha256 2241333d160d18b3 identical
+   4 failed, 86 passed, 2 warnings in 6.53s
+   FAILED test_an_images_digest_type_and_size_are_recorded[image/jpeg]
+   FAILED test_an_images_digest_type_and_size_are_recorded[image/png]
+   FAILED test_an_images_digest_type_and_size_are_recorded[image/webp]
+   FAILED test_two_people_at_once_leave_one_image_and_one_evidence
+   cause: AssertionError: assert 0 == 1
+   cause: AssertionError: assert {'property_im...age/png', ...} == {'property_im...age/png', ...}
+   cause: AssertionError: assert {'property_im...ge/jpeg', ...} == {'property_im...ge/jpeg', ...}
+   cause: AssertionError: assert {'property_im...ge/webp', ...} == {'property_im...ge/webp', ...}
+   cause: E   AssertionError: assert 0 == 1
+   cause: E   AssertionError: assert {'property_im...age/png', ...} == {'property_im...age/png', ...}
+== M7 the property not locked [src/turab/services/property_images.py, 1 site(s)]  restored: sha256 2241333d160d18b3 identical
+   1 failed, 89 passed, 3 warnings in 6.94s
+   FAILED test_two_people_at_once_leave_one_image_and_one_evidence
+   cause: AssertionError: assert [] == [{'property_i...ge/png', ...}]
+   cause: E   AssertionError: assert [] == [{'property_i...ge/png', ...}]
+== M8 an unknown property answered 404 [src/turab/services/property_images.py, 1 site(s)]  restored: sha256 2241333d160d18b3 identical
+   1 failed, 89 passed, 2 warnings in 6.39s
+   FAILED test_a_property_gone_after_the_check_is_answered_as_the_check_answers
+   cause: AssertionError: assert (404, 'NOT_FOUND') == (403, 'OBJECT_NOT_AUTHORIZED')
+   cause: E   AssertionError: assert (404, 'NOT_FOUND') == (403, 'OBJECT_NOT_AUTHORIZED')
+== M9 the evidence row not audited [src/turab/services/property_images.py, 1 site(s)]  restored: sha256 2241333d160d18b3 identical
+   1 failed, 89 passed, 2 warnings in 6.37s
+   FAILED test_both_rows_are_audited_with_the_person
+   cause: AssertionError: assert [('property_i...0000000002'))] == [('evidence_a...0000000002'))]
+   cause: E   AssertionError: assert [('property_i...0000000002'))] == [('evidence_a...0000000002'))]
+== M10 the time it was seen dropped [src/turab/services/property_images.py, 1 site(s)]  restored: sha256 2241333d160d18b3 identical
+   3 failed, 87 passed, 2 warnings in 7.26s
+   FAILED test_an_images_digest_type_and_size_are_recorded[image/jpeg]
+   FAILED test_an_images_digest_type_and_size_are_recorded[image/png]
+   FAILED test_an_images_digest_type_and_size_are_recorded[image/webp]
+   cause: AttributeError: 'NoneType' object has no attribute 'isoformat'
+   cause: E   AttributeError: 'NoneType' object has no attribute 'isoformat'
+== M11 an unknown property not recorded [src/turab/api/routes/identity.py, 1 site(s)]  restored: sha256 38e596ce5ba48310 identical
+   1 failed, 89 passed, 2 warnings in 6.33s
+   FAILED test_who_may_not_and_what_is_not_there
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== M12 a role outside the contract [src/turab/api/routes/identity.py, 1 site(s)]  restored: sha256 38e596ce5ba48310 identical
+   1 failed, 89 passed, 2 warnings in 6.24s
+   FAILED test_who_may_not_and_what_is_not_there
+   cause: AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+   cause: E   AssertionError: assert (403, 'OBJECT_NOT_AUTHORIZED') == (403, 'ROLE_NOT_PERMITTED')
+== S1 one identical image is strong [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   2 failed, 88 passed, 2 warnings in 6.65s
+   FAILED test_several_identical_images_are_strong_evidence_and_one_is_none[1-own3-ONE]
+   FAILED test_several_identical_images_are_strong_evidence_and_one_is_none[1-own4-ONE]
+   cause: AssertionError: assert 'SEVERAL' == 'ONE'
+   cause: E   AssertionError: assert 'SEVERAL' == 'ONE'
+== S2 no image read as no common image [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   2 failed, 88 passed, 2 warnings in 8.11s
+   FAILED test_several_identical_images_are_strong_evidence_and_one_is_none[0-own0-UNKNOWN]
+   FAILED test_several_identical_images_are_strong_evidence_and_one_is_none[0-own1-UNKNOWN]
+   cause: AssertionError: assert 'NONE' == 'UNKNOWN'
+   cause: E   AssertionError: assert 'NONE' == 'UNKNOWN'
+== S3 the strong evidence not said [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   2 failed, 88 passed, 2 warnings in 7.16s
+   FAILED test_several_identical_images_are_strong_evidence_and_one_is_none[2-own5-SEVERAL]
+   FAILED test_several_identical_images_are_strong_evidence_and_one_is_none[3-own6-SEVERAL]
+   cause: AssertionError: assert [] == ['identical_images']
+   cause: E   AssertionError: assert [] == ['identical_images']
+== S4 images of any other property counted [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   3 failed, 87 passed, 2 warnings in 6.46s
+   FAILED test_several_identical_images_are_strong_evidence_and_one_is_none[0-own2-NONE]
+   FAILED test_several_identical_images_are_strong_evidence_and_one_is_none[1-own3-ONE]
+   FAILED test_several_identical_images_are_strong_evidence_and_one_is_none[1-own4-ONE]
+   cause: AssertionError: assert 'ONE' == 'NONE'
+   cause: AssertionError: assert 'SEVERAL' == 'ONE'
+   cause: E   AssertionError: assert 'ONE' == 'NONE'
+   cause: E   AssertionError: assert 'SEVERAL' == 'ONE'
+== S5 the old default [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   9 failed, 81 passed, 2 warnings in 6.26s
+   FAILED test_an_omitted_version_is_the_new_default
+   FAILED test_several_identical_images_are_strong_evidence_and_one_is_none[0-own0-UNKNOWN]
+   FAILED test_several_identical_images_are_strong_evidence_and_one_is_none[0-own1-UNKNOWN]
+   FAILED test_several_identical_images_are_strong_evidence_and_one_is_none[0-own2-NONE]
+   FAILED test_several_identical_images_are_strong_evidence_and_one_is_none[1-own3-ONE]
+   FAILED test_several_identical_images_are_strong_evidence_and_one_is_none[1-own4-ONE]
+   FAILED test_several_identical_images_are_strong_evidence_and_one_is_none[2-own5-SEVERAL]
+   FAILED test_several_identical_images_are_strong_evidence_and_one_is_none[3-own6-SEVERAL]
+   FAILED test_the_signal_names_no_digest_and_no_count
+   cause: AssertionError: assert 'rules-0.1.0' == 'rules-0.3.0'
+   cause: AssertionError: assert None == 'NONE'
+   cause: AssertionError: assert None == 'ONE'
+   cause: AssertionError: assert None == 'SEVERAL'
+   cause: AssertionError: assert None == 'UNKNOWN'
+   cause: E   AssertionError: assert 'rules-0.1.0' == 'rules-0.3.0'
+
+SURVIVING MUTATIONS: none

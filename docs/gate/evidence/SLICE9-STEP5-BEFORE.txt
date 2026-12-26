@@ -1,0 +1,50 @@
+TURAB — Slice 9 step 5 (the first deferred rows): its tests, run BEFORE its code
+===========================================================================
+Recorded : 2026-12-26 17:40:57 UTC (run 1) and 2026-12-26 17:40:57 UTC (run 2),
+           the two at the same time, each in its own worktree and database
+Base     : commit ce2566d (plan revision 6), in ISOLATED worktrees (git
+           worktree, detached at ce2566d), into which only the step's own three
+           test files were copied, as they stand in 5f19e5b; PYTHONPATH set to
+           the worktree's src, so the base's code is what is imported.
+Tests    : 132 tests
+           tests/test_migration_0011_deferred_rows.py (21)
+             sha256 ce0c7d3ef5147a6da1b4efbd971e8774d95d35aa58c889e9bec3f58ef520aee8
+           tests/test_correction_010.py (21)
+             sha256 2391a7b5e218419557081395f47cb418a56ad116b329e86d4f5473b528cc9bfc
+           tests/test_slice9_step5.py (90)
+             sha256 3d134e62e9885ed8b7bbb8cefe236f1c82e029872d8f2ac5f9bfa3a6468eb4f7
+Command  : pytest -p no:cacheprovider -q -rfE --tb=short <the three files>
+Database : each run its own, built by the suite's own conftest (frozen schema,
+           seed, fixtures, stamp 0001, upgrade head = 0010).
+Server   : PostgreSQL 16
+Result   : run 1: 106 failed, 26 passed;  run 2: 106 failed, 26 passed;
+           the same 106 tests failed in both (the FAILED lists compared).
+           0 errors.
+
+What this measures. No test errored in a fixture. It shows that the options,
+the table, the operation and the changed default did not exist; it does NOT
+show that each test tells a right implementation from a wrong one. That is
+what the mutation records are for. The tests were written and seen to fail
+before the code; one was rewritten after it, for the reason given in the
+delivery note §5, and this record is of the files as committed. These are our
+runs; nobody else has re-run them.
+
+The 26 that pass hold what the step must not change:
+  test_what_does_not_say_the_buildings_state_proposes_none (23)
+  test_no_option_is_a_property_type
+  test_no_request_can_ask_for_the_state
+  test_the_frozen_package_keeps_its_default
+
+Read (each failure's own message, counted; 106 in all):
+  26  the extractor proposes no CONSTRUCTION_STATE
+  35  the image operation answers 404 NOT_FOUND, no such route: 17 where the
+      test expects 201; 15 where it expects 422; 3 where it expects 401, 403
+      or 409
+  18  the corrections overlay has no request_default_changes section, or no
+      loader for one
+  17  0011 is not applied: turab.property_images does not exist (one of them
+      as PostgreSQL's own message)
+  10  one each: no option seeded; the parser's version unchanged; no state
+      proposed; the default unchanged; the default not declared; no
+      identical_images signal; a bad overlay entry not refused; ADD-SLICE9-B
+      absent; services/property_images.py absent; the head is 0010
