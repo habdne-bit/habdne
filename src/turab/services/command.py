@@ -374,6 +374,36 @@ class CommandService:
             return deny(DenyReason.OBJECT_NOT_AUTHORIZED, "not an available lead")
         return ALLOW_DECISION
 
+    def _authorize_exists(self, sql: str, resource_id: uuid.UUID, kind: str,
+                          operation_id: str, detail: str) -> Decision:
+        """Slice 9 step 2, Delta §1.2: an id that names nothing is refused as
+        `OBJECT_NOT_AUTHORIZED` and RECORDED with its kind and id, as
+        `authorize_lead_exists`. No application path deletes one of these
+        rows, so the answer cannot go stale before the command."""
+        if self._read_session.execute(text(sql), {"id": resource_id}).first() is None:
+            self._auditor.denied(
+                subject=self._subject, operation_id=operation_id, trace_id=self._trace_id,
+                reason_code=DenyReason.OBJECT_NOT_AUTHORIZED.value,
+                resource_kind=kind, resource_id=resource_id)
+            return deny(DenyReason.OBJECT_NOT_AUTHORIZED, detail)
+        return ALLOW_DECISION
+
+    def authorize_observation_exists(self, observation_id: uuid.UUID,
+                                     operation_id: str) -> Decision:
+        return self._authorize_exists(
+            "SELECT 1 FROM turab.observations WHERE observation_id = :id", observation_id,
+            "OBSERVATION", operation_id, "not an available observation")
+
+    def authorize_property_exists(self, property_id: uuid.UUID, operation_id: str) -> Decision:
+        return self._authorize_exists(
+            "SELECT 1 FROM turab.properties WHERE property_id = :id", property_id,
+            "PROPERTY", operation_id, "not an available property")
+
+    def authorize_proposal_exists(self, proposal_id: uuid.UUID, operation_id: str) -> Decision:
+        return self._authorize_exists(
+            "SELECT 1 FROM turab.ai_proposals WHERE proposal_id = :id", proposal_id,
+            "AI_PROPOSAL", operation_id, "not an available proposal")
+
     def authorize_staff_only(self, operation_id: str, reason: str) -> Decision:
         """For commands whose object does not exist yet.
 

@@ -38,6 +38,10 @@ SEPARATION_SENSITIVE_OPERATIONS: frozenset[str] = frozenset(
         "postIdentityCandidatesCandidateIdReview",
         "postObservations",
         "postClaims",
+        # Slice 9 (ADD-SLICE9): a decision writes a claim, so it may not be an
+        # easier way to one than `postClaims`.
+        "postObservationsObservationIdAiProposals",
+        "postAiProposalsProposalIdDecision",
         "postOpportunitiesOpportunityIdShare",
         "getAudit",
     }

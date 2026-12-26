@@ -3,8 +3,8 @@
 **Do not edit.** Regenerate with `db/gate/generate_api_inventory.py`.
 
 - Source: `docs/api/openapi_effective_v0.2.3.yaml`
-- Source SHA-256: `e469f0b4ef791261df0145669154650d4a00bc20d256206ea2815ebeb7d28172`
-- Operations: 71 · role-annotated: 64 · unauthenticated: 6
+- Source SHA-256: `3c6be23c7d2030ea434ae69cea0637e662da2573c29e9652977c071480a2dbe6`
+- Operations: 77 · role-annotated: 70 · unauthenticated: 6
 
 ## Unauthenticated operations
 
@@ -45,24 +45,29 @@ Each needs an explicit policy decision before implementation.
 | `getLocations` | GET | `/locations` | — | — |
 | `getMasterCriterionDefinitions` | GET | `/master/criterion-definitions` | — | — |
 | `getMatchesMatchId` | GET | `/matches/{match_id}` | `ADMIN`, `OPERATOR`, `REVIEWER` | — |
+| `getMatchesMatchIdNarrative` | GET | `/matches/{match_id}/narrative` | `ADMIN`, `OPERATOR`, `REVIEWER` | Staff-only; the read is recorded once. Refused 503 while switched off. Built from codes and labels; no value, amount, id, score or percentage in its lines. An unknown match_id is 403 OBJECT_NOT_AUTHORIZED. |
 | `getMeOpportunitiesOpportunityId` | GET | `/me/opportunities/{opportunity_id}` | `CUSTOMER` | Opportunity request MUST belong to caller. Response renderer MUST enforce sharing_scope and never expose seller_expectation or internal claims. |
 | `getMeParty` | GET | `/me/party` | `CUSTOMER` | Bound to authenticated account.party_id; no arbitrary party id accepted. |
 | `getMePropertiesPropertyId` | GET | `/me/properties/{property_id}` | `CUSTOMER` | Caller must manage/own/claim this property; otherwise 404/403. Public browsing uses /public/properties. |
 | `getMeRequestsRequestId` | GET | `/me/requests/{request_id}` | `CUSTOMER` | request.party_id MUST equal authenticated account.party_id or explicit delegated authorization. |
+| `getObservationsObservationIdAiProposals` | GET | `/observations/{observation_id}/ai-proposals` | `ADMIN`, `OPERATOR` | Staff-only; the read is recorded once. Works while the assistance is switched off. An unknown observation_id is 403 OBJECT_NOT_AUTHORIZED. |
 | `getOpportunitiesOpportunityId` | GET | `/opportunities/{opportunity_id}` | `ADMIN`, `OPERATOR`, `REVIEWER` | Internal resource access; role check plus business-purpose authorization. Customer access uses /me/* endpoints. |
 | `getPartiesPartyId` | GET | `/parties/{party_id}` | `ADMIN`, `OPERATOR`, `REVIEWER` | Internal resource access; role check plus business-purpose authorization. Customer access uses /me/* endpoints. |
 | `getPartiesPartyIdTimeline` | GET | `/parties/{party_id}/timeline` | `ADMIN`, `OPERATOR`, `REVIEWER` | — |
 | `getPropertiesPropertyId` | GET | `/properties/{property_id}` | `ADMIN`, `OPERATOR`, `REVIEWER` | Internal resource access; role check plus business-purpose authorization. Customer access uses /me/* endpoints. |
+| `getPropertiesPropertyIdAssistanceFlags` | GET | `/properties/{property_id}/assistance-flags` | `ADMIN`, `OPERATOR`, `REVIEWER` | Staff-only; the read is recorded once. Refused 503 while switched off. An alias answers as its canonical property. An unknown property_id is 403 OBJECT_NOT_AUTHORIZED. |
 | `getPropertiesPropertyIdRelations` | GET | `/properties/{property_id}/relations` | `ADMIN`, `OPERATOR`, `REVIEWER` | — |
 | `getPublicProperties` | GET | `/public/properties` | — | — |
 | `getReasonCodes` | GET | `/reason-codes` | — | — |
 | `getRequestsRequestId` | GET | `/requests/{request_id}` | `ADMIN`, `OPERATOR`, `REVIEWER` | Internal resource access; role check plus business-purpose authorization. Customer access uses /me/* endpoints. |
+| `getRequestsRequestIdAssistanceFlags` | GET | `/requests/{request_id}/assistance-flags` | `ADMIN`, `OPERATOR`, `REVIEWER` | Staff-only; the read is recorded once. Refused 503 while switched off. The request is never changed. An unknown request_id is 403 OBJECT_NOT_AUTHORIZED. |
 | `getRequestsRequestIdDiagnostic` | GET | `/requests/{request_id}/diagnostic` | `ADMIN`, `OPERATOR`, `REVIEWER` | — |
 | `getTasks` | GET | `/tasks` | `ADMIN`, `OPERATOR`, `REVIEWER` | — |
 | `patchOffersOfferId` | PATCH | `/offers/{offer_id}` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
 | `patchPartiesPartyId` | PATCH | `/parties/{party_id}` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
 | `patchPropertiesPropertyId` | PATCH | `/properties/{property_id}` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
 | `patchRequestsRequestId` | PATCH | `/requests/{request_id}` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
+| `postAiProposalsProposalIdDecision` | POST | `/ai-proposals/{proposal_id}/decision` | `ADMIN`, `OPERATOR` | Staff-only and separation-sensitive (INV-2). An ATTRIBUTE approved or corrected writes one DECLARED claim; no other kind changes anything. Works while the assistance is switched off. An unknown proposal_id is 403 OBJECT_NOT_AUTHORIZED. |
 | `postAuthOtpStart` | POST | `/auth/otp/start` | — | — |
 | `postAuthOtpVerify` | POST | `/auth/otp/verify` | — | — |
 | `postClaims` | POST | `/claims` | `ADMIN`, `OPERATOR` | — |
@@ -80,6 +85,7 @@ Each needs an explicit policy decision before implementation.
 | `postInterests` | POST | `/interests` | `CUSTOMER`, `ADMIN`, `OPERATOR` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
 | `postMatchesMatchIdReview` | POST | `/matches/{match_id}/review` | `ADMIN`, `REVIEWER` | — |
 | `postObservations` | POST | `/observations` | `ADMIN`, `OPERATOR` | — |
+| `postObservationsObservationIdAiProposals` | POST | `/observations/{observation_id}/ai-proposals` | `ADMIN`, `OPERATOR` | Staff-only and separation-sensitive (INV-2). Refused 503 AI_ASSISTANCE_DISABLED while the assistance is switched off. An observation_id or property_id that names nothing is refused 403 OBJECT_NOT_AUTHORIZED and recorded; never 404. Changes no property, offer, request, claim or opportunity. |
 | `postOffersOfferIdReconfirm` | POST | `/offers/{offer_id}/reconfirm` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may reconfirm only own offer; server records provenance and updates offer freshness transactionally. |
 | `postOffersOfferIdSources` | POST | `/offers/{offer_id}/sources` | `ADMIN`, `OPERATOR` | — |
 | `postOffersOfferIdState` | POST | `/offers/{offer_id}/state` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may mutate only own offer. State machine validation required. |

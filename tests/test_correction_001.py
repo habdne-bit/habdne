@@ -385,9 +385,9 @@ def test_every_added_operation_carries_its_addendum_identity():
              if "x-turab-addendum" in op}
     declared_by = {op["operationId"]: a["addendum"]["id"] for a in load_addenda()
                    for _, _, op in _operations(a)}
-    # ADD-G3-6's three, and the Slice 8 addendum's four (step 2).
-    assert set(added) == set(declared_by) and len(declared_by) == 7
-    assert sorted(set(declared_by.values())) == ["ADD-G3-6", "ADD-SLICE8"]
+    # ADD-G3-6's three, the Slice 8 addendum's four and the Slice 9 addendum's six.
+    assert set(added) == set(declared_by) and len(declared_by) == 13
+    assert sorted(set(declared_by.values())) == ["ADD-G3-6", "ADD-SLICE8", "ADD-SLICE9"]
     for oid, op in added.items():
         identity = op["x-turab-addendum"]
         assert identity["id"] == declared_by[oid] and identity["kind"] == "ADDITION"

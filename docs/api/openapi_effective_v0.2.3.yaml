@@ -26,9 +26,10 @@
 #   CONTRACT_CORRECTIONS.yaml    5281c8ed5cc9a10f7006fd4d2cc1a155c91f9f979be4de4b69b198f874e6af52
 #   addenda/ADD-G3-6_party_property_relations.yaml   21ecc93aed0d1a5ad5b34e5e49faf1157f68566f6293bf15fd0c98ec4952d83a
 #   addenda/ADD-SLICE8_external_lead_workflow.yaml   fbb0ae9826a3a3e7e88dc06e44079e5da88f69c2f7e5ed1c51451c033a8d7de6
+#   addenda/ADD-SLICE9_ai_assistance.yaml            998527a35858efe8e74280c7ed454f7548036e499e4f251eef86772289f1a9d0
 #
 # Corrections applied: CORRECTION-001 (postParties), CORRECTION-009 (postExternalLeadsLeadIdConvert), CORRECTION-004 (postRequestsRequestIdMatchingRun), CORRECTION-005 (postTasksTaskIdComplete), CORRECTION-006 (postCommunicationThreads), CORRECTION-007 (postWebhooksWhatsapp 500), CORRECTION-008 (postWebhooksWhatsapp 503), CORRECTION-002 (postRequestsRequestIdState)
-# Additions merged: ADD-G3-6 (getPropertiesPropertyIdRelations), ADD-G3-6 (postPropertiesPropertyIdRelations), ADD-G3-6 (postPropertyRelationEnd), ADD-SLICE8 (postExternalLeadsLeadIdContactAttempts), ADD-SLICE8 (postExternalLeadsLeadIdStatus), ADD-SLICE8 (getExternalLeadsLeadIdCallBrief), ADD-SLICE8 (getBackofficeQueuesExternalLeadsPage)
+# Additions merged: ADD-G3-6 (getPropertiesPropertyIdRelations), ADD-G3-6 (postPropertiesPropertyIdRelations), ADD-G3-6 (postPropertyRelationEnd), ADD-SLICE8 (postExternalLeadsLeadIdContactAttempts), ADD-SLICE8 (postExternalLeadsLeadIdStatus), ADD-SLICE8 (getExternalLeadsLeadIdCallBrief), ADD-SLICE8 (getBackofficeQueuesExternalLeadsPage), ADD-SLICE9 (getObservationsObservationIdAiProposals), ADD-SLICE9 (postObservationsObservationIdAiProposals), ADD-SLICE9 (postAiProposalsProposalIdDecision), ADD-SLICE9 (getMatchesMatchIdNarrative), ADD-SLICE9 (getPropertiesPropertyIdAssistanceFlags), ADD-SLICE9 (getRequestsRequestIdAssistanceFlags)
 # =============================================================================
 openapi: 3.1.0
 info:
@@ -3653,6 +3654,280 @@ paths:
           (plan revision 12), accepted under the delegation, not independently reviewed.
         delta_document: docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md
         delta_sha256: 7cc9eabe5bdf5896cbc0050e6f3215e9e7d5f0c97fa06ac7b32c23c552496b90
+  /observations/{observation_id}/ai-proposals:
+    get:
+      operationId: getObservationsObservationIdAiProposals
+      summary: The proposals read from an observation, with the words and a comparison
+      tags:
+      - AI Assistance
+      security:
+      - BearerAuth: []
+      x-roles:
+      - ADMIN
+      - OPERATOR
+      x-authorization: Staff-only; the read is recorded once. Works while the assistance is switched off.
+        An unknown observation_id is 403 OBJECT_NOT_AUTHORIZED.
+      parameters:
+      - name: observation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiProposalList'
+        '401':
+          $ref: '#/components/responses/AiAssistanceProblem'
+        '403':
+          $ref: '#/components/responses/AiAssistanceProblem'
+      x-turab-addendum:
+        id: ADD-SLICE9
+        kind: ADDITION
+        decision: Slice 9 plan §5.3. The Contract Delta written and corrected with the plan (revisions
+          1 and 2) under the user's order of 2026-12-26 to write, review and execute the plan of Slice
+          9; reviewed by us, not independently.
+        delta_document: docs/gate/drafts/CONTRACT_DELTA_SLICE9_ai_assistance.md
+        delta_sha256: 97db32296cee20299a974fb312e22cb906dddbe220827db8a0e9659d29a3f426
+    post:
+      operationId: postObservationsObservationIdAiProposals
+      summary: Read an observation's text and store what it proposes about one property
+      tags:
+      - AI Assistance
+      security:
+      - BearerAuth: []
+      x-roles:
+      - ADMIN
+      - OPERATOR
+      x-authorization: Staff-only and separation-sensitive (INV-2). Refused 503 AI_ASSISTANCE_DISABLED
+        while the assistance is switched off. An observation_id or property_id that names nothing is refused
+        403 OBJECT_NOT_AUTHORIZED and recorded; never 404. Changes no property, offer, request, claim
+        or opportunity.
+      parameters:
+      - name: observation_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiProposeInput'
+      responses:
+        '201':
+          description: Every proposal of this observation, property and parser version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiProposals'
+        '400':
+          $ref: '#/components/responses/AiAssistanceProblem'
+        '401':
+          $ref: '#/components/responses/AiAssistanceProblem'
+        '403':
+          $ref: '#/components/responses/AiAssistanceProblem'
+        '409':
+          $ref: '#/components/responses/AiAssistanceProblem'
+        '422':
+          $ref: '#/components/responses/AiAssistanceProblem'
+        '503':
+          $ref: '#/components/responses/AiAssistanceProblem'
+      x-turab-addendum:
+        id: ADD-SLICE9
+        kind: ADDITION
+        decision: Slice 9 plan §5.3. The Contract Delta written and corrected with the plan (revisions
+          1 and 2) under the user's order of 2026-12-26 to write, review and execute the plan of Slice
+          9; reviewed by us, not independently.
+        delta_document: docs/gate/drafts/CONTRACT_DELTA_SLICE9_ai_assistance.md
+        delta_sha256: 97db32296cee20299a974fb312e22cb906dddbe220827db8a0e9659d29a3f426
+  /ai-proposals/{proposal_id}/decision:
+    post:
+      operationId: postAiProposalsProposalIdDecision
+      summary: Record the one final human decision on a proposal
+      tags:
+      - AI Assistance
+      security:
+      - BearerAuth: []
+      x-roles:
+      - ADMIN
+      - OPERATOR
+      x-authorization: Staff-only and separation-sensitive (INV-2). An ATTRIBUTE approved or corrected
+        writes one DECLARED claim; no other kind changes anything. Works while the assistance is switched
+        off. An unknown proposal_id is 403 OBJECT_NOT_AUTHORIZED.
+      parameters:
+      - name: proposal_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiProposalDecisionInput'
+      responses:
+        '201':
+          description: Recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiProposalDecided'
+        '400':
+          $ref: '#/components/responses/AiAssistanceProblem'
+        '401':
+          $ref: '#/components/responses/AiAssistanceProblem'
+        '403':
+          $ref: '#/components/responses/AiAssistanceProblem'
+        '409':
+          $ref: '#/components/responses/AiAssistanceProblem'
+        '422':
+          $ref: '#/components/responses/AiAssistanceProblem'
+      x-turab-addendum:
+        id: ADD-SLICE9
+        kind: ADDITION
+        decision: Slice 9 plan §5.3. The Contract Delta written and corrected with the plan (revisions
+          1 and 2) under the user's order of 2026-12-26 to write, review and execute the plan of Slice
+          9; reviewed by us, not independently.
+        delta_document: docs/gate/drafts/CONTRACT_DELTA_SLICE9_ai_assistance.md
+        delta_sha256: 97db32296cee20299a974fb312e22cb906dddbe220827db8a0e9659d29a3f426
+  /matches/{match_id}/narrative:
+    get:
+      operationId: getMatchesMatchIdNarrative
+      summary: The stored explanation of a match in fixed Arabic wording
+      tags:
+      - AI Assistance
+      security:
+      - BearerAuth: []
+      x-roles:
+      - ADMIN
+      - OPERATOR
+      - REVIEWER
+      x-authorization: Staff-only; the read is recorded once. Refused 503 while switched off. Built from
+        codes and labels; no value, amount, id, score or percentage in its lines. An unknown match_id
+        is 403 OBJECT_NOT_AUTHORIZED.
+      parameters:
+      - name: match_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchNarrative'
+        '401':
+          $ref: '#/components/responses/AiAssistanceProblem'
+        '403':
+          $ref: '#/components/responses/AiAssistanceProblem'
+        '503':
+          $ref: '#/components/responses/AiAssistanceProblem'
+      x-turab-addendum:
+        id: ADD-SLICE9
+        kind: ADDITION
+        decision: Slice 9 plan §5.3. The Contract Delta written and corrected with the plan (revisions
+          1 and 2) under the user's order of 2026-12-26 to write, review and execute the plan of Slice
+          9; reviewed by us, not independently.
+        delta_document: docs/gate/drafts/CONTRACT_DELTA_SLICE9_ai_assistance.md
+        delta_sha256: 97db32296cee20299a974fb312e22cb906dddbe220827db8a0e9659d29a3f426
+  /properties/{property_id}/assistance-flags:
+    get:
+      operationId: getPropertiesPropertyIdAssistanceFlags
+      summary: What a property lacks, and the claims on it that contradict
+      tags:
+      - AI Assistance
+      security:
+      - BearerAuth: []
+      x-roles:
+      - ADMIN
+      - OPERATOR
+      - REVIEWER
+      x-authorization: Staff-only; the read is recorded once. Refused 503 while switched off. An alias
+        answers as its canonical property. An unknown property_id is 403 OBJECT_NOT_AUTHORIZED.
+      parameters:
+      - name: property_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropertyAssistanceFlags'
+        '401':
+          $ref: '#/components/responses/AiAssistanceProblem'
+        '403':
+          $ref: '#/components/responses/AiAssistanceProblem'
+        '503':
+          $ref: '#/components/responses/AiAssistanceProblem'
+      x-turab-addendum:
+        id: ADD-SLICE9
+        kind: ADDITION
+        decision: Slice 9 plan §5.3. The Contract Delta written and corrected with the plan (revisions
+          1 and 2) under the user's order of 2026-12-26 to write, review and execute the plan of Slice
+          9; reviewed by us, not independently.
+        delta_document: docs/gate/drafts/CONTRACT_DELTA_SLICE9_ai_assistance.md
+        delta_sha256: 97db32296cee20299a974fb312e22cb906dddbe220827db8a0e9659d29a3f426
+  /requests/{request_id}/assistance-flags:
+    get:
+      operationId: getRequestsRequestIdAssistanceFlags
+      summary: A possible mismatch between a request's place and what its buyer rejected
+      tags:
+      - AI Assistance
+      security:
+      - BearerAuth: []
+      x-roles:
+      - ADMIN
+      - OPERATOR
+      - REVIEWER
+      x-authorization: Staff-only; the read is recorded once. Refused 503 while switched off. The request
+        is never changed. An unknown request_id is 403 OBJECT_NOT_AUTHORIZED.
+      parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestAssistanceFlags'
+        '401':
+          $ref: '#/components/responses/AiAssistanceProblem'
+        '403':
+          $ref: '#/components/responses/AiAssistanceProblem'
+        '503':
+          $ref: '#/components/responses/AiAssistanceProblem'
+      x-turab-addendum:
+        id: ADD-SLICE9
+        kind: ADDITION
+        decision: Slice 9 plan §5.3. The Contract Delta written and corrected with the plan (revisions
+          1 and 2) under the user's order of 2026-12-26 to write, review and execute the plan of Slice
+          9; reviewed by us, not independently.
+        delta_document: docs/gate/drafts/CONTRACT_DELTA_SLICE9_ai_assistance.md
+        delta_sha256: 97db32296cee20299a974fb312e22cb906dddbe220827db8a0e9659d29a3f426
 components:
   securitySchemes:
     BearerAuth:
@@ -5899,6 +6174,371 @@ components:
           type:
           - string
           - 'null'
+    AiProposeInput:
+      type: object
+      additionalProperties: false
+      required:
+      - property_id
+      properties:
+        property_id:
+          type: string
+          format: uuid
+    AiProposals:
+      type: object
+      additionalProperties: false
+      required:
+      - proposals
+      properties:
+        proposals:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiProposal'
+    AiProposalList:
+      type: object
+      additionalProperties: false
+      required:
+      - proposals
+      properties:
+        proposals:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiProposalForReview'
+    AiProposal:
+      type: object
+      additionalProperties: false
+      required:
+      - proposal_id
+      - observation_id
+      - property_id
+      - kind
+      - attribute_code
+      - value
+      - candidates
+      - provider
+      - model
+      - model_version
+      - parser_version
+      - extraction_confidence
+      - created_at
+      - decision
+      properties:
+        proposal_id:
+          type: string
+          format: uuid
+        observation_id:
+          type: string
+          format: uuid
+        property_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - ATTRIBUTE
+          - LAND_AREA
+          - BUILT_AREA
+          - AREA
+          - PRICE
+          - LOCATION
+        attribute_code:
+          type:
+          - string
+          - 'null'
+          description: Set for ATTRIBUTE only.
+        value:
+          description: In the shape of its kind (Delta §2); null when ambiguous.
+        candidates:
+          type: array
+          description: The readings, when ambiguous.
+        provider:
+          type: string
+        model:
+          type: string
+        model_version:
+          type: string
+        parser_version:
+          type: string
+        extraction_confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: How explicit the words are. Not a probability and not a verification level.
+        created_at:
+          type: string
+          format: date-time
+        decision:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/AiProposalDecision'
+    AiProposalForReview:
+      type: object
+      additionalProperties: false
+      required:
+      - proposal_id
+      - observation_id
+      - property_id
+      - kind
+      - attribute_code
+      - value
+      - candidates
+      - provider
+      - model
+      - model_version
+      - parser_version
+      - extraction_confidence
+      - created_at
+      - decision
+      - matched_text
+      - comparison
+      properties:
+        proposal_id:
+          type: string
+          format: uuid
+        observation_id:
+          type: string
+          format: uuid
+        property_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - ATTRIBUTE
+          - LAND_AREA
+          - BUILT_AREA
+          - AREA
+          - PRICE
+          - LOCATION
+        attribute_code:
+          type:
+          - string
+          - 'null'
+        value: {}
+        candidates:
+          type: array
+        provider:
+          type: string
+        model:
+          type: string
+        model_version:
+          type: string
+        parser_version:
+          type: string
+        extraction_confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        created_at:
+          type: string
+          format: date-time
+        decision:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/AiProposalDecision'
+        matched_text:
+          type:
+          - string
+          - 'null'
+        comparison:
+          type:
+          - string
+          - 'null'
+          enum:
+          - SAME
+          - DIFFERENT
+          - NO_CURRENT_VALUE
+          - null
+    AiProposalDecision:
+      type: object
+      additionalProperties: false
+      required:
+      - decision
+      - corrected_value
+      - reason_code
+      - claim_id
+      - decided_at
+      properties:
+        decision:
+          type: string
+          enum:
+          - APPROVED
+          - CORRECTED
+          - REJECTED
+        corrected_value: {}
+        reason_code:
+          type:
+          - string
+          - 'null'
+        claim_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        decided_at:
+          type: string
+          format: date-time
+    AiProposalDecisionInput:
+      type: object
+      additionalProperties: false
+      required:
+      - decision
+      properties:
+        decision:
+          type: string
+          enum:
+          - APPROVED
+          - CORRECTED
+          - REJECTED
+        corrected_value:
+          description: With CORRECTED, and only with it; not null. For an ATTRIBUTE, a value the registry
+            admits. For any other kind, the object of its kind (Delta §2); amount_dzd is written with
+            neither a fraction nor an exponent, area_m2 with two decimals at most.
+          not:
+            type: 'null'
+        reason_code:
+          type: string
+          enum:
+          - AI_VALUE_WRONG
+          - AI_NOT_IN_SOURCE
+          - AI_AMBIGUOUS_SOURCE
+          - AI_OTHER_PROPERTY
+      allOf:
+      - if:
+          properties:
+            decision:
+              const: CORRECTED
+          required:
+          - decision
+        then:
+          required:
+          - corrected_value
+        else:
+          not:
+            required:
+            - corrected_value
+      - if:
+          properties:
+            decision:
+              const: APPROVED
+          required:
+          - decision
+        then:
+          not:
+            required:
+            - reason_code
+        else:
+          required:
+          - reason_code
+    AiProposalDecided:
+      type: object
+      additionalProperties: false
+      required:
+      - proposal_id
+      - decision
+      - claim_id
+      properties:
+        proposal_id:
+          type: string
+          format: uuid
+        decision:
+          type: string
+          enum:
+          - APPROVED
+          - CORRECTED
+          - REJECTED
+        claim_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    MatchNarrative:
+      type: object
+      additionalProperties: false
+      required:
+      - match_id
+      - eligibility
+      - language
+      - lines
+      properties:
+        match_id:
+          type: string
+          format: uuid
+        eligibility:
+          type: string
+          enum:
+          - ELIGIBLE
+          - REJECTED
+          - NEED_MORE_INFORMATION
+          - NEEDS_CONFIRMATION
+        language:
+          type: string
+          const: ar
+        lines:
+          type: array
+          items:
+            type: string
+    PropertyAssistanceFlags:
+      type: object
+      additionalProperties: false
+      required:
+      - property_id
+      - flags
+      properties:
+        property_id:
+          type: string
+          format: uuid
+        flags:
+          type: array
+          uniqueItems: true
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - code
+            - attribute_code
+            properties:
+              code:
+                type: string
+                enum:
+                - MISSING_LOCATION
+                - MISSING_AREA
+                - MISSING_ATTRIBUTE
+                - CONTRADICTORY_CLAIMS
+              attribute_code:
+                type:
+                - string
+                - 'null'
+    RequestAssistanceFlags:
+      type: object
+      additionalProperties: false
+      required:
+      - request_id
+      - flags
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        flags:
+          type: array
+          uniqueItems: true
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - code
+            - location_id
+            - count
+            properties:
+              code:
+                type: string
+                enum:
+                - POSSIBLE_LOCATION_PREFERENCE_MISMATCH
+              location_id:
+                type: string
+                format: uuid
+              count:
+                type: integer
+                minimum: 3
   responses:
     AddendumProblem:
       description: Request rejected
@@ -5907,6 +6547,12 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     LeadWorkflowProblem:
+      description: Request rejected
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    AiAssistanceProblem:
       description: Request rejected
       content:
         application/problem+json:

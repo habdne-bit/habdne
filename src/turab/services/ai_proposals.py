@@ -43,8 +43,10 @@ class AssistanceError(Exception):
 
 
 class NotFound(AssistanceError):
+    """Answered as the route's own check answers: never a 404 (Delta §1.2)."""
+
     def __init__(self, what: str) -> None:
-        super().__init__("NOT_FOUND", f"no such {what}")
+        super().__init__("OBJECT_NOT_AUTHORIZED", f"not an available {what}")
 
 
 class ProposalNotFound(NotFound):
@@ -158,6 +160,21 @@ def _rows(session: Session, where: str, params: Mapping[str, Any]) -> list[dict[
                                                "decided_at")}}
         out.append({**row, "decision": decision if decision["decision"] else None})
     return out
+
+
+def view(row: Mapping[str, Any]) -> dict[str, Any]:
+    """A row of `propose` or `listed` as the contract's type."""
+    out = {k: row[k] for k in ("kind", "attribute_code", "value", "candidates", "provider",
+                               "model", "model_version", "parser_version", "matched_text",
+                               "comparison") if k in row}
+    decision = row["decision"]
+    if decision is not None:
+        claim = decision["claim_id"]
+        decision = {**decision, "claim_id": None if claim is None else str(claim),
+                    "decided_at": decision["decided_at"].isoformat()}
+    return {**{k: str(row[k]) for k in ("proposal_id", "observation_id", "property_id")}, **out,
+            "extraction_confidence": float(row["extraction_confidence"]),
+            "created_at": row["created_at"].isoformat(), "decision": decision}
 
 
 # --- reading ------------------------------------------------------------------------

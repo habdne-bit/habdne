@@ -185,6 +185,13 @@ class ProblemCode(StrEnum):
     #: the party already has an ACTIVE interest in the property. Nothing is
     #: written and no key consumed.
     INTEREST_ALREADY_ACTIVE = "INTEREST_ALREADY_ACTIVE"
+    #: Slice 9 step 2, the AI assistance (Delta §1.3, §2, §4). 503: the switch
+    #: `TURAB_AI_ASSISTANCE` is not `on`. 409: no text to read; the proposal
+    #: has its one decision; an ambiguous proposal cannot be approved.
+    AI_ASSISTANCE_DISABLED = "AI_ASSISTANCE_DISABLED"
+    OBSERVATION_HAS_NO_TEXT = "OBSERVATION_HAS_NO_TEXT"
+    AI_PROPOSAL_DECIDED = "AI_PROPOSAL_DECIDED"
+    AI_PROPOSAL_AMBIGUOUS = "AI_PROPOSAL_AMBIGUOUS"
     #: Slice 7 step 3, the webhook (G7-15, G7-17). None echoes the body, a
     #: reference or the signature. The body is larger than 64 KiB (G7-15), or
     #: its envelope or a known type's keys are not valid (G7-17 (iii)): 400,
@@ -272,6 +279,10 @@ _CATALOGUE: dict[ProblemCode, tuple[int, str]] = {
     ProblemCode.EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED: (409, "Lead transition not allowed"),
     ProblemCode.CONSENT_NOT_CURRENT: (409, "Consent not current"),
     ProblemCode.INTEREST_ALREADY_ACTIVE: (409, "Interest already active"),
+    ProblemCode.AI_ASSISTANCE_DISABLED: (503, "AI assistance switched off"),
+    ProblemCode.OBSERVATION_HAS_NO_TEXT: (409, "No text to read"),
+    ProblemCode.AI_PROPOSAL_DECIDED: (409, "Proposal already decided"),
+    ProblemCode.AI_PROPOSAL_AMBIGUOUS: (409, "Proposal is ambiguous"),
     ProblemCode.WEBHOOK_BODY_TOO_LARGE: (400, "Request rejected"),
     ProblemCode.WEBHOOK_ENVELOPE_NOT_VALID: (400, "Request rejected"),
     ProblemCode.WEBHOOK_PROCESSING_FAILED: (500, "Webhook event not processed"),

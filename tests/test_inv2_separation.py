@@ -91,6 +91,8 @@ def test_subject_carries_the_anomaly(session, ids):
         "postIdentityCandidatesCandidateIdReview",
         "postObservations",
         "postClaims",
+        "postObservationsObservationIdAiProposals",
+        "postAiProposalsProposalIdDecision",
         "postOpportunitiesOpportunityIdShare",
         "getAudit",
     ],

@@ -41,6 +41,9 @@ THREAD_KIND = "COMMUNICATION_THREAD"
 #: Slice 8 step 2: an external lead, the object of the Delta's three
 #: operations by `lead_id` (§3.0), and the kind the queue's list access names.
 EXTERNAL_LEAD_KIND = "EXTERNAL_LEAD"
+#: Slice 9 step 2: the objects of the AI assistance's operations.
+OBSERVATION_KIND = "OBSERVATION"
+PROPOSAL_KIND = "AI_PROPOSAL"
 
 
 @dataclass(frozen=True, slots=True)
@@ -327,6 +330,61 @@ class AccessService:
                            trace_id=self._trace_id, resource_kind=EXTERNAL_LEAD_KIND,
                            resource_id=lead_id)
         return brief
+
+    def _recorded(self, found: bool, kind: str, resource_id: uuid.UUID, operation_id: str,
+                  detail: str) -> AccessDenied | None:
+        """The one record of a staff read by id: the read, or the denial of an
+        id that names nothing (RFC-001 R6.3a, R5.3b)."""
+        if not found:
+            self._auditor.denied(
+                subject=self._subject, operation_id=operation_id, trace_id=self._trace_id,
+                reason_code=DenyReason.OBJECT_NOT_AUTHORIZED.value,
+                resource_kind=kind, resource_id=resource_id)
+            return AccessDenied(DenyReason.OBJECT_NOT_AUTHORIZED, detail)
+        self._auditor.read(subject=self._subject, operation_id=operation_id,
+                           trace_id=self._trace_id, resource_kind=kind, resource_id=resource_id)
+        return None
+
+    def read_ai_proposals(self, observation_id: uuid.UUID, operation_id: str):
+        """Slice 9 step 2, Delta §3: the contract's `AiProposalList`."""
+        from . import ai_proposals
+
+        exists = self._session.execute(
+            text("SELECT 1 FROM turab.observations WHERE observation_id = :o"),
+            {"o": observation_id}).first() is not None
+        return self._recorded(exists, OBSERVATION_KIND, observation_id, operation_id,
+                              "not an available observation") or {
+            "proposals": [ai_proposals.view(r)
+                          for r in ai_proposals.listed(self._session, observation_id)]}
+
+    def read_match_narrative(self, match_id: uuid.UUID, operation_id: str):
+        """Slice 9 step 2, Delta §5: the contract's `MatchNarrative`."""
+        from . import assistance
+
+        said = assistance.match_narrative(self._session, match_id)
+        return self._recorded(said is not None, MATCH_KIND, match_id, operation_id,
+                              "not an available match") or said
+
+    def read_property_flags(self, property_id: uuid.UUID, operation_id: str):
+        """Slice 9 step 2, Delta §6. An alias reads as its canonical property,
+        by the staff loader, which records the read."""
+        from . import assistance
+
+        found = self.read_staff_resource(ResourceKind.PROPERTY, property_id, operation_id)
+        if not found.authorized:
+            return AccessDenied(found.reason, "not an available property")
+        return {"property_id": str(found.resource_id),
+                "flags": assistance.property_flags(self._session, found.resource_id)}
+
+    def read_request_flags(self, request_id: uuid.UUID, operation_id: str):
+        """Slice 9 step 2, Delta §7 (M-14)."""
+        from . import assistance
+
+        found = self.read_staff_resource(ResourceKind.REQUEST, request_id, operation_id)
+        if not found.authorized:
+            return AccessDenied(found.reason, "not an available request")
+        return {"request_id": str(request_id),
+                "flags": assistance.request_flags(self._session, request_id)}
 
     def evaluate_request_freshness(self, last_confirmed_at):
         """Freshness as a DERIVED value, computed on the read session.

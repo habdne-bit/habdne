@@ -1398,6 +1398,55 @@ RULES: tuple[Rule, ...] = (
          "answers as for an absent one, writing nothing; a property still PUBLIC is not "
          "listed by PUBLIC alone",
          ("test_mandatory_4_the_list_and_the_interest_agree_and_public_alone_is_not_enough",)),
+    # --- Slice 9, step 2: the AI assistance's six operations (plan §5.3) --------------------
+    Rule("S9-2 / Delta §1.1 / INV-1, INV-2",
+         "The six operations are enforced with the contract's roles; without a token 401; a "
+         "role outside them is refused before any object is read; an account holding the "
+         "separated roles is refused on both commands",
+         ("test_the_policy_table_enforces_the_six_operations_with_their_roles",
+          "test_the_two_commands_are_separation_sensitive_and_the_reads_are_not",
+          "test_a_role_outside_the_contract_is_refused_before_any_object_is_read",
+          "test_each_role_of_the_contract_is_answered",
+          "test_an_account_holding_both_roles_is_refused_on_a_command",
+          "test_the_routes_write_their_checks_in_the_deltas_order")),
+    Rule("S9-2 / Delta §1.2 / RFC-001 R5.3b",
+         "An id that names nothing is 403 OBJECT_NOT_AUTHORIZED, recorded once with its kind, "
+         "never 404; nothing is written and the key stays free",
+         ("test_an_id_that_names_nothing_is_403_recorded_and_writes_nothing",
+          "test_a_property_that_names_nothing_is_403_recorded",
+          "test_a_row_gone_after_the_check_is_answered_as_the_check_answers")),
+    Rule("S9-2 / Delta §1.3 / H (Spec §26)",
+         "Off unless the variable is exactly `on`: the four that generate answer 503 after "
+         "the role check and write nothing; a person still reads and decides; the core "
+         "answers alike with the assistance on or off",
+         ("test_only_the_exact_word_on_switches_on",
+          "test_off_the_four_that_generate_answer_503_and_write_nothing",
+          "test_off_the_role_is_still_checked_first",
+          "test_off_a_person_still_reads_and_decides",
+          "test_the_core_answers_alike_with_the_assistance_off")),
+    Rule("S9-2 / Delta §2, §4 / A person decides",
+         "Proposing changes no table but its own and the key's; the decision is final; only "
+         "an approved or corrected ATTRIBUTE writes, one DECLARED claim; an ambiguous "
+         "proposal is not approved",
+         ("test_propose_changes_no_other_table_but_the_key",
+          "test_an_approved_attribute_becomes_one_declared_claim",
+          "test_approving_anything_else_changes_nothing_but_the_record",
+          "test_a_decision_replays_with_its_key_and_is_final_without",
+          "test_an_ambiguous_proposal_is_not_approved")),
+    Rule("S9-2 / Delta §2, §5 / Privacy",
+         "The command answers no word of the observation's text; the narrative holds no "
+         "number, and does not tell a private expectation from a public price",
+         ("test_propose_answers_no_word_of_the_text",
+          "test_no_stored_row_copies_the_text",
+          "test_a_real_match_is_narrated_without_a_number",
+          "test_the_narrative_does_not_tell_a_private_expectation_from_a_public_price")),
+    Rule("S9-2 / Delta §7 / M-14",
+         "Three different properties of one place rejected by the buyer are flagged as a "
+         "possible mismatch; the request is unchanged",
+         ("test_m14_three_rejections_in_one_place_are_flagged_and_the_request_unchanged",
+          "test_what_is_not_a_third_rejection_in_the_place",
+          "test_a_property_and_its_alias_count_once",
+          "test_one_property_rejected_three_times_counts_once")),
 )
 
 
