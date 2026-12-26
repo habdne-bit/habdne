@@ -1,0 +1,27 @@
+TURAB — Slice 8 step 3: which test refuses which weakening of the REQUEST conversion
+============================================================
+Base commit       : 1d49b9c4ac5ed85208c4e786a0888cb70934d2f1
+Source fingerprint: 2979165d4a69add27299a2f8a8dfbe5464d1f33f3354719fd10244a969e96256
+Working tree      : CLEAN
+Recorded          : 2026-12-26 11:05:02 UTC
+Test file         : tests/test_slice8_step3.py
+
+=== baseline (no mutation) ===
+   94 passed, 2 warnings in 19.33s
+== T37 a criterion's value written by json.dumps [src/turab/services/requests.py, 1 site(s)]  restored: sha256 4d6423ae1c3bc6c4 identical
+   1 failed, 93 passed, 2 warnings in 19.02s
+   FAILED test_a_criterions_value_is_stored_exactly_in_jsonb
+   cause: E   assert {'v': '"0.100...'t': 'string'} == {'v': '0.1000...'t': 'number'}
+   cause: assert {'v': '"0.100...'t': 'string'} == {'v': '0.1000...'t': 'number'}
+== T38 a claim's value written by json.dumps [src/turab/services/provenance.py, 1 site(s)]  restored: sha256 a34f2b085c83e0ee identical
+   1 failed, 93 passed, 2 warnings in 20.77s
+   FAILED test_a_criterions_value_is_stored_exactly_in_jsonb
+   cause: E   assert {'v': '"0.100...'t': 'string'} == {'v': '0.1000...'t': 'number'}
+   cause: assert {'v': '"0.100...'t': 'string'} == {'v': '0.1000...'t': 'number'}
+== T39 an observation's payload written by json.dumps [src/turab/services/provenance.py, 1 site(s)]  restored: sha256 a34f2b085c83e0ee identical
+   1 failed, 93 passed, 2 warnings in 20.62s
+   FAILED test_a_criterions_value_is_stored_exactly_in_jsonb
+   cause: E   assert {'v': '"0.100...'t': 'string'} == {'v': '0.1000...'t': 'number'}
+   cause: assert {'v': '"0.100...'t': 'string'} == {'v': '0.1000...'t': 'number'}
+
+SURVIVING MUTATIONS: none

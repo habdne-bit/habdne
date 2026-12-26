@@ -1,0 +1,65 @@
+TURAB — Slice 8 step 8: GET /requests/{id} showing its numbers as stored
+============================================================
+Base commit       : 1d49b9c4ac5ed85208c4e786a0888cb70934d2f1
+Source fingerprint: 2979165d4a69add27299a2f8a8dfbe5464d1f33f3354719fd10244a969e96256
+Working tree      : CLEAN
+Recorded          : 2026-12-26 10:59:20 UTC
+Test file         : tests/test_slice8_step8.py
+
+=== baseline (no mutation) ===
+   18 passed, 2 warnings in 7.19s
+== Z1 a criterion's value as a double [src/turab/services/requests.py, 1 site(s)]  restored: sha256 4d6423ae1c3bc6c4 identical
+   7 failed, 11 passed, 2 warnings in 6.18s
+   FAILED test_exact_a_criterion_is_answered_in_its_stored_digits[0.10000000000000000001]
+   FAILED test_exact_a_criterion_is_answered_in_its_stored_digits[0.1000000000000000055511151231257827021181583404541015625]
+   FAILED test_exact_a_criterion_is_answered_in_its_stored_digits[400.10]
+   FAILED test_exact_a_criterion_is_answered_in_its_stored_digits[9007199254740993.5]
+   FAILED test_exact_a_number_beyond_a_double_stored_earlier_is_read
+   FAILED test_exact_a_number_inside_a_value
+   FAILED test_exact_the_finest_number_is_answered
+   cause: AssertionError: assert Decimal('0.0') == Decimal('1E-16383')
+   cause: AssertionError: assert ['number 0.1'] == ['number 0.10...000000000001']
+   cause: AssertionError: assert ['number 0.1'] == ['number 0.10...404541015625']
+   cause: AssertionError: assert ['number 400.1'] == ['number 400.10']
+   cause: AssertionError: assert ['number 9007199254740994.0'] == ['number 9007199254740993.5']
+   cause: AssertionError: assert {'max': 'numb...'number 0.1']} == {'max': 'numb...00000000001']}
+== Z2 the recorded value as a double [src/turab/services/provenance.py, 1 site(s)]  restored: sha256 a34f2b085c83e0ee identical
+   2 failed, 16 passed, 2 warnings in 6.46s
+   FAILED test_exact_a_number_beyond_a_double_stored_earlier_is_read
+   FAILED test_exact_the_provenance_answers_the_recorded_value
+   cause: AssertionError: assert ['number 0.1'] == ['number 0.10...404541015625']
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"7d1d1e2d5643498ea788cbb2a0247919"}
+   cause: E   AssertionError: assert ['number 0.1'] == ['number 0.10...404541015625']
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"7d1d1e2d5643498ea788cbb2a0247919"}
+== Z3 the value replaced as a double [src/turab/services/provenance.py, 1 site(s)]  restored: sha256 a34f2b085c83e0ee identical
+   1 failed, 17 passed, 2 warnings in 5.98s
+   FAILED test_exact_the_provenance_answers_the_value_replaced
+   cause: AssertionError: assert [None, 'number 0.1'] == [None, 'numbe...404541015625']
+   cause: E   AssertionError: assert [None, 'number 0.1'] == [None, 'numbe...404541015625']
+== Z4 the answer written by FastAPI [src/turab/api/routes/requests.py, 1 site(s)]  restored: sha256 49ac6f7fcb74dc8b identical
+   9 failed, 9 passed, 2 warnings in 6.13s
+   FAILED test_exact_a_criterion_is_answered_in_its_stored_digits[0.10000000000000000001]
+   FAILED test_exact_a_criterion_is_answered_in_its_stored_digits[0.1000000000000000055511151231257827021181583404541015625]
+   FAILED test_exact_a_criterion_is_answered_in_its_stored_digits[400.10]
+   FAILED test_exact_a_criterion_is_answered_in_its_stored_digits[9007199254740993.5]
+   FAILED test_exact_a_number_beyond_a_double_stored_earlier_is_read
+   FAILED test_exact_a_number_inside_a_value
+   FAILED test_exact_the_finest_number_is_answered
+   FAILED test_exact_the_provenance_answers_the_recorded_value
+   FAILED test_exact_the_provenance_answers_the_value_replaced
+   cause: AssertionError: assert Decimal('0.0') == Decimal('1E-16383')
+   cause: AssertionError: assert ['number 0.1'] == ['number 0.10...000000000001']
+   cause: AssertionError: assert ['number 0.1'] == ['number 0.10...404541015625']
+   cause: AssertionError: assert ['number 400.1'] == ['number 400.10']
+   cause: AssertionError: assert ['number 9007199254740994.0'] == ['number 9007199254740993.5']
+   cause: AssertionError: assert [None, 'number 0.1'] == [None, 'numbe...404541015625']
+== Z5 a claim without an observation parsed [src/turab/services/provenance.py, 1 site(s)]  restored: sha256 a34f2b085c83e0ee identical
+   2 failed, 16 passed, 2 warnings in 5.91s
+   FAILED test_exact_a_number_beyond_a_double_stored_earlier_is_read
+   FAILED test_pinned_a_claim_without_an_observation_has_no_previous_value
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"55fcf016a4f6423eac58bd78a6a1b169"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"55fcf016a4f6423eac58bd78a6a1b169"}
+   cause: E   TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+   cause: TypeError: the JSON object must be str, bytes or bytearray, not NoneType
+
+SURVIVING MUTATIONS: none

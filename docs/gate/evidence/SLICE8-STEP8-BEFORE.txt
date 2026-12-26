@@ -1,0 +1,32 @@
+TURAB — Slice 8 step 8 (GET /requests/{id}): its tests, run BEFORE its code
+===========================================================================
+Recorded : 2026-12-26 10:58:47 UTC (run 1) and 2026-12-26 10:58:56 UTC (run 2)
+Base     : commit 39fc4f3 (plan revision 20), in an ISOLATED worktree (git
+           worktree, detached at 39fc4f3), into which only the step's test
+           file was copied, as committed in 1d49b9c; PYTHONPATH set to the
+           worktree's src, so the base's code is what is imported.
+Tests    : tests/test_slice8_step8.py (18 tests)
+             sha256 db66b55eacd692f17f71fab522b4b725b7ddbed6532e7d6fe3e9b3198c71abe8
+Command  : pytest -p no:cacheprovider -q -rfE --tb=line tests/test_slice8_step8.py
+Database : turab_s88_before, built by the suite's own conftest (frozen schema,
+           seed, fixtures, stamp 0001, upgrade head = 0009).
+Server   : PostgreSQL 16
+Result   : run 1: 9 failed, 9 passed;  run 2: 9 failed, 9 passed;
+           the same 9 tests failed in both (the FAILED lists compared).
+           0 errors.
+
+What this measures. Every `test_pinned_*` passes (9): what the read answers at
+the base and must still answer. Every `test_exact_*` fails (9), each by an
+assertion, none in its setup. The tests were written and seen to fail before
+the code was. These are our runs; nobody else has re-run them.
+
+Read (per test function, counted from the FAILED list):
+   4  a criterion in its stored digits: 0.1 for 0.1000000000000000055…5625 and
+      for 0.10000000000000000001; 9007199254740994.0 for
+      9007199254740993.5; 400.1 for 400.10;
+   1  a number inside an object or an array: 0.1;
+   1  the value recorded in the provenance: 0.1;
+   1  the value replaced: 0.1;
+   1  1e-16383: 0.0;
+   1  a number beyond a double's range, stored in SQL as a tree before step 7
+      stored it: 500.

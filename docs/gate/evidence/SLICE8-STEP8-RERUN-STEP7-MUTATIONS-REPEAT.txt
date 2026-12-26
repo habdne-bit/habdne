@@ -1,0 +1,58 @@
+TURAB — Slice 8 step 7 (Q-C4): exact parsing on the criteria route
+============================================================
+Base commit       : 1d49b9c4ac5ed85208c4e786a0888cb70934d2f1
+Source fingerprint: 2979165d4a69add27299a2f8a8dfbe5464d1f33f3354719fd10244a969e96256
+Working tree      : CLEAN
+Recorded          : 2026-12-26 11:00:04 UTC
+Test file         : tests/test_slice8_step7.py
+
+=== baseline (no mutation) ===
+   69 passed, 2 warnings in 14.97s
+== Y1 the body through floats [src/turab/api/routes/requests.py, 1 site(s)]  restored: sha256 49ac6f7fcb74dc8b identical
+   11 failed, 58 passed, 2 warnings in 13.93s
+   FAILED test_q_c4_a_change_records_both_values_exactly
+   FAILED test_q_c4_a_key_reused_with_another_value_is_a_conflict
+   FAILED test_q_c4_a_sort_order_that_is_not_an_integer_is_refused_before_the_key[0.99999999999999999]
+   FAILED test_q_c4_a_sort_order_that_is_not_an_integer_is_refused_before_the_key[1.0000000000000001]
+   FAILED test_q_c4_a_sort_order_that_is_not_an_integer_is_refused_before_the_key[1e-400]
+   FAILED test_q_c4_a_value_at_the_limits_is_stored_changed_and_read[1e-16383]
+   FAILED test_q_c4_a_value_finer_than_numeric_is_refused_on_its_field[1e-16384]
+   FAILED test_q_c4_a_value_finer_than_numeric_is_refused_on_its_field[{"min":
+   FAILED test_q_c4_a_value_is_stored_answered_and_replayed_exactly[0.10000000000000000001]
+   FAILED test_q_c4_a_value_is_stored_answered_and_replayed_exactly[0.1000000000000000055511151231257827021181583404541015625]
+   FAILED test_q_c4_a_value_is_stored_answered_and_replayed_exactly[9007199254740993.5]
+   cause: AssertionError: assert ('0.0', 'number') == ('0.000000000...01', 'number')
+   cause: AssertionError: assert ('0.1', 'number') == ('0.100000000...01', 'number')
+   cause: AssertionError: assert ('0.1', 'number') == ('0.100000000...25', 'number')
+   cause: AssertionError: assert ('90071992547....0', 'number') == ('90071992547....5', 'number')
+   cause: AssertionError: assert (201, None) == (409, 'IDEMPO...KEY_CONFLICT')
+   cause: AssertionError: {"request_criterion_id":"190d958c-7df7-4fe4-b0d7-62b1471abcf1","criterion_code":"BUILT_AREA_MIN","importance":"PREFERRED","operator":"GTE","value":{"min":
+== Y2 the model after the role [src/turab/api/routes/requests.py, 1 site(s)]  restored: sha256 49ac6f7fcb74dc8b identical
+   1 failed, 68 passed, 2 warnings in 14.65s
+   FAILED test_pinned_the_order_parsing_authentication_the_model_the_role_the_scope
+   cause: AssertionError: assert (403, 'ROLE_NOT_PERMITTED') == (422, 'VALIDATION_FAILED')
+   cause: E   AssertionError: assert (403, 'ROLE_NOT_PERMITTED') == (422, 'VALIDATION_FAILED')
+== Y3 the fingerprint in JSON mode [src/turab/api/routes/requests.py, 1 site(s)]  restored: sha256 49ac6f7fcb74dc8b identical
+   1 failed, 68 passed, 2 warnings in 14.60s
+   FAILED test_pinned_a_key_replays_its_body_and_refuses_another
+   cause: AssertionError: assert (201, None) == (409, 'IDEMPO...KEY_CONFLICT')
+   cause: E   AssertionError: assert (201, None) == (409, 'IDEMPO...KEY_CONFLICT')
+== Y4 the answered value read as a double [src/turab/services/requests.py, 1 site(s)]  restored: sha256 4d6423ae1c3bc6c4 identical
+   4 failed, 65 passed, 2 warnings in 16.50s
+   FAILED test_q_c4_a_change_records_both_values_exactly
+   FAILED test_q_c4_a_value_is_stored_answered_and_replayed_exactly[0.10000000000000000001]
+   FAILED test_q_c4_a_value_is_stored_answered_and_replayed_exactly[0.1000000000000000055511151231257827021181583404541015625]
+   FAILED test_q_c4_a_value_is_stored_answered_and_replayed_exactly[9007199254740993.5]
+   cause: AssertionError: assert Decimal('0.1') == Decimal('0.10000000000000000001')
+   cause: AssertionError: assert Decimal('0.1') == Decimal('0.1000000000000000055511151231257827021181583404541015625')
+   cause: AssertionError: assert Decimal('9007199254740994.0') == Decimal('9007199254740993.5')
+   cause: E   AssertionError: assert Decimal('0.1') == Decimal('0.10000000000000000001')
+   cause: E   AssertionError: assert Decimal('0.1') == Decimal('0.1000000000000000055511151231257827021181583404541015625')
+   cause: E   AssertionError: assert Decimal('9007199254740994.0') == Decimal('9007199254740993.5')
+== Y5 the value replaced recorded as a double [src/turab/services/requests.py, 1 site(s)]  restored: sha256 4d6423ae1c3bc6c4 identical
+   1 failed, 68 passed, 2 warnings in 15.59s
+   FAILED test_q_c4_a_change_records_both_values_exactly
+   cause: AssertionError: assert {'was': '0.1'...000000000001'} == {'was': '0.10...000000000001'}
+   cause: E   AssertionError: assert {'was': '0.1'...000000000001'} == {'was': '0.10...000000000001'}
+
+SURVIVING MUTATIONS: none

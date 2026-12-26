@@ -1,0 +1,51 @@
+TURAB — Slice 8 step 6 (Q-C3): exact parsing on the JsonInteger routes
+============================================================
+Base commit       : 1d49b9c4ac5ed85208c4e786a0888cb70934d2f1
+Source fingerprint: 2979165d4a69add27299a2f8a8dfbe5464d1f33f3354719fd10244a969e96256
+Working tree      : CLEAN
+Recorded          : 2026-12-26 11:01:49 UTC
+Test file         : tests/test_slice8_step6.py
+
+=== baseline (no mutation) ===
+   177 passed, 2 warnings in 33.39s
+== X1 POST /requests through floats [src/turab/api/routes/requests.py, 1 site(s)]  restored: sha256 49ac6f7fcb74dc8b identical
+   13 failed, 164 passed, 2 warnings in 31.35s
+   FAILED test_q_c3_a_criterion_at_the_limits_is_stored_and_read_back[1e-16383]
+   FAILED test_q_c3_a_key_reused_with_another_criterion_value_is_a_conflict
+   FAILED test_q_c3_a_number_that_is_not_an_integer_is_refused_before_the_key[POST
+   FAILED test_q_c3_an_integer_written_with_a_fraction_or_exponent_is_stored_as_written[POST
+   FAILED test_q_c3_post_requests_refuses_a_criterion_finer_than_numeric[1.0e-16383]
+   FAILED test_q_c3_post_requests_refuses_a_criterion_finer_than_numeric[1e-16384]
+   FAILED test_q_c3_post_requests_refuses_a_criterion_finer_than_numeric[{"min":
+   FAILED test_q_c3_post_requests_stores_a_criterions_value_exactly
+   cause: AssertionError: assert '0.0' == '0.0000000000...0000000000001'
+   cause: AssertionError: assert (201, None) == (409, 'IDEMPO...KEY_CONFLICT')
+   cause: AssertionError: assert {'v': '0.1', 't': 'number'} == {'v': '0.1000...'t': 'number'}
+   cause: AssertionError: {"request_id":"3087a63b-9fc8-491a-9a62-51ac8efc7995","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","intent":
+   cause: AssertionError: {"request_id":"35a5f13e-203b-4b9c-805f-5271d0255e7e","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","intent":
+   cause: AssertionError: {"request_id":"84a52814-c963-4c1f-bacc-383e9422860a","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","intent":
+== X2 PATCH /requests through floats [src/turab/api/routes/requests.py, 1 site(s)]  restored: sha256 49ac6f7fcb74dc8b identical
+   7 failed, 170 passed, 2 warnings in 33.08s
+   FAILED test_q_c3_a_number_that_is_not_an_integer_is_refused_before_the_key[PATCH
+   FAILED test_q_c3_an_integer_written_with_a_fraction_or_exponent_is_stored_as_written[PATCH
+   cause: AssertionError: {"request_id":"6d9781d4-4474-4c9f-920c-b79db02ad511","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","intent":
+   cause: AssertionError: {"request_id":"715623d8-0f87-439a-95ab-40660ea0001f","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","intent":
+   cause: AssertionError: {"request_id":"afb8b4a3-5de5-417d-895b-a7f9bf591290","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","intent":
+   cause: E   AssertionError: {"request_id":"6d9781d4-4474-4c9f-920c-b79db02ad511","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","inte
+   cause: E   AssertionError: {"request_id":"715623d8-0f87-439a-95ab-40660ea0001f","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","inte
+   cause: E   AssertionError: {"request_id":"afb8b4a3-5de5-417d-895b-a7f9bf591290","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","inte
+== X6 the request patch's model after the version [src/turab/api/routes/requests.py, 1 site(s)]  restored: sha256 49ac6f7fcb74dc8b identical
+   2 failed, 175 passed, 2 warnings in 36.78s
+   FAILED test_pinned_a_patch_judges_its_body_before_its_version[PATCH
+   FAILED test_pinned_the_order_parsing_authentication_the_model_the_role[PATCH
+   cause: AssertionError: assert (403, 'ROLE_NOT_PERMITTED') == (422, 'VALIDATION_FAILED')
+   cause: AssertionError: assert (428, 'IF_MATCH_REQUIRED', []) == (422, 'VALIDA...ION_FAILED')])
+   cause: E   AssertionError: assert (403, 'ROLE_NOT_PERMITTED') == (422, 'VALIDATION_FAILED')
+   cause: E   AssertionError: assert (428, 'IF_MATCH_REQUIRED', []) == (422, 'VALIDA...ION_FAILED')])
+== X7 POST /requests fingerprinted in JSON mode [src/turab/api/routes/requests.py, 1 site(s)]  restored: sha256 49ac6f7fcb74dc8b identical
+   1 failed, 176 passed, 2 warnings in 33.74s
+   FAILED test_pinned_a_criterions_number_and_its_string_are_two_bodies
+   cause: AssertionError: assert (201, None) == (409, 'IDEMPO...KEY_CONFLICT')
+   cause: E   AssertionError: assert (201, None) == (409, 'IDEMPO...KEY_CONFLICT')
+
+SURVIVING MUTATIONS: none
