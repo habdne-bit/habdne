@@ -1608,3 +1608,13 @@ docs/gate/evidence/SLICE9-STEP3-WATCH.txt                      new   818e94d1c0a
 docs/gate/SLICE_8_EVIDENCE.md                                  --    34b7f26ef2067fa452c8ffce349a4662a2ddca667818d8d6730a78363f77515a
 docs/gate/SLICE_9_STEP3_DELIVERY.md                            new   fd8876c1f49b20b04d0f5e834f9613173316edfdbc46c63117ad0e116153f3ee
 docs/gate/SLICE_9_PLAN.md                                      rev4  47267af7fc797bc42a07763c58259b6591560e726fb962a522b0fa587d22d9f8
+--- Slice 9 step 4 and the closure record, 2026-12-26 ---
+db/gate/slice9_evidence.py                                     new   80c5c3e6554ae18a37327270d052480b91bb44e1bdd665028c06d491f044ace6
+tests/test_slice9_evidence.py                                  new   7da9b683c5236ea2d1fb7397595f3c0c669ab7d0054ed1c8e4f438687c9b8ca7
+db/dev/mutate_slice9_step4.py                                  new   a84594f77586757014bfd1e3c2944ea38b482822062a0ca61e72067a5a91d0d7
+docs/gate/evidence/SLICE9-STEP4-MUTATIONS-REPEAT.txt           new   04cf3c74266af3a34dd428f073d50734ccc0214088462e657eb3bd5022f8a68c
+docs/gate/evidence/SLICE9-STEP4-MUTATIONS.txt                  new   6713ed747e7153a37240c4a96c5a7d7c4ce6440aaebf4c7ba238e6909a109076
+docs/gate/SLICE_8_EVIDENCE.md                                  --    9a1d163a42547582f58d44d47df5e611ea0ffd32b82b34d39c407e6081b3bf41
+docs/gate/SLICE_9_EVIDENCE.md                                  new   2e1d1dd3e8ee0a4a804a374e92e08087d266aee790a1c85fd210038b05e051c2
+docs/gate/SLICE_9_CLOSURE.md                                   new   da6235e7b9f51fbe048ac6d9b063d5650ee98b933b7fd4ae12d880d7b5923b60
+docs/gate/SLICE_9_PLAN.md                                      rev5  c52dfda0ef36d2cf581bb2e99ce5785468ed288f73ff0387e0a7dcb916f1e1e3

@@ -17,7 +17,7 @@ SALE only; **not a release authorization.**
 | 2 | `0ab53be` | step 1 delivered; what building found (§9, rows 11 to 14), the Contract Delta corrected before any addendum was bound to it |
 | 3 | `ddcbca0` | step 2 delivered: the addendum active, the six operations, the switch |
 | 4 | `d268bec` | step 3 delivered: `rules-0.3.0`, asked for by name only |
-| 5 | (named by the next commit) | step 4 delivered: the closure evidence; the closure record proposed |
+| 5 | `d08c030` | step 4 delivered: the closure evidence; the closure record proposed |
 
 ---
 
