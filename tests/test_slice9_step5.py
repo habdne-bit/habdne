@@ -18,13 +18,17 @@ from decimal import Decimal
 import pytest
 import yaml
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
+from test_slice2_concurrency import wait_for_blocked_backend
 from tests.test_slice4_step7 import _all, _exec, _headers, _one
 from tests.test_slice5_step3 import _make_alias
-from tests.test_slice9_step1 import _changed, _found
+from tests.test_slice9_step1 import _changed, _found, _Module
 from tests.test_slice9_step2 import _events, _flat, _key_free, _ok, _problem, _state
 from tests.test_slice9_step3 import V1, V1_EXPLANATION, V1_SIGNALS, V3, _generate, pair  # noqa: F401
 from turab.auth.audit import AccessAuditor, RecordingAuditSink
+
+STORE = _Module("turab.services.property_images")
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ADDENDUM = ROOT / "docs" / "contract" / "addenda" / "ADD-SLICE9-B_deferred_rows.yaml"
@@ -238,18 +242,23 @@ def test_a_key_replays_and_another_image_under_it_is_409(client, engine, ids):
 
 
 def test_two_people_at_once_leave_one_image_and_one_evidence(client, engine, ids):
-    prop, content = _flat(engine), _bytes()
-    seen, barrier = [], threading.Barrier(2)
+    """The second is seen waiting before the first commits, so the outcome does
+    not depend on how two threads happen to run."""
+    prop, content, seen = _flat(engine), _bytes(), []
 
-    def one(account):
-        barrier.wait()
-        seen.append(_send(client, prop, account, content))
+    def second():
+        seen.append(_send(client, prop, ids.ACC_ADMIN, content))
 
-    threads = [threading.Thread(target=one, args=(a,)) for a in (ids.ACC_OPERATOR, ids.ACC_ADMIN)]
-    [t.start() for t in threads]
-    [t.join(60) for t in threads]
-    assert [r.status_code for r in seen] == [201, 201]
-    assert seen[0].json() == seen[1].json()
+    with Session(engine) as s:
+        with s.begin():
+            first = STORE.record(s, property_id=prop, observed_at=None,
+                                 content_base64=base64.b64encode(content).decode(),
+                                 created_by_account_id=ids.ACC_OPERATOR)
+            thread = threading.Thread(target=second)
+            thread.start()
+            assert wait_for_blocked_backend(engine)
+        thread.join(30)
+    assert [_ok(r, 201) for r in seen] == [first]
     digest = hashlib.sha256(content).hexdigest()
     assert _one(engine, "SELECT count(*) FROM turab.evidence_artifacts "
                         "WHERE content_hash = :h", h=digest) == 1
