@@ -22,7 +22,7 @@ authorization.**
 | 3 | `033f3cf` | step 1 delivered (`K06_STEP1_DELIVERY.md`). The removal of each UPDATE and DELETE grant, one by one, moves from step 1 to step 2, where a request is first served under the role |
 | 4 | `5182656` | step 2 delivered (`K06_STEP2_DELIVERY.md`). INSERT on 41 tables, not 42: nothing in the application gives a role. The guard judges every role the connection can become, and its fourth condition also covers TRUNCATE, TRIGGER and UPDATE of one column of `audit_log` |
 | 5 | `be008e7` | step 3 delivered: K06's status is computed (`K06_EVIDENCE.md`). Closure proposed to the user (`K06_CLOSURE.md`), not decided |
-| 6 | (named by the next commit) | K06 closed at `7f6a83d` on the user's word of 2026-12-27, in the test environment only, with its limits (`K06_CLOSURE.md` §0, §1) |
+| 6 | `08e9e7d` | K06 closed at `7f6a83d` on the user's word of 2026-12-27, in the test environment only, with its limits (`K06_CLOSURE.md` §0, §1) |
 
 ---
 

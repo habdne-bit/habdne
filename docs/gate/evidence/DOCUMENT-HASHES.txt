@@ -1742,3 +1742,6 @@ docs/gate/K06_PLAN.md                                          rev4  84c3f8f5af0
 docs/gate/K06_CLOSURE.md                                       proposed 5f34aee1d85420564725170e76eb417cbf370c5bf382a03e34c23a89457c5a64
 docs/gate/K06_EVIDENCE.md                                      gen   fe0ca72015d212c53f5fcaf1c92278fa2c278862c4492e57a74d6d5d039e7bb8
 docs/gate/K06_PLAN.md                                          rev5  cbb3cbede18a1e0d7ea7a1c6aed5c01e64d7b17e471eb8769e3e9248443fcc3c
+--- K06 plan revision 6; K06 closed, 2026-12-27 ---
+docs/gate/K06_CLOSURE.md                                       closed b59abdd96c38a66d136541fde98d5cc508f2e2dbcc88c7235ae4bb97251a9aa8
+docs/gate/K06_PLAN.md                                          rev6  a3ab7ba0680d84db49844a34afccb9a82392743c6dd569989ef319598c349d7c
