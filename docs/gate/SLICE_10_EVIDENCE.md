@@ -4,8 +4,8 @@
 
 > Slice 10, Pilot Instrumentation. **Not a STOP GATE.** **It proves the instrument, not the hypothesis: there are no real data.** **R-1 is UNMET: no real event may be received.** **K06 UNPROVEN.** **SALE only.** The limits of §4 are never PASS. **Not a release authorization.**
 
-- The JUnit run is recorded at commit `70f59d0f111ceaae0b7ef44046dc783148bd2096`, source fingerprint `2e251bf562df0a66a93b4de5f63eb0a03d944310898ff5af1613201188c4b987`, report sha256 `9b418883a16213f50f4725e17ea76ea11b1dee5f72e7f5d986c413406b1fa3fa` (`docs/gate/evidence/TEST-RUN-PROVENANCE.txt`, which names the server too).
-- Counted in the report: 5668 test cases, 0 failures, 0 errors, 0 skipped (none is accepted).
+- The JUnit run is recorded at commit `9207c4f48029b4a94ca6301950b9805101da29d9`, source fingerprint `add3572da060eb122f278ce8fcca0f01a6c7c06e0906b0a9a8f0fc45ca3122dc`, report sha256 `6e1247df2c21b909e9b47c70a13530efaa533c5c20837c51fbc77ecc9e11f734` (`docs/gate/evidence/TEST-RUN-PROVENANCE.txt`, which names the server too).
+- Counted in the report: 5748 test cases, 0 failures, 0 errors, 0 skipped (none is accepted).
 - Binding (`db/gate/run_binding.py`): the report's digest and counts are the recorded ones, and the current tree's source fingerprint is the run's and the gate run's.
 - Tests are named `module::name`.
 - These are our runs. Nobody else has re-run them, and no step of Slice 10 has been independently reviewed.
