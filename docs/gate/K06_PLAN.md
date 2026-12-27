@@ -18,7 +18,7 @@ authorization.**
 | Rev | Commit | What changed |
 |---|---|---|
 | 1 | `57e829d` | the plan, its measurements, our own review (§8) |
-| 2 | (named by the next commit) | the user's approval; QK-1 to QK-3 settled as recommended. No design change |
+| 2 | `cc7e6e1` | the user's approval; QK-1 to QK-3 settled as recommended. No design change |
 
 ---
 

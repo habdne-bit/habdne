@@ -1730,3 +1730,5 @@ docs/gate/evidence/K06-PLAN-MEASUREMENTS.py                    new   8e56be45988
 docs/gate/evidence/K06-PLAN-MEASUREMENTS.txt                   new   477b346a0ad0bc0c9947ae923759d669e56385fc10df4e15541653370aa0a0b2
 docs/gate/evidence/K06-PLAN-SUITE-PROBE.patch                  new   92a326b859edae6c4c7040d34e53d4c4ed18829d6984505c15ff52f6da287201
 docs/gate/K06_PLAN.md                                          rev1  ebc7b6cc8a7dc9caf36083f6658a04f9c0dfa03370eefac243e6da8d533c47e0
+--- K06 plan revision 2 (approved), 2026-12-27 ---
+docs/gate/K06_PLAN.md                                          rev2  2582ec63a9c9cedc998fc9808f09901c1130fdf4416abb460f2cf34f653bd174
