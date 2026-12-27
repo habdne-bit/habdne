@@ -1,0 +1,363 @@
+TURAB — K06 step 2: the application refuses a stronger role
+============================================================
+Base commit       : 99e672fdd2070b668be8cbfeb6f4c56d421ebf4c
+Source fingerprint: f8e8048238a1aebde6e846db3abeaba5762f4f358405f9850d06ad3a7b5baec0
+Working tree      : CLEAN
+Recorded          : 2026-12-27 13:56:45 UTC
+Test file         : tests/test_k06_guard.py
+
+=== baseline (no mutation) ===
+   59 passed, 2 warnings in 86.61s (0:01:26)
+== G1 a superuser accepted [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   13 failed, 46 passed, 2 warnings in 79.45s (0:01:19)
+   FAILED test_a_refusal_names_no_connection_detail
+   FAILED test_a_reset_database_accepts_the_application_and_refuses_the_owner
+   FAILED test_a_role_is_judged_by_what_it_can_become[superuser]
+   FAILED test_a_role_is_judged_by_who_connected
+   FAILED test_a_role_is_judged_by_who_it_has_become
+   FAILED test_an_engine_already_in_use_is_judged_again
+   FAILED test_an_operator_command_refuses_the_owner[backfill]
+   FAILED test_an_operator_command_refuses_the_owner[freshness-property]
+   FAILED test_an_operator_command_refuses_the_owner[freshness-request]
+   FAILED test_an_operator_command_refuses_the_owner[recovery]
+   FAILED test_the_application_built_from_the_environment_is_guarded
+   FAILED test_the_application_refuses[superuser]
+   FAILED test_the_guard_closes_what_it_refuses
+   cause: AssertionError:
+   cause: AssertionError: []
+   cause: AssertionError: assert 'is, or can become, a superuser' in []
+   cause: AssertionError: assert 200 == 503
+   cause: AssertionError: assert [] == ['is, or can ... a superuser']
+   cause: E   AssertionError: 
+== G5 temporary tables accepted [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   3 failed, 56 passed, 2 warnings in 85.33s (0:01:25)
+   FAILED test_a_role_is_judged_by_what_it_can_become[temporary]
+   FAILED test_the_application_refuses[temporary-public]
+   FAILED test_the_application_refuses[temporary]
+   cause: AssertionError: []
+   cause: AssertionError: assert [] == ['can create ...orary tables']
+   cause: E   AssertionError: []
+   cause: E   AssertionError: assert [] == ['can create ...orary tables']
+== G9 only what it inherits is judged [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   4 failed, 55 passed, 2 warnings in 71.97s (0:01:11)
+   FAILED test_a_member_of_the_owner_is_refused
+   FAILED test_a_role_is_judged_by_what_it_can_become[delete]
+   FAILED test_a_role_is_judged_by_what_it_can_become[superuser]
+   FAILED test_a_role_is_judged_by_what_it_can_become[temporary]
+   cause: AssertionError: assert [] == ['can create ...orary tables']
+   cause: AssertionError: assert [] == ['holds DELET...ER on claims']
+   cause: AssertionError: assert [] == ['is, or can ... a superuser']
+   cause: E   AssertionError: assert [] == ['can create ...orary tables']
+   cause: E   AssertionError: assert [] == ['holds DELET...ER on claims']
+   cause: E   AssertionError: assert [] == ['is, or can ... a superuser']
+== G13 DELETE on the six accepted [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   9 failed, 50 passed, 2 warnings in 77.25s (0:01:17)
+   FAILED test_a_refused_connection_is_closed
+   FAILED test_a_role_is_judged_by_what_it_can_become[delete]
+   FAILED test_every_new_connection_is_judged
+   FAILED test_the_application_refuses[delete-claims]
+   FAILED test_the_application_refuses[delete-opportunities]
+   FAILED test_the_application_refuses[delete-properties]
+   FAILED test_the_application_refuses[delete-property_offers]
+   FAILED test_the_application_refuses[delete-requests]
+   FAILED test_the_application_refuses[delete-resolved_values]
+   cause: AssertionError: []
+   cause: AssertionError: assert [] == ['holds DELET...ER on claims']
+   cause: E   AssertionError: []
+   cause: E   AssertionError: assert [] == ['holds DELET...ER on claims']
+   cause: E   Failed: DID NOT RAISE PrivilegedRoleRefused
+   cause: Failed: DID NOT RAISE PrivilegedRoleRefused
+== G17 a column of the audit log not judged [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   1 failed, 58 passed, 2 warnings in 80.65s (0:01:20)
+   FAILED test_the_application_refuses[audit-update-column]
+   cause: AssertionError: []
+   cause: E   AssertionError: []
+== G21 our own engine not judged [src/turab/db/session.py, 1 site(s)]  restored: sha256 f28df6369659fe36 identical
+   45 failed, 14 passed, 2 warnings in 80.52s (0:01:20)
+   FAILED test_a_member_of_the_owner_is_refused
+   FAILED test_a_refusal_names_no_connection_detail
+   FAILED test_a_refused_connection_is_closed
+   FAILED test_a_reset_database_accepts_the_application_and_refuses_the_owner
+   FAILED test_a_role_is_judged_by_what_it_can_become[delete]
+   FAILED test_a_role_is_judged_by_what_it_can_become[superuser]
+   FAILED test_a_role_is_judged_by_what_it_can_become[temporary]
+   FAILED test_a_role_is_judged_by_who_connected
+   FAILED test_an_operator_command_refuses_the_owner[backfill]
+   FAILED test_an_operator_command_refuses_the_owner[freshness-property]
+   FAILED test_an_operator_command_refuses_the_owner[freshness-request]
+   FAILED test_an_operator_command_refuses_the_owner[recovery]
+   FAILED test_every_new_connection_is_judged
+   FAILED test_the_application_refuses[audit-delete]
+   FAILED test_the_application_refuses[audit-trigger]
+   FAILED test_the_application_refuses[audit-truncate]
+   FAILED test_the_application_refuses[audit-update-column]
+   FAILED test_the_application_refuses[audit-update]
+   FAILED test_the_application_refuses[create]
+   FAILED test_the_application_refuses[delete-claims]
+   FAILED test_the_application_refuses[delete-opportunities]
+   FAILED test_the_application_refuses[delete-properties]
+   FAILED test_the_application_refuses[delete-property_offers]
+   FAILED test_the_application_refuses[delete-requests]
+   FAILED test_the_application_refuses[delete-resolved_values]
+   FAILED test_the_application_refuses[owner-function]
+   FAILED test_the_application_refuses[owner-schema]
+   FAILED test_the_application_refuses[owner-sequence]
+   FAILED test_the_application_refuses[owner-type]
+   FAILED test_the_application_refuses[owner]
+   FAILED test_the_application_refuses[superuser]
+   FAILED test_the_application_refuses[temporary-public]
+   FAILED test_the_application_refuses[temporary]
+   FAILED test_the_application_refuses[trigger-claims]
+   FAILED test_the_application_refuses[trigger-opportunities]
+   FAILED test_the_application_refuses[trigger-properties]
+   FAILED test_the_application_refuses[trigger-property_offers]
+   FAILED test_the_application_refuses[trigger-requests]
+   FAILED test_the_application_refuses[trigger-resolved_values]
+   FAILED test_the_application_refuses[truncate-claims]
+   FAILED test_the_application_refuses[truncate-opportunities]
+   FAILED test_the_application_refuses[truncate-properties]
+   FAILED test_the_application_refuses[truncate-property_offers]
+   FAILED test_the_application_refuses[truncate-requests]
+   FAILED test_the_application_refuses[truncate-resolved_values]
+   cause: AssertionError:
+   cause: AssertionError: []
+   cause: AssertionError: assert [] == ['can create ...orary tables']
+   cause: AssertionError: assert [] == ['holds DELET...ER on claims']
+   cause: AssertionError: assert [] == ['is, or can ... a superuser']
+   cause: E   AssertionError: 
+== G25 the connections already open kept [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   1 failed, 58 passed, 2 warnings in 78.03s (0:01:18)
+   FAILED test_an_engine_already_in_use_is_judged_again
+   cause: AssertionError: assert 200 == 503
+   cause: E   AssertionError: assert 200 == 503
+== G29 a reset database not provisioned [db/dev/reset_db.sh, 1 site(s)]  restored: sha256 7de435615cc5012e identical
+   1 failed, 58 passed, 2 warnings in 79.71s (0:01:19)
+   FAILED test_a_reset_database_accepts_the_application_and_refuses_the_owner
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for schema turab
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for schema turab
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for schema turab
+
+SURVIVING MUTATIONS: none
+TURAB — K06 step 2: the application refuses a stronger role
+============================================================
+Base commit       : 99e672fdd2070b668be8cbfeb6f4c56d421ebf4c
+Source fingerprint: f8e8048238a1aebde6e846db3abeaba5762f4f358405f9850d06ad3a7b5baec0
+Working tree      : CLEAN
+Recorded          : 2026-12-27 13:56:54 UTC
+Test file         : tests/test_k06_guard.py
+
+=== baseline (no mutation) ===
+   59 passed, 2 warnings in 85.82s (0:01:25)
+== G2 an owner accepted [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   6 failed, 53 passed, 2 warnings in 81.18s (0:01:21)
+   FAILED test_a_member_of_the_owner_is_refused
+   FAILED test_the_application_refuses[owner-function]
+   FAILED test_the_application_refuses[owner-schema]
+   FAILED test_the_application_refuses[owner-sequence]
+   FAILED test_the_application_refuses[owner-type]
+   FAILED test_the_application_refuses[owner]
+   cause: AssertionError: ['can create objects in turab']
+   cause: AssertionError: []
+   cause: E   AssertionError: ['can create objects in turab']
+   cause: E   AssertionError: []
+   cause: E   assert []
+   cause: assert []
+== G6 objects in turab accepted [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   1 failed, 58 passed, 2 warnings in 84.78s (0:01:24)
+   FAILED test_the_application_refuses[create]
+   cause: AssertionError: []
+   cause: E   AssertionError: []
+== G10 the schema's owner accepted [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   1 failed, 58 passed, 2 warnings in 72.78s (0:01:12)
+   FAILED test_the_application_refuses[owner-schema]
+   cause: AssertionError: ['can create objects in turab']
+   cause: E   AssertionError: ['can create objects in turab']
+== G14 TRUNCATE on the six accepted [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   6 failed, 53 passed, 2 warnings in 78.20s (0:01:18)
+   FAILED test_the_application_refuses[truncate-claims]
+   FAILED test_the_application_refuses[truncate-opportunities]
+   FAILED test_the_application_refuses[truncate-properties]
+   FAILED test_the_application_refuses[truncate-property_offers]
+   FAILED test_the_application_refuses[truncate-requests]
+   FAILED test_the_application_refuses[truncate-resolved_values]
+   cause: AssertionError: []
+   cause: E   AssertionError: []
+== G18 TRUNCATE of the audit log accepted [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   1 failed, 58 passed, 2 warnings in 82.03s (0:01:22)
+   FAILED test_the_application_refuses[audit-truncate]
+   cause: AssertionError: []
+   cause: E   AssertionError: []
+== G22 an engine given to create_app not judged [src/turab/app.py, 1 site(s)]  restored: sha256 b7065bb34b5e7ae0 identical
+   1 failed, 58 passed, 2 warnings in 82.58s (0:01:22)
+   FAILED test_an_engine_already_in_use_is_judged_again
+   cause: AssertionError: assert 200 == 503
+   cause: E   AssertionError: assert 200 == 503
+== G26 a type's owner accepted [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   1 failed, 58 passed, 2 warnings in 81.12s (0:01:21)
+   FAILED test_the_application_refuses[owner-type]
+   cause: AssertionError: []
+   cause: E   AssertionError: []
+== G30 an earlier revision provisioned [db/dev/reset_db.sh, 1 site(s)]  restored: sha256 7de435615cc5012e identical
+   1 failed, 58 passed, 2 warnings in 75.81s (0:01:15)
+   FAILED test_a_database_reset_to_an_earlier_revision_is_not_provisioned
+   cause: AssertionError:
+   cause: E   AssertionError: 
+
+SURVIVING MUTATIONS: none
+TURAB — K06 step 2: the application refuses a stronger role
+============================================================
+Base commit       : 99e672fdd2070b668be8cbfeb6f4c56d421ebf4c
+Source fingerprint: f8e8048238a1aebde6e846db3abeaba5762f4f358405f9850d06ad3a7b5baec0
+Working tree      : CLEAN
+Recorded          : 2026-12-27 13:56:54 UTC
+Test file         : tests/test_k06_guard.py
+
+=== baseline (no mutation) ===
+   59 passed, 2 warnings in 83.35s (0:01:23)
+== G3 a power on the six accepted [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   21 failed, 38 passed, 2 warnings in 79.34s (0:01:19)
+   FAILED test_a_refused_connection_is_closed
+   FAILED test_a_role_is_judged_by_what_it_can_become[delete]
+   FAILED test_every_new_connection_is_judged
+   FAILED test_the_application_refuses[delete-claims]
+   FAILED test_the_application_refuses[delete-opportunities]
+   FAILED test_the_application_refuses[delete-properties]
+   FAILED test_the_application_refuses[delete-property_offers]
+   FAILED test_the_application_refuses[delete-requests]
+   FAILED test_the_application_refuses[delete-resolved_values]
+   FAILED test_the_application_refuses[trigger-claims]
+   FAILED test_the_application_refuses[trigger-opportunities]
+   FAILED test_the_application_refuses[trigger-properties]
+   FAILED test_the_application_refuses[trigger-property_offers]
+   FAILED test_the_application_refuses[trigger-requests]
+   FAILED test_the_application_refuses[trigger-resolved_values]
+   FAILED test_the_application_refuses[truncate-claims]
+   FAILED test_the_application_refuses[truncate-opportunities]
+   FAILED test_the_application_refuses[truncate-properties]
+   FAILED test_the_application_refuses[truncate-property_offers]
+   FAILED test_the_application_refuses[truncate-requests]
+   FAILED test_the_application_refuses[truncate-resolved_values]
+   cause: AssertionError: []
+   cause: AssertionError: assert [] == ['holds DELET...ER on claims']
+   cause: E   AssertionError: []
+   cause: E   AssertionError: assert [] == ['holds DELET...ER on claims']
+   cause: E   Failed: DID NOT RAISE PrivilegedRoleRefused
+   cause: Failed: DID NOT RAISE PrivilegedRoleRefused
+== G7 what it can become not judged [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   4 failed, 55 passed, 2 warnings in 85.91s (0:01:25)
+   FAILED test_a_member_of_the_owner_is_refused
+   FAILED test_a_role_is_judged_by_what_it_can_become[delete]
+   FAILED test_a_role_is_judged_by_what_it_can_become[superuser]
+   FAILED test_a_role_is_judged_by_what_it_can_become[temporary]
+   cause: AssertionError: assert [] == ['can create ...orary tables']
+   cause: AssertionError: assert [] == ['holds DELET...ER on claims']
+   cause: AssertionError: assert [] == ['is, or can ... a superuser']
+   cause: E   AssertionError: assert [] == ['can create ...orary tables']
+   cause: E   AssertionError: assert [] == ['holds DELET...ER on claims']
+   cause: E   AssertionError: assert [] == ['is, or can ... a superuser']
+== G11 a relation's owner accepted [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   1 failed, 58 passed, 2 warnings in 73.59s (0:01:13)
+   FAILED test_the_application_refuses[owner-sequence]
+   cause: AssertionError: []
+   cause: E   AssertionError: []
+== G15 TRIGGER on the six accepted [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   6 failed, 53 passed, 2 warnings in 80.70s (0:01:20)
+   FAILED test_the_application_refuses[trigger-claims]
+   FAILED test_the_application_refuses[trigger-opportunities]
+   FAILED test_the_application_refuses[trigger-properties]
+   FAILED test_the_application_refuses[trigger-property_offers]
+   FAILED test_the_application_refuses[trigger-requests]
+   FAILED test_the_application_refuses[trigger-resolved_values]
+   cause: AssertionError: []
+   cause: E   AssertionError: []
+== G19 TRIGGER on the audit log accepted [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   1 failed, 58 passed, 2 warnings in 81.94s (0:01:21)
+   FAILED test_the_application_refuses[audit-trigger]
+   cause: AssertionError: []
+   cause: E   AssertionError: []
+== G31 a refused connection left open [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   1 failed, 58 passed, 2 warnings in 83.52s (0:01:23)
+   FAILED test_the_guard_closes_what_it_refuses
+   cause: E   assert False
+   cause: assert False
+== G23 only the first connection judged [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   3 failed, 56 passed, 2 warnings in 81.13s (0:01:21)
+   FAILED test_a_refusal_names_no_connection_detail
+   FAILED test_a_refused_connection_is_closed
+   FAILED test_every_new_connection_is_judged
+   cause: E   Failed: DID NOT RAISE PrivilegedRoleRefused
+   cause: E   assert (200 == 503)
+   cause: Failed: DID NOT RAISE PrivilegedRoleRefused
+   cause: assert (200 == 503)
+== G27 the refusal names the connection [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   5 failed, 54 passed, 2 warnings in 75.24s (0:01:15)
+   FAILED test_a_refusal_names_no_connection_detail
+   FAILED test_a_reset_database_accepts_the_application_and_refuses_the_owner
+   FAILED test_a_role_is_judged_by_what_it_can_become[superuser]
+   FAILED test_a_role_is_judged_by_who_connected
+   FAILED test_a_role_is_judged_by_who_it_has_become
+   cause: AssertionError: assert 'is, or can become, a superuser' in ['is, or can become, a superuser, turab']
+   cause: AssertionError: assert 'turab_r9s0' not in 'the databas...l_turab_r9s0'
+   cause: AssertionError: assert ['is, or can ...d_turab_r9s0'] == ['is, or can ... a superuser']
+   cause: AssertionError: assert ['is, or can ...ruser, turab'] == ['is, or can ... a superuser']
+   cause: E   AssertionError: assert 'is, or can become, a superuser' in ['is, or can become, a superuser, turab']
+   cause: E   AssertionError: assert 'turab_r9s0' not in 'the databas...l_turab_r9s0'
+
+SURVIVING MUTATIONS: none
+TURAB — K06 step 2: the application refuses a stronger role
+============================================================
+Base commit       : 99e672fdd2070b668be8cbfeb6f4c56d421ebf4c
+Source fingerprint: f8e8048238a1aebde6e846db3abeaba5762f4f358405f9850d06ad3a7b5baec0
+Working tree      : CLEAN
+Recorded          : 2026-12-27 14:07:35 UTC
+Test file         : tests/test_k06_guard.py
+
+=== baseline (no mutation) ===
+   59 passed, 2 warnings in 79.96s (0:01:19)
+== G4 a rewritten audit log accepted [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   5 failed, 54 passed, 2 warnings in 58.13s
+   FAILED test_the_application_refuses[audit-delete]
+   FAILED test_the_application_refuses[audit-trigger]
+   FAILED test_the_application_refuses[audit-truncate]
+   FAILED test_the_application_refuses[audit-update-column]
+   FAILED test_the_application_refuses[audit-update]
+   cause: AssertionError: []
+   cause: E   AssertionError: []
+== G8 only who it has become is judged [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   1 failed, 58 passed, 2 warnings in 53.93s
+   FAILED test_a_role_is_judged_by_who_connected
+   cause: AssertionError: assert [] == ['is, or can ... a superuser']
+   cause: E   AssertionError: assert [] == ['is, or can ... a superuser']
+== G12 a function's owner accepted [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   1 failed, 58 passed, 2 warnings in 50.01s
+   FAILED test_the_application_refuses[owner-function]
+   cause: AssertionError: []
+   cause: E   AssertionError: []
+== G16 one of the six not judged [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   3 failed, 56 passed, 2 warnings in 55.16s
+   FAILED test_the_application_refuses[delete-requests]
+   FAILED test_the_application_refuses[trigger-requests]
+   FAILED test_the_application_refuses[truncate-requests]
+   cause: AssertionError: []
+   cause: E   AssertionError: []
+== G20 DELETE of the audit log accepted [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   1 failed, 58 passed, 2 warnings in 54.86s
+   FAILED test_the_application_refuses[audit-delete]
+   cause: AssertionError: []
+   cause: E   AssertionError: []
+== G24 judged twice [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   1 failed, 58 passed, 2 warnings in 53.88s
+   FAILED test_the_guard_is_attached_once
+   cause: E   assert [1, 1] == [1]
+   cause: assert [1, 1] == [1]
+== G28 the freshness pass not judged [db/dev/run_freshness_pass.py, 1 site(s)]  restored: sha256 52a86256cce7354a identical
+   3 failed, 56 passed, 2 warnings in 52.72s
+   FAILED test_an_operator_command_refuses_the_owner[freshness-property]
+   FAILED test_an_operator_command_refuses_the_owner[freshness-request]
+   FAILED test_no_engine_is_built_outside_the_guard
+   cause: AssertionError:
+   cause: AssertionError: assert 'create_engine(' not in '#!/usr/bin/...it(main())\n'
+   cause: E   AssertionError: 
+   cause: E   AssertionError: assert 'create_engine(' not in '#!/usr/bin/...it(main())\n'
+
+SURVIVING MUTATIONS: none

@@ -1,0 +1,98 @@
+TURAB — K06 step 2: the tests BEFORE the implementation
+===========================================================================
+Recorded : 2026-12-27 13:22:25 UTC (run 1) and 2026-12-27 13:22:25 UTC (run 2),
+           the two at the same time, each in its own worktree and database
+Base     : commit 9ee70ef (step 1's last commit), in ISOLATED worktrees (git worktree,
+           detached at 9ee70ef), into which only the test files below were
+           copied, as committed in a08cfda and 99e672f; PYTHONPATH set to the worktree's src,
+           so the base's code is what is imported.
+Tests    :
+           tests/conftest.py
+             sha256 26911d195db914cfbe553638d308f2e71825efcbbaa659cb6a1792f6ceccd471
+           tests/test_k06_application_role.py
+             sha256 9582d0110ca844bc57fc79d0b8575a7c756d3f2d0b2203a9a5ae3f81376602ab
+           tests/test_k06_guard.py
+             sha256 bd894c44ab7cb943a16cc0358c6a5b727ee5f348fe7049c1aeb9af8077583b06
+           tests/test_k06_privileges.py
+             sha256 bb2857471a87105df20241f7b93519788579b23019f7eda9fc6e832f47950cb9
+Command  : pytest -p no:cacheprovider -q -rfE --tb=line <the files>
+Database : each run its own, built by the suite's own conftest.
+Server   : PostgreSQL 16
+Result   : run 1: 53 failed, 91 passed;  run 2: 53 failed, 91 passed;
+           the same 53 tests failed in both (the FAILED lists compared).
+           0 errors.
+
+What this measures. That the behaviour did not exist before the code; NOT that
+each test tells a right implementation from a wrong one. That is what the
+mutation records are for. The tests were written before the code; some were
+added, strengthened or corrected after it, and this record is of the files as
+committed. These are our runs; nobody else has re-run them.
+
+The tests of step 2 at the last commit of step 1. `tests/conftest.py` and
+`tests/test_k06_application_role.py` are existing files; the first makes `engine`
+the owner's alone.
+
+53 failed: 52 of the guard's file, for want of a guard, and `[grant-role]`, because
+step 1 let the application give a role.
+
+91 passed. 78 are step 1's own. Of the 13 others:
+- 6 are `test_k06_privileges.py`'s: they use a privilege that step 1 had granted,
+  and their purpose is to fail when it is taken away (GRANT-REMOVALS);
+- 5 run a command or a request under the limited role, which already worked;
+- 2 say that the fixtures are apart and that an earlier revision is not
+  provisioned.
+
+The failed tests:
+  FAILED tests/test_k06_guard.py::test_a_member_of_the_owner_is_refused
+  FAILED tests/test_k06_guard.py::test_a_provisioned_role_is_accepted
+  FAILED tests/test_k06_guard.py::test_a_refusal_names_no_connection_detail
+  FAILED tests/test_k06_guard.py::test_a_refused_connection_is_closed
+  FAILED tests/test_k06_guard.py::test_a_reset_database_accepts_the_application_and_refuses_the_owner
+  FAILED tests/test_k06_guard.py::test_a_role_is_judged_by_what_it_can_become[delete]
+  FAILED tests/test_k06_guard.py::test_a_role_is_judged_by_what_it_can_become[superuser]
+  FAILED tests/test_k06_guard.py::test_a_role_is_judged_by_what_it_can_become[temporary]
+  FAILED tests/test_k06_guard.py::test_a_role_is_judged_by_who_connected
+  FAILED tests/test_k06_guard.py::test_a_role_is_judged_by_who_it_has_become
+  FAILED tests/test_k06_guard.py::test_an_engine_already_in_use_is_judged_again
+  FAILED tests/test_k06_guard.py::test_an_operator_command_refuses_the_owner[backfill]
+  FAILED tests/test_k06_guard.py::test_an_operator_command_refuses_the_owner[freshness-property]
+  FAILED tests/test_k06_guard.py::test_an_operator_command_refuses_the_owner[freshness-request]
+  FAILED tests/test_k06_guard.py::test_an_operator_command_refuses_the_owner[recovery]
+  FAILED tests/test_k06_guard.py::test_every_new_connection_is_judged
+  FAILED tests/test_k06_guard.py::test_no_engine_is_built_outside_the_guard
+  FAILED tests/test_k06_guard.py::test_the_application_built_from_the_environment_is_guarded
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[audit-delete]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[audit-trigger]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[audit-truncate]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[audit-update-column]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[audit-update]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[create]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[delete-claims]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[delete-opportunities]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[delete-properties]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[delete-property_offers]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[delete-requests]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[delete-resolved_values]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[owner-function]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[owner-schema]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[owner-sequence]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[owner-type]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[owner]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[superuser]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[temporary-public]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[temporary]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[trigger-claims]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[trigger-opportunities]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[trigger-properties]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[trigger-property_offers]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[trigger-requests]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[trigger-resolved_values]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[truncate-claims]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[truncate-opportunities]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[truncate-properties]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[truncate-property_offers]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[truncate-requests]
+  FAILED tests/test_k06_guard.py::test_the_application_refuses[truncate-resolved_values]
+  FAILED tests/test_k06_guard.py::test_the_guard_closes_what_it_refuses
+  FAILED tests/test_k06_guard.py::test_the_guard_is_attached_once
+  FAILED tests/test_k06_privileges.py::test_the_application_gives_nobody_a_role[grant-role]

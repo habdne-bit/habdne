@@ -1,0 +1,476 @@
+TURAB — K06 step 2: each privilege of the application taken away
+============================================================
+Base commit       : 99e672fdd2070b668be8cbfeb6f4c56d421ebf4c
+Source fingerprint: f8e8048238a1aebde6e846db3abeaba5762f4f358405f9850d06ad3a7b5baec0
+Working tree      : CLEAN
+Recorded          : 2026-12-27 13:30:34 UTC
+Test file         : 44 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   44 passed, 2 warnings in 17.32s
+== U1 UPDATE on claims taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice3_property_queue.py::test_a_claim_verified_with_a_conflict_enters_the_queue
+   1 failed, 2 warnings in 4.73s
+   FAILED test_a_claim_verified_with_a_conflict_enters_the_queue
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table claims
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table claims
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table claims
+== U2 UPDATE on communication_messages taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice7_step3.py::test_g7_5_a_webhook_message_takes_its_statuses
+   1 failed, 2 warnings in 4.62s
+   FAILED test_g7_5_a_webhook_message_takes_its_statuses
+   cause: AssertionError: {"type":"about:blank","title":"Webhook event not processed","status":500,"code":"WEBHOOK_PROCESSING_FAILED","trace_id":"9ccfb894be084c2982846b02a1851465",
+   cause: E   AssertionError: {"type":"about:blank","title":"Webhook event not processed","status":500,"code":"WEBHOOK_PROCESSING_FAILED","trace_id":"9ccfb894be084c2982846b02a18514
+== U3 UPDATE on communication_threads taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice7_step2.py::test_g7_9_with_the_archive_consent_content_is_archived
+   1 failed, 2 warnings in 4.51s
+   FAILED test_g7_9_with_the_archive_consent_content_is_archived
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table communication_threads
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table communication_threads
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table communication_threads
+== U4 UPDATE on consent_grants taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_k06_privileges.py::test_a_consent_is_revoked
+   1 failed, 2 warnings in 5.12s
+   FAILED test_a_consent_is_revoked
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"67298639d41e4cdfb824aa5ea951a30f"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"67298639d41e4cdfb824aa5ea951a30f"}
+== U5 UPDATE on contact_points taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice1_http.py::test_otp_verify_succeeds_end_to_end
+   1 failed, 2 warnings in 4.36s
+   FAILED test_otp_verify_succeeds_end_to_end
+   cause: E   assert 500 == 200
+   cause: assert 500 == 200
+== U6 UPDATE on external_leads taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice8_step2.py::test_a_move_replays_with_its_key
+   1 failed, 2 warnings in 4.43s
+   FAILED test_a_move_replays_with_its_key
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table external_leads
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table external_leads
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table external_leads
+== U7 UPDATE on idempotency_records taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step6.py::test_phones_and_addresses_are_masked_before_the_text_leaves
+   1 failed, 2 warnings in 4.67s
+   FAILED test_phones_and_addresses_are_masked_before_the_text_leaves
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table idempotency_records
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table idempotency_records
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table idempotency_records
+== U8 UPDATE on opportunities taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step6.py::test_what_the_opportunitys_commands_record_is_on_its_buyers_thread_only
+   1 failed, 2 warnings in 4.76s
+   FAILED test_what_the_opportunitys_commands_record_is_on_its_buyers_thread_only
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table opportunities
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table opportunities
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table opportunities
+== U9 UPDATE on parties taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice1_bola.py::test_customer_may_patch_their_own_party
+   1 failed, 2 warnings in 4.27s
+   FAILED test_customer_may_patch_their_own_party
+   cause: E   assert 500 == 200
+   cause: assert 500 == 200
+== U10 UPDATE on party_contact_points taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_k06_privileges.py::test_a_second_primary_phone_replaces_the_first
+   1 failed, 2 warnings in 4.63s
+   FAILED test_a_second_primary_phone_replaces_the_first
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"9982a9b8e7ba4cc1af505a937133e1e5"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"9982a9b8e7ba4cc1af505a937133e1e5"}
+== U11 UPDATE on party_property_relations taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_g3_6_relations.py::test_create_and_end_are_audited_by_the_command_layer
+   1 failed, 2 warnings in 4.72s
+   FAILED test_create_and_end_are_audited_by_the_command_layer
+   cause: AssertionError: assert 500 == 200
+   cause: E   AssertionError: assert 500 == 200
+== U12 UPDATE on properties taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice3_step4.py::test_a_historical_confirmation_is_stored_as_stated
+   1 failed, 2 warnings in 4.43s
+   FAILED test_a_historical_confirmation_is_stored_as_stated
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"3b56b7dfa4fd431e9e3391ade42d5779"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"3b56b7dfa4fd431e9e3391ade42d5779"}
+== U13 UPDATE on property_attributes taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step2.py::test_a_filled_property_has_no_flag
+   1 failed, 2 warnings in 4.90s
+   FAILED test_a_filled_property_has_no_flag
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table property_attributes
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_attributes
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_attributes
+== U14 UPDATE on property_identity_candidates taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step3.py::test_v3_proposes_and_a_reviewer_still_decides
+   1 failed, 2 warnings in 4.49s
+   FAILED test_v3_proposes_and_a_reviewer_still_decides
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table property_identity_candidates
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_identity_candidates
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_identity_candidates
+== U15 UPDATE on property_offer_sources taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice3_stop_gate_c.py::test_a_source_is_created_only_through_an_external_lead
+   1 failed, 2 warnings in 4.34s
+   FAILED test_a_source_is_created_only_through_an_external_lead
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table property_offer_sources
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_offer_sources
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_offer_sources
+== U16 UPDATE on property_offers taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice3_step4.py::test_a_stated_confirmation_time_is_written_to_both_columns
+   1 failed, 2 warnings in 4.48s
+   FAILED test_a_stated_confirmation_time_is_written_to_both_columns
+   cause: AssertionError: assert 500 == 200
+   cause: E   AssertionError: assert 500 == 200
+== U17 UPDATE on request_criteria taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice8_step7.py::test_q_c4_a_change_records_both_values_exactly
+   1 failed, 2 warnings in 4.56s
+   FAILED test_q_c4_a_change_records_both_values_exactly
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table request_criteria
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table request_criteria
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table request_criteria
+== U18 UPDATE on requests taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice2_http.py::test_the_rightful_claimant_converts_the_record_in_place
+   1 failed, 2 warnings in 4.41s
+   FAILED test_the_rightful_claimant_converts_the_record_in_place
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"a0dcaa340348406d83a536d8b8041cb5"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"a0dcaa340348406d83a536d8b8041cb5"}
+== U19 UPDATE on resolved_values taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step3.py::test_a_number_of_floors_since_replaced_is_not_read
+   1 failed, 2 warnings in 4.55s
+   FAILED test_a_number_of_floors_since_replaced_is_not_read
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table resolved_values
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table resolved_values
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table resolved_values
+== U20 UPDATE on tasks taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice6_step2.py::test_r2b_an_update_before_the_lock_is_the_body_cited
+   1 failed, 3 warnings in 4.01s
+   FAILED test_r2b_an_update_before_the_lock_is_the_body_cited
+   cause: E   KeyError: 'c'
+   cause: KeyError: 'c'
+== U21 UPDATE on user_accounts taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_k06_privileges.py::test_a_login_activates_an_invited_account
+   1 failed, 2 warnings in 4.52s
+   FAILED test_a_login_activates_an_invited_account
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"bfaf413b9c9b48a1b510afa40555bd0d"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"bfaf413b9c9b48a1b510afa40555bd0d"}
+== U22 UPDATE on webhook_events taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice7_step3.py::test_s42_a_replay_of_a_completed_event_is_200_and_writes_nothing
+   1 failed, 2 warnings in 3.89s
+   FAILED test_s42_a_replay_of_a_completed_event_is_200_and_writes_nothing
+   cause: AssertionError: {"type":"about:blank","title":"Webhook event not processed","status":500,"code":"WEBHOOK_PROCESSING_FAILED","trace_id":"21f6c0234d3b4bcb96b5e802fc103f22",
+   cause: E   AssertionError: {"type":"about:blank","title":"Webhook event not processed","status":500,"code":"WEBHOOK_PROCESSING_FAILED","trace_id":"21f6c0234d3b4bcb96b5e802fc103f
+== D1 DELETE on idempotency_records taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_k06_privileges.py::test_an_expired_key_is_replaced
+   1 failed, 2 warnings in 4.54s
+   FAILED test_an_expired_key_is_replaced
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"22c2deac40ed41bc91e293495929ad55"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"22c2deac40ed41bc91e293495929ad55"}
+== L1 LOCK_ONLY on ai_proposals taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step6.py::test_a_person_decides_a_models_proposal_as_any_other
+   1 failed, 2 warnings in 4.85s
+   FAILED test_a_person_decides_a_models_proposal_as_any_other
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table ai_proposals
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table ai_proposals
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table ai_proposals
+== L2 LOCK_ONLY on match_candidates taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice5_step2.py::test_a_replay_returns_the_original_and_writes_nothing_more
+   1 failed, 2 warnings in 4.46s
+   FAILED test_a_replay_returns_the_original_and_writes_nothing_more
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table match_candidates
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table match_candidates
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table match_candidates
+== L3 LOCK_ONLY on observations taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice6_step2.py::test_r2b_an_update_before_the_lock_is_the_body_cited
+   1 failed, 3 warnings in 4.59s
+   FAILED test_r2b_an_update_before_the_lock_is_the_body_cited
+   cause: E   KeyError: 'c'
+   cause: KeyError: 'c'
+== L4 LOCK_ONLY on resource_consent_bindings taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step6.py::test_a_body_not_marked_archived_is_not_read
+   1 failed, 2 warnings in 4.81s
+   FAILED test_a_body_not_marked_archived_is_not_read
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table resource_consent_bindings
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table resource_consent_bindings
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table resource_consent_bindings
+== I1 INSERT on ai_proposal_decisions taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step6.py::test_a_person_decides_a_models_proposal_as_any_other
+   1 failed, 2 warnings in 4.83s
+   FAILED test_a_person_decides_a_models_proposal_as_any_other
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table ai_proposal_decisions
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table ai_proposal_decisions
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table ai_proposal_decisions
+== I2 INSERT on ai_proposals taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step6.py::test_a_place_is_the_one_our_rules_read_in_the_quote
+   1 failed, 2 warnings in 5.06s
+   FAILED test_a_place_is_the_one_our_rules_read_in_the_quote
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table ai_proposals
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table ai_proposals
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table ai_proposals
+== I3 INSERT on audit_log taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step3.py::test_v3_holds_every_signal_of_v1_and_names_itself
+   1 failed, 2 warnings in 3.75s
+   FAILED test_v3_holds_every_signal_of_v1_and_names_itself
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table audit_log
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table audit_log
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table audit_log
+== I4 INSERT on claims taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step3.py::test_v3_holds_every_signal_of_v1_and_names_itself
+   1 failed, 2 warnings in 4.35s
+   FAILED test_v3_holds_every_signal_of_v1_and_names_itself
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table claims
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table claims
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table claims
+== I5 INSERT on communication_messages taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice7_step2.py::test_g7_9_with_the_archive_consent_content_is_archived
+   1 failed, 2 warnings in 4.55s
+   FAILED test_g7_9_with_the_archive_consent_content_is_archived
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table communication_messages
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table communication_messages
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table communication_messages
+== I6 INSERT on communication_threads taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice7_step2.py::test_a_thread_is_audited_and_a_replay_writes_nothing
+   1 failed, 2 warnings in 4.40s
+   FAILED test_a_thread_is_audited_and_a_replay_writes_nothing
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table communication_threads
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table communication_threads
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table communication_threads
+== I7 INSERT on consent_grants taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice1_bola.py::test_customer_may_grant_consent_on_their_own_party
+   1 failed, 2 warnings in 4.26s
+   FAILED test_customer_may_grant_consent_on_their_own_party
+   cause: E   assert 500 == 201
+   cause: assert 500 == 201
+
+SURVIVING MUTATIONS: none
+TURAB — K06 step 2: each privilege of the application taken away
+============================================================
+Base commit       : 99e672fdd2070b668be8cbfeb6f4c56d421ebf4c
+Source fingerprint: f8e8048238a1aebde6e846db3abeaba5762f4f358405f9850d06ad3a7b5baec0
+Working tree      : CLEAN
+Recorded          : 2026-12-27 13:30:52 UTC
+Test file         : 44 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   44 passed, 2 warnings in 17.35s
+== I8 INSERT on contact_points taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice1_http.py::test_otp_verify_succeeds_end_to_end
+   1 failed, 2 warnings in 4.33s
+   FAILED test_otp_verify_succeeds_end_to_end
+   cause: E   assert 500 == 200
+   cause: assert 500 == 200
+== I9 INSERT on evidence_artifacts taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step5.py::test_an_image_is_recorded_while_the_assistance_is_off
+   1 failed, 2 warnings in 4.78s
+   FAILED test_an_image_is_recorded_while_the_assistance_is_off
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table evidence_artifacts
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table evidence_artifacts
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table evidence_artifacts
+== I10 INSERT on external_lead_contact_attempts taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice8_step2.py::test_an_attempt_replays_with_its_key_and_conflicts_with_another_body
+   1 failed, 2 warnings in 4.36s
+   FAILED test_an_attempt_replays_with_its_key_and_conflicts_with_another_body
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table external_lead_contact_attempts
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table external_lead_contact_attempts
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table external_lead_contact_attempts
+== I11 INSERT on external_leads taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice3_stop_gate_c.py::test_a_source_is_created_only_through_an_external_lead
+   1 failed, 2 warnings in 4.22s
+   FAILED test_a_source_is_created_only_through_an_external_lead
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table external_leads
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table external_leads
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table external_leads
+== I12 INSERT on idempotency_records taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step6.py::test_phones_and_addresses_are_masked_before_the_text_leaves
+   1 failed, 2 warnings in 4.65s
+   FAILED test_phones_and_addresses_are_masked_before_the_text_leaves
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table idempotency_records
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table idempotency_records
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table idempotency_records
+== I13 INSERT on interactions taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice7_step2.py::test_g7_9_with_the_archive_consent_content_is_archived
+   1 failed, 2 warnings in 4.29s
+   FAILED test_g7_9_with_the_archive_consent_content_is_archived
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table interactions
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table interactions
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table interactions
+== I14 INSERT on interests taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice8_step4.py::test_the_same_key_with_another_body_is_a_conflict
+   1 failed, 2 warnings in 4.45s
+   FAILED test_the_same_key_with_another_body_is_a_conflict
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table interests
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table interests
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table interests
+== I15 INSERT on match_candidates taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step2.py::test_the_words_come_from_the_registry
+   1 failed, 2 warnings in 4.90s
+   FAILED test_the_words_come_from_the_registry
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table match_candidates
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table match_candidates
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table match_candidates
+== I16 INSERT on match_criterion_results taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step2.py::test_the_words_come_from_the_registry
+   1 failed, 2 warnings in 4.68s
+   FAILED test_the_words_come_from_the_registry
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table match_criterion_results
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table match_criterion_results
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table match_criterion_results
+== I17 INSERT on match_diagnostic_runs taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step2.py::test_the_words_come_from_the_registry
+   1 failed, 2 warnings in 4.69s
+   FAILED test_the_words_come_from_the_registry
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table match_diagnostic_runs
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table match_diagnostic_runs
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table match_diagnostic_runs
+== I18 INSERT on match_reviews taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice5_step2.py::test_a_replay_returns_the_original_and_writes_nothing_more
+   1 failed, 2 warnings in 4.36s
+   FAILED test_a_replay_returns_the_original_and_writes_nothing_more
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table match_reviews
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table match_reviews
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table match_reviews
+== I19 INSERT on observations taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step3.py::test_v3_holds_every_signal_of_v1_and_names_itself
+   1 failed, 2 warnings in 4.35s
+   FAILED test_v3_holds_every_signal_of_v1_and_names_itself
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table observations
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table observations
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table observations
+== I20 INSERT on opportunities taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice7_step2.py::test_rule_1_the_opportunitys_buyer_and_seller_are_accepted_with_its_own_links
+   1 failed, 2 warnings in 4.59s
+   FAILED test_rule_1_the_opportunitys_buyer_and_seller_are_accepted_with_its_own_links
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table opportunities
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table opportunities
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table opportunities
+== I21 INSERT on opportunity_responses taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice10_step3.py::test_a_world_built_by_the_real_commands
+   1 failed, 2 warnings in 4.73s
+   FAILED test_a_world_built_by_the_real_commands
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table opportunity_responses
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table opportunity_responses
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table opportunity_responses
+== I22 INSERT on parties taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice1_http.py::test_patch_requires_the_version_header
+   1 failed, 2 warnings in 4.21s
+   FAILED test_patch_requires_the_version_header
+   cause: E   KeyError: 'party_id'
+   cause: KeyError: 'party_id'
+== I23 INSERT on party_contact_points taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_k06_privileges.py::test_a_second_primary_phone_replaces_the_first
+   1 failed, 2 warnings in 4.85s
+   FAILED test_a_second_primary_phone_replaces_the_first
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"b2848a43239c49ecae5098d14c085b22"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"b2848a43239c49ecae5098d14c085b22"}
+== I24 INSERT on party_property_relations taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_g3_6_relations.py::test_a_customer_can_reach_none_of_the_three
+   1 failed, 2 warnings in 3.97s
+   FAILED test_a_customer_can_reach_none_of_the_three
+   cause: E   KeyError: 'party_property_relation_id'
+   cause: KeyError: 'party_property_relation_id'
+== I25 INSERT on properties taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step3.py::test_v3_holds_every_signal_of_v1_and_names_itself
+   1 failed, 2 warnings in 3.84s
+   FAILED test_v3_holds_every_signal_of_v1_and_names_itself
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table properties
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table properties
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table properties
+== I26 INSERT on property_attributes taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step2.py::test_a_filled_property_has_no_flag
+   1 failed, 2 warnings in 4.14s
+   FAILED test_a_filled_property_has_no_flag
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table property_attributes
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_attributes
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_attributes
+== I27 INSERT on property_identity_aliases taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice3_identity.py::test_the_canonical_resolver_returns_the_canonical_for_an_alias
+   1 failed, 2 warnings in 4.22s
+   FAILED test_the_canonical_resolver_returns_the_canonical_for_an_alias
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table property_identity_aliases
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_identity_aliases
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_identity_aliases
+== I28 INSERT on property_identity_candidates taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step3.py::test_v3_holds_every_signal_of_v1_and_names_itself
+   1 failed, 2 warnings in 4.30s
+   FAILED test_v3_holds_every_signal_of_v1_and_names_itself
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table property_identity_candidates
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_identity_candidates
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_identity_candidates
+== I29 INSERT on property_images taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step5.py::test_an_image_is_recorded_while_the_assistance_is_off
+   1 failed, 2 warnings in 4.75s
+   FAILED test_an_image_is_recorded_while_the_assistance_is_off
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table property_images
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_images
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_images
+== I30 INSERT on property_offer_sources taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice3_stop_gate_c.py::test_a_source_is_created_only_through_an_external_lead
+   1 failed, 2 warnings in 4.55s
+   FAILED test_a_source_is_created_only_through_an_external_lead
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table property_offer_sources
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_offer_sources
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_offer_sources
+== I31 INSERT on property_offers taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step3.py::test_one_party_offering_both_is_one_strong_signal_not_two
+   1 failed, 2 warnings in 4.30s
+   FAILED test_one_party_offering_both_is_one_strong_signal_not_two
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table property_offers
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_offers
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table property_offers
+== I32 INSERT on record_claim_events taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice2_http.py::test_the_rightful_claimant_converts_the_record_in_place
+   1 failed, 2 warnings in 4.26s
+   FAILED test_the_rightful_claimant_converts_the_record_in_place
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"b8f02134e1cb4801b55836d379c41e78"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"b8f02134e1cb4801b55836d379c41e78"}
+== I33 INSERT on request_criteria taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice8_step8.py::test_exact_a_number_inside_a_value
+   1 failed, 2 warnings in 4.43s
+   FAILED test_exact_a_number_inside_a_value
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table request_criteria
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table request_criteria
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table request_criteria
+== I34 INSERT on requests taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice2_http.py::test_a_customer_creates_their_own_request
+   1 failed, 2 warnings in 3.93s
+   FAILED test_a_customer_creates_their_own_request
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"979e90ac095a4762b3526ea89cf3a4c7"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"979e90ac095a4762b3526ea89cf3a4c7"}
+== I35 INSERT on resolved_values taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step2.py::test_a_filled_property_has_no_flag
+   1 failed, 2 warnings in 4.21s
+   FAILED test_a_filled_property_has_no_flag
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table resolved_values
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table resolved_values
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table resolved_values
+== I36 INSERT on resource_consent_bindings taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice8_step3.py::test_the_command_is_audited_with_the_produced_request
+   1 failed, 2 warnings in 4.58s
+   FAILED test_the_command_is_audited_with_the_produced_request
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"1a1fb3a50e0c478280dab5cfe6aa64f3","detail":"permissi
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"1a1fb3a50e0c478280dab5cfe6aa64f3","detail":"perm
+== I37 INSERT on sources taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice3_stop_gate_c.py::test_a_source_is_created_only_through_an_external_lead
+   1 failed, 2 warnings in 4.19s
+   FAILED test_a_source_is_created_only_through_an_external_lead
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table sources
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table sources
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table sources
+== I38 INSERT on task_completion_events taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice6_step2.py::test_r2b_an_update_before_the_lock_is_the_body_cited
+   1 failed, 3 warnings in 4.27s
+   FAILED test_r2b_an_update_before_the_lock_is_the_body_cited
+   cause: E   KeyError: 'c'
+   cause: KeyError: 'c'
+== I39 INSERT on tasks taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step2.py::test_the_words_come_from_the_registry
+   1 failed, 2 warnings in 4.97s
+   FAILED test_the_words_come_from_the_registry
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table tasks
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table tasks
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table tasks
+== I40 INSERT on verification_events taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice9_step3.py::test_a_confirmed_floor_later_found_in_conflict_is_not_confirmed
+   1 failed, 2 warnings in 3.93s
+   FAILED test_a_confirmed_floor_later_found_in_conflict_is_not_confirmed
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table verification_events
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table verification_events
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table verification_events
+== I41 INSERT on webhook_events taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 770e847c956f546b identical
+   test: tests/test_slice7_step3.py::test_s42_a_replay_of_a_completed_event_is_200_and_writes_nothing
+   1 failed, 2 warnings in 4.32s
+   FAILED test_s42_a_replay_of_a_completed_event_is_200_and_writes_nothing
+   cause: AssertionError: {"type":"about:blank","title":"Webhook not ready","status":503,"code":"WEBHOOK_NOT_READY","trace_id":"1ce510e2a0b24c64a361960fede2d84b","detail":"The even
+   cause: E   AssertionError: {"type":"about:blank","title":"Webhook not ready","status":503,"code":"WEBHOOK_NOT_READY","trace_id":"1ce510e2a0b24c64a361960fede2d84b","detail":"The 
+
+SURVIVING MUTATIONS: none
