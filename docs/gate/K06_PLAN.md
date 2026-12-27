@@ -1,5 +1,5 @@
 # K06 — The application cannot hard-delete protected history
-## Implementation plan — **revision 2**
+## Implementation plan — **revision 3**
 
 **Status: APPROVED by the user on 2026-12-27, with QK-1 to QK-3 settled as
 recommended (§9), and its three steps ordered:** «أوافق على خطة K06 بالتوصيات
@@ -19,6 +19,7 @@ authorization.**
 |---|---|---|
 | 1 | `57e829d` | the plan, its measurements, our own review (§8) |
 | 2 | `cc7e6e1` | the user's approval; QK-1 to QK-3 settled as recommended. No design change |
+| 3 | (named by the next commit) | step 1 delivered (`K06_STEP1_DELIVERY.md`). The removal of each UPDATE and DELETE grant, one by one, moves from step 1 to step 2, where a request is first served under the role |
 
 ---
 
@@ -148,7 +149,7 @@ twice; matrix, gate and a bound suite; a delivery note; a plan revision.
 `tests/test_k06_application_role.py`, `db/dev/mutate_k06_step1.py`; modify
 `tests/conftest.py` (`app_database_url`, `app_engine`).
 
-- [ ] Write the tests and see them fail:
+- [x] Write the tests and see them fail:
   - `test_k06_a_protected_table_cannot_be_emptied[table-way]`: 6 tables × DELETE,
     TRUNCATE CASCADE, DISABLE TRIGGER, `session_replication_role`, DROP. Each on a
     table that holds a row, each `sqlstate == "42501"`, and the row count unchanged.
@@ -168,11 +169,12 @@ twice; matrix, gate and a bound suite; a delivery note; a plan revision.
   - `test_provisioning_twice_changes_nothing`, and `..._removes_an_extra_grant`.
   - `test_provisioning_refuses[missing | superuser | owner | member]`.
   - `test_no_cascade_reaches_a_protected_table`, from `pg_constraint`.
-- [ ] Implement. **Accepted when** the tests pass; these mutants are killed: DELETE
+- [x] Implement. **Accepted when** the tests pass; these mutants are killed: DELETE
   or TRUNCATE granted on each of the six; TEMPORARY left; each refusal of the
   command removed; and, one by one, **each UPDATE and DELETE grant removed**, killed
   by an existing test of the operation that needs it. A grant whose removal nothing
-  notices is taken out of the matrix.
+  notices is taken out of the matrix. *(The removals, one by one: step 2,
+  revision 3.)*
 
 ### Step 2 — the application runs under it, and under nothing stronger
 
