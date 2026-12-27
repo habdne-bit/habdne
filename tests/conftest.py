@@ -12,7 +12,7 @@ import sys
 import uuid
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import create_engine, text
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 DB_DIR = REPO_ROOT / "docs" / "handoff" / "04_DATABASE"
@@ -91,9 +91,9 @@ def database_url() -> str:
 
 @pytest.fixture(scope="session")
 def engine(database_url):
-    from turab.db.session import create_app_engine
-
-    eng = create_app_engine(database_url)
+    """The OWNER's engine: arrangement, and the schema's own tests. The
+    application refuses it (K06); it is given `app_engine`."""
+    eng = create_engine(database_url, future=True, hide_parameters=True)
     yield eng
     eng.dispose()
 

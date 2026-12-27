@@ -353,14 +353,14 @@ def _served(app, **tls):
 
 
 @pytest.fixture
-def real(engine, monkeypatch):
+def real(app_engine, engine, monkeypatch):
     """TURAB's real application behind uvicorn, the relay pointed at it over
     the network, and a proxy in the environment the relay must not use."""
     from turab.app import create_app
     from turab.auth.audit import AccessAuditor, RecordingAuditSink
 
-    turab_app = create_app(engine=engine, auditor=AccessAuditor(RecordingAuditSink()))
-    setup = create_app(engine=engine, auditor=AccessAuditor(RecordingAuditSink()))
+    turab_app = create_app(engine=app_engine, auditor=AccessAuditor(RecordingAuditSink()))
+    setup = create_app(engine=app_engine, auditor=AccessAuditor(RecordingAuditSink()))
     with _served(turab_app) as port, TestClient(setup) as staff:
         monkeypatch.setenv(forward.TURAB_URL_VARIABLE,
                            f"http://127.0.0.1:{port}/webhooks/whatsapp")

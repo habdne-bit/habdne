@@ -14,6 +14,8 @@
 #   PGDATABASE (default turab_dev), plus standard PG* variables.
 #   TURAB_RESET_REVISION (default head): the revision to stop at. For the tests
 #   of one migration: from 0012 on, head cannot be brought down (Slice 10).
+#   TURAB_APP_PASSWORD (default turab_app): the development password of the role
+#   turab_app, used only when this script creates that role.
 # =============================================================================
 set -Eeuo pipefail
 
@@ -69,6 +71,17 @@ TURAB_DATABASE_URL="$STAMP_URL" "$PYTHON" "$REPO_ROOT/db/dev/stamp_baseline.py"
 step "Applying migrations after the baseline"
 if [[ -x "$REPO_ROOT/.venv/bin/alembic" ]]; then ALEMBIC="$REPO_ROOT/.venv/bin/alembic"; else ALEMBIC="alembic"; fi
 ( cd "$REPO_ROOT" && TURAB_DATABASE_URL="$STAMP_URL" "$ALEMBIC" upgrade "${TURAB_RESET_REVISION:-head}" )
+
+# The application refuses the owner's role (K06, docs/gate/K06_PLAN.md): it needs
+# one of its own. Only at head: the privileges are those of head's tables.
+if [[ "${TURAB_RESET_REVISION:-head}" == head ]]; then
+  step "Provisioning the application's role: turab_app"
+  psql -v ON_ERROR_STOP=1 -q -v password="${TURAB_APP_PASSWORD:-turab_app}" <<'SQL'
+SELECT format('CREATE ROLE turab_app LOGIN PASSWORD %L', :'password')
+ WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'turab_app') \gexec
+SQL
+  TURAB_DATABASE_URL="$STAMP_URL" "$PYTHON" "$REPO_ROOT/db/ops/provision_app_role.py" --role turab_app
+fi
 
 if [[ $WITH_FIXTURES -eq 1 ]]; then
   step "Loading development fixtures"

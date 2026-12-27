@@ -47,10 +47,10 @@ def sink():
 
 
 @pytest.fixture
-def client(engine, sink):
+def client(app_engine, sink):
     from turab.app import create_app
 
-    app = create_app(engine=engine, auditor=AccessAuditor(sink))
+    app = create_app(engine=app_engine, auditor=AccessAuditor(sink))
     with TestClient(app, raise_server_exceptions=True) as c:
         yield c
 
@@ -619,7 +619,7 @@ NMI_DOCUMENT = {"decision": "NEED_MORE_INFORMATION", "reason_code": "DOCUMENT_NO
 ], ids=["final-same-body", "final-other-body", "nmi-same-body", "nmi-other-body",
         "final-other-key"])
 def test_a_same_key_review_waiting_on_the_match_lock_is_answered_by_the_key(
-        client, engine, ids, monkeypatch, first, second, same_key, expected):
+        client, app_engine, engine, ids, monkeypatch, first, second, same_key, expected):
     """API_CONTRACTS §2.3, over HTTP, same actor (review of 7e84702).
 
     A's request is paused inside `record`: it holds the match lock and its
@@ -655,7 +655,7 @@ def test_a_same_key_review_waiting_on_the_match_lock_is_answered_by_the_key(
     out = {}
 
     def send(name, body, key):
-        with TestClient(create_app(engine=engine)) as c:
+        with TestClient(create_app(engine=app_engine)) as c:
             out[name] = _review(c, m["match_id"], body, ids.ACC_REVIEWER, key)
 
     a = threading.Thread(target=send, args=("a", first, key_a))

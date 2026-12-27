@@ -46,10 +46,10 @@ def sink():
 
 
 @pytest.fixture
-def client(engine, sink):
+def client(app_engine, sink):
     from turab.app import create_app
 
-    app = create_app(engine=engine, auditor=AccessAuditor(sink))
+    app = create_app(engine=app_engine, auditor=AccessAuditor(sink))
     with TestClient(app, raise_server_exceptions=True) as c:
         yield c
 
@@ -75,11 +75,11 @@ def _watch(engine, pid, thread, seconds=30.0):
     return False
 
 
-def _in_thread(engine, out, name, call):
+def _in_thread(app_engine, out, name, call):
     from turab.app import create_app
 
     def run():
-        with TestClient(create_app(engine=engine)) as c:
+        with TestClient(create_app(engine=app_engine)) as c:
             out[name] = call(c)
             out[f"{name}_done"] = time.monotonic()
     t = threading.Thread(target=run)
@@ -189,7 +189,7 @@ def _newer_matches(engine, match_id):
            AND (n.evaluated_at, n.created_at) > (m.evaluated_at, m.created_at)""", m=match_id)
 
 
-def test_l_s5_3b_a_run_while_an_approval_is_held_waits_for_it(client, engine, ids,
+def test_l_s5_3b_a_run_while_an_approval_is_held_waits_for_it(client, app_engine, engine, ids,
                                                              monkeypatch):
     """Order A, the window of L-S5-3b. The approval is held after its
     supersession check, before its commit. A run that would store a newer
@@ -212,12 +212,12 @@ def test_l_s5_3b_a_run_while_an_approval_is_held_waits_for_it(client, engine, id
         assert release.wait(30), "the approval was never released"
         return found
     monkeypatch.setattr(match_review, "_superseded_by", held)
-    approval = _in_thread(engine, out, "approve",
+    approval = _in_thread(app_engine, out, "approve",
                           lambda c: _approve(c, m["match_id"], ids.ACC_REVIEWER))
     run = None
     try:
         assert checked.wait(30), "the approval never reached its supersession check"
-        run = _in_thread(engine, out, "run", lambda c: _run(c, ids, req, [prop]))
+        run = _in_thread(app_engine, out, "run", lambda c: _run(c, ids, req, [prop]))
         waited = _watch(engine, out["approval_pid"], run)
         ran_while_held = not run.is_alive()
     finally:
@@ -243,7 +243,7 @@ def test_l_s5_3b_a_run_while_an_approval_is_held_waits_for_it(client, engine, id
 
 
 def test_l_s5_3b_an_approval_waits_for_a_run_in_flight_and_is_refused_superseded(
-        client, engine, ids, monkeypatch):
+        client, app_engine, engine, ids, monkeypatch):
     """Order B. The run has stored its newer match and is held before its
     commit. The approval must wait on it (witness), read again after the
     wait, and be refused 409 MATCH_SUPERSEDED: no review, no opportunity, no
@@ -263,11 +263,11 @@ def test_l_s5_3b_an_approval_waits_for_a_run_in_flight_and_is_refused_superseded
         return real(conn, match_id)
     monkeypatch.setattr(matching_run, "match_view", held)
     key = str(uuid.uuid4())
-    run = _in_thread(engine, out, "run", lambda c: _run(c, ids, req, [prop]))
+    run = _in_thread(app_engine, out, "run", lambda c: _run(c, ids, req, [prop]))
     approval = None
     try:
         assert stored.wait(30), "the run never stored its match"
-        approval = _in_thread(engine, out, "approve",
+        approval = _in_thread(app_engine, out, "approve",
                               lambda c: _approve(c, m["match_id"], ids.ACC_REVIEWER, key))
         waited = _watch(engine, out["run_pid"], approval)
         answered_while_held = not approval.is_alive()
@@ -553,7 +553,8 @@ def test_k05_each_slice_5_post_replays_and_a_changed_body_is_409(client, engine,
 # The currency check's request lock, for revalidate (L-S5-3b's neighbour)
 # ======================================================================================
 
-def test_a_revalidate_waits_for_a_request_writer_and_reads_its_commit(client, engine, ids):
+def test_a_revalidate_waits_for_a_request_writer_and_reads_its_commit(client, app_engine, engine,
+                                                                      ids):
     """Since L-S5-3b the approval takes the request `FOR UPDATE` itself. The
     currency check's own `FOR NO KEY UPDATE` on the request still serializes
     revalidate and share with a writer of the request. A writer holds an
@@ -571,7 +572,7 @@ def test_a_revalidate_waits_for_a_request_writer_and_reads_its_commit(client, en
         wpid = writer.execute(text("SELECT pg_backend_pid()")).scalar_one()
         writer.execute(text("UPDATE turab.requests SET status = 'PAUSED' "
                             "WHERE request_id = :r"), {"r": world["request"]})
-        revalidate = _in_thread(engine, out, "revalidate", lambda c: _call(
+        revalidate = _in_thread(app_engine, out, "revalidate", lambda c: _call(
             c, "post", f"/opportunities/{world['opportunity']}/revalidate", ids.ACC_OPERATOR,
             {}))
         waited = _watch(engine, wpid, revalidate)

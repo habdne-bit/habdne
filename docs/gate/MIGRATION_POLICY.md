@@ -265,3 +265,17 @@ alembic heads        # must print exactly one
 `TURAB_DATABASE_URL` is the only source of the connection URL — the same
 variable the application reads. `alembic.ini` deliberately declares none, so a
 migration cannot be run against a database nobody named.
+
+**Two addresses for that one variable, since K06** (`K06_PLAN.md` §3):
+- **the owner's,** for `alembic` and `db/ops/provision_app_role.py`. After every
+  migration, the owner runs the second: a new table is closed to the application
+  until `src/turab/db/app_role.py` names it.
+
+  ```bash
+  TURAB_DATABASE_URL=<the owner's> python db/ops/provision_app_role.py --role turab_app
+  ```
+
+- **the application role's,** for the service, `backfill_message_interactions.py`
+  and `recover_webhook_events.py`. Given the owner's, they refuse to serve.
+  `count_webhook_events.py` does not read this variable: it takes the server from
+  `PGHOST` and counts in a read-only transaction.

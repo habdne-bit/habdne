@@ -206,7 +206,7 @@ def _store(request, command, body, run, request_service):
 
 
 @pytest.fixture
-def client(engine):
+def client(app_engine):
     """The application, with two routes for these tests only, built of the
     real parts. With the parser: the exact body, then (for the request) the
     route's own body model and its storage bounds, by `exact_json.validated`.
@@ -223,7 +223,7 @@ def client(engine):
     from turab.services import requests as request_service
 
     exact = _exact()
-    app = create_app(engine=engine)
+    app = create_app(engine=app_engine)
 
     def accept(request, command, lead_id):
         return _run(request, command, OP, f"POST /__test/exact-body/{lead_id}",

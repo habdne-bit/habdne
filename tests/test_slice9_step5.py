@@ -45,10 +45,10 @@ def sink():
 
 
 @pytest.fixture(scope="module")
-def app(engine):
+def app(app_engine):
     from turab.app import create_app
 
-    return create_app(engine=engine)
+    return create_app(engine=app_engine)
 
 
 @pytest.fixture

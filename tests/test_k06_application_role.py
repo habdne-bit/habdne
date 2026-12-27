@@ -380,8 +380,11 @@ def test_provisioning_needs_the_owners_address():
 
 def test_the_command_says_nothing_of_the_connection(engine, database_url, scratch_role):
     role = scratch_role("quiet")
-    for done in (_provision(database_url, role), _provision(database_url, "k06_nobody"),
-                 _provision(database_url.replace(TEST_DB, "k06_no_such_database"), role)):
+    runs = [_provision(database_url, role), _provision(database_url, "k06_nobody"),
+            _provision(database_url.replace(TEST_DB, "k06_no_such_database"), role)]
+    assert [done.returncode for done in runs] == [0, 2, 2]
+    assert "the database answered" in runs[2].stderr
+    for done in runs:
         said = done.stdout + done.stderr
         assert "postgresql" not in said and "Traceback" not in said
         assert (engine.url.password or "") not in said.replace("turab.", "").split()

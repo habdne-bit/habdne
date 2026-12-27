@@ -69,10 +69,10 @@ def sink():
 
 
 @pytest.fixture
-def client(engine, sink):
+def client(app_engine, sink):
     from turab.app import create_app
 
-    app = create_app(engine=engine, auditor=AccessAuditor(sink))
+    app = create_app(engine=app_engine, auditor=AccessAuditor(sink))
     with TestClient(app, raise_server_exceptions=True) as c:
         yield c
 

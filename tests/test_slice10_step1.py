@@ -41,10 +41,10 @@ def sink():
 
 
 @pytest.fixture
-def client(engine, sink):
+def client(app_engine, sink):
     from turab.app import create_app
 
-    app = create_app(engine=engine, auditor=AccessAuditor(sink))
+    app = create_app(engine=app_engine, auditor=AccessAuditor(sink))
     with TestClient(app, raise_server_exceptions=True) as c:
         yield c
 
@@ -333,15 +333,15 @@ def _holding(engine, opportunity):
     return c, tx, c.execute(text("SELECT pg_backend_pid()")).scalar_one()
 
 
-def test_two_answers_at_once_are_both_kept_in_the_order_they_took_effect(client, engine, ids,
-                                                                          shared):
+def test_two_answers_at_once_are_both_kept_in_the_order_they_took_effect(client, app_engine, engine,
+                                                                          ids, shared):
     """The first call waits for a lock; the second is recorded before it. The
     first call's transaction is the older one, so `now()` would date its answer
     before the other and the wrong answer would be the latest."""
     o, out = shared["opportunity"], {}
     c, tx, pid = _holding(engine, o)
     try:
-        t = _in_thread(engine, out, "waiting",
+        t = _in_thread(app_engine, out, "waiting",
                        lambda k: _answer(k, o, BODY["NOT_SUITABLE"], ids.ACC_BRAHIM))
         assert _watch(engine, pid, t), "the answer never waited for the row"
         c.execute(text("SELECT pg_sleep(0.05)"))
@@ -359,11 +359,11 @@ def test_two_answers_at_once_are_both_kept_in_the_order_they_took_effect(client,
     assert stored[0]["opportunity_response_id"] == written
 
 
-def test_an_answer_that_waited_for_a_close_is_refused(client, engine, ids, shared):
+def test_an_answer_that_waited_for_a_close_is_refused(client, app_engine, engine, ids, shared):
     o, out = shared["opportunity"], {}
     c, tx, pid = _holding(engine, o)
     try:
-        t = _in_thread(engine, out, "r",
+        t = _in_thread(app_engine, out, "r",
                        lambda k: _answer(k, o, BODY["INTERESTED"], ids.ACC_BRAHIM))
         assert _watch(engine, pid, t), "the answer never waited for the row"
         c.execute(text("UPDATE turab.opportunities SET status = 'CLOSED', "

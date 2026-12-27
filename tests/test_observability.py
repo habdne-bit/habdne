@@ -81,10 +81,10 @@ def test_an_access_record_survives_redaction_intact(engine, ids):
 # --- health / readiness ----------------------------------------------------
 
 @pytest.fixture
-def client(engine):
+def client(app_engine):
     from turab.app import create_app
 
-    with TestClient(create_app(engine=engine)) as c:
+    with TestClient(create_app(engine=app_engine)) as c:
         yield c
 
 
@@ -127,14 +127,14 @@ def test_probes_are_outside_the_api_contract(client):
 @pytest.mark.parametrize("sql, sqlstate", [
     ("SELECT CAST(:v AS integer)", "22P02"),      # the server's message quotes the value
     ("SELECT 1 / 0, CAST(:v AS text)", "22012")])  # SQLAlchemy's lists the parameters
-def test_a_database_error_puts_no_value_in_the_log(engine, sql, sqlstate):
+def test_a_database_error_puts_no_value_in_the_log(app_database_url, sql, sqlstate):
     """Measured in this step: `[parameters: ...]` and PostgreSQL's own message
     reached the log record of an unhandled error, so a comment could have."""
     from sqlalchemy.exc import DBAPIError
 
     from turab.db.session import create_app_engine
 
-    app_engine = create_app_engine(engine.url.render_as_string(hide_password=False))
+    app_engine = create_app_engine(app_database_url)
     value = f"comment-{uuid.uuid4().hex}"
     try:
         with app_engine.connect() as c, pytest.raises(DBAPIError) as caught:

@@ -65,10 +65,10 @@ def sink():
 
 
 @pytest.fixture
-def client(engine, sink):
+def client(app_engine, sink):
     from turab.app import create_app
 
-    app = create_app(engine=engine, auditor=AccessAuditor(sink))
+    app = create_app(engine=app_engine, auditor=AccessAuditor(sink))
     with TestClient(app, raise_server_exceptions=True) as c:
         yield c
 
@@ -372,7 +372,7 @@ def test_g7_15_the_declared_length_is_compared_without_an_unbounded_conversion(d
     assert route.declared_over_limit(declared) is over
 
 
-def _asgi(engine, sink, raw, declared):
+def _asgi(app_engine, sink, raw, declared):
     """One request straight through the ASGI app, its `Content-Length` header
     exactly `declared`, as uvicorn hands it on. Returns the status, the body
     and how many times the app asked for the request's body."""
@@ -380,7 +380,7 @@ def _asgi(engine, sink, raw, declared):
 
     from turab.app import create_app
 
-    app = create_app(engine=engine, auditor=AccessAuditor(sink))
+    app = create_app(engine=app_engine, auditor=AccessAuditor(sink))
     reads, sent = [], []
 
     async def receive():
@@ -408,12 +408,12 @@ def _asgi(engine, sink, raw, declared):
     ("zeros then over", "0" * LONG + "65537"),
 ], ids=lambda v: v if len(v) <= 60 else "")
 def test_g7_15_an_overlong_declared_length_is_400_unread_and_writes_nothing(
-        engine, ids, sink, label, declared):
+        app_engine, engine, ids, sink, label, declared):
     """The fault measured through httptools, now: 400 `WEBHOOK_BODY_TOO_LARGE`,
     one access record, the body never read, nothing written."""
     raw = _raw({"provider_event_id": _eid(), "event_type": "reaction", "payload": {}})
     before = _counts(engine)
-    status, body, reads = _asgi(engine, sink, raw, declared)
+    status, body, reads = _asgi(app_engine, sink, raw, declared)
     assert (status, json.loads(body)["code"]) == (400, "WEBHOOK_BODY_TOO_LARGE")
     assert reads == 0, "the body is not read"
     assert _counts(engine) == before
@@ -426,7 +426,7 @@ def test_g7_15_an_overlong_declared_length_is_400_unread_and_writes_nothing(
     ("a non-ASCII digit", "\u00b2"),
 ], ids=lambda v: v if len(v) <= 60 else "")
 def test_g7_15_a_small_body_under_an_odd_declared_length_is_processed(
-        client, engine, ids, sink, label, declared):
+        client, app_engine, engine, ids, sink, label, declared):
     """A small size written long is not refused: the body is read, counted,
     and the event processed. A value that is not ASCII decimal is ignored the
     same way (no measured server delivers one: both uvicorn parsers refuse
@@ -437,7 +437,7 @@ def test_g7_15_a_small_body_under_an_odd_declared_length_is_processed(
     if declared == "ZEROS":
         declared = "0" * LONG + str(len(raw))
     sink.clear()
-    status, body, reads = _asgi(engine, sink, raw, declared)
+    status, body, reads = _asgi(app_engine, sink, raw, declared)
     assert (status, body) == (200, b""), body
     assert reads >= 1
     assert _event(engine, envelope["provider_event_id"])["status"] == "PROCESSED"
@@ -1479,7 +1479,7 @@ def test_recovery_skips_a_row_another_processor_holds(client, engine, ids):
         assert webhooks.run_t2(session, event_id, held, "t", skip_locked=True) == "FINAL"
 
 
-def test_the_recovery_script_prints_counts_only(engine, capsys, monkeypatch):
+def test_the_recovery_script_prints_counts_only(app_engine, capsys, monkeypatch):
     import importlib.util
     import pathlib
 
@@ -1487,7 +1487,7 @@ def test_the_recovery_script_prints_counts_only(engine, capsys, monkeypatch):
     spec = importlib.util.spec_from_file_location("recover_webhook_events", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    monkeypatch.setenv("TURAB_DATABASE_URL", engine.url.render_as_string(hide_password=False))
+    monkeypatch.setenv("TURAB_DATABASE_URL", app_engine.url.render_as_string(hide_password=False))
     assert module.main(["--delay-seconds", "3600"]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert lines[0].startswith("trace_id recovery-") and lines[-1].startswith("total ")

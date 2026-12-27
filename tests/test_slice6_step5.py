@@ -37,10 +37,10 @@ from turab.auth.audit import AccessAuditor, RecordingAuditSink
 
 
 @pytest.fixture
-def client(engine):
+def client(app_engine):
     from turab.app import create_app
 
-    with TestClient(create_app(engine=engine, auditor=AccessAuditor(RecordingAuditSink())),
+    with TestClient(create_app(engine=app_engine, auditor=AccessAuditor(RecordingAuditSink())),
                     raise_server_exceptions=True) as c:
         yield c
 

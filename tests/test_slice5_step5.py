@@ -53,10 +53,10 @@ def sink():
 
 
 @pytest.fixture
-def client(engine, sink):
+def client(app_engine, sink):
     from turab.app import create_app
 
-    app = create_app(engine=engine, auditor=AccessAuditor(sink))
+    app = create_app(engine=app_engine, auditor=AccessAuditor(sink))
     with TestClient(app, raise_server_exceptions=True) as c:
         yield c
 
@@ -725,7 +725,7 @@ def test_a_closed_opportunitys_match_yields_no_second_opportunity(client, engine
 
 
 def test_a_close_waits_for_a_command_holding_the_opportunity_and_reads_its_result(
-        client, engine, ids):
+        client, app_engine, engine, ids):
     """The lock is the first statement on the row: a close that arrives while
     another transaction holds the opportunity waits (witness:
     `pg_blocking_pids`), then reads what that transaction committed. Here the
@@ -749,7 +749,7 @@ def test_a_close_waits_for_a_command_holding_the_opportunity_and_reads_its_resul
         out = {}
 
         def send():
-            with TestClient(create_app(engine=engine)) as c:
+            with TestClient(create_app(engine=app_engine)) as c:
                 out["r"] = _close(c, ids, world["opportunity"], "BUYER_REJECTED")
 
         t = threading.Thread(target=send)
@@ -1035,11 +1035,11 @@ def _watch(engine, pid, thread, seconds=30.0):
     return False
 
 
-def _in_thread(engine, out, name, call):
+def _in_thread(app_engine, out, name, call):
     from turab.app import create_app
 
     def run():
-        with TestClient(create_app(engine=engine)) as c:
+        with TestClient(create_app(engine=app_engine)) as c:
             out[name] = call(c)
     t = threading.Thread(target=run)
     t.start()
@@ -1084,7 +1084,7 @@ def _contact_facts(engine, world, key=None):
 
 @pytest.mark.parametrize("on", ["PROPERTY_OFFER", "PROPERTY"])
 def test_r_s5_5_01_a_binding_created_while_a_share_is_held_waits_for_it(
-        client, engine, ids, monkeypatch, on):
+        client, app_engine, engine, ids, monkeypatch, on):
     """Order A. The share holds after its check. The binding command, in
     another transaction, must wait on the share (witness), and must not commit
     while the share is held: the share was right when it committed. Without
@@ -1100,11 +1100,11 @@ def test_r_s5_5_01_a_binding_created_while_a_share_is_held_waits_for_it(
     body = _bind_body(engine, ids, world, "PROPERTY" if on == "PROPERTY" else "OFFER")
     out = {}
     checked, release = _hold_share_after_its_check(monkeypatch, out)
-    share = _in_thread(engine, out, "share", lambda c: _share(c, ids, world["opportunity"]))
+    share = _in_thread(app_engine, out, "share", lambda c: _share(c, ids, world["opportunity"]))
     binder = None
     try:
         assert checked.wait(30), "the share never reached its contact check"
-        binder = _in_thread(engine, out, "bind", lambda c: _bind(c, ids, body))
+        binder = _in_thread(app_engine, out, "bind", lambda c: _bind(c, ids, body))
         waited = _watch(engine, out["share_pid"], binder)
         bound_while_held = not binder.is_alive()
     finally:
@@ -1129,7 +1129,7 @@ def test_r_s5_5_01_a_binding_created_while_a_share_is_held_waits_for_it(
 
 @pytest.mark.parametrize("on", ["PROPERTY_OFFER", "PROPERTY"])
 def test_r_s5_5_01_b_a_share_waits_for_a_binding_in_flight_and_reads_it(
-        client, engine, ids, monkeypatch, on):
+        client, app_engine, engine, ids, monkeypatch, on):
     """Order B. The binding is inserted and held before its commit. The share
     must wait on it (witness), read the facts again after the wait, and be
     refused 409 CONTACT_BEFORE_SHARING_REQUIRED, writing nothing and
@@ -1151,11 +1151,11 @@ def test_r_s5_5_01_b_a_share_waits_for_a_binding_in_flight_and_reads_it(
     monkeypatch.setattr(consent_service, "bind_consent", held)
     key = str(uuid.uuid4())
     before = _footprint(engine, world["opportunity"], key)
-    binder = _in_thread(engine, out, "bind", lambda c: _bind(c, ids, body))
+    binder = _in_thread(app_engine, out, "bind", lambda c: _bind(c, ids, body))
     share = None
     try:
         assert inserted.wait(30), "the binding was never inserted"
-        share = _in_thread(engine, out, "share",
+        share = _in_thread(app_engine, out, "share",
                            lambda c: _share(c, ids, world["opportunity"], key=key))
         waited = _watch(engine, out["bind_pid"], share)
         shared_while_held = not share.is_alive()
@@ -1187,7 +1187,7 @@ def test_r_s5_5_01_b_a_share_waits_for_a_binding_in_flight_and_reads_it(
 # --- the remedy's effect on its neighbours (lock order with the approval) -----------
 
 def test_a_matching_run_on_the_property_waits_for_a_held_share_and_completes(
-        client, engine, ids, monkeypatch):
+        client, app_engine, engine, ids, monkeypatch):
     """A run inserts match rows whose foreign keys lock the property, then the
     offer (in that order, the order the share locks them). Held behind a
     share that holds both, it waits (witness) and then completes, under its
@@ -1199,11 +1199,11 @@ def test_a_matching_run_on_the_property_waits_for_a_held_share_and_completes(
     _criterion(engine, other, "DOCUMENT_TYPE", "EQ", "LAND_BOOK", "REQUIRED")
     out = {}
     checked, release = _hold_share_after_its_check(monkeypatch, out)
-    share = _in_thread(engine, out, "share", lambda c: _share(c, ids, world["opportunity"]))
+    share = _in_thread(app_engine, out, "share", lambda c: _share(c, ids, world["opportunity"]))
     run = None
     try:
         assert checked.wait(30)
-        run = _in_thread(engine, out, "run", lambda c: _run(c, ids, other, [world["property"]]))
+        run = _in_thread(app_engine, out, "run", lambda c: _run(c, ids, other, [world["property"]]))
         waited = _watch(engine, out["share_pid"], run)
     finally:
         release.set()
@@ -1218,7 +1218,7 @@ def test_a_matching_run_on_the_property_waits_for_a_held_share_and_completes(
 
 
 def test_an_approval_on_the_same_property_waits_for_a_held_share_and_both_succeed(
-        client, engine, ids, monkeypatch):
+        client, app_engine, engine, ids, monkeypatch):
     """Approval and share take the request, then the property, then the
     offer. Two requests on one property: the approval waits on the share at
     the property (witness), then creates its own opportunity."""
@@ -1232,11 +1232,11 @@ def test_an_approval_on_the_same_property_waits_for_a_held_share_and_both_succee
     [m] = r.json()["matches"]
     out = {}
     checked, release = _hold_share_after_its_check(monkeypatch, out)
-    share = _in_thread(engine, out, "share", lambda c: _share(c, ids, world["opportunity"]))
+    share = _in_thread(app_engine, out, "share", lambda c: _share(c, ids, world["opportunity"]))
     approval = None
     try:
         assert checked.wait(30)
-        approval = _in_thread(engine, out, "approve",
+        approval = _in_thread(app_engine, out, "approve",
                               lambda c: _approve(c, m["match_id"], ids.ACC_REVIEWER))
         waited = _watch(engine, out["share_pid"], approval)
     finally:
@@ -1250,7 +1250,7 @@ def test_an_approval_on_the_same_property_waits_for_a_held_share_and_both_succee
     assert out["approve"].json()["opportunity"]["property_id"] == str(world["property"])
 
 
-def test_two_shares_on_one_property_serialize_and_both_succeed(client, engine, ids,
+def test_two_shares_on_one_property_serialize_and_both_succeed(client, app_engine, engine, ids,
                                                                monkeypatch):
     """Two opportunities of two requests on one property: the second share
     waits on the first at the property (witness), then succeeds. Both take
@@ -1267,11 +1267,11 @@ def test_two_shares_on_one_property_serialize_and_both_succeed(client, engine, i
         "opportunity"]["opportunity_id"])
     out = {}
     checked, release = _hold_share_after_its_check(monkeypatch, out)
-    first = _in_thread(engine, out, "first", lambda c: _share(c, ids, world["opportunity"]))
+    first = _in_thread(app_engine, out, "first", lambda c: _share(c, ids, world["opportunity"]))
     later = None
     try:
         assert checked.wait(30)
-        later = _in_thread(engine, out, "second", lambda c: _share(c, ids, second))
+        later = _in_thread(app_engine, out, "second", lambda c: _share(c, ids, second))
         waited = _watch(engine, out["share_pid"], later)
     finally:
         release.set()

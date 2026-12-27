@@ -48,20 +48,20 @@ def sink():
 
 
 @pytest.fixture
-def client(engine, sink):
+def client(app_engine, sink):
     from turab.app import create_app
 
-    app = create_app(engine=engine, auditor=AccessAuditor(sink))
+    app = create_app(engine=app_engine, auditor=AccessAuditor(sink))
     with TestClient(app, raise_server_exceptions=True) as c:
         yield c
 
 
 @pytest.fixture
-def lenient(engine):
+def lenient(app_engine):
     """A client that answers a server error as the client would see it."""
     from turab.app import create_app
 
-    with TestClient(create_app(engine=engine), raise_server_exceptions=False) as c:
+    with TestClient(create_app(engine=app_engine), raise_server_exceptions=False) as c:
         yield c
 
 
@@ -368,11 +368,11 @@ def _watch(engine, pid, thread, seconds=60.0):
     return False
 
 
-def _in_thread(engine, out, name, call):
+def _in_thread(app_engine, out, name, call):
     from turab.app import create_app
 
     def run():
-        with TestClient(create_app(engine=engine)) as c:
+        with TestClient(create_app(engine=app_engine)) as c:
             out[name] = call(c)
     t = threading.Thread(target=run)
     t.start()
@@ -411,7 +411,7 @@ def _hold_after_the_observation_lock(monkeypatch, out, locked, release):
 
 
 @pytest.mark.parametrize("change, label", [(UPDATE_BODY, "R2a"), (DELETE_IT, "R2c")])
-def test_r2a_r2c_a_change_after_the_lock_waits_and_is_refused(engine, ids, monkeypatch,
+def test_r2a_r2c_a_change_after_the_lock_waits_and_is_refused(app_engine, engine, ids, monkeypatch,
                                                             change, label):
     """C first. C holds the observation FOR SHARE and has not committed. U, an
     UPDATE of the body (R2a) or a DELETE (R2c), must wait on C (witness), and
@@ -421,7 +421,7 @@ def test_r2a_r2c_a_change_after_the_lock_waits_and_is_refused(engine, ids, monke
     task, obs = _task(engine), _observation(engine, ids)
     out, locked, release = {}, threading.Event(), threading.Event()
     _hold_after_the_observation_lock(monkeypatch, out, locked, release)
-    c = _in_thread(engine, out, "c", lambda cl: _complete(
+    c = _in_thread(app_engine, out, "c", lambda cl: _complete(
         cl, task, {"outcome_code": CODES[0], "evidence_observation_id": str(obs)},
         ids.ACC_OPERATOR))
     u = None
@@ -455,7 +455,7 @@ def _u_first(engine, sql, obs):
     return conn, tx, pid
 
 
-def test_r2b_an_update_before_the_lock_is_the_body_cited(engine, ids):
+def test_r2b_an_update_before_the_lock_is_the_body_cited(app_engine, engine, ids):
     """U first, an UPDATE, uncommitted. C must wait on U (witness). Once U
     commits, C reads the changed body and cites it; part D then refuses any
     later change."""
@@ -463,7 +463,7 @@ def test_r2b_an_update_before_the_lock_is_the_body_cited(engine, ids):
     conn, tx, u_pid = _u_first(engine, UPDATE_BODY, obs)
     out = {}
     try:
-        c = _in_thread(engine, out, "c", lambda cl: _complete(
+        c = _in_thread(app_engine, out, "c", lambda cl: _complete(
             cl, task, {"outcome_code": CODES[0], "evidence_observation_id": str(obs)},
             ids.ACC_OPERATOR))
         waited = _watch(engine, u_pid, c)
@@ -485,7 +485,7 @@ def test_r2b_an_update_before_the_lock_is_the_body_cited(engine, ids):
                         "cited": True, "body": "CHANGED", "later_refused": True}, observed
 
 
-def test_r2d_a_delete_before_the_lock_is_refused_typed_writing_nothing(engine, ids):
+def test_r2d_a_delete_before_the_lock_is_refused_typed_writing_nothing(app_engine, engine, ids):
     """U first, a DELETE, uncommitted. C must wait on U (witness). Once U
     commits, C's read finds no row: 422 EVIDENCE_OBSERVATION_NOT_FOUND, no
     event, the task OPEN, no audit row, no key consumed."""
@@ -494,7 +494,7 @@ def test_r2d_a_delete_before_the_lock_is_refused_typed_writing_nothing(engine, i
     conn, tx, u_pid = _u_first(engine, DELETE_IT, obs)
     out = {}
     try:
-        c = _in_thread(engine, out, "c", lambda cl: _complete(
+        c = _in_thread(app_engine, out, "c", lambda cl: _complete(
             cl, task, {"outcome_code": CODES[0], "evidence_observation_id": str(obs)},
             ids.ACC_OPERATOR, key))
         waited = _watch(engine, u_pid, c)
@@ -516,7 +516,7 @@ def test_r2d_a_delete_before_the_lock_is_refused_typed_writing_nothing(engine, i
                         "id_not_echoed": True}, observed
 
 
-def test_the_task_is_locked_before_the_observation(engine, ids):
+def test_the_task_is_locked_before_the_observation(app_engine, engine, ids):
     """G6-8 (iv)'s order. Another transaction holds the task FOR UPDATE. The
     completion waits on it (witness) and, while it waits, holds NO lock on
     the observation: an UPDATE of the observation under a 1 s lock timeout
@@ -529,7 +529,7 @@ def test_the_task_is_locked_before_the_observation(engine, ids):
     conn.execute(text("SELECT 1 FROM turab.tasks WHERE task_id = :t FOR UPDATE"), {"t": task})
     out = {}
     try:
-        c = _in_thread(engine, out, "c", lambda cl: _complete(
+        c = _in_thread(app_engine, out, "c", lambda cl: _complete(
             cl, task, {"outcome_code": CODES[0], "evidence_observation_id": str(obs)},
             ids.ACC_OPERATOR))
         waited = _watch(engine, holder, c)
@@ -552,7 +552,7 @@ def test_the_task_is_locked_before_the_observation(engine, ids):
         "body": BODY}
 
 
-def test_a_second_concurrent_completion_waits_and_is_refused(engine, ids, monkeypatch):
+def test_a_second_concurrent_completion_waits_and_is_refused(app_engine, engine, ids, monkeypatch):
     """F6-17, E4, under READ COMMITTED. The first completion holds the task,
     DONE but uncommitted. The second waits on it (witness), then reads DONE:
     409 TASK_NOT_OPEN, one event, the second key not consumed."""
@@ -568,12 +568,12 @@ def test_a_second_concurrent_completion_waits_and_is_refused(engine, ids, monkey
             assert release.wait(30), "the first completion was never released"
         return result
     monkeypatch.setattr(task_service, "record", held)
-    first = _in_thread(engine, out, "first", lambda cl: _complete(
+    first = _in_thread(app_engine, out, "first", lambda cl: _complete(
         cl, task, {"outcome_code": CODES[0]}, ids.ACC_OPERATOR))
     second = None
     try:
         assert wrote.wait(30), "the first completion never wrote"
-        second = _in_thread(engine, out, "second", lambda cl: _complete(
+        second = _in_thread(app_engine, out, "second", lambda cl: _complete(
             cl, task, {"outcome_code": CODES[1]}, ids.ACC_REVIEWER, key))
         waited = _watch(engine, out["first_pid"], second)
     finally:

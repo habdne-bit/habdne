@@ -48,10 +48,10 @@ def sink():
 
 
 @pytest.fixture
-def client(engine, sink):
+def client(app_engine, sink):
     from turab.app import create_app
 
-    app = create_app(engine=engine, auditor=AccessAuditor(sink))
+    app = create_app(engine=app_engine, auditor=AccessAuditor(sink))
     with TestClient(app, raise_server_exceptions=True) as c:
         yield c
 
@@ -542,7 +542,7 @@ def test_the_approval_is_accepted_exactly_when_the_check_is_valid(client, engine
                 "WHERE offer_id = :v", "PERMISSION", "CONSENT_REVOKED"),
 ])
 def test_a_fact_being_changed_is_waited_for_and_read_after_its_commit(
-        client, engine, ids, fact, sql, field, code):
+        client, app_engine, engine, ids, fact, sql, field, code):
     """The facts the check classes are the facts at commit. A writer holds an
     uncommitted change of one fact; the approval, over HTTP, waits on that
     writer's row (witness: `pg_blocking_pids`), then reads the committed
@@ -560,7 +560,7 @@ def test_a_fact_being_changed_is_waited_for_and_read_after_its_commit(
         out = {}
 
         def send():
-            with TestClient(create_app(engine=engine)) as c:
+            with TestClient(create_app(engine=app_engine)) as c:
                 out["r"] = _approve(c, m["match_id"], ids.ACC_REVIEWER)
 
         t = threading.Thread(target=send)
@@ -710,7 +710,7 @@ def test_mandatory_6_the_index_backstop_maps_to_the_same_refusal(client, engine,
 
 
 def test_mandatory_6_two_concurrent_approvals_of_one_pair_make_one_opportunity(
-        client, engine, ids, monkeypatch):
+        client, app_engine, engine, ids, monkeypatch):
     """Two reviewers approve the two offers' matches of one pair at once, over
     HTTP. A is paused after writing its opportunity, uncommitted. B, on the
     OTHER match, holds its own match lock and waits on the request lock A
@@ -742,7 +742,7 @@ def test_mandatory_6_two_concurrent_approvals_of_one_pair_make_one_opportunity(
     out = {}
 
     def send(name, match_id, account):
-        with TestClient(create_app(engine=engine)) as c:
+        with TestClient(create_app(engine=app_engine)) as c:
             out[name] = _approve(c, match_id, account)
 
     a = threading.Thread(target=send, args=("a", m1["match_id"], ids.ACC_REVIEWER))

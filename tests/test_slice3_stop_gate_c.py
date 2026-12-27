@@ -28,10 +28,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture
-def client(engine):
+def client(app_engine):
     from turab.app import create_app
 
-    app = create_app(engine=engine, auditor=AccessAuditor(RecordingAuditSink()))
+    app = create_app(engine=app_engine, auditor=AccessAuditor(RecordingAuditSink()))
     with TestClient(app, raise_server_exceptions=True) as c:
         yield c
 

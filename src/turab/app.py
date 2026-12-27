@@ -26,6 +26,7 @@ from .api.routes import (
 from .auth.audit import AccessAuditor
 from .auth.contract import build_policy_table, verify_policy_matches_contract
 from .auth.roles import verify_separation_sensitive_operations
+from .db.app_role import guard
 from .db.session import create_app_engine, session_factory
 from .observability import configure_logging
 from .services.otp import FakeVerificationProvider
@@ -52,7 +53,8 @@ def create_app(
 
     app.state.policies = policies
     app.state.auditor = auditor or AccessAuditor()
-    app.state.engine = engine or create_app_engine()
+    # An engine built elsewhere is judged like our own (K06).
+    app.state.engine = guard(engine or create_app_engine())
     app.state.session_factory = session_factory(app.state.engine)
     # The verification provider is an integration boundary. A real deployment
     # injects the SMS/WhatsApp client here; this stand-in keeps the default

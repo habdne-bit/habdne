@@ -35,10 +35,10 @@ NEXT = gates.next_action_v1
 
 
 @pytest.fixture
-def client(engine):
+def client(app_engine):
     from turab.app import create_app
 
-    app = create_app(engine=engine, auditor=AccessAuditor(RecordingAuditSink()))
+    app = create_app(engine=app_engine, auditor=AccessAuditor(RecordingAuditSink()))
     with TestClient(app, raise_server_exceptions=True) as c:
         yield c
 
@@ -1185,8 +1185,8 @@ def test_no_path_writes_a_review_or_an_opportunity_and_the_run_creates_its_tasks
     ("not matchable", "paused", {"matching_policy_version": VERSION}, 409),
     ("RENT", "rent", {"matching_policy_version": VERSION}, 422),
 ])
-def test_a_refusal_is_decided_before_any_write(client, ids, engine, label, setup, body,
-                                               status):
+def test_a_refusal_is_decided_before_any_write(client, ids, app_engine, engine, label, setup,
+                                               body, status):
     """D6, "before any write", observed and not inferred from a rollback:
     every statement the database receives during a refused call is
     recorded, and none is an INSERT, UPDATE or DELETE. The idempotency claim
@@ -1204,21 +1204,21 @@ def test_a_refusal_is_decided_before_any_write(client, ids, engine, label, setup
     def record(conn, cursor, statement, parameters, context, executemany):
         statements.append(statement.lstrip().split(None, 1)[0].upper())
 
-    event.listen(engine, "before_cursor_execute", record)
+    event.listen(app_engine, "before_cursor_execute", record)
     try:
         r = _run(client, ids, req, [], body=body)
     finally:
-        event.remove(engine, "before_cursor_execute", record)
+        event.remove(app_engine, "before_cursor_execute", record)
     assert r.status_code == status, r.text
     assert statements and not {"INSERT", "UPDATE", "DELETE"} & set(statements), statements
 
     valid, _, _ = _world(engine, ids)
     statements.clear()
-    event.listen(engine, "before_cursor_execute", record)
+    event.listen(app_engine, "before_cursor_execute", record)
     try:
         _ok(_run(client, ids, valid, []))
     finally:
-        event.remove(engine, "before_cursor_execute", record)
+        event.remove(app_engine, "before_cursor_execute", record)
     assert "INSERT" in statements
 
 

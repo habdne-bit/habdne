@@ -32,19 +32,19 @@ from turab.services import diagnostic_replay, matching_run
 
 
 @pytest.fixture
-def client(engine):
+def client(app_engine):
     from turab.app import create_app
 
-    with TestClient(create_app(engine=engine, auditor=AccessAuditor(RecordingAuditSink())),
+    with TestClient(create_app(engine=app_engine, auditor=AccessAuditor(RecordingAuditSink())),
                     raise_server_exceptions=True) as c:
         yield c
 
 
 @pytest.fixture
-def lenient(engine):
+def lenient(app_engine):
     from turab.app import create_app
 
-    with TestClient(create_app(engine=engine), raise_server_exceptions=False) as c:
+    with TestClient(create_app(engine=app_engine), raise_server_exceptions=False) as c:
         yield c
 
 
@@ -314,7 +314,7 @@ def test_an_nmi_task_and_a_diagnostic_task_are_independent_records(client, engin
 # ======================================================================================
 
 def test_g6_4_concurrent_runs_raise_one_task_and_staff_see_a_self_contained_task(
-        client, engine, ids, monkeypatch):
+        client, app_engine, engine, ids, monkeypatch):
     """Run A raises the task and is held before its commit. Run B, started
     later, inserts the same work: it waits on A's uncommitted task
     (`pg_blocking_pids` witness), then finds it open and commits last. One
@@ -341,11 +341,11 @@ def test_g6_4_concurrent_runs_raise_one_task_and_staff_see_a_self_contained_task
             assert release.wait(30), "run A was never released"
         return created
     monkeypatch.setattr(matching_run, "_raise_tasks", held)
-    a = _in_thread(engine, out, "a", lambda c: _run(c, ids, req, [prop]))
+    a = _in_thread(app_engine, out, "a", lambda c: _run(c, ids, req, [prop]))
     b = None
     try:
         assert raised.wait(30), "run A never raised its task"
-        b = _in_thread(engine, out, "b", lambda c: _run(c, ids, req, [prop]))
+        b = _in_thread(app_engine, out, "b", lambda c: _run(c, ids, req, [prop]))
         waited = _watch(engine, out["a_pid"], b)
         b_ended_while_a_held = not b.is_alive()
     finally:

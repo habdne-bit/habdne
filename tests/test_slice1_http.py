@@ -34,10 +34,10 @@ def provider():
 
 
 @pytest.fixture
-def client(engine, sink, provider):
+def client(app_engine, sink, provider):
     from turab.app import create_app
 
-    app = create_app(engine=engine, auditor=AccessAuditor(sink), provider=provider)
+    app = create_app(engine=app_engine, auditor=AccessAuditor(sink), provider=provider)
     with TestClient(app, raise_server_exceptions=False) as c:
         yield c
 

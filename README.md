@@ -97,6 +97,13 @@ db/dev/reset_db.sh --fixtures          # a database to work against
 ./.venv/bin/python db/gate/authorization_evidence.py   # regenerate the matrix
 ```
 
+The service connects as `turab_app`, which owns nothing and can delete nothing
+but expired idempotency keys. Given the owner's address, it refuses every request
+that needs the database. `reset_db.sh` creates and provisions that role for
+development; elsewhere the owner creates it and runs
+`db/ops/provision_app_role.py` after each migration (K06,
+[`docs/gate/K06_PLAN.md`](docs/gate/K06_PLAN.md) §3).
+
 Authorization is enforced structurally: routes import no session, repository or
 SQLAlchemy, and reach data only through application services backed by
 actor-scoped, policy-checked loaders. Architecture tests hold that line; the

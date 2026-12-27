@@ -37,12 +37,12 @@ def sink():
 
 
 @pytest.fixture(scope="module")
-def app(engine):
+def app(app_engine):
     """One app for the module: it is stateless but for the auditor, and building
     it is most of a short test's time."""
     from turab.app import create_app
 
-    return create_app(engine=engine)
+    return create_app(engine=app_engine)
 
 
 @pytest.fixture

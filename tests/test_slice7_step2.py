@@ -54,10 +54,10 @@ def sink():
 
 
 @pytest.fixture
-def client(engine, sink):
+def client(app_engine, sink):
     from turab.app import create_app
 
-    app = create_app(engine=engine, auditor=AccessAuditor(sink))
+    app = create_app(engine=app_engine, auditor=AccessAuditor(sink))
     with TestClient(app, raise_server_exceptions=True) as c:
         yield c
 
@@ -654,11 +654,11 @@ def _wait_until_blocked(engine, pid, thread, seconds=30.0):
     return False
 
 
-def _in_thread(engine, out, name, call):
+def _in_thread(app_engine, out, name, call):
     from turab.app import create_app
 
     def run():
-        with TestClient(create_app(engine=engine)) as c:
+        with TestClient(create_app(engine=app_engine)) as c:
             out[name] = call(c)
     t = threading.Thread(target=run)
     t.start()
@@ -666,7 +666,8 @@ def _in_thread(engine, out, name, call):
 
 
 @pytest.mark.parametrize("ending", ["commit", "rollback"])
-def test_g7_9_a_revocation_in_flight_is_waited_for_then_seen(client, engine, ids, ending):
+def test_g7_9_a_revocation_in_flight_is_waited_for_then_seen(client, app_engine, engine, ids,
+                                                             ending):
     """G7-9 (3): the consent is read FOR SHARE. A revocation holding the grant
     makes the message wait (witness); committed, it is seen and the content is
     refused; rolled back, the content is archived."""
@@ -681,7 +682,7 @@ def test_g7_9_a_revocation_in_flight_is_waited_for_then_seen(client, engine, ids
         pid = holder.execute(text("SELECT pg_backend_pid()")).scalar_one()
         holder.execute(text("UPDATE turab.consent_grants SET status = 'REVOKED', "
                             "revoked_at = now() WHERE consent_id = :c"), {"c": grant})
-        sender = _in_thread(engine, out, "message", lambda c: _message(
+        sender = _in_thread(app_engine, out, "message", lambda c: _message(
             c, thread, {"direction": "OUTBOUND", "occurred_at": AT, "body_text": SECRET},
             ids.ACC_OPERATOR))
         waited = _wait_until_blocked(engine, pid, sender)
@@ -726,7 +727,7 @@ def test_iv_last_message_at_moves_to_the_later_time_only(client, engine, ids):
     ("2026-10-25T10:00:00Z", "2026-10-25T12:00:00Z"),
 ], ids=["later_holds", "earlier_holds"])
 def test_iv_two_concurrent_messages_serialize_on_the_thread_and_keep_the_later(
-        client, engine, ids, monkeypatch, first_at, second_at):
+        client, app_engine, engine, ids, monkeypatch, first_at, second_at):
     """The review of 0f423d2: the thread row is locked FOR UPDATE before the
     message is inserted. The first message is held after its lock and its
     insert's start; the second, in another transaction, waits on the first
@@ -746,12 +747,12 @@ def test_iv_two_concurrent_messages_serialize_on_the_thread_and_keep_the_later(
         return real(session, prepared, **kw)
     monkeypatch.setattr(_service(), "record_message", holding)
 
-    first = _in_thread(engine, out, "first", lambda c: _message(
+    first = _in_thread(app_engine, out, "first", lambda c: _message(
         c, thread, {"direction": "INTERNAL", "occurred_at": first_at}, ids.ACC_OPERATOR))
     second = None
     try:
         assert held.wait(30), "the first message never reached its insert"
-        second = _in_thread(engine, out, "second", lambda c: _message(
+        second = _in_thread(app_engine, out, "second", lambda c: _message(
             c, thread, {"direction": "INTERNAL", "occurred_at": second_at},
             ids.ACC_OPERATOR))
         waited = _wait_until_blocked(engine, out["pid"], second)
@@ -876,7 +877,7 @@ def _facts(engine, thread_id, message_key, binding_key):
 
 
 def test_r_s7_2_01_a_message_holding_the_thread_makes_a_new_binding_wait(
-        client, engine, ids, monkeypatch):
+        client, app_engine, engine, ids, monkeypatch):
     """Order A. The message holds the thread (FOR UPDATE), stopped before its
     consent check. The binding command, in another transaction, WAITS on it
     (witness) and does not answer while it is held. Released, the message
@@ -897,13 +898,13 @@ def test_r_s7_2_01_a_message_holding_the_thread_makes_a_new_binding_wait(
         return real(session, **kw)
     monkeypatch.setattr(service, "_archive_consent_holds", holding)
     message_key, binding_key = str(uuid.uuid4()), str(uuid.uuid4())
-    sender = _in_thread(engine, out, "message", lambda c: _message(
+    sender = _in_thread(app_engine, out, "message", lambda c: _message(
         c, thread, {"direction": "OUTBOUND", "occurred_at": AT, "body_text": SECRET},
         ids.ACC_OPERATOR, message_key))
     binder = None
     try:
         assert held.wait(30), "the message never reached its consent check"
-        binder = _in_thread(engine, out, "binding", lambda c: _bind(
+        binder = _in_thread(app_engine, out, "binding", lambda c: _bind(
             c, grant, thread, ids.ACC_OPERATOR, binding_key))
         waited = _wait_until_blocked(engine, out["pid"], binder)
         bound_while_held = not binder.is_alive()
@@ -930,7 +931,7 @@ def test_r_s7_2_01_a_message_holding_the_thread_makes_a_new_binding_wait(
 
 @pytest.mark.parametrize("ending", ["commit", "rollback"])
 def test_r_s7_2_01_a_binding_in_flight_makes_the_message_wait_then_is_seen(
-        client, engine, ids, monkeypatch, ending):
+        client, app_engine, engine, ids, monkeypatch, ending):
     """Order B. The binding command has inserted its binding and is stopped
     before its commit. The message, in another transaction, WAITS on it at the
     thread's FOR UPDATE (witness) and does not answer while it is held.
@@ -957,12 +958,12 @@ def test_r_s7_2_01_a_binding_in_flight_makes_the_message_wait_then_is_seen(
         return row
     monkeypatch.setattr(consent_service, "bind_consent", holding)
     message_key, binding_key = str(uuid.uuid4()), str(uuid.uuid4())
-    binder = _in_thread(engine, out, "binding", lambda c: _bind(
+    binder = _in_thread(app_engine, out, "binding", lambda c: _bind(
         c, grant, thread, ids.ACC_OPERATOR, binding_key))
     sender = None
     try:
         assert held.wait(30), "the binding was never inserted"
-        sender = _in_thread(engine, out, "message", lambda c: _message(
+        sender = _in_thread(app_engine, out, "message", lambda c: _message(
             c, thread, {"direction": "OUTBOUND", "occurred_at": AT, "body_text": SECRET},
             ids.ACC_OPERATOR, message_key))
         waited = _wait_until_blocked(engine, out["pid"], sender)

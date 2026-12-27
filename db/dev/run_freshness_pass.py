@@ -42,12 +42,11 @@ import argparse
 import os
 import sys
 
-from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2] / "src"))
 
-from turab.db.session import audited_transaction  # noqa: E402
+from turab.db.session import audited_transaction, create_app_engine  # noqa: E402
 from turab.services import freshness, properties as property_service  # noqa: E402
 from turab.services import requests as request_service  # noqa: E402
 
@@ -65,7 +64,7 @@ def main() -> int:
         print("TURAB_DATABASE_URL is not set", file=sys.stderr)
         return 2
 
-    engine = create_engine(url, future=True)
+    engine = create_app_engine(url)     # refuses a role stronger than the application's
     try:
         # The inspection and the write get SEPARATE sessions on purpose. A
         # read opens a transaction, and `audited_transaction` must own the

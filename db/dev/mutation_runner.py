@@ -14,6 +14,10 @@ printed in the header. It is for a test that compares the production file's
 TEXT (0008's approved-text test): it fails under every mutation, and would
 hide which behaviour test refuses the weakened write.
 
+A mutation may carry a fifth element, the test that must notice it (K06 step 2:
+one privilege, one operation, tests of many files). `test_file` is then the
+tuple of all of them, run whole for the baseline; the mutation runs its own.
+
 Write the output OUTSIDE the tree (a redirect into the tree dirties it before
 the header is taken), then copy it in.
 """
@@ -37,7 +41,8 @@ def _out(*argv):
 
 def _pytest(test_file, deselect=()):
     extra = [arg for test in deselect for arg in ("--deselect", f"{test_file}::{test}")]
-    return subprocess.run([PYTHON, "-m", "pytest", test_file, "-q", "-p", "no:cacheprovider",
+    tests = [test_file] if isinstance(test_file, str) else list(test_file)
+    return subprocess.run([PYTHON, "-m", "pytest", *tests, "-q", "-p", "no:cacheprovider",
                            "--tb=line", "-rf", *extra], cwd=ROOT, capture_output=True,
                           text=True).stdout
 
@@ -60,14 +65,15 @@ def run(title, test_file, mutations, only=(), deselect=()):
     print("Working tree      :", "CLEAN" if not dirty else "DIRTY\n" + dirty)
     print("Recorded          :",
           datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"))
-    print("Test file         :", test_file)
+    print("Test file         :", test_file if isinstance(test_file, str)
+          else f"{len(test_file)} tests, each mutation's own named with it")
     if deselect:
         print("Deselected        :", ", ".join(deselect))
     print()
     print("=== baseline (no mutation) ===\n   "
           + _pytest(test_file, deselect).strip().splitlines()[-1])
     survivors = []
-    for name, rel, old, new in mutations:
+    for name, rel, old, new, *own in mutations:
         if only and name.split()[0] not in only:
             continue
         path = ROOT / rel
@@ -85,7 +91,7 @@ def run(title, test_file, mutations, only=(), deselect=()):
         shutil.copy2(path, backup)
         path.write_text(source.replace(old, new))
         try:
-            out = _pytest(test_file, deselect)
+            out = _pytest(own[0] if own else test_file, deselect)
         finally:
             shutil.copy2(backup, path)
             backup.unlink()
@@ -94,6 +100,8 @@ def run(title, test_file, mutations, only=(), deselect=()):
         causes = sorted(set(_cause(l) for l in out.splitlines()
                             if re.match(r"^/.*:\d+: ", l) or l.startswith("E   ")))
         print(f"== {name} [{rel}, {sites} site(s)]  restored: sha256 {digest[:16]} identical")
+        if own:
+            print("   test:", own[0])
         print("   " + out.strip().splitlines()[-1])
         for f in failed:
             print("   FAILED", f)

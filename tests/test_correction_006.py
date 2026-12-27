@@ -176,7 +176,7 @@ BODIES = [
 
 
 @pytest.mark.parametrize("label, body", BODIES, ids=[b[0] for b in BODIES])
-def test_the_route_refuses_exactly_what_the_effective_schema_refuses(engine, ids, label,
+def test_the_route_refuses_exactly_what_the_effective_schema_refuses(app_engine, engine, ids, label,
                                                                     body):
     from turab.app import create_app
 
@@ -184,7 +184,7 @@ def test_the_route_refuses_exactly_what_the_effective_schema_refuses(engine, ids
     body = {k: (party if v == "PARTY" else v) for k, v in body.items()}
     expected = _accepts(effective_request_body("postCommunicationThreads"), body)
     before = _one(engine, "SELECT count(*) FROM turab.communication_threads")
-    with TestClient(create_app(engine=engine)) as c:
+    with TestClient(create_app(engine=app_engine)) as c:
         r = c.post("/communication/threads", json=body,
                    headers={"Authorization": f"Bearer {ids.ACC_OPERATOR}",
                             "Idempotency-Key": str(uuid.uuid4())})

@@ -914,12 +914,12 @@ def _status(engine, request_id) -> str:
         ).scalar_one()
 
 
-def _run_pass(engine, *args) -> subprocess.CompletedProcess:
+def _run_pass(app_engine, *args) -> subprocess.CompletedProcess:
     import os
     import pathlib
 
     root = pathlib.Path(__file__).resolve().parents[1]
-    url = engine.url.render_as_string(hide_password=False)
+    url = app_engine.url.render_as_string(hide_password=False)
     return subprocess.run(
         [str(root / ".venv" / "bin" / "python"),
          str(root / "db" / "dev" / "run_freshness_pass.py"), *args],
@@ -928,41 +928,41 @@ def _run_pass(engine, *args) -> subprocess.CompletedProcess:
     )
 
 
-def test_the_freshness_command_moves_stale_requests(engine, ids):
+def test_the_freshness_command_moves_stale_requests(app_engine, engine, ids):
     rid = _committed_active_request(engine, ids, confirmed_days_ago=40)
-    result = _run_pass(engine)
+    result = _run_pass(app_engine)
     assert result.returncode == 0, result.stderr
     assert str(rid) in result.stdout
     assert _status(engine, rid) == "NEEDS_CONFIRMATION"
 
 
-def test_running_it_twice_moves_nothing_the_second_time(engine, ids):
+def test_running_it_twice_moves_nothing_the_second_time(app_engine, engine, ids):
     """Re-running must be safe: the first run leaves nothing for the second."""
     rid = _committed_active_request(engine, ids, confirmed_days_ago=45)
-    first = _run_pass(engine)
-    second = _run_pass(engine)
+    first = _run_pass(app_engine)
+    second = _run_pass(app_engine)
     assert first.returncode == second.returncode == 0, first.stderr + second.stderr
     assert str(rid) in first.stdout
     assert str(rid) not in second.stdout
     assert _status(engine, rid) == "NEEDS_CONFIRMATION"
 
 
-def test_a_reconfirmed_request_is_left_alone_by_the_pass(engine, ids):
+def test_a_reconfirmed_request_is_left_alone_by_the_pass(app_engine, engine, ids):
     rid = _committed_active_request(engine, ids, confirmed_days_ago=50)
     with Session(bind=engine, future=True) as s:
         request_service.reconfirm(s, request_id=rid,
                                   recorded_by_account_id=ids.ACC_OPERATOR)
         s.commit()
 
-    result = _run_pass(engine)
+    result = _run_pass(app_engine)
     assert result.returncode == 0, result.stderr
     assert str(rid) not in result.stdout
     assert _status(engine, rid) == "ACTIVE"
 
 
-def test_the_dry_run_changes_nothing(engine, ids):
+def test_the_dry_run_changes_nothing(app_engine, engine, ids):
     rid = _committed_active_request(engine, ids, confirmed_days_ago=55)
-    result = _run_pass(engine, "--dry-run")
+    result = _run_pass(app_engine, "--dry-run")
     assert result.returncode == 0, result.stderr
     assert str(rid) in result.stdout
     assert _status(engine, rid) == "ACTIVE", "a dry run must not move anything"

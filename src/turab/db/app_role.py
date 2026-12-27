@@ -14,10 +14,16 @@ relations. Each set says who needs it:
   privilege as well (for at least one column of each table so selected)"
   (*SELECT*), so the primary key alone is granted;
 - DELETE: `idempotency_records`, whose expired keys are removed.
+`user_account_roles` is read only: nothing in the application grants a role.
+
+**The guard.** `guard(engine)` judges every new connection of the application
+and refuses a role that could undo the matrix. It has no switch (QK-1).
 """
 from __future__ import annotations
 
-from typing import Mapping
+from typing import Any, Mapping
+
+from sqlalchemy import Engine, event
 
 SCHEMA = "turab"
 
@@ -28,7 +34,7 @@ PROTECTED = ("requests", "properties", "property_offers", "claims", "resolved_va
 SELECT_ONLY = frozenset({
     "attribute_definitions", "attribute_options", "claim_evidence", "criterion_definitions",
     "latest_match_reviews", "location_aliases", "locations", "matching_policies",
-    "reason_codes", "schema_metadata",
+    "reason_codes", "schema_metadata", "user_account_roles",
 })
 
 INSERT = frozenset({
@@ -41,8 +47,7 @@ INSERT = frozenset({
     "property_identity_aliases", "property_identity_candidates", "property_images",
     "property_offer_sources", "property_offers", "record_claim_events", "request_criteria",
     "requests", "resolved_values", "resource_consent_bindings", "sources",
-    "task_completion_events", "tasks", "user_account_roles", "verification_events",
-    "webhook_events",
+    "task_completion_events", "tasks", "verification_events", "webhook_events",
 })
 
 UPDATE = frozenset({
@@ -90,3 +95,72 @@ def grant_statements(role: str) -> list[str]:
         what = f"{privilege} ({column})" if column else privilege
         out.append(f"GRANT {what} ON {kind} {SCHEMA}.{relation} TO {to}")
     return out
+
+
+class PrivilegedRoleRefused(RuntimeError):
+    """The application was given a role that can do more than the matrix. The
+    text holds the reasons, never the connection."""
+
+    def __init__(self, reasons: list[str]) -> None:
+        self.reasons = reasons
+        super().__init__("the database role given to the application " + "; ".join(reasons))
+
+
+#: Judged by who connected AND by who that has become: `SET ROLE` limits a
+#: superuser only until `RESET ROLE`. A missing table, or a schema the role may
+#: not use, is the server's own error, and refuses the connection as well.
+_JUDGE = f"""
+WITH who AS (SELECT DISTINCT oid, rolsuper FROM pg_roles
+              WHERE rolname IN (session_user, current_user)),
+owners AS (SELECT nspowner AS owner FROM pg_namespace WHERE nspname = '{SCHEMA}'
+           UNION SELECT relowner FROM pg_class WHERE relnamespace = '{SCHEMA}'::regnamespace
+           UNION SELECT proowner FROM pg_proc WHERE pronamespace = '{SCHEMA}'::regnamespace
+           UNION SELECT typowner FROM pg_type WHERE typnamespace = '{SCHEMA}'::regnamespace)
+SELECT bool_or(rolsuper),
+       bool_or(EXISTS (SELECT 1 FROM owners WHERE pg_has_role(who.oid, owner, 'MEMBER'))),
+       array(SELECT t FROM unnest(%s::text[]) t WHERE EXISTS (SELECT 1 FROM who w
+              WHERE has_table_privilege(w.oid, '{SCHEMA}.' || t, 'DELETE, TRUNCATE, TRIGGER'))),
+       bool_or(has_table_privilege(oid, '{SCHEMA}.audit_log', 'DELETE, TRUNCATE, TRIGGER')
+               OR has_any_column_privilege(oid, '{SCHEMA}.audit_log', 'UPDATE')),
+       bool_or(has_database_privilege(oid, current_database(), 'TEMPORARY')),
+       bool_or(has_schema_privilege(oid, '{SCHEMA}', 'CREATE'))
+  FROM who"""
+
+
+def privileged_reasons(cursor: Any) -> list[str]:
+    """Why this connection must not serve the application; [] when it may."""
+    cursor.execute(_JUDGE, (list(PROTECTED),))
+    superuser, owner, tables, audit, temporary, create = cursor.fetchone()
+    if superuser:
+        return ["is a superuser"]       # which implies every other
+    reasons = [f"holds DELETE, TRUNCATE or TRIGGER on {t}" for t in tables]
+    if owner:
+        reasons.insert(0, f"owns, or can become the owner of, an object of {SCHEMA}")
+    if audit:
+        reasons.append("can rewrite audit_log")
+    if temporary:
+        reasons.append("can create temporary tables")
+    if create:
+        reasons.append(f"can create objects in {SCHEMA}")
+    return reasons
+
+
+def _judge(connection: Any, _record: Any) -> None:
+    try:
+        with connection.cursor() as cursor:
+            reasons = privileged_reasons(cursor)
+        connection.rollback()
+        if reasons:
+            raise PrivilegedRoleRefused(reasons)
+    except BaseException:
+        connection.close()      # not every SQLAlchemy 2 closes one refused here
+        raise
+
+
+def guard(engine: Engine) -> Engine:
+    """Judge every new connection of `engine`: once, however often this is
+    called, because SQLAlchemy keeps one listener of a function. The idle
+    connections it already held are closed: they may never have been judged."""
+    event.listen(engine, "connect", _judge)
+    engine.dispose()
+    return engine

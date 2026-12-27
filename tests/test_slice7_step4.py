@@ -80,10 +80,10 @@ def sink():
 
 
 @pytest.fixture
-def client(engine, sink):
+def client(app_engine, sink):
     from turab.app import create_app
 
-    app = create_app(engine=engine, auditor=AccessAuditor(sink))
+    app = create_app(engine=app_engine, auditor=AccessAuditor(sink))
     with TestClient(app, raise_server_exceptions=True) as c:
         yield c
 
@@ -569,7 +569,7 @@ def test_v_the_backfill_refuses_to_write_under_another_level(client, engine, ids
         rr.dispose()
 
 
-def test_v_the_backfill_script_prints_counts_only(engine, capsys, monkeypatch):
+def test_v_the_backfill_script_prints_counts_only(app_engine, capsys, monkeypatch):
     import importlib.util
     import pathlib
 
@@ -578,7 +578,7 @@ def test_v_the_backfill_script_prints_counts_only(engine, capsys, monkeypatch):
     spec = importlib.util.spec_from_file_location("backfill_message_interactions", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    monkeypatch.setenv("TURAB_DATABASE_URL", engine.url.render_as_string(hide_password=False))
+    monkeypatch.setenv("TURAB_DATABASE_URL", app_engine.url.render_as_string(hide_password=False))
     assert module.main([]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert len(lines) == 2 and lines[0].startswith("trace_id backfill-")

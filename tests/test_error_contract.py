@@ -20,10 +20,10 @@ REQUIRED_FIELDS = {"title", "status", "code", "trace_id"}
 
 
 @pytest.fixture
-def client(engine):
+def client(app_engine):
     from turab.app import create_app
 
-    with TestClient(create_app(engine=engine), raise_server_exceptions=False) as c:
+    with TestClient(create_app(engine=app_engine), raise_server_exceptions=False) as c:
         yield c
 
 
@@ -101,14 +101,14 @@ def test_unauthenticated_is_a_coded_problem(client):
     assert r.headers["content-type"].startswith("application/problem+json")
 
 
-def test_an_unhandled_error_returns_a_code_and_a_trace_id(engine, ids):
+def test_an_unhandled_error_returns_a_code_and_a_trace_id(app_engine, ids):
     """The trace id is the only bridge between client and log; the exception
     text stays in the log."""
     from fastapi import APIRouter
 
     from turab.app import create_app
 
-    app = create_app(engine=engine)
+    app = create_app(engine=app_engine)
     router = APIRouter()
 
     @router.get("/boom", include_in_schema=False)
