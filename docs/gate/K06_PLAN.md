@@ -1,5 +1,5 @@
 # K06 — The application cannot hard-delete protected history
-## Implementation plan — **revision 3**
+## Implementation plan — **revision 4**
 
 **Status: APPROVED by the user on 2026-12-27, with QK-1 to QK-3 settled as
 recommended (§9), and its three steps ordered:** «أوافق على خطة K06 بالتوصيات
@@ -20,6 +20,7 @@ authorization.**
 | 1 | `57e829d` | the plan, its measurements, our own review (§8) |
 | 2 | `cc7e6e1` | the user's approval; QK-1 to QK-3 settled as recommended. No design change |
 | 3 | `033f3cf` | step 1 delivered (`K06_STEP1_DELIVERY.md`). The removal of each UPDATE and DELETE grant, one by one, moves from step 1 to step 2, where a request is first served under the role |
+| 4 | (named by the next commit) | step 2 delivered (`K06_STEP2_DELIVERY.md`). INSERT on 41 tables, not 42: nothing in the application gives a role. The guard judges every role the connection can become, and its fourth condition also covers TRUNCATE, TRIGGER and UPDATE of one column of `audit_log` |
 
 ---
 
@@ -82,7 +83,7 @@ of no role, owner of nothing.
 |---|---|
 | USAGE | schema `turab`; the sequence of `audit_log` |
 | SELECT | every table and view of `turab` |
-| INSERT | the 42 tables the application or a trigger inserts into |
+| INSERT | the 41 tables the application or a trigger inserts into *(42 until revision 4: `user_account_roles` removed)* |
 | UPDATE | the 22 tables it updates; `claims` because the verification trigger updates it |
 | UPDATE of the primary key column only, for row locks | `ai_proposals`, `match_candidates`, `observations`, `resource_consent_bindings` |
 | DELETE | `idempotency_records` alone, whose expired keys the application removes |
@@ -120,10 +121,11 @@ runs the server.
 **One guard, on every new connection of the application.** `create_app_engine` and
 `create_app` both attach it. It refuses, before the first statement of any request,
 a role that:
-1. is a superuser, by `session_user` or by `current_user`;
+1. is a superuser, or can become one *(revision 4: every role it can become is judged
+   by all five)*;
 2. owns anything in `turab`, or is a member of a role that does;
 3. holds DELETE, TRUNCATE or TRIGGER on one of the six tables;
-4. holds DELETE or UPDATE on `audit_log`;
+4. holds DELETE, UPDATE (of any column), TRUNCATE or TRIGGER on `audit_log`;
 5. can create temporary tables, or objects in `turab`.
 
 The error names the reasons, never the connection's address, user or password.
@@ -182,7 +184,7 @@ twice; matrix, gate and a bound suite; a delivery note; a plan revision.
 `db/dev/reset_db.sh`, `db/dev/run_freshness_pass.py`, the 55 test files; create
 `tests/test_k06_guard.py`, `db/dev/mutate_k06_step2.py`.
 
-- [ ] Write the tests and see them fail:
+- [x] Write the tests and see them fail:
   - `test_the_application_refuses[reason]`: one role per condition of §4, each
     refused for its own reason; no request reaches a handler; nothing written.
   - `test_a_role_is_judged_by_who_connected`: a superuser after
@@ -192,11 +194,11 @@ twice; matrix, gate and a bound suite; a delivery note; a plan revision.
   - `test_every_entry_point_is_guarded`: `create_app`, both recovery commands of
     `db/ops`, and the freshness pass.
   - `test_the_operator_commands_work_under_the_limited_role`.
-- [ ] Implement; move the 69 lines to `app_engine`; make the three tests of F6
+- [x] Implement; move the 69 lines to `app_engine`; make the three tests of F6
   listen to it. `reset_db.sh` provisions the role for development, after refusing,
   as now, a name that looks like production. `count_webhook_events.py` keeps the
   operator's own connection: it opens read-only transactions only.
-- [ ] **Accepted when** every one of today's 5668 test ids is still present and
+- [x] **Accepted when** every one of today's 5668 test ids is still present and
   passes, with no skip; the guard's five conditions are each a killed mutant; and
   the whole suite passes in one database, in one run, bound to its commit.
 
