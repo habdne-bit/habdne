@@ -1,0 +1,72 @@
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 2eb5007..3ad1524 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -22,6 +22,11 @@ PGHOST = os.environ.get("PGHOST", "127.0.0.1")
+ PGUSER = os.environ.get("PGUSER", "turab")
+ PGPASSWORD = os.environ.get("PGPASSWORD", "turab")
+ 
++import sys as _s; _s.path.insert(0, str(REPO_ROOT / "tests"))
++import k06_grants as _kg
++_LOCK = os.environ.get("K06_LOCK", "").split()
++def _probe_url(): return f"postgresql+psycopg://turab_app_probe:probe@{PGHOST}/{TEST_DB}"
++
+ 
+ def _require_server() -> None:
+     """Fail once, readably, instead of 200+ identical connection errors.
+@@ -79,6 +84,7 @@ def database_url() -> str:
+                    cwd=REPO_ROOT, check=True, env=child, capture_output=True)
+     subprocess.run([exe, "upgrade", "head"],
+                    cwd=REPO_ROOT, check=True, env=child, capture_output=True)
++    _psql(TEST_DB, "-c", _kg.sql("turab_app_probe", _LOCK))
+     return url
+ 
+ 
+@@ -200,3 +206,15 @@ def access_for(session, policies, auditor):
+         return AccessService(session, subject, policies, auditor, trace_id)
+ 
+     return _make
++
++
++import turab.app as _ta
++_real = _ta.create_app
++_cache = {}
++def _swapped(engine=None, *a, **k):
++    if engine is not None and engine.url.username == PGUSER and engine.url.database == TEST_DB:
++        from turab.db.session import create_app_engine
++        if "e" not in _cache: _cache["e"] = create_app_engine(_probe_url())
++        engine = _cache["e"]
++    return _real(engine, *a, **k)
++_ta.create_app = _swapped
+diff --git a/tests/k06_grants.py b/tests/k06_grants.py
+new file mode 100644
+index 0000000..e1583fe
+--- /dev/null
++++ b/tests/k06_grants.py
+@@ -0,0 +1,26 @@
++"""Probe matrix: the app's own statements, read from src and db/ops, plus what
++the schema's trigger functions write."""
++R=lambda s:s.split()
++INSERT=R("""ai_proposal_decisions ai_proposals audit_log claims communication_messages communication_threads
++consent_grants contact_points evidence_artifacts external_lead_contact_attempts external_leads idempotency_records
++interactions interests match_candidates match_criterion_results match_diagnostic_runs match_reviews observations
++opportunities opportunity_responses parties party_contact_points party_property_relations properties
++property_attributes property_identity_aliases property_identity_candidates property_images property_offer_sources
++property_offers record_claim_events request_criteria requests resolved_values resource_consent_bindings sources
++task_completion_events tasks user_account_roles verification_events webhook_events""")
++UPDATE=R("""communication_messages communication_threads consent_grants external_leads idempotency_records
++opportunities parties party_contact_points party_property_relations properties property_identity_candidates
++property_offer_sources property_offers request_criteria requests resolved_values tasks user_accounts webhook_events
++claims property_attributes contact_points""")
++DELETE=["idempotency_records"]
++LOCK={"ai_proposals":"proposal_id","match_candidates":"match_id","resource_consent_bindings":"consent_binding_id","observations":"observation_id"}
++def sql(role, lock=()):
++    o=[f"GRANT USAGE ON SCHEMA turab TO {role}", f"GRANT SELECT ON ALL TABLES IN SCHEMA turab TO {role}",
++       f"GRANT USAGE ON SEQUENCE turab.audit_log_audit_id_seq TO {role}"]
++    for v,l in (("INSERT",INSERT),("UPDATE",[*UPDATE,*lock]),("DELETE",DELETE)):
++        o.append(f"GRANT {v} ON "+", ".join("turab."+t for t in l)+f" TO {role}")
++    o+=[f"GRANT UPDATE ({c}) ON turab.{t} TO {role}" for t,c in LOCK.items()]
++    o.append("DO $$ BEGIN EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC', current_database()); END $$")
++    return ";\n".join(o)+";"
++if __name__=="__main__":
++    import sys; print(sql(sys.argv[1], sys.argv[2:]))

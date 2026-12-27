@@ -1,0 +1,139 @@
+TURAB: K06 plan, the facts its decisions rest on, measured before any code
+==========================================================================
+Recorded : 2026-12-27 10:53:36 UTC (the second of two runs; the two differ only
+           in M4's timing and pytest's own)
+Tree     : commit 2be9c9b, in throwaway worktrees
+Database : test databases built by tests/conftest.py (frozen schema v0.2.3,
+           migrations to 0012, fixtures). Synthetic data only. Dropped after.
+Server   : PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+
+PART 1. The bypasses. K06-PLAN-MEASUREMENTS.py, as a test file, alone
+---------------------------------------------------------------------
+M1 is today's role; M2 a role with the plan's matrix. "ACCEPTED (n)" gives the
+row count of the last statement; every attempt was rolled back. One resolved
+value was inserted by SQL, since the fixture world resolves nothing.
+
+rows present: {'requests': 7, 'properties': 11, 'property_offers': 9, 'claims': 2, 'resolved_values': 1, 'opportunities': 1}
+role: ('turab', True)
+M1 today's role requests DELETE: refused P0001 Hard delete prohibited for core TURAB records; close/supersede instead
+M1 today's role requests DISABLE TRIGGER then count: ACCEPTED (1)
+M1 today's role requests replica then DELETE: ACCEPTED (7)
+M1 today's role requests TRUNCATE CASCADE: ACCEPTED
+M1 today's role requests DROP TABLE CASCADE: ACCEPTED
+M1 today's role properties DELETE: refused P0001 Hard delete prohibited for core TURAB records; close/supersede instead
+M1 today's role properties DISABLE TRIGGER then count: ACCEPTED (1)
+M1 today's role properties replica then DELETE: ACCEPTED (11)
+M1 today's role properties TRUNCATE CASCADE: ACCEPTED
+M1 today's role properties DROP TABLE CASCADE: ACCEPTED
+M1 today's role property_offers DELETE: refused P0001 Hard delete prohibited for core TURAB records; close/supersede instead
+M1 today's role property_offers DISABLE TRIGGER then count: ACCEPTED (1)
+M1 today's role property_offers replica then DELETE: ACCEPTED (9)
+M1 today's role property_offers TRUNCATE CASCADE: ACCEPTED
+M1 today's role property_offers DROP TABLE CASCADE: ACCEPTED
+M1 today's role claims DELETE: refused P0001 Hard delete prohibited for core TURAB records; close/supersede instead
+M1 today's role claims DISABLE TRIGGER then count: ACCEPTED (1)
+M1 today's role claims replica then DELETE: ACCEPTED (2)
+M1 today's role claims TRUNCATE CASCADE: ACCEPTED
+M1 today's role claims DROP TABLE CASCADE: ACCEPTED
+M1 today's role resolved_values DELETE: refused P0001 Hard delete prohibited for core TURAB records; close/supersede instead
+M1 today's role resolved_values DISABLE TRIGGER then count: ACCEPTED (1)
+M1 today's role resolved_values replica then DELETE: ACCEPTED (1)
+M1 today's role resolved_values TRUNCATE CASCADE: ACCEPTED
+M1 today's role resolved_values DROP TABLE CASCADE: ACCEPTED
+M1 today's role opportunities DELETE: refused P0001 Hard delete prohibited for core TURAB records; close/supersede instead
+M1 today's role opportunities DISABLE TRIGGER then count: ACCEPTED (1)
+M1 today's role opportunities replica then DELETE: ACCEPTED (1)
+M1 today's role opportunities TRUNCATE CASCADE: ACCEPTED
+M1 today's role opportunities DROP TABLE CASCADE: ACCEPTED
+M1 today's role replace the guard function: ACCEPTED
+M1 today's role CREATE TRIGGER on requests: ACCEPTED
+M1 today's role CREATE TABLE in turab: ACCEPTED
+M1 today's role CREATE TABLE in public: ACCEPTED
+M1 today's role CREATE TEMP TABLE: ACCEPTED
+M1 today's role SET ROLE to the owner: ACCEPTED
+M1 today's role DELETE audit_log: ACCEPTED (49)
+M1 today's role UPDATE audit_log: ACCEPTED (49)
+M1 today's role DELETE parties: refused 23503 update or delete on table "parties" violates foreign key constraint "party_contact_points_party_id_fkey" on table "party_contact_points"
+M1 today's role read alembic_version: ACCEPTED (1)
+M2 probe role requests DELETE: refused 42501 permission denied for table requests
+M2 probe role requests DISABLE TRIGGER then count: refused 42501 must be owner of table requests
+M2 probe role requests replica then DELETE: refused 42501 permission denied to set parameter "session_replication_role"
+M2 probe role requests TRUNCATE CASCADE: refused 42501 permission denied for table requests
+M2 probe role requests DROP TABLE CASCADE: refused 42501 must be owner of table requests
+M2 probe role properties DELETE: refused 42501 permission denied for table properties
+M2 probe role properties DISABLE TRIGGER then count: refused 42501 must be owner of table properties
+M2 probe role properties replica then DELETE: refused 42501 permission denied to set parameter "session_replication_role"
+M2 probe role properties TRUNCATE CASCADE: refused 42501 permission denied for table properties
+M2 probe role properties DROP TABLE CASCADE: refused 42501 must be owner of table properties
+M2 probe role property_offers DELETE: refused 42501 permission denied for table property_offers
+M2 probe role property_offers DISABLE TRIGGER then count: refused 42501 must be owner of table property_offers
+M2 probe role property_offers replica then DELETE: refused 42501 permission denied to set parameter "session_replication_role"
+M2 probe role property_offers TRUNCATE CASCADE: refused 42501 permission denied for table property_offers
+M2 probe role property_offers DROP TABLE CASCADE: refused 42501 must be owner of table property_offers
+M2 probe role claims DELETE: refused 42501 permission denied for table claims
+M2 probe role claims DISABLE TRIGGER then count: refused 42501 must be owner of table claims
+M2 probe role claims replica then DELETE: refused 42501 permission denied to set parameter "session_replication_role"
+M2 probe role claims TRUNCATE CASCADE: refused 42501 permission denied for table claims
+M2 probe role claims DROP TABLE CASCADE: refused 42501 must be owner of table claims
+M2 probe role resolved_values DELETE: refused 42501 permission denied for table resolved_values
+M2 probe role resolved_values DISABLE TRIGGER then count: refused 42501 must be owner of table resolved_values
+M2 probe role resolved_values replica then DELETE: refused 42501 permission denied to set parameter "session_replication_role"
+M2 probe role resolved_values TRUNCATE CASCADE: refused 42501 permission denied for table resolved_values
+M2 probe role resolved_values DROP TABLE CASCADE: refused 42501 must be owner of table resolved_values
+M2 probe role opportunities DELETE: refused 42501 permission denied for table opportunities
+M2 probe role opportunities DISABLE TRIGGER then count: refused 42501 must be owner of table opportunities
+M2 probe role opportunities replica then DELETE: refused 42501 permission denied to set parameter "session_replication_role"
+M2 probe role opportunities TRUNCATE CASCADE: refused 42501 permission denied for table opportunities
+M2 probe role opportunities DROP TABLE CASCADE: refused 42501 must be owner of table opportunities
+M2 probe role replace the guard function: refused 42501 permission denied for schema turab
+M2 probe role CREATE TRIGGER on requests: refused 42501 permission denied for table requests
+M2 probe role CREATE TABLE in turab: refused 42501 permission denied for schema turab
+M2 probe role CREATE TABLE in public: refused 42501 permission denied for schema public
+M2 probe role CREATE TEMP TABLE: refused 42501 permission denied to create temporary tables in database "turab_k06d"
+M2 probe role SET ROLE to the owner: refused 42501 permission denied to set role "turab"
+M2 probe role DELETE audit_log: refused 42501 permission denied for table audit_log
+M2 probe role UPDATE audit_log: refused 42501 permission denied for table audit_log
+M2 probe role DELETE parties: refused 42501 permission denied for table parties
+M2 probe role read alembic_version: refused 42501 permission denied for table alembic_version
+M3 probe role, audit log shadowed by a temporary table: rows written to the real audit log 0, to the temporary one 7
+M3 the same after REVOKE TEMPORARY FROM PUBLIC: refused 42501 permission denied to create temporary tables in database "turab_k06d"
+M4 one role check, mean ms: 0.07
+1 passed, 2 warnings in 3.73s
+
+PART 2. The whole suite, the application under the limited role
+---------------------------------------------------------------
+Harness: K06-PLAN-SUITE-PROBE.patch on tests/. It swaps the engine given to
+create_app; test arrangement and services called directly stay the owner's.
+Run in parallel parts, each part in its own database. 5668 cases each time.
+
+run 1, UPDATE only on what an UPDATE statement names    : 457 not passed.
+       302 name match_candidates, 41 property_attributes, 24
+       resource_consent_bindings, 14 observations, 14 ai_proposals; the rest
+       are 500s, 502s and unmet waits
+run 2, with UPDATE for row locks and one upsert         :   4 not passed.
+       1: contact_points, an ON CONFLICT DO UPDATE missed by the inventory
+       3: test_slice4_step7::test_a_refusal_is_decided_before_any_write, whose
+          listener watches the owner's engine and so records nothing
+run 3, contact_points added, TEMPORARY revoked          :   3 not passed, the
+       same three; 5665 passed (1725 + 1350 + 1312 + 1278)
+
+A second harness gave the limited role to the test arrangement as well: 1550
+of 5672 cases did not pass (run 2's matrix). Tests arrange their world by
+statements the application never needs, so the suite keeps an owner's engine
+beside the application's.
+
+PART 3. A non-superuser can own and build the database
+------------------------------------------------------
+A role NOSUPERUSER NOCREATEDB NOCREATEROLE, owner of an empty database, applied
+schema_v0.2.3.sql, the seed, `alembic stamp 0001` and `alembic upgrade head`:
+exit 0, revision 0012_opportunity_responses, 52 tables owned by it, pgcrypto and
+btree_gist created by it (both are trusted extensions).
+
+PART 4. A name that hides a dependence
+--------------------------------------
+The server's search_path is "$user", public. For the role `turab` it resolves to
+{turab,public}, because the role and the schema share a name; for another role
+to {public}. audit_row_change() writes to `audit_log` unqualified. Under a role
+of another name, a write outside audited_transaction (which sets the path)
+fails: relation "audit_log" does not exist. Run 3 shows the application's own
+requests never take that path.
