@@ -1,0 +1,285 @@
+TURAB — K06 step 3: the status is computed, and easily lost
+============================================================
+Base commit       : 7f6a83d3e578fddaedf248daa8f9900096d5d497
+Source fingerprint: ebdc8a1ea7e68e67b6e1390fd7b96e84c2f6829a657a1ae7c559bebf7da9fece
+Working tree      : CLEAN
+Recorded          : 2026-12-27 14:21:02 UTC
+Test file         : tests/test_k06_evidence.py
+
+=== baseline (no mutation) ===
+   57 passed, 2 warnings in 118.16s (0:01:58)
+== E1 the status typed, not computed [db/gate/k06_evidence.py, 1 site(s)]  restored: sha256 9c0e50f24151b7b7 identical
+   53 failed, 4 passed, 2 warnings in 45.80s
+   FAILED test_a_case_that_did_not_pass_loses_the_status[fail-FAIL]
+   FAILED test_a_case_that_did_not_pass_loses_the_status[skip-SKIP]
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[claims]
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[opportunities]
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[properties]
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[property_offers]
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[requests]
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[resolved_values]
+   FAILED test_a_matrix_that_protects_other_tables_loses_the_status
+   FAILED test_a_source_change_after_the_run_loses_the_status
+   FAILED test_a_test_that_runs_the_application_as_the_owner_loses_the_status
+   FAILED test_another_report_is_not_evidence
+   FAILED test_any_other_case_that_did_not_pass_loses_the_status[fail]
+   FAILED test_any_other_case_that_did_not_pass_loses_the_status[skip]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[claims-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[claims-disable-trigger]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[claims-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[claims-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[claims-truncate]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[opportunities-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[opportunities-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[opportunities-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[opportunities-truncate]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[properties-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[properties-disable-trigger]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[properties-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[properties-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[properties-truncate]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[property_offers-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[property_offers-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[property_offers-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[property_offers-truncate]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[requests-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[requests-disable-trigger]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[requests-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[requests-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[requests-truncate]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[resolved_values-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[resolved_values-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[resolved_values-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[resolved_values-truncate]]
+   FAILED test_k06_the_refusal_is_the_privilege_not_the_trigger]
+   FAILED test_no_test_under_the_limited_role_loses_the_status
+   FAILED test_one_case_removed_loses_the_status[victim16]
+   FAILED test_one_case_removed_loses_the_status[victim26]
+   FAILED test_one_case_removed_loses_the_status[victim6]
+   FAILED test_the_application_refuses]
+   FAILED test_the_owner_still_can[claims]]
+   FAILED test_the_owner_still_can[opportunities]]
+   FAILED test_the_owner_still_can[properties]]
+   FAILED test_the_owner_still_can[property_offers]]
+   FAILED test_the_owner_still_can[requests]]
+   FAILED test_the_owner_still_can[resolved_values]]
+   cause: AssertionError: assert '**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `other.xml`. **Do...* 
+   cause: AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden...*
+   cause: E   AssertionError: assert '**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `other.xml`. **Do.
+   cause: E   AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden
+== E5 one way not asked for [db/gate/k06_evidence.py, 1 site(s)]  restored: sha256 9c0e50f24151b7b7 identical
+   1 failed, 1 passed, 2 warnings, 49 errors in 9.04s
+   FAILED test_every_case_exists
+   cause: AssertionError: assert {'test_k06_ap...rigger]', ...} == {'test_k06_ap...delete]', ...}
+   cause: E   AssertionError: PROBLEM: K06: test_k06_application_role::test_k06_a_protected_table_cannot_be_emptied[requests-drop] is MISSING
+   cause: E   AssertionError: assert {'test_k06_ap...rigger]', ...} == {'test_k06_ap...delete]', ...}
+== E9 a run with a failure accepted [db/gate/k06_evidence.py, 1 site(s)]  restored: sha256 9c0e50f24151b7b7 identical
+   1 failed, 56 passed, 2 warnings in 66.01s (0:01:06)
+   FAILED test_any_other_case_that_did_not_pass_loses_the_status[fail]
+   cause: AssertionError: PROBLEM: the report has 1 failed and 0 errored cases
+   cause: E   AssertionError: PROBLEM: the report has 1 failed and 0 errored cases
+== E13 a test that runs the application as the owner accepted [db/gate/k06_evidence.py, 1 site(s)]  restored: sha256 9c0e50f24151b7b7 identical
+   1 failed, 56 passed, 2 warnings in 65.13s (0:01:05)
+   FAILED test_a_test_that_runs_the_application_as_the_owner_loses_the_status
+   cause: AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden...*
+   cause: E   AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden
+
+SURVIVING MUTATIONS: none
+TURAB — K06 step 3: the status is computed, and easily lost
+============================================================
+Base commit       : 7f6a83d3e578fddaedf248daa8f9900096d5d497
+Source fingerprint: ebdc8a1ea7e68e67b6e1390fd7b96e84c2f6829a657a1ae7c559bebf7da9fece
+Working tree      : CLEAN
+Recorded          : 2026-12-27 14:21:02 UTC
+Test file         : tests/test_k06_evidence.py
+
+=== baseline (no mutation) ===
+   57 passed, 2 warnings in 118.17s (0:01:58)
+== E2 an absent case counts as passed [db/gate/k06_evidence.py, 1 site(s)]  restored: sha256 9c0e50f24151b7b7 identical
+   36 failed, 21 passed, 3 warnings in 45.71s
+   FAILED test_k06_a_protected_table_cannot_be_emptied[claims-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[claims-disable-trigger]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[claims-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[claims-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[claims-truncate]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[opportunities-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[opportunities-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[opportunities-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[opportunities-truncate]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[properties-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[properties-disable-trigger]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[properties-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[properties-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[properties-truncate]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[property_offers-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[property_offers-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[property_offers-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[property_offers-truncate]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[requests-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[requests-disable-trigger]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[requests-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[requests-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[requests-truncate]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[resolved_values-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[resolved_values-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[resolved_values-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[resolved_values-truncate]]
+   FAILED test_one_case_removed_loses_the_status[victim16]
+   FAILED test_one_case_removed_loses_the_status[victim26]
+   FAILED test_one_case_removed_loses_the_status[victim6]
+   FAILED test_the_owner_still_can[claims]]
+   FAILED test_the_owner_still_can[opportunities]]
+   FAILED test_the_owner_still_can[properties]]
+   FAILED test_the_owner_still_can[property_offers]]
+   FAILED test_the_owner_still_can[requests]]
+   FAILED test_the_owner_still_can[resolved_values]]
+   cause: AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden...*
+   cause: E   AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden
+== E6 the owner's power not asked for [db/gate/k06_evidence.py, 1 site(s)]  restored: sha256 9c0e50f24151b7b7 identical
+   6 failed, 51 passed, 2 warnings in 64.03s (0:01:04)
+   FAILED test_the_owner_still_can[claims]]
+   FAILED test_the_owner_still_can[opportunities]]
+   FAILED test_the_owner_still_can[properties]]
+   FAILED test_the_owner_still_can[property_offers]]
+   FAILED test_the_owner_still_can[requests]]
+   FAILED test_the_owner_still_can[resolved_values]]
+   cause: AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden...*
+   cause: E   AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden
+== E10 a run with a skipped case accepted [db/gate/k06_evidence.py, 1 site(s)]  restored: sha256 9c0e50f24151b7b7 identical
+   1 failed, 56 passed, 2 warnings in 60.58s (0:01:00)
+   FAILED test_any_other_case_that_did_not_pass_loses_the_status[skip]
+   cause: AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden...*
+   cause: E   AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden
+== E14 a suite with no test under the role accepted [db/gate/k06_evidence.py, 1 site(s)]  restored: sha256 9c0e50f24151b7b7 identical
+   1 failed, 56 passed, 2 warnings in 65.60s (0:01:05)
+   FAILED test_no_test_under_the_limited_role_loses_the_status
+   cause: AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden...*
+   cause: E   AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden
+
+SURVIVING MUTATIONS: none
+TURAB — K06 step 3: the status is computed, and easily lost
+============================================================
+Base commit       : 7f6a83d3e578fddaedf248daa8f9900096d5d497
+Source fingerprint: ebdc8a1ea7e68e67b6e1390fd7b96e84c2f6829a657a1ae7c559bebf7da9fece
+Working tree      : CLEAN
+Recorded          : 2026-12-27 14:26:09 UTC
+Test file         : tests/test_k06_evidence.py
+
+=== baseline (no mutation) ===
+   57 passed, 2 warnings in 68.12s (0:01:08)
+== E3 a skipped case counts as passed [db/gate/k06_evidence.py, 1 site(s)]  restored: sha256 9c0e50f24151b7b7 identical
+   1 failed, 56 passed, 2 warnings in 69.12s (0:01:09)
+   FAILED test_a_case_that_did_not_pass_loses_the_status[skip-SKIP]
+   cause: AssertionError: PROBLEM: the run has 0 failures, 0 errors and 1 skipped cases; K06's evidence requires none
+   cause: E   AssertionError: PROBLEM: the run has 0 failures, 0 errors and 1 skipped cases; K06's evidence requires none
+== E7 another report accepted [db/gate/k06_evidence.py, 1 site(s)]  restored: sha256 9c0e50f24151b7b7 identical
+   1 failed, 56 passed, 2 warnings in 65.40s (0:01:05)
+   FAILED test_another_report_is_not_evidence
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+== E11 a DELETE granted on one of the six accepted [db/gate/k06_evidence.py, 1 site(s)]  restored: sha256 9c0e50f24151b7b7 identical
+   6 failed, 51 passed, 2 warnings in 60.06s (0:01:00)
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[claims]
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[opportunities]
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[properties]
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[property_offers]
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[requests]
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[resolved_values]
+   cause: AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden...*
+   cause: E   AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden
+== E15 a document edited by hand accepted [db/gate/k06_evidence.py, 1 site(s)]  restored: sha256 9c0e50f24151b7b7 identical
+   1 failed, 56 passed, 2 warnings in 62.19s (0:01:02)
+   FAILED test_a_document_edited_by_hand_is_a_problem
+   cause: AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert (0 == 1)
+
+SURVIVING MUTATIONS: none
+TURAB — K06 step 3: the status is computed, and easily lost
+============================================================
+Base commit       : 7f6a83d3e578fddaedf248daa8f9900096d5d497
+Source fingerprint: ebdc8a1ea7e68e67b6e1390fd7b96e84c2f6829a657a1ae7c559bebf7da9fece
+Working tree      : CLEAN
+Recorded          : 2026-12-27 14:26:59 UTC
+Test file         : tests/test_k06_evidence.py
+
+=== baseline (no mutation) ===
+   57 passed, 2 warnings in 68.05s (0:01:08)
+== E4 a failed case counts as passed [db/gate/k06_evidence.py, 1 site(s)]  restored: sha256 9c0e50f24151b7b7 identical
+   1 failed, 56 passed, 2 warnings in 67.46s (0:01:07)
+   FAILED test_a_case_that_did_not_pass_loses_the_status[fail-FAIL]
+   cause: AssertionError: PROBLEM: the report has 1 failed and 0 errored cases
+   cause: E   AssertionError: PROBLEM: the report has 1 failed and 0 errored cases
+== E8 an unbound run accepted [db/gate/k06_evidence.py, 1 site(s)]  restored: sha256 9c0e50f24151b7b7 identical
+   1 failed, 56 passed, 2 warnings in 65.04s (0:01:05)
+   FAILED test_a_source_change_after_the_run_loses_the_status
+   cause: AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden...*
+   cause: E   AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden
+== E12 a matrix that protects other tables accepted [db/gate/k06_evidence.py, 1 site(s)]  restored: sha256 9c0e50f24151b7b7 identical
+   1 failed, 56 passed, 2 warnings in 61.21s (0:01:01)
+   FAILED test_a_matrix_that_protects_other_tables_loses_the_status
+   cause: AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden...*
+   cause: E   AssertionError: assert ('**K06: UNPROVEN.**' in '# K06 — hard-delete defense: evidence and status\n\n**Generated** by `db/gate/k06_evidence.py` from `docs/gate/eviden
+== E16 a problem does not fail the command [db/gate/k06_evidence.py, 1 site(s)]  restored: sha256 9c0e50f24151b7b7 identical
+   54 failed, 3 passed, 2 warnings in 62.79s (0:01:02)
+   FAILED test_a_case_that_did_not_pass_loses_the_status[fail-FAIL]
+   FAILED test_a_case_that_did_not_pass_loses_the_status[skip-SKIP]
+   FAILED test_a_document_edited_by_hand_is_a_problem
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[claims]
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[opportunities]
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[properties]
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[property_offers]
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[requests]
+   FAILED test_a_matrix_that_lets_one_be_deleted_loses_the_status[resolved_values]
+   FAILED test_a_matrix_that_protects_other_tables_loses_the_status
+   FAILED test_a_source_change_after_the_run_loses_the_status
+   FAILED test_a_test_that_runs_the_application_as_the_owner_loses_the_status
+   FAILED test_another_report_is_not_evidence
+   FAILED test_any_other_case_that_did_not_pass_loses_the_status[fail]
+   FAILED test_any_other_case_that_did_not_pass_loses_the_status[skip]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[claims-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[claims-disable-trigger]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[claims-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[claims-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[claims-truncate]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[opportunities-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[opportunities-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[opportunities-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[opportunities-truncate]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[properties-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[properties-disable-trigger]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[properties-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[properties-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[properties-truncate]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[property_offers-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[property_offers-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[property_offers-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[property_offers-truncate]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[requests-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[requests-disable-trigger]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[requests-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[requests-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[requests-truncate]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[resolved_values-delete]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[resolved_values-drop]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[resolved_values-replica]]
+   FAILED test_k06_a_protected_table_cannot_be_emptied[resolved_values-truncate]]
+   FAILED test_k06_the_refusal_is_the_privilege_not_the_trigger]
+   FAILED test_no_test_under_the_limited_role_loses_the_status
+   FAILED test_one_case_removed_loses_the_status[victim16]
+   FAILED test_one_case_removed_loses_the_status[victim26]
+   FAILED test_one_case_removed_loses_the_status[victim6]
+   FAILED test_the_application_refuses]
+   FAILED test_the_owner_still_can[claims]]
+   FAILED test_the_owner_still_can[opportunities]]
+   FAILED test_the_owner_still_can[properties]]
+   FAILED test_the_owner_still_can[property_offers]]
+   FAILED test_the_owner_still_can[requests]]
+   FAILED test_the_owner_still_can[resolved_values]]
+   cause: AssertionError: assert (0 == 1)
+   cause: AssertionError: assert 0 == 1
+   cause: E   AssertionError: assert (0 == 1)
+   cause: E   AssertionError: assert 0 == 1
+   cause: E   assert 0 == 1
+   cause: assert 0 == 1
+
+SURVIVING MUTATIONS: none
