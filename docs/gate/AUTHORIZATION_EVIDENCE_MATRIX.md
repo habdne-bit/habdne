@@ -3,9 +3,9 @@
 **Generated** by `db/gate/authorization_evidence.py` from `reports/junit.xml`.
 **Do not edit.** The status column is a real test result, not an assertion.
 
-- Rules and invariants covered: **244**
-- Distinct tests cited: **831**
-- Suite total: **5818/5818** test cases passing (2501 distinct test functions)
+- Rules and invariants covered: **247**
+- Distinct tests cited: **842**
+- Suite total: **5878/5878** test cases passing (2516 distinct test functions)
 
 A rule whose mapping matches no test is reported **UNPROVEN** and fails the
 check: an evidence matrix that can silently lose its evidence is worse than no
@@ -194,7 +194,7 @@ matrix, because it reads as assurance.
 | `S5-6 / L-S5-3a / G5-2` | Supersession is per policy: a later match under another policy supersedes nothing, for the approval and the queue; under the same policy it does | `test_l_s5_3a_a_later_match_under_another_policy_supersedes_nothing`<br>`test_l_s5_3a_a_later_match_under_the_same_policy_still_supersedes` | PASS |
 | `S5-6 / L-S5-3b` | No matching run commits between the approval's supersession check and its commit: a run waits for a held approval; an approval waits for a run in flight and is refused as superseded, writing nothing | `test_l_s5_3b_a_run_while_an_approval_is_held_waits_for_it`<br>`test_l_s5_3b_an_approval_waits_for_a_run_in_flight_and_is_refused_superseded`<br>`test_a_revalidate_waits_for_a_request_writer_and_reads_its_commit` | PASS |
 | `S5-6 / E04 / K05` | Consolidating two properties with real open opportunities raises one task naming the duplicate and closes nothing; each Slice 5 POST replays and a changed body on its key is 409 | `test_e04_consolidation_with_two_real_open_opportunities_surfaces_work_and_closes_none`<br>`test_k05_each_slice_5_post_replays_and_a_changed_body_is_409` | PASS |
-| `S5-6 / K06 (UNPROVEN) / trigger-level` | K06 is UNPROVEN (EN-02, G5-13): these are trigger-level refusals of a change or delete of a review or an opportunity, never counted as K06 | `test_trigger_level_a_review_row_cannot_be_changed_or_deleted`<br>`test_the_frozen_delete_guard_is_unchanged` | PASS |
+| `S5-6 / trigger-level, not K06` | Trigger-level refusals of a change or delete of a review or an opportunity, never counted as K06. K06's status is `docs/gate/K06_EVIDENCE.md`'s alone | `test_trigger_level_a_review_row_cannot_be_changed_or_deleted`<br>`test_the_frozen_delete_guard_is_unchanged` | PASS |
 | `S5-6 / STOP GATE E` | One SALE over HTTP from a new party to the customer's view, reconstructed; the generator refuses a missing, failed or unbound proof, a new writer and a general opportunity create | `test_stop_gate_e_a_sale_from_a_new_party_to_the_customer_view_over_http`<br>`test_e_a_mapped_test_that_is_absent_is_a_problem`<br>`test_e_an_unbound_report_is_not_evidence`<br>`test_e_a_new_writer_is_a_problem`<br>`test_e_a_general_opportunity_create_is_a_problem`<br>`test_e_a_proof_of_another_transaction_type_is_a_problem` | PASS |
 | `S6-2 / §6.3 / R6.3a` | The task list and the completion are staff-only: ADMIN, OPERATOR and REVIEWER each allowed; a customer refused 403 and recorded, writing nothing; anonymous refused 401 | `test_each_staff_role_lists_and_completes`<br>`test_a_customer_is_refused_both_and_the_refusal_is_recorded`<br>`test_an_anonymous_caller_is_refused_both` | PASS |
 | `S6-2 / R6.3a` | A completion on an unknown task is 403 OBJECT_NOT_AUTHORIZED, and the denial is recorded with its kind and id | `test_an_unknown_task_is_403_and_the_denial_is_recorded` | PASS |
@@ -257,6 +257,9 @@ matrix, because it reads as assurance.
 | `S10-2 / plan §5.2 / Decision 5, R6.3c` | The reason codes and the requests queue are for staff; the queue is recorded once with its count, names no person and writes nothing | `test_a_customer_does_not_read_the_codes`<br>`test_a_customer_does_not_read_the_queue`<br>`test_an_item_is_the_contracts_and_says_nothing_of_the_person`<br>`test_the_queue_is_recorded_once_with_its_count_and_writes_nothing` | PASS |
 | `S10-3 / Q10-4 / R14` | The pilot report is an addition bound to its text by digest, for ADMIN alone | `test_the_addendum_is_bound_and_the_report_is_for_admin_only`<br>`test_nobody_else_reads_it` | PASS |
 | `S10-3 / plan §5.3 / Privacy, R6.3c` | The report names nobody and no record, is recorded once with no result, and writes nothing | `test_the_answer_is_the_contracts_and_names_nobody`<br>`test_it_is_recorded_once_and_writes_nothing` | PASS |
+| `K06 / G5-13 (b)` | Under the application's role, five ways to empty each of the six tables are refused for want of the privilege (42501), not by a trigger. K06's status is `docs/gate/K06_EVIDENCE.md`'s alone | `test_k06_a_protected_table_cannot_be_emptied`<br>`test_k06_the_refusal_is_the_privilege_not_the_trigger`<br>`test_one_case_removed_loses_the_status` | PASS |
+| `K06 / plan §4 / least privilege` | The role holds the decided privileges and no other; it cannot change the audit log, become the owner, or give anybody a role | `test_the_catalog_equals_the_matrix`<br>`test_the_audit_log_cannot_be_rewritten`<br>`test_the_role_cannot_become_the_owner`<br>`test_the_application_gives_nobody_a_role` | PASS |
+| `K06 / QK-1 / the guard` | The application refuses a database role that could undo this, at every new connection; nothing turns the refusal off | `test_the_application_refuses`<br>`test_every_new_connection_is_judged`<br>`test_the_application_built_from_the_environment_is_guarded`<br>`test_no_engine_is_built_outside_the_guard` | PASS |
 
 ## Reading this table
 
