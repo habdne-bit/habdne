@@ -1735,3 +1735,6 @@ docs/gate/K06_PLAN.md                                          rev2  2582ec63a9c
 --- K06 plan revision 3; step 1 delivered, 2026-12-27 ---
 docs/gate/K06_STEP1_DELIVERY.md                                v1    9168a20e1e4c12ba4f0fafb160092a8af9d0d87339e35c0979e11b1cf4173088
 docs/gate/K06_PLAN.md                                          rev3  b263bc2599e4ebddcf22e312dfd9a730b6d37c27d9af41fc17e3b2e6707a8707
+--- K06 plan revision 4; step 2 delivered, 2026-12-27 ---
+docs/gate/K06_STEP2_DELIVERY.md                                v1    ccad4210bee996eb924b21d0850b15c573c2da5a979ab42ed452c05d8b4112fb
+docs/gate/K06_PLAN.md                                          rev4  84c3f8f5af0b3920808304e8a55172ddcf88534d4b5b2531e111ca537036983b

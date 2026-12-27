@@ -20,7 +20,7 @@ authorization.**
 | 1 | `57e829d` | the plan, its measurements, our own review (§8) |
 | 2 | `cc7e6e1` | the user's approval; QK-1 to QK-3 settled as recommended. No design change |
 | 3 | `033f3cf` | step 1 delivered (`K06_STEP1_DELIVERY.md`). The removal of each UPDATE and DELETE grant, one by one, moves from step 1 to step 2, where a request is first served under the role |
-| 4 | (named by the next commit) | step 2 delivered (`K06_STEP2_DELIVERY.md`). INSERT on 41 tables, not 42: nothing in the application gives a role. The guard judges every role the connection can become, and its fourth condition also covers TRUNCATE, TRIGGER and UPDATE of one column of `audit_log` |
+| 4 | `5182656` | step 2 delivered (`K06_STEP2_DELIVERY.md`). INSERT on 41 tables, not 42: nothing in the application gives a role. The guard judges every role the connection can become, and its fourth condition also covers TRUNCATE, TRIGGER and UPDATE of one column of `audit_log` |
 
 ---
 
