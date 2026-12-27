@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 import pathlib
 import subprocess
+import sys
 import uuid
 
 import pytest
@@ -21,6 +22,12 @@ TEST_DB = os.environ.get("TURAB_TEST_DB", "turab_authz_test")
 PGHOST = os.environ.get("PGHOST", "127.0.0.1")
 PGUSER = os.environ.get("PGUSER", "turab")
 PGPASSWORD = os.environ.get("PGPASSWORD", "turab")
+
+#: The role the APPLICATION connects with (K06): it owns nothing. The server's
+#: role, created once and shared by every test database. Its password guards
+#: synthetic data on a local server.
+APP_ROLE = "turab_app"
+APP_PASSWORD = os.environ.get("TURAB_APP_PASSWORD", "turab_app")
 
 
 def _require_server() -> None:
@@ -87,6 +94,36 @@ def engine(database_url):
     from turab.db.session import create_app_engine
 
     eng = create_app_engine(database_url)
+    yield eng
+    eng.dispose()
+
+
+@pytest.fixture(scope="session")
+def app_database_url(database_url):
+    """The test database, as the application reaches it: provisioned by the
+    operator's own command (`db/ops/provision_app_role.py`), run as the owner."""
+    # Two suites may start together: whichever is second finds the role there.
+    _psql(TEST_DB, "-c", f"""
+        DO $$ BEGIN
+          IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{APP_ROLE}') THEN
+            CREATE ROLE {APP_ROLE} LOGIN PASSWORD '{APP_PASSWORD}';
+          END IF;
+        EXCEPTION WHEN duplicate_object OR unique_violation THEN NULL;
+        END $$""")
+    done = subprocess.run(
+        [sys.executable, "db/ops/provision_app_role.py", "--role", APP_ROLE],
+        cwd=REPO_ROOT, capture_output=True, text=True,
+        env={**os.environ, "TURAB_DATABASE_URL": database_url})
+    assert done.returncode == 0, done.stderr
+    return f"postgresql+psycopg://{APP_ROLE}:{APP_PASSWORD}@{PGHOST}/{TEST_DB}"
+
+
+@pytest.fixture(scope="session")
+def app_engine(app_database_url):
+    """What the application is given: never the owner's `engine`."""
+    from turab.db.session import create_app_engine
+
+    eng = create_app_engine(app_database_url)
     yield eng
     eng.dispose()
 
