@@ -57,7 +57,7 @@ def _reasons(url: str, **kwargs) -> list[str]:
 
 
 SPOILS = {
-    "superuser": ('ALTER ROLE "{r}" SUPERUSER', "is a superuser"),
+    "superuser": ('ALTER ROLE "{r}" SUPERUSER', "is, or can become, a superuser"),
     "owner": ('ALTER VIEW turab.latest_match_reviews OWNER TO "{r}"', "owns, or can become the owner of"),
     # a sequence has no row type, and an enumerated type no relation
     "owner-sequence": ('CREATE SEQUENCE turab.k06_probe; '
@@ -129,10 +129,27 @@ def test_a_member_of_the_owner_is_refused(engine, role, scratch_role):  # noqa: 
                            f'"{engine.url.username}"'))
 
 
+@pytest.mark.parametrize("attributes, grant, reason", [
+    ("SUPERUSER", None, "is, or can become, a superuser"),
+    ("", 'GRANT DELETE ON turab.claims TO "{g}"', "holds DELETE, TRUNCATE or TRIGGER on claims"),
+    ("", f'GRANT TEMPORARY ON DATABASE "{TEST_DB}" TO "{{g}}"', "can create temporary tables"),
+], ids=["superuser", "delete", "temporary"])
+def test_a_role_is_judged_by_what_it_can_become(
+        engine, role, scratch_role, attributes, grant, reason):  # noqa: F811
+    """A power not inherited is one SET ROLE away. The superuser here owns
+    nothing of `turab`: being its member is not being the owner's."""
+    group = scratch_role("reach", attributes)
+    with engine.begin() as c:
+        if grant:
+            c.execute(text(grant.format(g=group)))
+        c.execute(text(f'GRANT "{group}" TO "{role}" WITH INHERIT FALSE'))
+    assert _reasons(_url(role)) == [reason]
+
+
 def test_a_role_is_judged_by_who_connected(database_url):
     """`SET ROLE` limits a superuser only until it says RESET ROLE."""
     assert _reasons(database_url, connect_args={"options": f"-c role={APP_ROLE}"}) == [
-        "is a superuser"]
+        "is, or can become, a superuser"]
 
 
 def test_a_role_is_judged_by_who_it_has_become(engine, role):
@@ -149,7 +166,7 @@ def test_a_role_is_judged_by_who_it_has_become(engine, role):
         c.execute(text(f'SET LOCAL SESSION AUTHORIZATION "{role}"'))
         c.execute(text(f'SET LOCAL ROLE "{engine.url.username}"'))
         cursor = c.connection.cursor()
-        assert "is a superuser" in privileged_reasons(cursor)
+        assert "is, or can become, a superuser" in privileged_reasons(cursor)
         cursor.close()
         c.rollback()
 
@@ -275,7 +292,7 @@ def test_a_refusal_names_no_connection_detail(
     assert ready.status_code == 503 and ready.json()["database"] == "unavailable"
     assert asked.status_code == 500
     assert rows() == before
-    assert "is a superuser" in said[0]
+    assert "is, or can become, a superuser" in said[0]
     for text_ in said:
         for detail in ("postgresql", TEST_DB, PGHOST, name, PASSWORD):
             assert detail not in text_
@@ -299,7 +316,7 @@ def _command(url: str, name: str) -> subprocess.CompletedProcess:
 @pytest.mark.parametrize("name", COMMANDS)
 def test_an_operator_command_refuses_the_owner(database_url, name):
     done = _command(database_url, name)
-    assert done.returncode != 0 and "is a superuser" in done.stderr, done.stderr
+    assert done.returncode != 0 and "is, or can become, a superuser" in done.stderr, done.stderr
 
 
 @pytest.mark.parametrize("name", COMMANDS)
@@ -375,7 +392,7 @@ def test_a_reset_database_accepts_the_application_and_refuses_the_owner(reset):
     assert f"Provisioning the application's role: {APP_ROLE}" in run()
     at = f"{PGHOST}/{name}"
     assert _reasons(f"postgresql+psycopg://{APP_ROLE}:{APP_PASSWORD}@{at}") == []
-    assert _reasons(f"postgresql+psycopg://{PGUSER}:{PGPASSWORD}@{at}") == ["is a superuser"]
+    assert _reasons(f"postgresql+psycopg://{PGUSER}:{PGPASSWORD}@{at}") == ["is, or can become, a superuser"]
 
 
 def test_a_database_reset_to_an_earlier_revision_is_not_provisioned(reset):

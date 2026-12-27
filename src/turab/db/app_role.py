@@ -106,18 +106,19 @@ class PrivilegedRoleRefused(RuntimeError):
         super().__init__("the database role given to the application " + "; ".join(reasons))
 
 
-#: Judged by who connected AND by who that has become: `SET ROLE` limits a
-#: superuser only until `RESET ROLE`. A missing table, or a schema the role may
-#: not use, is the server's own error, and refuses the connection as well.
+#: `who`: every role the connection is or can become. `SET ROLE` limits a
+#: superuser only until `RESET ROLE`, and gives a member the powers it did not
+#: inherit. A missing table, or a schema the role may not use, is the server's own
+#: error, and refuses the connection as well.
 _JUDGE = f"""
-WITH who AS (SELECT DISTINCT oid, rolsuper FROM pg_roles
-              WHERE rolname IN (session_user, current_user)),
+WITH who AS (SELECT oid, rolsuper FROM pg_roles
+              WHERE pg_has_role(session_user, oid, 'MEMBER')),
 owners AS (SELECT nspowner AS owner FROM pg_namespace WHERE nspname = '{SCHEMA}'
            UNION SELECT relowner FROM pg_class WHERE relnamespace = '{SCHEMA}'::regnamespace
            UNION SELECT proowner FROM pg_proc WHERE pronamespace = '{SCHEMA}'::regnamespace
            UNION SELECT typowner FROM pg_type WHERE typnamespace = '{SCHEMA}'::regnamespace)
 SELECT bool_or(rolsuper),
-       bool_or(EXISTS (SELECT 1 FROM owners WHERE pg_has_role(who.oid, owner, 'MEMBER'))),
+       bool_or(oid IN (SELECT owner FROM owners)),
        array(SELECT t FROM unnest(%s::text[]) t WHERE EXISTS (SELECT 1 FROM who w
               WHERE has_table_privilege(w.oid, '{SCHEMA}.' || t, 'DELETE, TRUNCATE, TRIGGER'))),
        bool_or(has_table_privilege(oid, '{SCHEMA}.audit_log', 'DELETE, TRUNCATE, TRIGGER')
@@ -132,7 +133,7 @@ def privileged_reasons(cursor: Any) -> list[str]:
     cursor.execute(_JUDGE, (list(PROTECTED),))
     superuser, owner, tables, audit, temporary, create = cursor.fetchone()
     if superuser:
-        return ["is a superuser"]       # which implies every other
+        return ["is, or can become, a superuser"]       # which implies every other
     reasons = [f"holds DELETE, TRUNCATE or TRIGGER on {t}" for t in tables]
     if owner:
         reasons.insert(0, f"owns, or can become the owner of, an object of {SCHEMA}")
