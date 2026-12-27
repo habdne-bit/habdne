@@ -26,9 +26,10 @@
 
 Standing: K06 **PASS in the test environment only**, as computed in
 [`docs/gate/K06_EVIDENCE.md`](docs/gate/K06_EVIDENCE.md), not independently reviewed; the
-same proof on the deployed server is a condition of any deployment; its closure is
-**proposed, not decided** ([`docs/gate/K06_CLOSURE.md`](docs/gate/K06_CLOSURE.md),
-[plan](docs/gate/K06_PLAN.md) revision 5). Not a release authorization; R-1 UNMET. G4-5R open, SALE only. The current
+same proof on the deployed server is a condition of any deployment; **closed**
+at `7f6a83d` on the user's word of 2026-12-27, not by a review, with its limits
+([`docs/gate/K06_CLOSURE.md`](docs/gate/K06_CLOSURE.md),
+[plan](docs/gate/K06_PLAN.md) revision 6). Not a release authorization; R-1 UNMET. G4-5R open, SALE only. The current
 suite count and its binding to the tree are in
 [`docs/gate/evidence/TEST-RUN-PROVENANCE.txt`](docs/gate/evidence/TEST-RUN-PROVENANCE.txt);
 the rules evidenced, in the authorization matrix below. The effective

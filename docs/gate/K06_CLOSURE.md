@@ -1,8 +1,9 @@
-# K06 — Closure record (proposed)
+# K06 — Closure record
 
 **K06 — hard-delete defense**
 
-**Status: closure PROPOSED to the user; not decided.** **None of steps 1 to 3 has been
+**Status: K06 is closed at `7f6a83d`, in the test environment only, on the user's word of
+2026-12-27 (§0), not by a review.** With the limits of §1. **None of steps 1 to 3 has been
 independently reviewed.** A review may reopen any of it.
 
 **K06's own status is not stated here.** It is computed, in `K06_EVIDENCE.md`, by
@@ -13,7 +14,8 @@ independently reviewed.** A review may reopen any of it.
 **Baseline:** Developer Handoff v1.0.3, technical pack v0.2.3, frozen. **No frozen file
 and no database schema is changed:** no migration was added.
 
-**Plan:** `docs/gate/K06_PLAN.md`; revision 5 records this proposal.
+**Plan:** `docs/gate/K06_PLAN.md`; revision 5 recorded the proposal, revision 6 records
+this closure.
 
 ---
 
@@ -24,8 +26,18 @@ and no database schema is changed:** no migration was added.
 - **The execution:** «أوافق على خطة K06 بالتوصيات الثلاث، وعلى بدأ تنفيذ خطواتها الثلاث»
   ("I approve K06's plan with its three recommendations, and the start of its three
   steps"), 2026-12-27.
-- **We do not read either answer as covering** this closure, R-1, OQ8-1, Q10-5, a scope
-  beyond SALE, a release, a deployment or a pull request.
+- **The closure:** proposed at `3fc502d`. Asked «هل توافق على إغلاق K06 عند `7f6a83d`، في
+  بيئة الاختبار فقط وبالحدود المذكورة أعلاه؟» ("do you approve closing K06 at `7f6a83d`,
+  in the test environment only and with the limits stated above?"), the user answered
+  «موافق» ("agreed"), 2026-12-27. The limits stated in that message were: no deployment
+  covered, the proof to be made again on the deployed server first; an update is not a
+  delete, and a false audit row can still be added; the key of an unreferenced row of two
+  other tables can be changed; a connection is judged once, when it opens; tests that
+  call a service without HTTP run as the owner; the evidence of Slices 6 to 10 still says
+  "K06 UNPROVEN"; no independent review; R-1 unmet; SALE only; not a release
+  authorization.
+- **We do not read any of these answers as covering** R-1, OQ8-1, Q10-5, a scope beyond
+  SALE, a release, a deployment or a pull request.
 
 ## 1. The limits carried
 
@@ -113,6 +125,5 @@ and no database schema is changed:** no migration was added.
 
 | Matter | Whose |
 |---|---|
-| closing K06 | the user's |
 | the same proof on a deployed server | a condition of deployment |
 | R-1; OQ8-1; Q10-5; a scope beyond SALE; a release | the user's |
