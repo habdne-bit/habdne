@@ -1,0 +1,107 @@
+TURAB — K06 step 1: the tests BEFORE the implementation
+===========================================================================
+Recorded : 2026-12-27 12:15:05 UTC (run 1) and 2026-12-27 12:15:05 UTC (run 2),
+           the two at the same time, each in its own worktree and database
+Base     : commit e6f8369 (the approved plan), in ISOLATED worktrees (git worktree,
+           detached at e6f8369), into which only the test files below were
+           copied, as committed in 9207c4f; PYTHONPATH set to the worktree's src,
+           so the base's code is what is imported.
+Tests    :
+           tests/conftest.py
+             sha256 e27a188727a898096c367a2523b1edfd88cb11d3ddea6c7c5f83858e30032e69
+           tests/test_k06_application_role.py
+             sha256 c31d00d9622e14bcb3d6e6336179f0d680af805c0a86a083ac260bf74284d807
+Command  : pytest -p no:cacheprovider -q -rfE --tb=line <the files>
+Database : each run its own, built by the suite's own conftest.
+Server   : PostgreSQL 16
+Result   : run 1: 19 failed, 8 passed;  run 2: 19 failed, 8 passed;
+           the same 70 tests failed in both (the FAILED lists compared).
+           51 errors.
+
+What this measures. That the behaviour did not exist before the code; NOT that
+each test tells a right implementation from a wrong one. That is what the
+mutation records are for. The tests were written before the code; some were
+added, strengthened or corrected after it, and this record is of the files as
+committed. These are our runs; nobody else has re-run them.
+
+`tests/conftest.py` is an existing file; it gains the two fixtures
+`app_database_url` and `app_engine`. The 51 errors are those fixtures asking for
+a command that did not exist.
+
+The 8 that passed at the base: the owner's own powers (6, one per table) and the
+cascades (1) are true before and after. `test_the_command_says_nothing_of_the_
+connection` (1) passed because a command that is absent says nothing either; its
+mutant C19 is what shows that it can fail, and step 2 makes it also require the
+command's own exit codes.
+
+The failed tests:
+  ERROR tests/test_k06_application_role.py::test_a_lock_only_table_can_be_locked_and_no_other_column_changed[ai_proposals-proposal_id]
+  ERROR tests/test_k06_application_role.py::test_a_lock_only_table_can_be_locked_and_no_other_column_changed[match_candidates-match_id]
+  ERROR tests/test_k06_application_role.py::test_a_lock_only_table_can_be_locked_and_no_other_column_changed[observations-observation_id]
+  ERROR tests/test_k06_application_role.py::test_a_lock_only_table_can_be_locked_and_no_other_column_changed[resource_consent_bindings-consent_binding_id]
+  ERROR tests/test_k06_application_role.py::test_every_table_is_decided
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[claims-delete]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[claims-disable-trigger]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[claims-drop]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[claims-replica]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[claims-truncate]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[opportunities-delete]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[opportunities-disable-trigger]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[opportunities-drop]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[opportunities-replica]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[opportunities-truncate]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[properties-delete]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[properties-disable-trigger]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[properties-drop]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[properties-replica]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[properties-truncate]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[property_offers-delete]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[property_offers-disable-trigger]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[property_offers-drop]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[property_offers-replica]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[property_offers-truncate]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[requests-delete]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[requests-disable-trigger]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[requests-drop]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[requests-replica]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[requests-truncate]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[resolved_values-delete]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[resolved_values-disable-trigger]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[resolved_values-drop]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[resolved_values-replica]
+  ERROR tests/test_k06_application_role.py::test_k06_a_protected_table_cannot_be_emptied[resolved_values-truncate]
+  ERROR tests/test_k06_application_role.py::test_k06_the_refusal_is_the_privilege_not_the_trigger
+  ERROR tests/test_k06_application_role.py::test_the_audit_log_cannot_be_diverted
+  ERROR tests/test_k06_application_role.py::test_the_audit_log_cannot_be_rewritten[DELETE FROM turab.audit_log]
+  ERROR tests/test_k06_application_role.py::test_the_audit_log_cannot_be_rewritten[TRUNCATE turab.audit_log]
+  ERROR tests/test_k06_application_role.py::test_the_audit_log_cannot_be_rewritten[UPDATE turab.audit_log SET action = action]
+  ERROR tests/test_k06_application_role.py::test_the_catalog_equals_the_matrix
+  ERROR tests/test_k06_application_role.py::test_the_guards_cannot_be_replaced[alembic-version]
+  ERROR tests/test_k06_application_role.py::test_the_guards_cannot_be_replaced[create-trigger]
+  ERROR tests/test_k06_application_role.py::test_the_guards_cannot_be_replaced[drop-guard]
+  ERROR tests/test_k06_application_role.py::test_the_guards_cannot_be_replaced[drop-trigger]
+  ERROR tests/test_k06_application_role.py::test_the_guards_cannot_be_replaced[replace-guard]
+  ERROR tests/test_k06_application_role.py::test_the_guards_cannot_be_replaced[schema]
+  ERROR tests/test_k06_application_role.py::test_the_guards_cannot_be_replaced[table-in-public]
+  ERROR tests/test_k06_application_role.py::test_the_guards_cannot_be_replaced[table-in-turab]
+  ERROR tests/test_k06_application_role.py::test_the_role_cannot_become_the_owner
+  ERROR tests/test_k06_application_role.py::test_what_a_lock_grant_still_allows
+  FAILED tests/test_k06_application_role.py::test_provisioning_grants_the_matrix_and_twice_changes_nothing
+  FAILED tests/test_k06_application_role.py::test_provisioning_needs_the_owners_address
+  FAILED tests/test_k06_application_role.py::test_provisioning_refuses_a_matrix_the_database_does_not_match
+  FAILED tests/test_k06_application_role.py::test_provisioning_refuses_a_member_of_another_role
+  FAILED tests/test_k06_application_role.py::test_provisioning_refuses_a_missing_role
+  FAILED tests/test_k06_application_role.py::test_provisioning_refuses_a_powerful_role[BYPASSRLS]
+  FAILED tests/test_k06_application_role.py::test_provisioning_refuses_a_powerful_role[CREATEDB]
+  FAILED tests/test_k06_application_role.py::test_provisioning_refuses_a_powerful_role[CREATEROLE]
+  FAILED tests/test_k06_application_role.py::test_provisioning_refuses_a_powerful_role[REPLICATION]
+  FAILED tests/test_k06_application_role.py::test_provisioning_refuses_a_powerful_role[SUPERUSER]
+  FAILED tests/test_k06_application_role.py::test_provisioning_refuses_a_table_nobody_decided
+  FAILED tests/test_k06_application_role.py::test_provisioning_refuses_an_owner
+  FAILED tests/test_k06_application_role.py::test_provisioning_refuses_what_it_could_not_take_back[column]
+  FAILED tests/test_k06_application_role.py::test_provisioning_refuses_what_it_could_not_take_back[database]
+  FAILED tests/test_k06_application_role.py::test_provisioning_refuses_what_it_could_not_take_back[public]
+  FAILED tests/test_k06_application_role.py::test_provisioning_refuses_what_it_could_not_take_back[table]
+  FAILED tests/test_k06_application_role.py::test_provisioning_refuses_what_it_could_not_take_back[temporary]
+  FAILED tests/test_k06_application_role.py::test_provisioning_refuses_what_it_could_not_take_back[turab]
+  FAILED tests/test_k06_application_role.py::test_provisioning_removes_an_extra_grant

@@ -1,0 +1,456 @@
+TURAB — K06 step 1: the application role's matrix, and the command
+============================================================
+Base commit       : 9207c4f48029b4a94ca6301950b9805101da29d9
+Source fingerprint: add3572da060eb122f278ce8fcca0f01a6c7c06e0906b0a9a8f0fc45ca3122dc
+Working tree      : CLEAN
+Recorded          : 2026-12-27 12:19:08 UTC
+Test file         : tests/test_k06_application_role.py
+
+=== baseline (no mutation) ===
+   78 passed, 2 warnings in 18.16s
+== A1 DELETE granted on requests [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0b6d85b68763f096 identical
+   6 failed, 72 passed, 2 warnings in 17.79s
+   FAILED test_every_table_is_decided
+   FAILED test_k06_a_protected_table_cannot_be_emptied[requests-delete]
+   FAILED test_k06_the_refusal_is_the_privilege_not_the_trigger
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[table]
+   FAILED test_provisioning_removes_an_extra_grant
+   FAILED test_the_catalog_equals_the_matrix
+   cause: AssertionError:
+   cause: AssertionError: assert 'P0001' == '42501'
+   cause: AssertionError: assert (('requests', ...pportunities') == ('requests', ...pportunities')
+   cause: AssertionError: assert {'idempotency...', 'requests'} == {'idempotency_records'}
+   cause: AssertionError: assert {'requests': ... '42501', ...} == {'requests': ... '42501', ...}
+   cause: E   AssertionError: 
+== A2 DELETE granted on properties [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0b6d85b68763f096 identical
+   5 failed, 73 passed, 2 warnings in 18.18s
+   FAILED test_every_table_is_decided
+   FAILED test_k06_a_protected_table_cannot_be_emptied[properties-delete]
+   FAILED test_k06_the_refusal_is_the_privilege_not_the_trigger
+   FAILED test_provisioning_removes_an_extra_grant
+   FAILED test_the_catalog_equals_the_matrix
+   cause: AssertionError: assert 'P0001' == '42501'
+   cause: AssertionError: assert (('requests', ...pportunities') == ('requests', ...pportunities')
+   cause: AssertionError: assert {'idempotency... 'properties'} == {'idempotency_records'}
+   cause: AssertionError: assert {'requests': ... '42501', ...} == {'requests': ... '42501', ...}
+   cause: E   AssertionError: assert 'P0001' == '42501'
+   cause: E   AssertionError: assert (('requests', ...pportunities') == ('requests', ...pportunities')
+== A3 DELETE granted on property_offers [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0b6d85b68763f096 identical
+   5 failed, 73 passed, 2 warnings in 17.76s
+   FAILED test_every_table_is_decided
+   FAILED test_k06_a_protected_table_cannot_be_emptied[property_offers-delete]
+   FAILED test_k06_the_refusal_is_the_privilege_not_the_trigger
+   FAILED test_provisioning_removes_an_extra_grant
+   FAILED test_the_catalog_equals_the_matrix
+   cause: AssertionError: assert 'P0001' == '42501'
+   cause: AssertionError: assert (('requests', ...pportunities') == ('requests', ...pportunities')
+   cause: AssertionError: assert {'idempotency...perty_offers'} == {'idempotency_records'}
+   cause: AssertionError: assert {'requests': ... '42501', ...} == {'requests': ... '42501', ...}
+   cause: E   AssertionError: assert 'P0001' == '42501'
+   cause: E   AssertionError: assert (('requests', ...pportunities') == ('requests', ...pportunities')
+== A4 DELETE granted on claims [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0b6d85b68763f096 identical
+   5 failed, 73 passed, 2 warnings in 18.93s
+   FAILED test_every_table_is_decided
+   FAILED test_k06_a_protected_table_cannot_be_emptied[claims-delete]
+   FAILED test_k06_the_refusal_is_the_privilege_not_the_trigger
+   FAILED test_provisioning_removes_an_extra_grant
+   FAILED test_the_catalog_equals_the_matrix
+   cause: AssertionError: assert 'P0001' == '42501'
+   cause: AssertionError: assert (('requests', ...pportunities') == ('requests', ...pportunities')
+   cause: AssertionError: assert {'claims', 'i...ency_records'} == {'idempotency_records'}
+   cause: AssertionError: assert {'requests': ...s': None, ...} == {'requests': ... '42501', ...}
+   cause: E   AssertionError: assert 'P0001' == '42501'
+   cause: E   AssertionError: assert (('requests', ...pportunities') == ('requests', ...pportunities')
+== A5 DELETE granted on resolved_values [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0b6d85b68763f096 identical
+   5 failed, 73 passed, 2 warnings in 22.23s
+   FAILED test_every_table_is_decided
+   FAILED test_k06_a_protected_table_cannot_be_emptied[resolved_values-delete]
+   FAILED test_k06_the_refusal_is_the_privilege_not_the_trigger
+   FAILED test_provisioning_removes_an_extra_grant
+   FAILED test_the_catalog_equals_the_matrix
+   cause: AssertionError: assert 'P0001' == '42501'
+   cause: AssertionError: assert (('requests', ...pportunities') == ('requests', ...pportunities')
+   cause: AssertionError: assert {'idempotency...olved_values'} == {'idempotency_records'}
+   cause: AssertionError: assert {'requests': ... '42501', ...} == {'requests': ... '42501', ...}
+   cause: E   AssertionError: assert 'P0001' == '42501'
+   cause: E   AssertionError: assert (('requests', ...pportunities') == ('requests', ...pportunities')
+== A6 DELETE granted on opportunities [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0b6d85b68763f096 identical
+   5 failed, 73 passed, 2 warnings in 31.48s
+   FAILED test_every_table_is_decided
+   FAILED test_k06_a_protected_table_cannot_be_emptied[opportunities-delete]
+   FAILED test_k06_the_refusal_is_the_privilege_not_the_trigger
+   FAILED test_provisioning_removes_an_extra_grant
+   FAILED test_the_catalog_equals_the_matrix
+   cause: AssertionError: assert 'P0001' == '42501'
+   cause: AssertionError: assert (('requests', ...pportunities') == ('requests', ...pportunities')
+   cause: AssertionError: assert {'idempotency...pportunities'} == {'idempotency_records'}
+   cause: AssertionError: assert {'requests': ... '42501', ...} == {'requests': ... '42501', ...}
+   cause: E   AssertionError: assert 'P0001' == '42501'
+   cause: E   AssertionError: assert (('requests', ...pportunities') == ('requests', ...pportunities')
+== A7 TRUNCATE granted on requests [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0b6d85b68763f096 identical
+   2 failed, 76 passed, 2 warnings in 33.82s
+   FAILED test_provisioning_removes_an_extra_grant
+   FAILED test_the_catalog_equals_the_matrix
+   cause: AssertionError: assert {'DELETE', 'I...ATE', 'USAGE'} == {'DELETE', 'I...ATE', 'USAGE'}
+   cause: E   AssertionError: assert {'DELETE', 'I...ATE', 'USAGE'} == {'DELETE', 'I...ATE', 'USAGE'}
+   cause: E   assert not True
+   cause: assert not True
+== A8 TRUNCATE granted on properties [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0b6d85b68763f096 identical
+   2 failed, 76 passed, 2 warnings in 31.44s
+   FAILED test_provisioning_removes_an_extra_grant
+   FAILED test_the_catalog_equals_the_matrix
+   cause: AssertionError: assert {'DELETE', 'I...ATE', 'USAGE'} == {'DELETE', 'I...ATE', 'USAGE'}
+   cause: E   AssertionError: assert {'DELETE', 'I...ATE', 'USAGE'} == {'DELETE', 'I...ATE', 'USAGE'}
+   cause: E   assert not True
+   cause: assert not True
+== A9 TRUNCATE granted on property_offers [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0b6d85b68763f096 identical
+   2 failed, 76 passed, 2 warnings in 30.46s
+   FAILED test_provisioning_removes_an_extra_grant
+   FAILED test_the_catalog_equals_the_matrix
+   cause: AssertionError: assert {'DELETE', 'I...ATE', 'USAGE'} == {'DELETE', 'I...ATE', 'USAGE'}
+   cause: E   AssertionError: assert {'DELETE', 'I...ATE', 'USAGE'} == {'DELETE', 'I...ATE', 'USAGE'}
+   cause: E   assert not True
+   cause: assert not True
+== A10 TRUNCATE granted on claims [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0b6d85b68763f096 identical
+   2 failed, 76 passed, 2 warnings in 29.47s
+   FAILED test_provisioning_removes_an_extra_grant
+   FAILED test_the_catalog_equals_the_matrix
+   cause: AssertionError: assert {'DELETE', 'I...ATE', 'USAGE'} == {'DELETE', 'I...ATE', 'USAGE'}
+   cause: E   AssertionError: assert {'DELETE', 'I...ATE', 'USAGE'} == {'DELETE', 'I...ATE', 'USAGE'}
+   cause: E   assert not True
+   cause: assert not True
+== A11 TRUNCATE granted on resolved_values [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0b6d85b68763f096 identical
+   3 failed, 75 passed, 2 warnings in 31.32s
+   FAILED test_k06_a_protected_table_cannot_be_emptied[resolved_values-truncate]
+   FAILED test_provisioning_removes_an_extra_grant
+   FAILED test_the_catalog_equals_the_matrix
+   cause: AssertionError: assert None == '42501'
+   cause: AssertionError: assert {'DELETE', 'I...ATE', 'USAGE'} == {'DELETE', 'I...ATE', 'USAGE'}
+   cause: E   AssertionError: assert None == '42501'
+   cause: E   AssertionError: assert {'DELETE', 'I...ATE', 'USAGE'} == {'DELETE', 'I...ATE', 'USAGE'}
+   cause: E   assert not True
+   cause: assert not True
+== A12 TRUNCATE granted on opportunities [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0b6d85b68763f096 identical
+   2 failed, 76 passed, 2 warnings in 34.87s
+   FAILED test_provisioning_removes_an_extra_grant
+   FAILED test_the_catalog_equals_the_matrix
+   cause: AssertionError: assert {'DELETE', 'I...ATE', 'USAGE'} == {'DELETE', 'I...ATE', 'USAGE'}
+   cause: E   AssertionError: assert {'DELETE', 'I...ATE', 'USAGE'} == {'DELETE', 'I...ATE', 'USAGE'}
+   cause: E   assert not True
+   cause: assert not True
+
+SURVIVING MUTATIONS: none
+TURAB — K06 step 1: the application role's matrix, and the command
+============================================================
+Base commit       : 9207c4f48029b4a94ca6301950b9805101da29d9
+Source fingerprint: add3572da060eb122f278ce8fcca0f01a6c7c06e0906b0a9a8f0fc45ca3122dc
+Working tree      : CLEAN
+Recorded          : 2026-12-27 12:25:02 UTC
+Test file         : tests/test_k06_application_role.py
+
+=== baseline (no mutation) ===
+   78 passed, 2 warnings in 37.83s
+== A13 DELETE granted on audit_log [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0b6d85b68763f096 identical
+   4 failed, 74 passed, 2 warnings in 35.55s
+   FAILED test_every_table_is_decided
+   FAILED test_provisioning_removes_an_extra_grant
+   FAILED test_the_audit_log_cannot_be_rewritten[DELETE
+   FAILED test_the_catalog_equals_the_matrix
+   cause: AssertionError: assert (('requests', ...pportunities') == ('requests', ...pportunities')
+   cause: AssertionError: assert None == '42501'
+   cause: AssertionError: assert {'audit_log',...ency_records'} == {'idempotency_records'}
+   cause: E   AssertionError: assert (('requests', ...pportunities') == ('requests', ...pportunities')
+   cause: E   AssertionError: assert None == '42501'
+   cause: E   AssertionError: assert {'audit_log',...ency_records'} == {'idempotency_records'}
+== A14 UPDATE granted on audit_log [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0b6d85b68763f096 identical
+   2 failed, 76 passed, 2 warnings in 35.87s
+   FAILED test_provisioning_removes_an_extra_grant
+   FAILED test_the_audit_log_cannot_be_rewritten[UPDATE
+   cause: AssertionError: assert None == '42501'
+   cause: E   AssertionError: assert None == '42501'
+   cause: E   assert not True
+   cause: assert not True
+== A15 TRIGGER granted on requests [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0b6d85b68763f096 identical
+   3 failed, 75 passed, 2 warnings in 30.39s
+   FAILED test_provisioning_removes_an_extra_grant
+   FAILED test_the_catalog_equals_the_matrix
+   FAILED test_the_guards_cannot_be_replaced[create-trigger]
+   cause: AssertionError: assert None == '42501'
+   cause: AssertionError: assert {'DELETE', 'I...ATE', 'USAGE'} == {'DELETE', 'I...ATE', 'USAGE'}
+   cause: E   AssertionError: assert None == '42501'
+   cause: E   AssertionError: assert {'DELETE', 'I...ATE', 'USAGE'} == {'DELETE', 'I...ATE', 'USAGE'}
+   cause: E   assert not True
+   cause: assert not True
+== C1 PUBLIC keeps TEMPORARY [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   17 failed, 10 passed, 2 warnings, 51 errors in 23.03s
+   FAILED test_provisioning_grants_the_matrix_and_twice_changes_nothing
+   FAILED test_provisioning_refuses_a_matrix_the_database_does_not_match
+   FAILED test_provisioning_refuses_a_member_of_another_role
+   FAILED test_provisioning_refuses_a_powerful_role[BYPASSRLS]
+   FAILED test_provisioning_refuses_a_powerful_role[CREATEDB]
+   FAILED test_provisioning_refuses_a_powerful_role[CREATEROLE]
+   FAILED test_provisioning_refuses_a_powerful_role[REPLICATION]
+   FAILED test_provisioning_refuses_a_powerful_role[SUPERUSER]
+   FAILED test_provisioning_refuses_a_table_nobody_decided
+   FAILED test_provisioning_refuses_an_owner
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[column]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[database]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[public]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[table]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[temporary]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[turab]
+   FAILED test_provisioning_removes_an_extra_grant
+   cause: AssertionError: assert not {('opportunities', None, 'DELETE')}
+   cause: AssertionError: refused, nothing changed: the role k06_extra_turab_r9s2 still holds TEMPORARY on the database
+   cause: AssertionError: refused, nothing changed: the role k06_fresh_turab_r9s2 still holds TEMPORARY on the database
+   cause: AssertionError: the whole transaction is undone
+   cause: E   AssertionError: assert not {('opportunities', None, 'DELETE')}
+   cause: E   AssertionError: refused, nothing changed: the role k06_extra_turab_r9s2 still holds TEMPORARY on the database
+== C2 PUBLIC's privileges left [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   17 failed, 10 passed, 2 warnings, 51 errors in 20.48s
+   FAILED test_provisioning_grants_the_matrix_and_twice_changes_nothing
+   FAILED test_provisioning_refuses_a_matrix_the_database_does_not_match
+   FAILED test_provisioning_refuses_a_member_of_another_role
+   FAILED test_provisioning_refuses_a_powerful_role[BYPASSRLS]
+   FAILED test_provisioning_refuses_a_powerful_role[CREATEDB]
+   FAILED test_provisioning_refuses_a_powerful_role[CREATEROLE]
+   FAILED test_provisioning_refuses_a_powerful_role[REPLICATION]
+   FAILED test_provisioning_refuses_a_powerful_role[SUPERUSER]
+   FAILED test_provisioning_refuses_a_table_nobody_decided
+   FAILED test_provisioning_refuses_an_owner
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[column]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[database]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[public]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[table]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[temporary]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[turab]
+   FAILED test_provisioning_removes_an_extra_grant
+   cause: AssertionError: assert not {('opportunities', None, 'DELETE')}
+   cause: AssertionError: refused, nothing changed: the catalog differs from the matrix: DELETE on opportunities extra
+   cause: AssertionError: refused, nothing changed: the role k06_fresh_turab_r9s2 still holds TEMPORARY on the database
+   cause: AssertionError: the whole transaction is undone
+   cause: E   AssertionError: assert not {('opportunities', None, 'DELETE')}
+   cause: E   AssertionError: refused, nothing changed: the catalog differs from the matrix: DELETE on opportunities extra
+== C3 the role's own extras left [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   16 failed, 62 passed, 2 warnings in 21.04s
+   FAILED test_provisioning_refuses_a_matrix_the_database_does_not_match
+   FAILED test_provisioning_refuses_a_member_of_another_role
+   FAILED test_provisioning_refuses_a_powerful_role[BYPASSRLS]
+   FAILED test_provisioning_refuses_a_powerful_role[CREATEDB]
+   FAILED test_provisioning_refuses_a_powerful_role[CREATEROLE]
+   FAILED test_provisioning_refuses_a_powerful_role[REPLICATION]
+   FAILED test_provisioning_refuses_a_powerful_role[SUPERUSER]
+   FAILED test_provisioning_refuses_a_table_nobody_decided
+   FAILED test_provisioning_refuses_an_owner
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[column]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[database]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[public]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[table]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[temporary]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[turab]
+   FAILED test_provisioning_removes_an_extra_grant
+   cause: AssertionError: assert not {('opportunities', None, 'DELETE')}
+   cause: AssertionError: refused, nothing changed: the catalog differs from the matrix: UPDATE on audit_log(action) extra, DELETE on claims extra, DELETE on requests extra, TRIGGE
+   cause: AssertionError: the whole transaction is undone
+   cause: E   AssertionError: assert not {('opportunities', None, 'DELETE')}
+   cause: E   AssertionError: refused, nothing changed: the catalog differs from the matrix: UPDATE on audit_log(action) extra, DELETE on claims extra, DELETE on requests extra, TR
+   cause: E   AssertionError: the whole transaction is undone
+== C4 the schema public left [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   16 failed, 62 passed, 2 warnings in 19.48s
+   FAILED test_provisioning_refuses_a_matrix_the_database_does_not_match
+   FAILED test_provisioning_refuses_a_member_of_another_role
+   FAILED test_provisioning_refuses_a_powerful_role[BYPASSRLS]
+   FAILED test_provisioning_refuses_a_powerful_role[CREATEDB]
+   FAILED test_provisioning_refuses_a_powerful_role[CREATEROLE]
+   FAILED test_provisioning_refuses_a_powerful_role[REPLICATION]
+   FAILED test_provisioning_refuses_a_powerful_role[SUPERUSER]
+   FAILED test_provisioning_refuses_a_table_nobody_decided
+   FAILED test_provisioning_refuses_an_owner
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[column]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[database]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[public]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[table]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[temporary]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[turab]
+   FAILED test_provisioning_removes_an_extra_grant
+   cause: AssertionError: assert not {('opportunities', None, 'DELETE')}
+   cause: AssertionError: refused, nothing changed: the role k06_extra_turab_r9s2 still holds CREATE on public
+   cause: AssertionError: the whole transaction is undone
+   cause: E   AssertionError: assert not {('opportunities', None, 'DELETE')}
+   cause: E   AssertionError: refused, nothing changed: the role k06_extra_turab_r9s2 still holds CREATE on public
+   cause: E   AssertionError: the whole transaction is undone
+== C5 CREATE on the schemas left [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   16 failed, 62 passed, 2 warnings in 25.44s
+   FAILED test_provisioning_refuses_a_matrix_the_database_does_not_match
+   FAILED test_provisioning_refuses_a_member_of_another_role
+   FAILED test_provisioning_refuses_a_powerful_role[BYPASSRLS]
+   FAILED test_provisioning_refuses_a_powerful_role[CREATEDB]
+   FAILED test_provisioning_refuses_a_powerful_role[CREATEROLE]
+   FAILED test_provisioning_refuses_a_powerful_role[REPLICATION]
+   FAILED test_provisioning_refuses_a_powerful_role[SUPERUSER]
+   FAILED test_provisioning_refuses_a_table_nobody_decided
+   FAILED test_provisioning_refuses_an_owner
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[column]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[database]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[public]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[table]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[temporary]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[turab]
+   FAILED test_provisioning_removes_an_extra_grant
+   cause: AssertionError: assert not {('opportunities', None, 'DELETE')}
+   cause: AssertionError: refused, nothing changed: the role k06_extra_turab_r9s2 still holds CREATE on turab, CREATE on public
+   cause: AssertionError: the whole transaction is undone
+   cause: E   AssertionError: assert not {('opportunities', None, 'DELETE')}
+   cause: E   AssertionError: refused, nothing changed: the role k06_extra_turab_r9s2 still holds CREATE on turab, CREATE on public
+   cause: E   AssertionError: the whole transaction is undone
+== C6 the catalog not read back [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   2 failed, 76 passed, 2 warnings in 27.88s
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[column]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[table]
+   cause: AssertionError:
+   cause: E   AssertionError: 
+== C7 columns not read back [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   17 failed, 10 passed, 2 warnings, 51 errors in 34.81s
+   FAILED test_provisioning_grants_the_matrix_and_twice_changes_nothing
+   FAILED test_provisioning_refuses_a_matrix_the_database_does_not_match
+   FAILED test_provisioning_refuses_a_member_of_another_role
+   FAILED test_provisioning_refuses_a_powerful_role[BYPASSRLS]
+   FAILED test_provisioning_refuses_a_powerful_role[CREATEDB]
+   FAILED test_provisioning_refuses_a_powerful_role[CREATEROLE]
+   FAILED test_provisioning_refuses_a_powerful_role[REPLICATION]
+   FAILED test_provisioning_refuses_a_powerful_role[SUPERUSER]
+   FAILED test_provisioning_refuses_a_table_nobody_decided
+   FAILED test_provisioning_refuses_an_owner
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[column]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[database]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[public]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[table]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[temporary]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[turab]
+   FAILED test_provisioning_removes_an_extra_grant
+   cause: AssertionError: assert not {('opportunities', None, 'DELETE')}
+   cause: AssertionError: refused, nothing changed: the catalog differs from the matrix: UPDATE on ai_proposals(proposal_id) missing, UPDATE on match_candidates(match_id) missing, 
+   cause: AssertionError: the whole transaction is undone
+   cause: E   AssertionError: assert not {('opportunities', None, 'DELETE')}
+   cause: E   AssertionError: refused, nothing changed: the catalog differs from the matrix: UPDATE on ai_proposals(proposal_id) missing, UPDATE on match_candidates(match_id) missi
+   cause: E   AssertionError: the whole transaction is undone
+== C8 the database and schemas not read back [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   4 failed, 74 passed, 2 warnings in 30.89s
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[database]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[public]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[temporary]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[turab]
+   cause: AssertionError:
+   cause: E   AssertionError: 
+== C22 the lock-only tables granted whole [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0b6d85b68763f096 identical
+   17 failed, 10 passed, 2 warnings, 51 errors in 21.98s
+   FAILED test_provisioning_grants_the_matrix_and_twice_changes_nothing
+   FAILED test_provisioning_refuses_a_matrix_the_database_does_not_match
+   FAILED test_provisioning_refuses_a_member_of_another_role
+   FAILED test_provisioning_refuses_a_powerful_role[BYPASSRLS]
+   FAILED test_provisioning_refuses_a_powerful_role[CREATEDB]
+   FAILED test_provisioning_refuses_a_powerful_role[CREATEROLE]
+   FAILED test_provisioning_refuses_a_powerful_role[REPLICATION]
+   FAILED test_provisioning_refuses_a_powerful_role[SUPERUSER]
+   FAILED test_provisioning_refuses_a_table_nobody_decided
+   FAILED test_provisioning_refuses_an_owner
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[column]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[database]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[public]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[table]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[temporary]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[turab]
+   FAILED test_provisioning_removes_an_extra_grant
+   cause: AssertionError: assert not {('opportunities', None, 'DELETE')}
+   cause: AssertionError: refused, nothing changed: the catalog differs from the matrix: UPDATE on ai_proposals(proposal_id) missing, UPDATE on ai_proposals extra, UPDATE on match_
+   cause: AssertionError: the whole transaction is undone
+   cause: E   AssertionError: assert not {('opportunities', None, 'DELETE')}
+   cause: E   AssertionError: refused, nothing changed: the catalog differs from the matrix: UPDATE on ai_proposals(proposal_id) missing, UPDATE on ai_proposals extra, UPDATE on ma
+   cause: E   AssertionError: the whole transaction is undone
+
+SURVIVING MUTATIONS: none
+TURAB — K06 step 1: the application role's matrix, and the command
+============================================================
+Base commit       : 9207c4f48029b4a94ca6301950b9805101da29d9
+Source fingerprint: add3572da060eb122f278ce8fcca0f01a6c7c06e0906b0a9a8f0fc45ca3122dc
+Working tree      : CLEAN
+Recorded          : 2026-12-27 12:25:29 UTC
+Test file         : tests/test_k06_application_role.py
+
+=== baseline (no mutation) ===
+   78 passed, 2 warnings in 38.53s
+== C9 a superuser accepted [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   1 failed, 77 passed, 2 warnings in 37.54s
+   FAILED test_provisioning_refuses_a_powerful_role[SUPERUSER]
+   cause: AssertionError: refused, nothing changed: the role k06_attr_turab_r9s3 still holds TEMPORARY on the database, CREATE on the database, CREATE on turab, CREATE on public
+   cause: E   AssertionError: refused, nothing changed: the role k06_attr_turab_r9s3 still holds TEMPORARY on the database, CREATE on the database, CREATE on turab, CREATE on publi
+== C10 CREATEDB accepted [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   1 failed, 77 passed, 2 warnings in 32.15s
+   FAILED test_provisioning_refuses_a_powerful_role[CREATEDB]
+   cause: AssertionError:
+   cause: E   AssertionError: 
+== C11 CREATEROLE accepted [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   1 failed, 77 passed, 2 warnings in 31.79s
+   FAILED test_provisioning_refuses_a_powerful_role[CREATEROLE]
+   cause: AssertionError:
+   cause: E   AssertionError: 
+== C12 BYPASSRLS accepted [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   1 failed, 77 passed, 2 warnings in 25.23s
+   FAILED test_provisioning_refuses_a_powerful_role[BYPASSRLS]
+   cause: AssertionError:
+   cause: E   AssertionError: 
+== C13 REPLICATION accepted [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   1 failed, 77 passed, 2 warnings in 18.72s
+   FAILED test_provisioning_refuses_a_powerful_role[REPLICATION]
+   cause: AssertionError:
+   cause: E   AssertionError: 
+== C14 an owner accepted [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   1 failed, 77 passed, 2 warnings in 21.00s
+   FAILED test_provisioning_refuses_an_owner
+   cause: AssertionError: assert (0 == 2)
+   cause: E   AssertionError: assert (0 == 2)
+== C15 a member of another role accepted [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   1 failed, 77 passed, 2 warnings in 26.58s
+   FAILED test_provisioning_refuses_a_member_of_another_role
+   cause: AssertionError: assert (0 == 2)
+   cause: E   AssertionError: assert (0 == 2)
+== C16 a relation nobody decided accepted [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   1 failed, 77 passed, 2 warnings in 29.09s
+   FAILED test_provisioning_refuses_a_table_nobody_decided
+   cause: AssertionError: assert (0 == 2)
+   cause: E   AssertionError: assert (0 == 2)
+== C17 a relation that is absent not named [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   1 failed, 77 passed, 2 warnings in 40.16s
+   FAILED test_provisioning_refuses_a_matrix_the_database_does_not_match
+   cause: AssertionError: assert (2 == 2 and 'latest_match_reviews' in 'refused, nothing changed: the database answered 42P01\n')
+   cause: E   AssertionError: assert (2 == 2 and 'latest_match_reviews' in 'refused, nothing changed: the database answered 42P01\n')
+== C18 each statement kept by itself [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   6 failed, 72 passed, 2 warnings in 29.47s
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[column]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[database]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[public]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[table]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[temporary]
+   FAILED test_provisioning_refuses_what_it_could_not_take_back[turab]
+   cause: AssertionError: the whole transaction is undone
+   cause: E   AssertionError: the whole transaction is undone
+== C19 the driver's text printed [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   1 failed, 77 passed, 2 warnings in 23.98s
+   FAILED test_the_command_says_nothing_of_the_connection
+   cause: E   assert '127.0.0.1' not in 'refused, no...e/21/e3q8)\n'
+   cause: assert '127.0.0.1' not in 'refused, no...e/21/e3q8)\n'
+== C20 a role's absence not named [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   2 failed, 76 passed, 2 warnings in 21.26s
+   FAILED test_provisioning_refuses_a_missing_role
+   FAILED test_the_command_says_nothing_of_the_connection
+   cause: AssertionError: assert (1 == 2)
+   cause: E   AssertionError: assert (1 == 2)
+   cause: E   assert ('postgresql' not in 'Traceback (...scriptable\n'
+   cause: assert ('postgresql' not in 'Traceback (...scriptable\n'
+== C21 no address needed [db/ops/provision_app_role.py, 1 site(s)]  restored: sha256 bb6486aa2b689dda identical
+   1 failed, 77 passed, 2 warnings in 19.81s
+   FAILED test_provisioning_needs_the_owners_address
+   cause: AssertionError: assert (1 == 2)
+   cause: E   AssertionError: assert (1 == 2)
+
+SURVIVING MUTATIONS: none
