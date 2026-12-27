@@ -1,7 +1,11 @@
 # K06 — The application cannot hard-delete protected history
-## Implementation plan — **revision 1**
+## Implementation plan — **revision 2**
 
-**Status: PROPOSED. Nothing is implemented.** The user asked for this plan and its
+**Status: APPROVED by the user on 2026-12-27, with QK-1 to QK-3 settled as
+recommended (§9), and its three steps ordered:** «أوافق على خطة K06 بالتوصيات
+الثلاث، وعلى بدأ تنفيذ خطواتها الثلاث» ("I approve the K06 plan with the three
+recommendations, and starting its three steps"). The approval covers neither R-1,
+OQ8-1, a scope beyond SALE, a deployment, a release nor a pull request. The user asked for this plan and its
 review on 2026-12-27: to «هل تريد أن أكتب خطة لمعالجة K06 وأراجعها، دون تنفيذها قبل
 موافقتك عليها؟» ("do you want me to write a plan to remedy K06 and review it,
 without executing it before you approve it?") the answer was «نعم» ("yes"). It is
@@ -14,6 +18,7 @@ authorization.**
 | Rev | Commit | What changed |
 |---|---|---|
 | 1 | `57e829d` | the plan, its measurements, our own review (§8) |
+| 2 | (named by the next commit) | the user's approval; QK-1 to QK-3 settled as recommended. No design change |
 
 ---
 
@@ -249,6 +254,8 @@ application starts under no stronger role.
 (b), has a named test in step 1 or step 2.
 
 ## 9. Reserved for the user
+
+**QK-1 to QK-3: settled as recommended, 2026-12-27.**
 
 - **QK-1. Should the guard have an off switch, for emergencies?** *Recommended:*
   none. Emergency work is done with the owner's connection and `psql`, not through
