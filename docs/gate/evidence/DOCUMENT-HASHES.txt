@@ -1732,3 +1732,6 @@ docs/gate/evidence/K06-PLAN-SUITE-PROBE.patch                  new   92a326b859e
 docs/gate/K06_PLAN.md                                          rev1  ebc7b6cc8a7dc9caf36083f6658a04f9c0dfa03370eefac243e6da8d533c47e0
 --- K06 plan revision 2 (approved), 2026-12-27 ---
 docs/gate/K06_PLAN.md                                          rev2  2582ec63a9c9cedc998fc9808f09901c1130fdf4416abb460f2cf34f653bd174
+--- K06 plan revision 3; step 1 delivered, 2026-12-27 ---
+docs/gate/K06_STEP1_DELIVERY.md                                v1    9168a20e1e4c12ba4f0fafb160092a8af9d0d87339e35c0979e11b1cf4173088
+docs/gate/K06_PLAN.md                                          rev3  b263bc2599e4ebddcf22e312dfd9a730b6d37c27d9af41fc17e3b2e6707a8707

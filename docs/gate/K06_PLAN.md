@@ -19,7 +19,7 @@ authorization.**
 |---|---|---|
 | 1 | `57e829d` | the plan, its measurements, our own review (§8) |
 | 2 | `cc7e6e1` | the user's approval; QK-1 to QK-3 settled as recommended. No design change |
-| 3 | (named by the next commit) | step 1 delivered (`K06_STEP1_DELIVERY.md`). The removal of each UPDATE and DELETE grant, one by one, moves from step 1 to step 2, where a request is first served under the role |
+| 3 | `033f3cf` | step 1 delivered (`K06_STEP1_DELIVERY.md`). The removal of each UPDATE and DELETE grant, one by one, moves from step 1 to step 2, where a request is first served under the role |
 
 ---
 
