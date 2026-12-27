@@ -126,6 +126,17 @@ is a separate, cross-cutting step, mandatory before any release gate. Until
 a test under a non-superuser, non-owner application role passes, K06 stays
 UNPROVEN, and STOP GATE E's document states it so.
 
+### Addendum of 2026-12-27 — the remedy is made
+The text above is kept as it was written. It was true until `99e672f`.
+- **The application no longer connects as `turab`.** It connects as
+  `turab_app`, which is not a superuser and owns nothing
+  (`K06_STEP1_DELIVERY.md`), and it refuses a role that could get past the
+  guards (`K06_STEP2_DELIVERY.md`).
+- **`turab` is still a superuser that owns every table.** It is now the owner's
+  role: migrations, provisioning, the PostgreSQL gate and the tests' own
+  arrangement use it. The application's requests do not.
+- **K06's status is not stated here.** It is computed in `K06_EVIDENCE.md`.
+
 ---
 
 ## EN-03 · The suite needs the full git history

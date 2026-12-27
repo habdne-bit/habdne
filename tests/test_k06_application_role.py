@@ -230,6 +230,9 @@ def scratch_role(engine):
     def make(suffix: str, attributes: str = "") -> str:
         name = f"k06_{suffix}_{TEST_DB}"[:63]
         with engine.begin() as c:
+            if c.execute(text("SELECT 1 FROM pg_roles WHERE rolname = :r"), {"r": name}).first():
+                c.execute(text(f'DROP OWNED BY "{name}" CASCADE'))
+                c.execute(text(f'DROP ROLE "{name}"'))
             c.execute(text(f'CREATE ROLE "{name}" LOGIN {attributes}'))
         made.append(name)
         return name
@@ -240,6 +243,19 @@ def scratch_role(engine):
             c.execute(text(f'DROP OWNED BY "{name}" CASCADE'))
         for name in made:
             c.execute(text(f'DROP ROLE "{name}"'))
+
+
+def test_a_role_left_by_an_interrupted_run_is_replaced(engine, scratch_role):
+    """A run that was stopped drops nothing, and every later test of the same
+    name failed on it."""
+    with engine.begin() as c:
+        c.execute(text(f'CREATE ROLE "k06_left_{TEST_DB}" SUPERUSER'))
+        c.execute(text(f'GRANT DELETE ON turab.claims TO "k06_left_{TEST_DB}"'))
+    role = scratch_role("left")
+    with engine.connect() as c:
+        assert c.execute(text(
+            "SELECT rolsuper, has_table_privilege(oid, 'turab.claims', 'DELETE') "
+            "FROM pg_roles WHERE rolname = :r"), {"r": role}).one() == (False, False)
 
 
 def test_provisioning_grants_the_matrix_and_twice_changes_nothing(

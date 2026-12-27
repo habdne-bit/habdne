@@ -1007,9 +1007,9 @@ RULES: tuple[Rule, ...] = (
          "changed body on its key is 409",
          ("test_e04_consolidation_with_two_real_open_opportunities_surfaces_work_and_closes_none",
           "test_k05_each_slice_5_post_replays_and_a_changed_body_is_409")),
-    Rule("S5-6 / K06 (UNPROVEN) / trigger-level",
-         "K06 is UNPROVEN (EN-02, G5-13): these are trigger-level refusals of a change or "
-         "delete of a review or an opportunity, never counted as K06",
+    Rule("S5-6 / trigger-level, not K06",
+         "Trigger-level refusals of a change or delete of a review or an opportunity, never "
+         "counted as K06. K06's status is `docs/gate/K06_EVIDENCE.md`'s alone",
          ("test_trigger_level_a_review_row_cannot_be_changed_or_deleted",
           "test_the_frozen_delete_guard_is_unchanged")),
     Rule("S5-6 / STOP GATE E",
@@ -1524,6 +1524,26 @@ RULES: tuple[Rule, ...] = (
          "nothing",
          ("test_the_answer_is_the_contracts_and_names_nobody",
           "test_it_is_recorded_once_and_writes_nothing")),
+    # --- K06: the application's own database role -------------------------------------
+    Rule("K06 / G5-13 (b)",
+         "Under the application's role, five ways to empty each of the six tables are refused "
+         "for want of the privilege (42501), not by a trigger. K06's status is "
+         "`docs/gate/K06_EVIDENCE.md`'s alone",
+         ("test_k06_a_protected_table_cannot_be_emptied",
+          "test_k06_the_refusal_is_the_privilege_not_the_trigger",
+          "test_one_case_removed_loses_the_status")),
+    Rule("K06 / plan §4 / least privilege",
+         "The role holds the decided privileges and no other; it cannot change the audit log, "
+         "become the owner, or give anybody a role",
+         ("test_the_catalog_equals_the_matrix", "test_the_audit_log_cannot_be_rewritten",
+          "test_the_role_cannot_become_the_owner",
+          "test_the_application_gives_nobody_a_role")),
+    Rule("K06 / QK-1 / the guard",
+         "The application refuses a database role that could undo this, at every new "
+         "connection; nothing turns the refusal off",
+         ("test_the_application_refuses", "test_every_new_connection_is_judged",
+          "test_the_application_built_from_the_environment_is_guarded",
+          "test_no_engine_is_built_outside_the_guard")),
 )
 
 
