@@ -13,7 +13,7 @@ authorization.**
 
 | Rev | Commit | What changed |
 |---|---|---|
-| 1 | (named by the next commit) | the plan, its measurements, our own review (§8) |
+| 1 | `57e829d` | the plan, its measurements, our own review (§8) |
 
 ---
 
