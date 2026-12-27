@@ -1,5 +1,5 @@
 # K06 — The application cannot hard-delete protected history
-## Implementation plan — **revision 4**
+## Implementation plan — **revision 5**
 
 **Status: APPROVED by the user on 2026-12-27, with QK-1 to QK-3 settled as
 recommended (§9), and its three steps ordered:** «أوافق على خطة K06 بالتوصيات
@@ -21,6 +21,7 @@ authorization.**
 | 2 | `cc7e6e1` | the user's approval; QK-1 to QK-3 settled as recommended. No design change |
 | 3 | `033f3cf` | step 1 delivered (`K06_STEP1_DELIVERY.md`). The removal of each UPDATE and DELETE grant, one by one, moves from step 1 to step 2, where a request is first served under the role |
 | 4 | `5182656` | step 2 delivered (`K06_STEP2_DELIVERY.md`). INSERT on 41 tables, not 42: nothing in the application gives a role. The guard judges every role the connection can become, and its fourth condition also covers TRUNCATE, TRIGGER and UPDATE of one column of `audit_log` |
+| 5 | (named by the next commit) | step 3 delivered: K06's status is computed (`K06_EVIDENCE.md`). Closure proposed to the user (`K06_CLOSURE.md`), not decided |
 
 ---
 
@@ -208,12 +209,12 @@ twice; matrix, gate and a bound suite; a delivery note; a plan revision.
 `docs/gate/K06_CLOSURE.md`; modify `ENVIRONMENT_NOTES.md` (EN-02),
 `db/gate/authorization_evidence.py`, `README.md`.
 
-- [ ] `k06_evidence.py` reads the bound run and fails if one of step 1's K06 tests
+- [x] `k06_evidence.py` reads the bound run and fails if one of step 1's K06 tests
   is absent, skipped or failed. **K06's status is written there and nowhere by
   hand.** EN-02 keeps its text and gains a dated addendum.
-- [ ] The closure documents of Slices 5 to 10 are not rewritten: they were true
+- [x] The closure documents of Slices 5 to 10 are not rewritten: they were true
   when written. The README names K06's current status and points to the evidence.
-- [ ] **Accepted when** `--check` passes, and fails on a report with one K06 test
+- [x] **Accepted when** `--check` passes, and fails on a report with one K06 test
   removed. The closure is then proposed to the user, not decided.
 
 ## 6. What K06's PASS would and would not say
