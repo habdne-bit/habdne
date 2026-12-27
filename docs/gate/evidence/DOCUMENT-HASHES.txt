@@ -1738,3 +1738,7 @@ docs/gate/K06_PLAN.md                                          rev3  b263bc2599e
 --- K06 plan revision 4; step 2 delivered, 2026-12-27 ---
 docs/gate/K06_STEP2_DELIVERY.md                                v1    ccad4210bee996eb924b21d0850b15c573c2da5a979ab42ed452c05d8b4112fb
 docs/gate/K06_PLAN.md                                          rev4  84c3f8f5af0b3920808304e8a55172ddcf88534d4b5b2531e111ca537036983b
+--- K06 plan revision 5; closure proposed, 2026-12-27 ---
+docs/gate/K06_CLOSURE.md                                       proposed 5f34aee1d85420564725170e76eb417cbf370c5bf382a03e34c23a89457c5a64
+docs/gate/K06_EVIDENCE.md                                      gen   fe0ca72015d212c53f5fcaf1c92278fa2c278862c4492e57a74d6d5d039e7bb8
+docs/gate/K06_PLAN.md                                          rev5  cbb3cbede18a1e0d7ea7a1c6aed5c01e64d7b17e471eb8769e3e9248443fcc3c
