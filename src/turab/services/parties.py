@@ -88,6 +88,22 @@ def read_party(session: Session, party_id: uuid.UUID) -> Mapping[str, Any]:
     return row
 
 
+def require_party(session: Session, party_id: uuid.UUID) -> None:
+    """`PartyNotFound` (404) unless the party exists.
+
+    For a command that writes a row pointing at a party: without it the
+    foreign key is the only check, and its violation is a 500. The row is
+    locked as the foreign key itself locks it, so the party cannot be removed
+    between this check and the write.
+    """
+    found = session.execute(
+        text("SELECT 1 FROM turab.parties WHERE party_id = :id FOR KEY SHARE"),
+        {"id": party_id},
+    ).scalar_one_or_none()
+    if found is None:
+        raise PartyNotFound(str(party_id))
+
+
 #: PartyPatch in the frozen contract. Only these three fields are patchable:
 #: status, kind and version are not, so a typed PATCH cannot change identity
 #: or state (API_CONTRACTS §7, red-team K04).
@@ -143,6 +159,7 @@ def attach_phone(
     verification travels with the contact point, and neither implies identity.
     """
     normalized = normalize_phone(phone_e164)
+    require_party(session, party_id)
 
     contact = session.execute(
         text(

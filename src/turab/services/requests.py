@@ -28,7 +28,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from .. import exact_json
-from . import freshness, provenance
+from . import freshness, parties, provenance
 
 # --- the documented state machine -----------------------------------------
 #
@@ -106,6 +106,15 @@ class InvalidManagementCombination(RequestError):
             f"{management_mode} cannot be {claim_status}: an assisted record is "
             "UNCLAIMED until it is claimed, and a self-managed one is CLAIMED",
         )
+
+
+class UnknownParty(RequestError):
+    """`party_id` names no party. In the body, so a refused field, as in
+    `offers.UnknownParty` and a relation's."""
+
+    def __init__(self, party_id: uuid.UUID) -> None:
+        super().__init__("VALIDATION_FAILED",
+                         f"party_id {party_id} is not a known party")
 
 
 class UnknownCriterionCode(RequestError):
@@ -326,6 +335,10 @@ def create_request(
         raise InvalidManagementCombination(management_mode, claim_status)
     if management_mode in ("SELF_MANAGED", "SHARED_MANAGEMENT") and claim_status != "CLAIMED":
         raise InvalidManagementCombination(management_mode, claim_status)
+    try:
+        parties.require_party(session, party_id)
+    except parties.PartyNotFound:
+        raise UnknownParty(party_id) from None
 
     columns = {
         "party_id": party_id,

@@ -34,6 +34,9 @@
 
 `.github/workflows/postgres-execution-gate.yml`, two jobs, on every push and PR.
 
+**Correction, 2026-12-28:** the job that runs the suite never ran on GitHub until the
+workflow was repaired: `ENVIRONMENT_NOTES.md`, EN-04.
+
 **Job `gate`** — package integrity → static audit → clean database from zero →
 schema → seed ×2 → 70 contract assertions → OpenAPI lint → API inventory
 freshness → dev reset and fixture idempotency.

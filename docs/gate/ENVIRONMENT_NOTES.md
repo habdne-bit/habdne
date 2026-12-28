@@ -173,3 +173,50 @@ here.
   a result. A run on a shallow clone is discarded, not reported.
 - A run discarded for this reason is named as such, as EN-01 asks for a
   run interrupted by a stopped server.
+
+---
+
+## EN-04 · The suite did not run on GitHub
+
+**Observed:** 2026-12-27, during the release gate's inventory
+(`RELEASE_GATE_INVENTORY.md` §3). Repaired in the change that adds this note.
+
+### Evidence
+
+| Observation | Value |
+|---|---|
+| Runs of the workflow up to `9ab72df` | 352; 5 succeeded, all on 2026-09-18 |
+| Since `d9e65b7` (2026-09-19) | 345 failed at "Install client tooling", 1 cancelled |
+| The job that runs the suite | skipped every time: it waits for the job that failed |
+| The repaired steps on a clean clone, a new Python 3.12 environment, the newest packages | `run_gate.sh` exits 0; the suite passes in three parts |
+
+### What the evidence supports
+
+Two settings stopped every run at the installation: Python 3.11, where
+`pyproject.toml` requires 3.12, and `ubuntu-latest`, whose image no longer
+offers `postgresql-client-16`. Four more would have failed the suite's job, as
+the clean clone showed:
+
+| Setting before | What it breaks |
+|---|---|
+| a checkout of one commit | the tests that read recorded commits (EN-03) |
+| packages outside `.venv` | the tests that start `.venv/bin/python` by its path |
+| `pytest` | 36 test files do not load: they import `tests.*`, and `pytest` does not add the repository's root to the import path (`python -m pytest` does) |
+| the evidence step without `--no-run` | nothing; it runs the whole suite a second time |
+
+### What is deliberately NOT concluded
+
+- That the next run on GitHub passes. The clean clone is not GitHub's machine;
+  only a run there is evidence of it.
+- That a pass there stays reproducible. The project fixes no package version, so
+  each run installs the newest ones, and a new release can fail an unchanged
+  commit.
+- That the results recorded since 2026-09-19 were wrong. They are local runs,
+  each bound to its commit. They were never confirmed on GitHub.
+
+### Handling
+
+- The six settings are in `.github/workflows/postgres-execution-gate.yml`, each
+  with its reason beside it.
+- After a push, the run on GitHub is read. A record that says "CI passes" names
+  the run.

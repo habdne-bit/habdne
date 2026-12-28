@@ -173,6 +173,9 @@ db/gate/run_gate.sh          # needs PostgreSQL 16+ and PGHOST/PGUSER/... set
 CI runs the identical script against a `postgres:16` service on every push and
 pull request (`.github/workflows/postgres-execution-gate.yml`).
 
+**Correction, 2026-12-28:** no run succeeded on GitHub from `d9e65b7` (2026-09-19) until
+the workflow was repaired: `ENVIRONMENT_NOTES.md`, EN-04.
+
 ---
 
 ## Kickoff checklist — technical preflight

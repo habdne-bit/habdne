@@ -20,6 +20,8 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, InternalError, ProgrammingError
 from sqlalchemy.orm import Session
 
+from .parties import require_party
+
 SCOPES = (
     "ASSISTED_ENTRY", "PUBLIC_LISTING_ALLOWED", "PRIVATE_MATCHING_ONLY",
     "CONTACT_BEFORE_SHARING", "COMMUNICATION_ARCHIVE",
@@ -84,6 +86,7 @@ def grant_consent(
         raise ConsentError("VALIDATION_FAILED", f"scope must be one of {SCOPES}")
     if channel not in CHANNELS:
         raise ConsentError("VALIDATION_FAILED", f"channel must be one of {CHANNELS}")
+    require_party(session, party_id)
 
     return session.execute(
         text(

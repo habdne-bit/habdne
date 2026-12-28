@@ -11,9 +11,19 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Five settings below are requirements, not preferences. With each one wrong,
+# this workflow failed or would have failed on every push
+# (docs/gate/ENVIRONMENT_NOTES.md, EN-04):
+# - `ubuntu-24.04`, not `ubuntu-latest`: the image must offer the package
+#   `postgresql-client-16`, and a newer one does not.
+# - Python 3.12 in BOTH jobs: `requires-python` in pyproject.toml.
+# - `fetch-depth: 0`: the suite reads recorded commits (EN-03).
+# - the packages in `.venv`: ten tests start `.venv/bin/python` by its path.
+# - `python -m pytest`, not `pytest`: tests import `tests.*`, and only the first
+#   puts the repository's root on the import path.
 jobs:
   gate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     services:
       postgres:
@@ -38,17 +48,21 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
       - name: Install client tooling
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client-16
-          python -m pip install --upgrade pip
-          python -m pip install -e ".[dev]"
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -e ".[dev]"
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
       - name: Run the PostgreSQL Execution Gate
         run: db/gate/run_gate.sh
@@ -78,7 +92,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -q -f db/fixtures/dev_fixtures.sql
 
   authorization:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: gate
 
     services:
@@ -103,6 +117,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -112,19 +128,23 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client-16
-          python -m pip install --upgrade pip
-          python -m pip install -e ".[dev]"
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -e ".[dev]"
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
       # Architecture tests run first and need no database: a route-to-repository
       # bypass should fail before anything slower runs.
       - name: Architecture tests
-        run: pytest tests/test_architecture.py -q
+        run: python -m pytest tests/test_architecture.py -q
 
       - name: Authorization test suite
-        run: pytest -q --junitxml=reports/junit.xml
+        run: python -m pytest -q --junitxml=reports/junit.xml
 
+      # `--no-run`: read the report the step above wrote. Without it the script
+      # runs the whole suite a second time.
       - name: Authorization Evidence Matrix
-        run: python db/gate/authorization_evidence.py --check
+        run: python db/gate/authorization_evidence.py --check --no-run
 
       - uses: actions/upload-artifact@v4
         if: always()
