@@ -194,7 +194,7 @@ here.
 
 Two settings stopped every run at the installation: Python 3.11, where
 `pyproject.toml` requires 3.12, and `ubuntu-latest`, whose image no longer
-offers `postgresql-client-16`. Four more would have failed the suite's job, as
+offers `postgresql-client-16`. Four more would have affected the suite's job, as
 the clean clone showed:
 
 | Setting before | What it breaks |
@@ -203,6 +203,14 @@ the clean clone showed:
 | packages outside `.venv` | the tests that start `.venv/bin/python` by its path |
 | `pytest` | 36 test files do not load: they import `tests.*`, and `pytest` does not add the repository's root to the import path (`python -m pytest` does) |
 | the evidence step without `--no-run` | nothing; it runs the whole suite a second time |
+
+The first run that reached the suite (`fe15861`, run 52295605841) passed 5934 of
+5938 cases. The four failures had two causes that the clean clone could not show:
+
+| Cause | Repair |
+|---|---|
+| Python 3.12.16 there, 3.12.3 here: `ipaddress` now counts `::ffff:127.0.0.1` as loopback, so the relay accepted over plain `http` a spelling that `R1_STEP3_DELIVERY.md` §9.2 refuses | the relay's code decides it, and no longer asks Python |
+| the server answered on every local address, and tests need `127.0.0.2` to refuse | the workflow publishes the server on `127.0.0.1` alone |
 
 ### What is deliberately NOT concluded
 
@@ -216,7 +224,7 @@ the clean clone showed:
 
 ### Handling
 
-- The six settings are in `.github/workflows/postgres-execution-gate.yml`, each
+- The settings are in `.github/workflows/postgres-execution-gate.yml`, each
   with its reason beside it.
 - After a push, the run on GitHub is read. A record that says "CI passes" names
   the run.

@@ -107,10 +107,14 @@ _DEFAULT_PORT = {"https": 443, "http": 80}
 
 
 def _loopback(host: str) -> bool:
+    """`127.0.0.0/8` or `::1`, written so. An IPv4 address mapped into IPv6
+    (`::ffff:127.0.0.1`) is not: Python's own answer for it changed between
+    releases of 3.12, so it is not asked."""
     try:
-        return ipaddress.ip_address(host).is_loopback
+        address = ipaddress.ip_address(host)
     except ValueError:
         return False
+    return address.is_loopback and getattr(address, "ipv4_mapped", None) is None
 
 
 def url_refusal(url: str) -> str | None:

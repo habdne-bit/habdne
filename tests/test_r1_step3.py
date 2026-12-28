@@ -21,6 +21,7 @@ import asyncio
 import contextlib
 import hashlib
 import hmac
+import ipaddress
 import json
 import logging
 import socket
@@ -702,6 +703,17 @@ def test_r1_q2_an_allowed_url(url):
 @pytest.mark.parametrize("url, reason", REFUSED)
 def test_r1_q2_a_refused_url_and_its_reason(url, reason):
     assert forward.url_refusal(url) == reason
+
+
+@pytest.mark.parametrize("counted", [False, True])
+def test_r1_q2_the_mapped_spelling_is_refused_whatever_python_counts_it_as(monkeypatch, counted):
+    """`IPv6Address.is_loopback` is False for `::ffff:127.0.0.1` in Python
+    3.12.3 and True in 3.12.16 (EN-04). The rule is ours, not the library's."""
+    plain = ipaddress.IPv6Address("::1")
+    monkeypatch.setattr(ipaddress.IPv6Address, "is_loopback", property(
+        lambda self: self == plain or (counted and self.ipv4_mapped is not None)))
+    assert forward.url_refusal("http://[::ffff:127.0.0.1]:8000/x") == "UNENCRYPTED"
+    assert forward.url_refusal("http://[::1]:8000/x") is None
 
 
 @pytest.mark.parametrize("url, reason", REFUSED)

@@ -11,7 +11,7 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Five settings below are requirements, not preferences. With each one wrong,
+# Six settings below are requirements, not preferences. With each one wrong,
 # this workflow failed or would have failed on every push
 # (docs/gate/ENVIRONMENT_NOTES.md, EN-04):
 # - `ubuntu-24.04`, not `ubuntu-latest`: the image must offer the package
@@ -21,6 +21,7 @@ on:
 # - the packages in `.venv`: ten tests start `.venv/bin/python` by its path.
 # - `python -m pytest`, not `pytest`: tests import `tests.*`, and only the first
 #   puts the repository's root on the import path.
+# - the server on 127.0.0.1 only: tests expect 127.0.0.2 to refuse a connection.
 jobs:
   gate:
     runs-on: ubuntu-24.04
@@ -32,7 +33,7 @@ jobs:
           POSTGRES_USER: turab
           POSTGRES_PASSWORD: turab
           POSTGRES_DB: postgres
-        ports: ["5432:5432"]
+        ports: ["127.0.0.1:5432:5432"]
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -102,7 +103,7 @@ jobs:
           POSTGRES_USER: turab
           POSTGRES_PASSWORD: turab
           POSTGRES_DB: postgres
-        ports: ["5432:5432"]
+        ports: ["127.0.0.1:5432:5432"]
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
