@@ -1,0 +1,267 @@
+TURAB — CORRECTION-012 (F05) and the references that answered 500: which test sees which weakened check
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 287ebb519ac74b7826fe93e24074dec9ecaa2ba5f179b2e990b938abdc377e95
+Working tree      : CLEAN
+Recorded          : 2026-12-28 18:52:03 UTC
+Test file         : 2 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   49 passed, 2 warnings in 14.85s
+== L1 an id of another section [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 08bffbc969ccb7f8 identical
+   test: tests/test_correction_012.py
+   3 failed, 37 passed, 2 warnings in 11.74s
+   FAILED test_the_loader_refuses_what_is_not_one_optional_field[a
+   FAILED test_the_loader_refuses_what_is_not_one_optional_field[an
+   FAILED test_the_loader_refuses_what_is_not_one_optional_field[no
+   cause: AssertionError: Regex pattern did not match.
+   cause: E   AssertionError: Regex pattern did not match.
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L2 an operation already marked [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 08bffbc969ccb7f8 identical
+   test: tests/test_correction_012.py
+   3 failed, 37 passed, 2 warnings in 12.30s
+   FAILED test_the_loader_refuses_what_is_not_one_optional_field[an
+   cause: AssertionError: Regex pattern did not match.
+   cause: E   AssertionError: Regex pattern did not match.
+== L3 a closed body [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 08bffbc969ccb7f8 identical
+   test: tests/test_correction_012.py
+   1 failed, 39 passed, 2 warnings in 12.81s
+   FAILED test_the_loader_refuses_a_closed_body
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L4 a field already declared [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 08bffbc969ccb7f8 identical
+   test: tests/test_correction_012.py
+   1 failed, 39 passed, 2 warnings in 11.55s
+   FAILED test_the_loader_refuses_what_is_not_one_optional_field[a
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L5 a stale entry [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 08bffbc969ccb7f8 identical
+   test: tests/test_correction_012.py
+   2 failed, 38 passed, 2 warnings in 11.90s
+   FAILED test_the_loader_refuses_a_package_whose_body_changed
+   FAILED test_the_loader_refuses_what_is_not_one_optional_field[stale
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L6 any schema [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 08bffbc969ccb7f8 identical
+   test: tests/test_correction_012.py
+   6 failed, 34 passed, 2 warnings in 11.49s
+   FAILED test_the_loader_refuses_what_is_not_one_optional_field[a
+   FAILED test_the_loader_refuses_what_is_not_one_optional_field[an
+   FAILED test_the_loader_refuses_what_is_not_one_optional_field[no
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L7 a default in the schema [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 08bffbc969ccb7f8 identical
+   test: tests/test_correction_012.py
+   1 failed, 39 passed, 2 warnings in 11.57s
+   FAILED test_the_loader_refuses_what_is_not_one_optional_field[a
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L8 a key that makes it required [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 08bffbc969ccb7f8 identical
+   test: tests/test_correction_012.py
+   1 failed, 39 passed, 2 warnings in 10.73s
+   FAILED test_the_loader_refuses_what_is_not_one_optional_field[an
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L9 not read at startup [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 08bffbc969ccb7f8 identical
+   test: tests/test_correction_012.py
+   1 failed, 39 passed, 2 warnings in 11.60s
+   FAILED test_the_application_refuses_to_start_on_a_bad_entry
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== L10 an operation extended twice [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 08bffbc969ccb7f8 identical
+   test: tests/test_correction_012.py
+   1 failed, 39 passed, 2 warnings in 11.34s
+   FAILED test_the_loader_refuses_what_is_not_one_optional_field[the
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+== F1 the date is dropped [src/turab/services/properties.py, 1 site(s)]  restored: sha256 096b6ecb642255ba identical
+   test: tests/test_correction_012.py
+   3 failed, 37 passed, 2 warnings in 11.19s
+   FAILED test_f05_the_date_of_the_sale_is_kept_apart_from_the_date_it_was_recorded[ACC_AMINA]
+   FAILED test_f05_the_date_of_the_sale_is_kept_apart_from_the_date_it_was_recorded[ACC_OPERATOR]
+   FAILED test_the_date_may_equal_the_confirmation
+   cause: AssertionError: assert ('UNAVAILABLE', None, None) == ('UNAVAILABLE...ne.utc), None)
+   cause: E   AssertionError: assert ('UNAVAILABLE', None, None) == ('UNAVAILABLE...ne.utc), None)
+   cause: E   assert None == datetime.datetime(2026, 12, 23, 18, 54, 30, tzinfo=datetime.timezone.utc)
+   cause: assert None == datetime.datetime(2026, 12, 23, 18, 54, 30, tzinfo=datetime.timezone.utc)
+
+SURVIVING MUTATIONS: none
+
+
+TURAB — CORRECTION-012 (F05) and the references that answered 500: which test sees which weakened check
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 287ebb519ac74b7826fe93e24074dec9ecaa2ba5f179b2e990b938abdc377e95
+Working tree      : CLEAN
+Recorded          : 2026-12-28 18:52:04 UTC
+Test file         : 2 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   49 passed, 2 warnings in 14.12s
+== F2 the date on every claim of the command [src/turab/services/properties.py, 1 site(s)]  restored: sha256 096b6ecb642255ba identical
+   test: tests/test_correction_012.py
+   1 failed, 39 passed, 2 warnings in 11.50s
+   FAILED test_the_date_belongs_to_the_availability_alone
+   cause: AssertionError: assert datetime.datetime(2026, 12, 8, 18, 52, 20, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC')) is None
+   cause: E   AssertionError: assert datetime.datetime(2026, 12, 8, 18, 52, 20, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC')) is None
+== F3 now is supposed when it is omitted [src/turab/services/properties.py, 1 site(s)]  restored: sha256 096b6ecb642255ba identical
+   test: tests/test_correction_012.py
+   1 failed, 39 passed, 2 warnings in 11.92s
+   FAILED test_without_the_date_nothing_is_supposed
+   cause: AssertionError: assert datetime.datetime(2026, 12, 23, 18, 52, 33, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC')) is None
+   cause: E   AssertionError: assert datetime.datetime(2026, 12, 23, 18, 52, 33, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC')) is None
+== F4 the freshness clock takes the date of the sale [src/turab/services/properties.py, 1 site(s)]  restored: sha256 096b6ecb642255ba identical
+   test: tests/test_correction_012.py
+   2 failed, 38 passed, 2 warnings in 11.53s
+   FAILED test_f05_the_date_of_the_sale_is_kept_apart_from_the_date_it_was_recorded[ACC_AMINA]
+   FAILED test_f05_the_date_of_the_sale_is_kept_apart_from_the_date_it_was_recorded[ACC_OPERATOR]
+   cause: AssertionError: not the date of the sale
+   cause: E   AssertionError: not the date of the sale
+== F5 a date after the confirmation [src/turab/services/properties.py, 1 site(s)]  restored: sha256 096b6ecb642255ba identical
+   test: tests/test_correction_012.py
+   1 failed, 39 passed, 2 warnings in 11.44s
+   FAILED test_a_bad_date_is_refused_and_writes_nothing[after
+   cause: AssertionError: after the confirmation: {"property_id":"d77683ac-b1e5-47b9-a632-1d4fdb3ed342","property_type":"LAND","supply_mode":"PUBLIC","management_mode":"SELF_MANAGE
+   cause: E   AssertionError: after the confirmation: {"property_id":"d77683ac-b1e5-47b9-a632-1d4fdb3ed342","property_type":"LAND","supply_mode":"PUBLIC","management_mode":"SELF_MA
+== F6 a future date [src/turab/services/properties.py, 1 site(s)]  restored: sha256 096b6ecb642255ba identical
+   test: tests/test_correction_012.py
+   1 failed, 39 passed, 2 warnings in 12.54s
+   FAILED test_a_bad_date_is_refused_and_writes_nothing[in
+   cause: AssertionError: in the future: {"property_id":"15f9a03c-5018-4ffc-b82c-8a0109c0956d","property_type":"LAND","supply_mode":"PUBLIC","management_mode":"SELF_MANAGED","claim
+   cause: E   AssertionError: in the future: {"property_id":"15f9a03c-5018-4ffc-b82c-8a0109c0956d","property_type":"LAND","supply_mode":"PUBLIC","management_mode":"SELF_MANAGED","c
+== F7 a date equal to the confirmation refused [src/turab/services/properties.py, 1 site(s)]  restored: sha256 096b6ecb642255ba identical
+   test: tests/test_correction_012.py
+   1 failed, 39 passed, 2 warnings in 11.51s
+   FAILED test_the_date_may_equal_the_confirmation
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"3cb26900b7fd4f468853ebfc6ca2e829","detail":"valid_fr
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"3cb26900b7fd4f468853ebfc6ca2e829","detail":"vali
+== F8 a date without an offset [src/turab/api/routes/properties.py, 1 site(s)]  restored: sha256 afcbb84990e0b29a identical
+   test: tests/test_correction_012.py
+   1 failed, 39 passed, 2 warnings in 11.05s
+   FAILED test_a_bad_date_is_refused_and_writes_nothing[no
+   cause: AssertionError: no offset: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"0bec5680b1ca4deda87f407b34e7b3fd"}
+   cause: E   AssertionError: no offset: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"0bec5680b1ca4deda87f407b34e7b3fd"}
+== F9 null taken as omitted [src/turab/api/routes/properties.py, 1 site(s)]  restored: sha256 afcbb84990e0b29a identical
+   test: tests/test_correction_012.py
+   1 failed, 39 passed, 2 warnings in 11.27s
+   FAILED test_a_bad_date_is_refused_and_writes_nothing[null-dates0]
+   cause: AssertionError: null: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"f1c9899d5829411ba9bf77dcdbae864d"}
+   cause: E   AssertionError: null: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"f1c9899d5829411ba9bf77dcdbae864d"}
+== F10 the route forgets the date [src/turab/api/routes/properties.py, 1 site(s)]  restored: sha256 afcbb84990e0b29a identical
+   test: tests/test_correction_012.py
+   5 failed, 35 passed, 2 warnings in 11.21s
+   FAILED test_a_bad_date_is_refused_and_writes_nothing[after
+   FAILED test_a_bad_date_is_refused_and_writes_nothing[in
+   FAILED test_f05_the_date_of_the_sale_is_kept_apart_from_the_date_it_was_recorded[ACC_AMINA]
+   FAILED test_f05_the_date_of_the_sale_is_kept_apart_from_the_date_it_was_recorded[ACC_OPERATOR]
+   FAILED test_the_date_may_equal_the_confirmation
+   cause: AssertionError: after the confirmation: {"property_id":"88c39cce-be63-4178-babe-f6610e6ae846","property_type":"LAND","supply_mode":"PUBLIC","management_mode":"SELF_MANAGE
+   cause: AssertionError: assert ('UNAVAILABLE', None, None) == ('UNAVAILABLE...ne.utc), None)
+   cause: AssertionError: in the future: {"property_id":"168dfcb8-a9cf-480d-85b8-abd503110770","property_type":"LAND","supply_mode":"PUBLIC","management_mode":"SELF_MANAGED","claim
+   cause: E   AssertionError: after the confirmation: {"property_id":"88c39cce-be63-4178-babe-f6610e6ae846","property_type":"LAND","supply_mode":"PUBLIC","management_mode":"SELF_MA
+   cause: E   AssertionError: assert ('UNAVAILABLE', None, None) == ('UNAVAILABLE...ne.utc), None)
+   cause: E   AssertionError: in the future: {"property_id":"168dfcb8-a9cf-480d-85b8-abd503110770","property_type":"LAND","supply_mode":"PUBLIC","management_mode":"SELF_MANAGED","c
+== F11 the claim's record time takes the date [src/turab/services/provenance.py, 1 site(s)]  restored: sha256 92250327cda84240 identical
+   test: tests/test_correction_012.py
+   2 failed, 38 passed, 2 warnings in 12.03s
+   FAILED test_f05_the_date_of_the_sale_is_kept_apart_from_the_date_it_was_recorded[ACC_AMINA]
+   FAILED test_f05_the_date_of_the_sale_is_kept_apart_from_the_date_it_was_recorded[ACC_OPERATOR]
+   cause: AssertionError: when TURAB was told
+   cause: E   AssertionError: when TURAB was told
+== R4 every location refused [src/turab/services/requests.py, 1 site(s)]  restored: sha256 3a672f5882ff1186 identical
+   test: tests/test_missing_reference_422.py
+   4 failed, 5 passed, 2 warnings in 7.19s
+   FAILED test_a_lead_is_not_converted_to_a_request_in_a_location_that_does_not_exist
+   FAILED test_a_request_is_not_created_in_a_location_that_does_not_exist[ACC_AMINA]
+   FAILED test_a_request_is_not_created_in_a_location_that_does_not_exist[ACC_OPERATOR]
+   FAILED test_a_request_is_not_moved_to_a_location_that_does_not_exist
+   cause: AssertionError: assert 422 == 201
+   cause: AssertionError: the key stayed free, and a known location is accepted
+   cause: E   AssertionError: assert 422 == 201
+   cause: E   AssertionError: the key stayed free, and a known location is accepted
+   cause: E   KeyError: 'request_id'
+   cause: KeyError: 'request_id'
+
+SURVIVING MUTATIONS: none
+
+
+TURAB — CORRECTION-012 (F05) and the references that answered 500: which test sees which weakened check
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 287ebb519ac74b7826fe93e24074dec9ecaa2ba5f179b2e990b938abdc377e95
+Working tree      : CLEAN
+Recorded          : 2026-12-28 18:52:03 UTC
+Test file         : 2 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   49 passed, 2 warnings in 15.02s
+== R1 a request created without the check [src/turab/services/requests.py, 1 site(s)]  restored: sha256 3a672f5882ff1186 identical
+   test: tests/test_missing_reference_422.py
+   3 failed, 6 passed, 2 warnings in 6.77s
+   FAILED test_a_lead_is_not_converted_to_a_request_in_a_location_that_does_not_exist
+   FAILED test_a_request_is_not_created_in_a_location_that_does_not_exist[ACC_AMINA]
+   FAILED test_a_request_is_not_created_in_a_location_that_does_not_exist[ACC_OPERATOR]
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"3e56d390770a4b2783ee6a18bf4aa153"}
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"61fc6ab482154463ba1f5e6370a2b332"}
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"e517ae65c5314916a0fe04726128c88a"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"3e56d390770a4b2783ee6a18bf4aa153"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"61fc6ab482154463ba1f5e6370a2b332"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"e517ae65c5314916a0fe04726128c88a"}
+== R2 a request changed without the check [src/turab/services/requests.py, 1 site(s)]  restored: sha256 3a672f5882ff1186 identical
+   test: tests/test_missing_reference_422.py
+   1 failed, 8 passed, 2 warnings in 7.37s
+   FAILED test_a_request_is_not_moved_to_a_location_that_does_not_exist
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"933001096df641738266526806d8988a"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"933001096df641738266526806d8988a"}
+== R3 clearing the location refused [src/turab/services/requests.py, 1 site(s)]  restored: sha256 3a672f5882ff1186 identical
+   test: tests/test_missing_reference_422.py
+   1 failed, 8 passed, 2 warnings in 7.10s
+   FAILED test_a_request_is_not_moved_to_a_location_that_does_not_exist
+   cause: AssertionError: null still clears it
+   cause: E   AssertionError: null still clears it
+== R5 a consent granted without the check [src/turab/services/consent.py, 1 site(s)]  restored: sha256 25dbf9590a63300f identical
+   test: tests/test_missing_reference_422.py
+   1 failed, 8 passed, 2 warnings in 6.88s
+   FAILED test_a_consent_is_not_granted_on_an_observation_that_does_not_exist
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"bfb40c0958b24323bdbe868f84c4a61d"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"bfb40c0958b24323bdbe868f84c4a61d"}
+== R6 the evidence judged before the party [src/turab/services/consent.py, 1 site(s)]  restored: sha256 25dbf9590a63300f identical
+   test: tests/test_missing_reference_422.py
+   1 failed, 8 passed, 2 warnings in 7.73s
+   FAILED test_a_party_that_does_not_exist_is_still_the_answer_first
+   cause: AssertionError: assert (422, 'EVIDEN...ON_NOT_FOUND') == (404, 'NOT_FOUND')
+   cause: E   AssertionError: assert (422, 'EVIDEN...ON_NOT_FOUND') == (404, 'NOT_FOUND')
+== R7 a consent revoked without the check [src/turab/services/consent.py, 1 site(s)]  restored: sha256 25dbf9590a63300f identical
+   test: tests/test_missing_reference_422.py
+   2 failed, 7 passed, 2 warnings in 6.94s
+   FAILED test_a_consent_is_not_revoked_on_an_observation_that_does_not_exist[ACC_AMINA]
+   FAILED test_a_consent_is_not_revoked_on_an_observation_that_does_not_exist[ACC_OPERATOR]
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"f1714476c5504b2fba00b291f214cf9f"}
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"fc295336cf754b83bdfe5fa9bf43e834"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"f1714476c5504b2fba00b291f214cf9f"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"fc295336cf754b83bdfe5fa9bf43e834"}
+== R8 the second revocation judged by its evidence [src/turab/services/consent.py, 1 site(s)]  restored: sha256 25dbf9590a63300f identical
+   test: tests/test_missing_reference_422.py
+   1 failed, 8 passed, 2 warnings in 7.52s
+   FAILED test_a_consent_is_revoked_without_evidence_and_twice
+   cause: AssertionError: {"type":"about:blank","title":"Evidence observation not found","status":422,"code":"EVIDENCE_OBSERVATION_NOT_FOUND","trace_id":"144ee74a7f7d44698dd81f302b
+   cause: E   AssertionError: {"type":"about:blank","title":"Evidence observation not found","status":422,"code":"EVIDENCE_OBSERVATION_NOT_FOUND","trace_id":"144ee74a7f7d44698dd81f
+== R9 revoking made to need evidence [src/turab/services/consent.py, 1 site(s)]  restored: sha256 25dbf9590a63300f identical
+   test: tests/test_missing_reference_422.py
+   1 failed, 8 passed, 2 warnings in 7.22s
+   FAILED test_a_consent_is_revoked_without_evidence_and_twice
+   cause: AssertionError: {"type":"about:blank","title":"Evidence observation not found","status":422,"code":"EVIDENCE_OBSERVATION_NOT_FOUND","trace_id":"50ce9f1fc504469a93d765f6ec
+   cause: E   AssertionError: {"type":"about:blank","title":"Evidence observation not found","status":422,"code":"EVIDENCE_OBSERVATION_NOT_FOUND","trace_id":"50ce9f1fc504469a93d765
+== R10 the id echoed [src/turab/services/consent.py, 1 site(s)]  restored: sha256 25dbf9590a63300f identical
+   test: tests/test_missing_reference_422.py
+   3 failed, 6 passed, 2 warnings in 7.30s
+   FAILED test_a_consent_is_not_granted_on_an_observation_that_does_not_exist
+   FAILED test_a_consent_is_not_revoked_on_an_observation_that_does_not_exist[ACC_AMINA]
+   FAILED test_a_consent_is_not_revoked_on_an_observation_that_does_not_exist[ACC_OPERATOR]
+   cause: AssertionError: as a task's completion: the id is not echoed
+   cause: E   AssertionError: as a task's completion: the id is not echoed
+   cause: E   assert '00000000-00...00000000dead' not in '{"type":"ab...000000dead"}'
+   cause: assert '00000000-00...00000000dead' not in '{"type":"ab...000000dead"}'
+
+SURVIVING MUTATIONS: none
