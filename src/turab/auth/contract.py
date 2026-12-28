@@ -786,8 +786,8 @@ def load_response_additions(
 
     An addition gives an operation ONE error response it does not declare:
     a 5xx, `application/problem+json` with the contract's `Problem`, and a
-    fixed problem `code`. It is not a narrowing, and it is the only kind of
-    addition the overlay accepts. Refused:
+    fixed problem `code`. It is not a narrowing, and it was the first kind of
+    addition the overlay accepted. Refused:
     - an unknown key; a missing or reused id; a missing decision;
     - an operation absent from the frozen contract;
     - a second addition of the same (operation, status) pair;
@@ -938,6 +938,90 @@ def load_request_default_changes(
     return entries
 
 
+_FIELD_ADDITION_KEYS = frozenset({
+    "id", "decision", "approved", "operation_id", "field", "schema", "frozen_properties",
+    "rationale", "runtime_rule", "reference",
+})
+_ADDED_FIELD_TYPES = ("string", "integer", "number", "boolean")
+
+
+def _is_added_field(schema: Any) -> bool:
+    """One described scalar: no null, no default, no reference, no nesting."""
+    return (isinstance(schema, dict)
+            and set(schema) <= {"type", "format", "description"}
+            and schema.get("type") in _ADDED_FIELD_TYPES
+            and isinstance(schema.get("description"), str)
+            and bool(schema["description"].strip()))
+
+
+def load_request_field_additions(
+    path: pathlib.Path | None = None, contract: dict[str, Any] | None = None,
+) -> tuple[dict, ...]:
+    """Read and validate the approved additions of an optional request field
+    (CORRECTION-012, F05).
+
+    An entry declares ONE more field in ONE operation's body. It is always
+    optional: no key can say otherwise. It accepts no request the frozen
+    contract refuses, because it is taken only by a body the package leaves
+    open, where an undeclared field is already allowed. Refused:
+    - an unknown key; a missing or reused id; a missing decision;
+    - an operation absent from the frozen contract, extended twice, or already
+      marked by another correction;
+    - a body not written in the operation itself, or closed by the package;
+    - no field, or one the body already declares;
+    - `frozen_properties` that differ from what the package declares today;
+    - a schema that is not one described scalar (`_is_added_field`)."""
+    doc = yaml.safe_load((path or CORRECTIONS_PATH).read_text(encoding="utf-8"))
+    entries = tuple(doc.get("request_field_additions") or ())
+    frozen = contract if contract is not None else load_contract()
+    by_operation = {op.get("operationId"): op for _, _, op in _operations(frozen)}
+    markers = ("corrections", "request_body_narrowings", "request_default_changes")
+    taken = {e.get("id") for section in (*markers, "workflow_adoptions", "response_additions")
+             for e in doc.get(section) or ()}
+    corrected = {e.get("operation_id") for section in markers for e in doc.get(section) or ()}
+    seen: set[str] = set()
+    extended: set[str] = set()
+    for entry in entries:
+        cid, operation_id = entry.get("id"), entry.get("operation_id")
+        unknown = set(entry) - _FIELD_ADDITION_KEYS
+        if unknown:
+            raise ContractError(f"{cid}: unknown key(s) {sorted(unknown)}; a field addition "
+                                "only adds one optional field")
+        if not cid or cid in seen or cid in taken:
+            raise ContractError(f"field addition {cid!r}: missing or duplicated id")
+        seen.add(cid)
+        if not entry.get("decision"):
+            raise ContractError(f"{cid}: names no decision")
+        if operation_id not in by_operation:
+            raise ContractError(f"{cid}: {operation_id!r} is not in the frozen contract")
+        if operation_id in extended:
+            raise ContractError(f"{cid}: {operation_id}'s body is already extended")
+        extended.add(operation_id)
+        if operation_id in corrected:
+            raise ContractError(f"{cid}: {operation_id} is already corrected; one marker "
+                                "per operation")
+        body = _inline_body(by_operation[operation_id])
+        if body is None:
+            raise ContractError(f"{cid}: {operation_id} has no inline body")
+        if body.get("additionalProperties", True) is not True:
+            raise ContractError(f"{cid}: {operation_id}'s body is closed; another field would "
+                                "accept what the frozen contract refuses")
+        declared = sorted(body["properties"])
+        field = entry.get("field")
+        if not (isinstance(field, str) and field):
+            raise ContractError(f"{cid}: names no field")
+        if field in declared:
+            raise ContractError(f"{cid}: {operation_id} already declares {field!r}")
+        if sorted(entry.get("frozen_properties") or ()) != declared:
+            raise ContractError(
+                f"{cid}: frozen_properties {entry.get('frozen_properties')!r} but the package "
+                f"declares {declared!r}. The correction is stale and must be re-approved "
+                "against the current package.")
+        if not _is_added_field(entry.get("schema")):
+            raise ContractError(f"{cid}: the field's schema is not one described scalar")
+    return entries
+
+
 def _inline_body(op: dict[str, Any]) -> dict[str, Any] | None:
     """The JSON body schema written in the operation itself, or None."""
     schema = (op.get("requestBody", {}).get("content", {})
@@ -984,6 +1068,8 @@ def build_policy_table(path: pathlib.Path | None = None) -> PolicyTable:
     load_response_additions(contract=doc)
     # And the changed defaults (CORRECTION-010).
     load_request_default_changes(contract=doc)
+    # And the added request fields (CORRECTION-012).
+    load_request_field_additions(contract=doc)
     policies: dict[str, RoutePolicy] = {}
     unannotated: list[str] = []
     corrected_frozen: dict[str, frozenset[Role]] = {}

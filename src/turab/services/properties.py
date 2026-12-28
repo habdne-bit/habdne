@@ -388,12 +388,25 @@ class ConfirmationInTheFuture(PropertyError):
         )
 
 
+class ValidityAfterConfirmation(PropertyError):
+    """`valid_from` is later than the confirmation that reports it. A person
+    can report a sale that has happened, not one to come (CORRECTION-012)."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "VALIDATION_FAILED",
+            "valid_from cannot be after the confirmation (confirmed_at, or now "
+            "when it is omitted); it states since when the availability holds",
+        )
+
+
 def reconfirm_availability(
     session: Session,
     *,
     property_id: uuid.UUID,
     availability: str,
     confirmed_at=None,
+    valid_from=None,
     notes: str | None = None,
     recorded_by_account_id: uuid.UUID | None,
     channel: UpdateChannel,
@@ -406,6 +419,12 @@ def reconfirm_availability(
     memory. Rule 3: time, actor and channel are stamped, and the provenance
     trail is written with the previous value.
 
+    `valid_from` (CORRECTION-012, F05) is since when the availability holds in
+    reality: the property reported sold today was sold on the 5th. It is kept
+    on the availability's own claim, beside the `recorded_at` the database
+    sets. It moves neither the property's row nor the freshness clock, and is
+    left empty, never supposed, when the caller gives none.
+
     Locked: the provenance records `before`, so the row must not change
     between reading it and writing (R-S2-02). A write to an identity alias is
     refused (decision F-2).
@@ -413,10 +432,12 @@ def reconfirm_availability(
     if availability not in AVAILABILITY_VALUES:
         raise PropertyError("VALIDATION_FAILED",
                             f"availability must be one of {list(AVAILABILITY_VALUES)}")
-    if confirmed_at is not None:
+    if confirmed_at is not None or valid_from is not None:
         now = session.execute(text("SELECT clock_timestamp()")).scalar_one()
-        if confirmed_at > now:
+        if confirmed_at is not None and confirmed_at > now:
             raise ConfirmationInTheFuture()
+        if valid_from is not None and valid_from > (confirmed_at or now):
+            raise ValidityAfterConfirmation()
 
     before = _row(session, property_id, for_update=True)
     refuse_alias(session, property_id)
@@ -444,6 +465,7 @@ def reconfirm_availability(
         recorded_by_account_id=recorded_by_account_id,
         channel=channel,
         note=notes,
+        valid_from={"current_availability": valid_from},
     )
     return after
 

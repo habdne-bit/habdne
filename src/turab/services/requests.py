@@ -117,6 +117,25 @@ class UnknownParty(RequestError):
                          f"party_id {party_id} is not a known party")
 
 
+class UnknownLocation(RequestError):
+    """`primary_location_id` names no location. Its foreign key was the only
+    check, and answered 500; now as `properties.UnknownLocation`."""
+
+    def __init__(self, location_id: uuid.UUID) -> None:
+        super().__init__("VALIDATION_FAILED",
+                         f"primary_location_id {location_id} is not a known location")
+
+
+def _require_location(session: Session, location_id: uuid.UUID | None) -> None:
+    """Before the write, so that a refusal writes nothing. No lock: no command
+    deletes a location, and the application's role may not (K06)."""
+    if location_id is None:
+        return
+    if session.execute(text("SELECT 1 FROM turab.locations WHERE location_id = :l"),
+                       {"l": location_id}).scalar_one_or_none() is None:
+        raise UnknownLocation(location_id)
+
+
 class UnknownCriterionCode(RequestError):
     """The code is not in the master criteria registry.
 
@@ -339,6 +358,7 @@ def create_request(
         parties.require_party(session, party_id)
     except parties.PartyNotFound:
         raise UnknownParty(party_id) from None
+    _require_location(session, optional.get("primary_location_id"))
 
     columns = {
         "party_id": party_id,
@@ -486,6 +506,7 @@ def patch_request(
         raise RequestError("VALIDATION_FAILED", "no fields to update")
 
     before = _row(session, request_id)
+    _require_location(session, changes.get("primary_location_id"))
     casts = {
         "intent": "turab.intent_stage",
         "payment": "turab.payment_method",

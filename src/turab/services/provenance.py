@@ -64,6 +64,7 @@ def record(
     source_reference: uuid.UUID | None = None,
     note: str | None = None,
     observation_kind: str = "FORM_SUBMISSION",
+    valid_from: Mapping[str, Any] | None = None,
 ) -> uuid.UUID:
     """Write one `observations` row and one `claims` row per changed field.
 
@@ -73,6 +74,10 @@ def record(
     yet create (G3-6) and which is never an authorization source (R4.5). So a
     property observation records no party rather than inventing one — see
     `properties.py` for why that is the honest answer and not a shortcut.
+
+    `valid_from` gives, by attribute code, the instant since which a value is
+    said to hold in reality (F05). It is not `recorded_at`, which the database
+    sets; an attribute absent from it has none, which says that nobody said.
     """
     channel = UpdateChannel(channel)
     subject = Subject(subject)
@@ -107,16 +112,19 @@ def record(
         },
     ).scalar_one()
 
+    starts = valid_from or {}
     for attribute_code, value in changes.items():
         session.execute(
             _text(
                 f"""INSERT INTO turab.claims
                           ({subject.value}, attribute_code, claimed_value,
                            asserted_by_party_id, observation_id, source_id,
-                           extracted_by, observed_at, recorded_by_account_id)
+                           extracted_by, observed_at, valid_from,
+                           recorded_by_account_id)
                     VALUES (:subject_id, :code, CAST(:value AS jsonb),
                             :asserted_by, :observation_id, :source,
-                            :extracted_by, clock_timestamp(), :account)"""
+                            :extracted_by, clock_timestamp(), :valid_from,
+                            :account)"""
             ),
             {
                 "subject_id": subject_id,
@@ -129,6 +137,7 @@ def record(
                 "observation_id": observation_id,
                 "source": source_reference,
                 "extracted_by": channel.value,
+                "valid_from": starts.get(attribute_code),
                 "account": recorded_by_account_id,
             },
         )

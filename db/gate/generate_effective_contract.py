@@ -308,6 +308,31 @@ def build() -> tuple[str, list[str]]:
             }
             applied.append(f"{entry['id']} ({op['operationId']})")
 
+    # Added optional request fields (CORRECTION-012), validated likewise.
+    from turab.auth.contract import load_request_field_additions
+
+    extensions = {e["operation_id"]: e for e in load_request_field_additions(CORRECTIONS, doc)}
+    for item in doc.get("paths", {}).values():
+        for method in _METHODS:
+            op = item.get(method)
+            if not isinstance(op, dict) or op.get("operationId") not in extensions:
+                continue
+            entry = extensions[op["operationId"]]
+            _inline_body(op)["properties"][entry["field"]] = {
+                **entry["schema"],
+                "description": " ".join(entry["schema"]["description"].split())}
+            op["x-turab-correction"] = {
+                "id": entry["id"],
+                "kind": "REQUEST_FIELD_ADDITION",
+                "decision": " ".join(entry["decision"].split()),
+                "approved": str(entry.get("approved", "")),
+                "field": entry["field"],
+                "frozen-properties": sorted(entry["frozen_properties"]),
+                "runtime-rule": " ".join(entry["runtime_rule"].split()),
+                "reference": entry.get("reference"),
+            }
+            applied.append(f"{entry['id']} ({op['operationId']})")
+
     # Response additions (CORRECTION-007, CORRECTION-008; G7-17 (vi)).
     # Validated by the runtime's loader; each adds ONE error response,
     # annotated on the response itself, so two additions to one operation

@@ -23,14 +23,14 @@
 #
 # Source digests at generation time:
 #   openapi_v0.2.3.yaml          b3b1eb864836d14e275d58e312f960e0e45c7e5b80d2170b54c0e8b39c1f7b72
-#   CONTRACT_CORRECTIONS.yaml    adfab4b8e640aac2a1d2e38a7c7be237d3c6b731df31dea9cc6ab1ade642d6e0
+#   CONTRACT_CORRECTIONS.yaml    3f93fb35b9674ccd85b3288b6564e0699229c31ced3fe191ecf60762343f00c5
 #   addenda/ADD-G3-6_party_property_relations.yaml   21ecc93aed0d1a5ad5b34e5e49faf1157f68566f6293bf15fd0c98ec4952d83a
 #   addenda/ADD-SLICE10_pilot_report.yaml            9fd572beb4f82647c3fcb544f716f365e8868780aaf68c2fb6e89951ef0d6e15
 #   addenda/ADD-SLICE8_external_lead_workflow.yaml   fbb0ae9826a3a3e7e88dc06e44079e5da88f69c2f7e5ed1c51451c033a8d7de6
 #   addenda/ADD-SLICE9-B_deferred_rows.yaml          04e4cb1b8485ef7aa6565aef16c1e728ad06aa370c59b41c35c8691394ea399f
 #   addenda/ADD-SLICE9_ai_assistance.yaml            998527a35858efe8e74280c7ed454f7548036e499e4f251eef86772289f1a9d0
 #
-# Corrections applied: CORRECTION-001 (postParties), CORRECTION-009 (postExternalLeadsLeadIdConvert), CORRECTION-004 (postRequestsRequestIdMatchingRun), CORRECTION-005 (postTasksTaskIdComplete), CORRECTION-011 (postOpportunitiesOpportunityIdResponses), CORRECTION-006 (postCommunicationThreads), CORRECTION-010 (postIdentityCandidatesGenerate), CORRECTION-007 (postWebhooksWhatsapp 500), CORRECTION-008 (postWebhooksWhatsapp 503), CORRECTION-002 (postRequestsRequestIdState)
+# Corrections applied: CORRECTION-001 (postParties), CORRECTION-009 (postExternalLeadsLeadIdConvert), CORRECTION-004 (postRequestsRequestIdMatchingRun), CORRECTION-005 (postTasksTaskIdComplete), CORRECTION-011 (postOpportunitiesOpportunityIdResponses), CORRECTION-006 (postCommunicationThreads), CORRECTION-010 (postIdentityCandidatesGenerate), CORRECTION-012 (postPropertiesPropertyIdReconfirm), CORRECTION-007 (postWebhooksWhatsapp 500), CORRECTION-008 (postWebhooksWhatsapp 503), CORRECTION-002 (postRequestsRequestIdState)
 # Additions merged: ADD-G3-6 (getPropertiesPropertyIdRelations), ADD-G3-6 (postPropertiesPropertyIdRelations), ADD-G3-6 (postPropertyRelationEnd), ADD-SLICE10 (getBackofficePilotReport), ADD-SLICE8 (postExternalLeadsLeadIdContactAttempts), ADD-SLICE8 (postExternalLeadsLeadIdStatus), ADD-SLICE8 (getExternalLeadsLeadIdCallBrief), ADD-SLICE8 (getBackofficeQueuesExternalLeadsPage), ADD-SLICE9-B (postPropertiesPropertyIdImages), ADD-SLICE9-B (getRequestsRequestIdDiscovery), ADD-SLICE9-B (getCommunicationThreadsThreadIdSummary), ADD-SLICE9 (getObservationsObservationIdAiProposals), ADD-SLICE9 (postObservationsObservationIdAiProposals), ADD-SLICE9 (postAiProposalsProposalIdDecision), ADD-SLICE9 (getMatchesMatchIdNarrative), ADD-SLICE9 (getPropertiesPropertyIdAssistanceFlags), ADD-SLICE9 (getRequestsRequestIdAssistanceFlags)
 # =============================================================================
 openapi: 3.1.0
@@ -1206,6 +1206,11 @@ paths:
                 confirmed_at: *id003
                 notes:
                   type: string
+                valid_from:
+                  type: string
+                  format: date-time
+                  description: Since when the stated availability holds in reality, when known. It is
+                    neither the moment it is recorded nor the moment it was confirmed.
       responses:
         '200':
           description: OK
@@ -1226,6 +1231,24 @@ paths:
       operationId: postPropertiesPropertyIdReconfirm
       x-authorization: Customer may act only on resources owned/managed by authenticated party; service
         MUST enforce object-level authorization in addition to role.
+      x-turab-correction:
+        id: CORRECTION-012
+        kind: REQUEST_FIELD_ADDITION
+        decision: 'The user''s decision of 2026-12-28: an optional field in the property reconfirmation
+          for the date its availability changed (red-team scenario F05). The field''s name, its bounds
+          and the text of this entry are ours, not independently reviewed.'
+        approved: '2026-12-28'
+        field: valid_from
+        frozen-properties:
+        - availability
+        - confirmed_at
+        - notes
+        runtime-rule: 'Stored as valid_from on the claim of current_availability alone; recorded_at stays
+          the database''s own time, and the property''s row and its freshness are unaffected. Omitted,
+          it stays empty. Refused 422 VALIDATION_FAILED, writing nothing and consuming no idempotency
+          key: null, a time without an offset, a time after confirmed_at, or after now when confirmed_at
+          is omitted.'
+        reference: docs/contract/CORRECTION-012-availability-valid-from.md
   /public/properties:
     get:
       summary: Browse PUBLIC properties only

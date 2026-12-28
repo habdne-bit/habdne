@@ -105,15 +105,17 @@ class PropertyReconfirm(_Body):
     """The inline body of `postPropertiesPropertyIdReconfirm`.
 
     `availability` is REQUIRED (ratified rule 2: the sender states the value;
-    nothing is restored from memory). `confirmed_at` and `notes` are
-    omissible and never null. `confirmed_at` must carry an offset (R-S2-05b).
+    nothing is restored from memory). The others are omissible and never
+    null. The two instants must carry an offset (R-S2-05b). `valid_from` is
+    CORRECTION-012's: since when the availability holds (F05).
     """
 
     availability: str = Field(pattern=AVAILABILITY_PATTERN)
     confirmed_at: datetime = None  # type: ignore[assignment]
     notes: str = None  # type: ignore[assignment]
+    valid_from: datetime = None  # type: ignore[assignment]
 
-    @field_validator("confirmed_at")
+    @field_validator("confirmed_at", "valid_from")
     @classmethod
     def _an_instant(cls, value: datetime):
         if value.tzinfo is None:
@@ -351,7 +353,7 @@ def reconfirm_property(request: Request, property_id: uuid.UUID,
     def handler(session):
         row = property_service.reconfirm_availability(
             session, property_id=property_id, availability=body.availability,
-            confirmed_at=body.confirmed_at, notes=body.notes,
+            confirmed_at=body.confirmed_at, valid_from=body.valid_from, notes=body.notes,
             recorded_by_account_id=command.subject.account_id,
             channel=_channel(command),
         )

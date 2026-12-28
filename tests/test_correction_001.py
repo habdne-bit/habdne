@@ -411,10 +411,11 @@ def test_every_corrected_operation_carries_its_correction_identity():
         if "x-turab-correction" in op
     }
     narrowed = {e["operation_id"] for e in load_request_body_narrowings()}
-    from turab.auth.contract import load_request_default_changes
+    from turab.auth.contract import load_request_default_changes, load_request_field_additions
 
     changed = {e["operation_id"] for e in load_request_default_changes()}
-    assert set(corrected) == set(load_corrections()) | narrowed | changed
+    extended = {e["operation_id"] for e in load_request_field_additions()}
+    assert set(corrected) == set(load_corrections()) | narrowed | changed | extended
     marker = corrected["postParties"]["x-turab-correction"]
     assert marker["id"] == "CORRECTION-001"
     assert marker["decision"] == "D7"
@@ -461,9 +462,11 @@ def test_the_effective_contract_changes_nothing_else():
 
     role_corrected = set(load_corrections())
     narrowings = {e["operation_id"]: e for e in load_request_body_narrowings()}
-    from turab.auth.contract import load_request_default_changes, load_response_additions
+    from turab.auth.contract import (load_request_default_changes,
+                                     load_request_field_additions, load_response_additions)
 
     defaults = {e["operation_id"]: e for e in load_request_default_changes()}
+    extensions = {e["operation_id"]: e for e in load_request_field_additions()}
     additions: dict[str, list] = {}
     for entry in load_response_additions():
         additions.setdefault(entry["operation_id"], []).append(entry)
@@ -541,6 +544,14 @@ def test_the_effective_contract_changes_nothing_else():
             expected["requestBody"]["content"]["application/json"]["schema"]["properties"][
                 entry["field"]]["default"] = entry["effective_default"]
             assert other == expected, f"{op['operationId']} changed beyond its default"
+        elif op["operationId"] in extensions:
+            # CORRECTION-012 kind: one more optional field in the inline body.
+            entry = extensions[op["operationId"]]
+            expected = copy.deepcopy(op)
+            expected["requestBody"]["content"]["application/json"]["schema"]["properties"][
+                entry["field"]] = {**entry["schema"], "description": " ".join(
+                    entry["schema"]["description"].split())}
+            assert other == expected, f"{op['operationId']} changed beyond its added field"
         else:
             assert other == op, f"{op['operationId']} changed unexpectedly"
 
@@ -555,6 +566,8 @@ def test_annotations_appear_only_where_a_correction_names_them():
             e["operation_id"] for e in (corrections.get("request_body_narrowings") or [])
         } | {
             e["operation_id"] for e in (corrections.get("request_default_changes") or [])
+        } | {
+            e["operation_id"] for e in (corrections.get("request_field_additions") or [])
         },
         "x-turab-workflow": {
             e["operation_id"] for e in (corrections.get("workflow_adoptions") or [])

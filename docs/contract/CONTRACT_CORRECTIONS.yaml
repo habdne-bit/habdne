@@ -369,3 +369,41 @@ request_default_changes:
       so. rules-0.1.0 still runs by name and answers as before. A pair that
       already has a candidate keeps it. Neither version merges anything.
     reference: docs/contract/CORRECTION-010-identity-default-version.md
+
+# ---------------------------------------------------------------------------
+# Optional request fields added. Each declares ONE more field in ONE body the
+# package writes in the operation itself and leaves open; the field is always
+# optional, and no request the frozen contract refuses becomes accepted.
+# Validated by `turab.auth.contract.load_request_field_additions`.
+# ---------------------------------------------------------------------------
+
+request_field_additions:
+  - id: CORRECTION-012
+    decision: >-
+      The user's decision of 2026-12-28: an optional field in the property
+      reconfirmation for the date its availability changed (red-team scenario
+      F05). The field's name, its bounds and the text of this entry are ours,
+      not independently reviewed.
+    approved: "2026-12-28"
+    operation_id: postPropertiesPropertyIdReconfirm
+    field: valid_from
+    schema:
+      type: string
+      format: date-time
+      description: >-
+        Since when the stated availability holds in reality, when known. It is
+        neither the moment it is recorded nor the moment it was confirmed.
+    frozen_properties: [availability, confirmed_at, notes]
+    rationale: >-
+      RED_TEAM_ACCEPTANCE_TESTS_v0.2.md F05 requires that a sale of the 5th
+      reported on the 20th keeps both dates, and Developer Reference Spec v0.1
+      §7 names the field that does, valid_from. The frozen body had no field
+      for it, so the date could reach TURAB in notes only.
+    runtime_rule: >-
+      Stored as valid_from on the claim of current_availability alone;
+      recorded_at stays the database's own time, and the property's row and
+      its freshness are unaffected. Omitted, it stays empty. Refused 422
+      VALIDATION_FAILED, writing nothing and consuming no idempotency key:
+      null, a time without an offset, a time after confirmed_at, or after now
+      when confirmed_at is omitted.
+    reference: docs/contract/CORRECTION-012-availability-valid-from.md

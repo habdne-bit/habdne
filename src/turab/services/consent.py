@@ -58,6 +58,26 @@ class ConsentRevoked(ConsentError):
         )
 
 
+class UnknownEvidence(ConsentError):
+    """`evidence_observation_id` names no observation: the answer a task's
+    completion gives (`tasks.prepare`), the id not echoed."""
+
+    def __init__(self) -> None:
+        super().__init__("EVIDENCE_OBSERVATION_NOT_FOUND",
+                         "the evidence observation does not exist")
+
+
+def _require_evidence(session: Session, observation_id: uuid.UUID | None) -> None:
+    """Before the write: the foreign key was the only check, and answered 500.
+    Locked as the foreign key itself locks it, as `parties.require_party`."""
+    if observation_id is None:
+        return
+    if session.execute(
+            text("SELECT 1 FROM turab.observations WHERE observation_id = :o FOR KEY SHARE"),
+            {"o": observation_id}).scalar_one_or_none() is None:
+        raise UnknownEvidence()
+
+
 class ConsentBindingRejected(ConsentError):
     """The database refused the binding. Its reason is the authoritative one."""
 
@@ -87,6 +107,7 @@ def grant_consent(
     if channel not in CHANNELS:
         raise ConsentError("VALIDATION_FAILED", f"channel must be one of {CHANNELS}")
     require_party(session, party_id)
+    _require_evidence(session, evidence_observation_id)
 
     return session.execute(
         text(
@@ -153,6 +174,7 @@ def revoke_consent(
     current = read_grant(session, consent_id)
     if current["status"] == "REVOKED":
         return current
+    _require_evidence(session, evidence_observation_id)
 
     return session.execute(
         text(
