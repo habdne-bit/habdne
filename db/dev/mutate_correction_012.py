@@ -119,10 +119,10 @@ MUTATIONS = [
         return current
 ''', REFERENCE),
  ("R9 revoking made to need evidence", CONSENT,
-  '''    if observation_id is None:
-        return
-''', '''    if observation_id is None:
-        raise UnknownEvidence()
+  '''        return current
+    _require_evidence(session, evidence_observation_id)
+''', '''        return current
+    _require_evidence(session, evidence_observation_id or uuid.uuid4())
 ''', REFERENCE),
  ("R10 the id echoed", CONSENT,
   '''        raise UnknownEvidence()
