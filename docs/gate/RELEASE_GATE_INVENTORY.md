@@ -8,9 +8,13 @@ inventory that changes no code and is not a release authorization.
 workflow on GitHub, the missing tests of six scenarios, and the `500` for a party that does not
 exist. All three are done (§3, §2, §4). No verdict changed without a test.
 
-**Result: the Core Release Gate is not met.** Of the 37 scenarios A–H, 32 are evidenced in
-full, 4 have a part that is not built (A03, C01, C02, D05), and 1 (F05) is not met. All 6 K
-scenarios are evidenced, K06 in the test environment only.
+**Revision 3, 2026-12-28.** On the user's «موافق» ("agreed") to two named items: an optional
+field for the date a property's availability changed (F05, §2.1), and the fields that still
+answered `500` (§4). F05 is now evidenced.
+
+**Result: the Core Release Gate is not met.** Of the 37 scenarios A–H, 33 are evidenced in
+full and 4 have a part that is not built (A03, C01, C02, D05). All 6 K scenarios are
+evidenced, K06 in the test environment only.
 
 **The gate's text** (`docs/handoff/07_QA_ACCEPTANCE/RED_TEAM_ACCEPTANCE_TESTS_v0.2.md`): "The
 implementation may pass Core Release Gate only when all A–H scenarios pass and all critical K
@@ -22,12 +26,13 @@ are implemented, so I and J are no longer deferrable and are counted too.
 
 ## 1. How it was made, and its limits
 
-- **What counts as evidence:** a test that passed in the bound run, at `303b04c`, 5940 passed
+- **What counts as evidence:** a test that passed in the bound run, at `fc76fc8`, 5991 passed
   (`evidence/junit-run.xml`, `evidence/TEST-RUN-PROVENANCE.txt`). Every test named below was
   looked up in that file by a script and is recorded there as passed. That a test asserts its
   clause was judged by reading.
 - **Verdicts.** *Evidenced*: a test asserts each clause. *Partial*: a clause is not built,
-  by a recorded deferral or an open question. *Not met*: the behaviour is missing.
+  by a recorded deferral or an open question. *Not met*: the behaviour is missing; no scenario is
+  in this state since revision 3.
 - **A probe is not evidence.** The probes named below ran once, on a development database.
   They are not in the repository, and nobody can repeat them from it.
 - The bound run is local, on one machine; GitHub ran the same suite (§3). K06 is
@@ -35,13 +40,14 @@ are implemented, so I and J are no longer deferrable and are counted too.
 
 | Group | Scenarios | Evidenced | Partial | Not met |
 |---|---|---|---|---|
-| A–H | 37 | 32 | 4 | 1 |
+| A–H | 37 | 33 | 4 | 0 |
 | I, J | 6 | 5 | 1 | 0 |
 | K | 6 | 6 | 0 | 0 |
-| **All** | **49** | **43** | **5** | **1** |
+| **All** | **49** | **44** | **5** | **0** |
 
 The 59 deliberate faults of `db/dev/mutate_red_team_gate.py` (`evidence/RED-TEAM-GATE-MUTATIONS.txt`,
-at `fe15861`) are each refused by the test they name.
+at `fe15861`) are each refused by the test they name. So are the 31 of
+`db/dev/mutate_correction_012.py` (`evidence/CORRECTION-012-MUTATIONS.txt`, at `69a0223`).
 
 ---
 
@@ -103,7 +109,7 @@ A test is written `file::test`, under `tests/`, without `.py`.
 | F02 | Evidenced | `test_slice3_truth::test_only_a_confirmed_verification_event_raises_the_level`, `test_slice3_truth::test_a_non_confirmed_outcome_records_the_event_and_changes_nothing` |
 | F03 | Evidenced | `test_slice3_truth::test_a_resolution_cannot_cite_a_claim_about_another_subject` |
 | F04 | Evidenced | `test_slice3_truth::test_a_resolution_cannot_cite_a_claim_about_another_attribute` |
-| F05 | **Not met** | See §2.1 |
+| F05 | Evidenced | `test_correction_012::test_f05_the_date_of_the_sale_is_kept_apart_from_the_date_it_was_recorded`. See §2.1 |
 
 ### G. Matching
 
@@ -148,23 +154,21 @@ A test is written `file::test`, under `tests/`, without `.py`.
 | K05 | Evidenced | All 41 operations that take a key, over HTTP. 22 in `test_red_team_gate::test_k05_the_key_replays_its_body_and_refuses_another`, the other 19 in the tests that `test_red_team_gate::test_k05_no_keyed_operation_is_left_out` lists; it fails if the contract gains one |
 | K06 | Evidenced, **test environment only** | `K06_EVIDENCE.md`. The same proof on the deployed server is a condition before any deployment |
 
-### 2.1 F05, not met
+### 2.1 F05, closed on 2026-12-28
 
 The scenario: on Sep 20 the owner says the property was sold on Sep 5; `recorded_at` and
 `valid_from` must keep the two apart. M-15 of the Developer Reference Spec v0.1 (line 723) says
 the same, and its §7 (line 210) gives the example: `valid_from` of `UNAVAILABLE` = Sep 5.
 
-- **A property's availability cannot carry the date it changed.** The command that records it,
-  `POST /properties/{property_id}/reconfirm`, has no `valid_from` in the contract, and refuses
-  one with `422`. The claim it writes has `valid_from` empty. "Sold on Sep 5" can only be put in
-  the free-text note.
-- `POST /claims` accepts `valid_from`, but only for a registered attribute, and
-  `current_availability` is not one of the eight: refused with `422`.
-- For a registered attribute (`ROOMS` was tried) `recorded_at` and `valid_from` are both kept
-  and differ. No test asserts that either.
-
-Closing it needs a decision on the contract, because the frozen contract gives the date no
-place. No earlier gate record names this gap.
+- **It was not met until revision 3.** `POST /properties/{property_id}/reconfirm` had no field
+  for the date, in the frozen contract or in the code, and refused one.
+- **What closed it:** the user's approval of an optional field, added as CORRECTION-012
+  (`docs/contract/CORRECTION-012-availability-valid-from.md`). The frozen package is unchanged.
+  The field's name, `valid_from`, and its bounds are our reading, not independently reviewed.
+- **What is kept:** the date of the sale in `valid_from` of the availability's claim; the date
+  TURAB was told in its `recorded_at`; the date of the confirmation on the property.
+- **What it does not do:** no operation returns this history, which is read in the database; and
+  a caller who gives no date gets none supposed.
 
 ---
 
@@ -181,6 +185,9 @@ that the red-team tests of the finished slices pass **in CI**.
   because the committed authorization matrix still held the previous counts; the commit that
   adds this line updates it. The first attempt, at `fe15861`, passed 5934 of 5938 and showed two
   faults, repaired in `303b04c` (EN-04).
+- **Revision 3's code passed there too: 5991 of 5991** at `fc76fc8` (run 52363093689,
+  2026-12-28), the same number as the bound run. Its last step failed for the same reason, and
+  the commit that adds this line updates the matrix.
 - The project fixes no package version, so a later run of the same commit can meet newer
   packages.
 
@@ -194,11 +201,16 @@ that the red-team tests of the finished slices pass **in CI**.
   which names it in the body, answers `422`, as an offer's `party_id` does. Tests:
   `test_missing_party_404::test_staff_get_404_and_nothing_is_written`,
   `test_missing_party_404::test_a_request_for_a_party_that_does_not_exist_is_422_and_writes_nothing`.
-- **Not repaired:** four fields that name another record still answer `500` when it does not
-  exist: `primary_location_id` in `POST /requests` and in `PATCH /requests/{request_id}`, and
-  `evidence_observation_id` in `POST /parties/{party_id}/consents` and
-  `POST /consents/{consent_id}/revoke`. Found by a probe of the identifiers in the request
-  bodies on 2026-12-28.
+- **Repaired in revision 3:** five fields naming a record that does not exist answered `500` too.
+  `primary_location_id` in `POST /requests`, `PATCH /requests/{request_id}` and
+  `POST /external-leads/{lead_id}/convert` answers `422 VALIDATION_FAILED`, as a property's
+  location does. `evidence_observation_id` in `POST /parties/{party_id}/consents` and
+  `POST /consents/{consent_id}/revoke` answers `422 EVIDENCE_OBSERVATION_NOT_FOUND`, as a task's
+  completion does. Tests: `tests/test_missing_reference_422.py`. The conversion was missed by
+  the probe behind revision 2, which did not read a payload declared under a condition.
+- **No `500` was left by the probe repeated in revision 3**, over the identifiers of the POST and
+  PATCH bodies, nested payloads included. It reaches only the calls the tests make, and is not
+  in the repository.
 
 ---
 
@@ -206,9 +218,7 @@ that the red-team tests of the finished slices pass **in CI**.
 
 | | Gap | What closes it | Whose decision |
 |---|---|---|---|
-| 1 | F05 | Decide where the date of an availability change is recorded: a contract addition, then code and a test | **The user** |
-| 2 | A03 (property), C01 (RENT), C02, D05, J03 | Build each one, or record it as outside the first release. **The gate's text has no exception for A–H**, so leaving one out changes the gate itself | **The user** |
-| 3 | The four `500` answers left (§4) | A test that fails first, then the repair to `422` | The user approves the work |
+| 1 | A03 (property), C01 (RENT), C02, D05, J03 | Build each one, or record it as outside the first release. **The gate's text has no exception for A–H**, so leaving one out changes the gate itself | **The user** |
 
 Beyond this gate and unchanged by it: R-1 is UNMET; K06 must be proved again on the deployed
 server; OQ8-1 and Q10-5 are open. No real event, deployment or secret is allowed by this

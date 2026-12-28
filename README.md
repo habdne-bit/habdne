@@ -51,7 +51,7 @@ Handoff package: **v1.0.3** (official), vendored byte-for-byte.
 - Alembic evidence pack and stated limits: **[`docs/gate/ALEMBIC_EVIDENCE_PACK.md`](docs/gate/ALEMBIC_EVIDENCE_PACK.md)**
 - **Design Ledger** — adopted, deferred and blocked decisions: **[`docs/DESIGN_LEDGER.md`](docs/DESIGN_LEDGER.md)**
 - Contract corrections (never edit the frozen package): **[`docs/contract/`](docs/contract/)**
-- **Core Release Gate inventory** — the 49 red-team scenarios against their tests; **the gate is not met** (43 evidenced, 5 partial, F05 not met): **[`docs/gate/RELEASE_GATE_INVENTORY.md`](docs/gate/RELEASE_GATE_INVENTORY.md)**
+- **Core Release Gate inventory** — the 49 red-team scenarios against their tests; **the gate is not met** (44 evidenced, 5 partial): **[`docs/gate/RELEASE_GATE_INVENTORY.md`](docs/gate/RELEASE_GATE_INVENTORY.md)**
 - Environment notes: **[`docs/gate/ENVIRONMENT_NOTES.md`](docs/gate/ENVIRONMENT_NOTES.md)**
 - INV-1 / INV-2, approved text and where each half is enforced: **[`docs/gate/INV-1-and-INV-2.md`](docs/gate/INV-1-and-INV-2.md)**
 - Run evidence per commit: **[`docs/gate/evidence/`](docs/gate/evidence/)**
