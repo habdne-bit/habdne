@@ -1,14 +1,16 @@
 # Core Release Gate — Inventory of the 49 red-team scenarios
 
-**Status: an inventory, not a release authorization.** It changes no code, no test, no schema
-and no scenario. It was made by the same party that wrote the code and the tests, and **has not
-been independently reviewed**. On the user's «نعم» ("yes") of 2026-12-27, to a proposal for an
+**Status: an inventory, not a release authorization.** It was made by the same party that wrote
+the code and the tests, and **has not been independently reviewed**. On the user's «نعم» ("yes") of 2026-12-27, to a proposal for an
 inventory that changes no code and is not a release authorization.
 
-**Result: the Core Release Gate is not met.** Of the 37 scenarios A–H, 28 are evidenced in
-full, 4 have a part that is not built, 4 behave as written but a clause has no test, and 1
-(F05) is not met. Of the 6 K scenarios, 4 are evidenced and 2 have a clause without a test. And
-the suite these results come from **has never run in GitHub's CI** (§3).
+**Revision 2, 2026-12-28.** On the user's «واصل» ("continue") to three named repairs: the
+workflow on GitHub, the missing tests of six scenarios, and the `500` for a party that does not
+exist. All three are done (§3, §2, §4). No verdict changed without a test.
+
+**Result: the Core Release Gate is not met.** Of the 37 scenarios A–H, 32 are evidenced in
+full, 4 have a part that is not built (A03, C01, C02, D05), and 1 (F05) is not met. All 6 K
+scenarios are evidenced, K06 in the test environment only.
 
 **The gate's text** (`docs/handoff/07_QA_ACCEPTANCE/RED_TEAM_ACCEPTANCE_TESTS_v0.2.md`): "The
 implementation may pass Core Release Gate only when all A–H scenarios pass and all critical K
@@ -20,23 +22,26 @@ are implemented, so I and J are no longer deferrable and are counted too.
 
 ## 1. How it was made, and its limits
 
-- **What counts as evidence:** a test that passed in the bound run, at `7f6a83d`, 5878 passed
+- **What counts as evidence:** a test that passed in the bound run, at `303b04c`, 5940 passed
   (`evidence/junit-run.xml`, `evidence/TEST-RUN-PROVENANCE.txt`). Every test named below was
   looked up in that file by a script and is recorded there as passed. That a test asserts its
   clause was judged by reading.
-- **Verdicts.** *Evidenced*: a test asserts each clause. *Test gap*: a clause has no test; a
-  throwaway probe saw the right behaviour. *Partial*: a clause is not built, by a recorded
-  deferral or an open question. *Not met*: the behaviour is missing.
-- **A probe is not evidence.** The probes ran on 2026-12-27 at `9ab72df` on a development
-  database. They are not in the repository, and nobody can repeat them from it.
-- The run is local, on one machine. K06 is proved in the test environment only.
+- **Verdicts.** *Evidenced*: a test asserts each clause. *Partial*: a clause is not built,
+  by a recorded deferral or an open question. *Not met*: the behaviour is missing.
+- **A probe is not evidence.** The probes named below ran once, on a development database.
+  They are not in the repository, and nobody can repeat them from it.
+- The bound run is local, on one machine; GitHub ran the same suite (§3). K06 is
+  proved in the test environment only.
 
-| Group | Scenarios | Evidenced | Test gap | Partial | Not met |
-|---|---|---|---|---|---|
-| A–H | 37 | 28 | 4 | 4 | 1 |
-| I, J | 6 | 5 | 0 | 1 | 0 |
-| K | 6 | 4 | 2 | 0 | 0 |
-| **All** | **49** | **37** | **6** | **5** | **1** |
+| Group | Scenarios | Evidenced | Partial | Not met |
+|---|---|---|---|---|
+| A–H | 37 | 32 | 4 | 1 |
+| I, J | 6 | 5 | 1 | 0 |
+| K | 6 | 6 | 0 | 0 |
+| **All** | **49** | **43** | **5** | **1** |
+
+The 59 deliberate faults of `db/dev/mutate_red_team_gate.py` (`evidence/RED-TEAM-GATE-MUTATIONS.txt`,
+at `fe15861`) are each refused by the test they name.
 
 ---
 
@@ -75,9 +80,9 @@ A test is written `file::test`, under `tests/`, without `.py`.
 
 | # | Verdict | Evidence, and what is missing |
 |---|---|---|
-| D01 | **Test gap** | The three offers coexist: `test_slice3_offers::test_owner_sale_broker_sale_and_rent_coexist_on_one_property`; each is its own candidate: `test_slice4_step3::test_every_qualifying_offer_of_a_property_is_its_own_candidate`. **No test asserts "each remains independent"** under a change. Probe: a new price, state and confirmation on one left the other two rows unchanged |
+| D01 | Evidenced | `test_slice3_offers::test_owner_sale_broker_sale_and_rent_coexist_on_one_property`, `test_red_team_gate::test_d01_a_change_to_one_offer_leaves_the_others_untouched` |
 | D02 | Evidenced | `test_slice4_step8::test_seller_expectation_can_pass_price_and_is_never_exposed`, `test_slice5_step4::test_no_private_value_reaches_the_customer_at_any_scope`, `test_slice3_public::test_seller_expectation_never_appears_in_the_public_list` |
-| D03 | **Test gap** | **No test asserts it, in either direction.** Probe: reconfirming the property left the offer's row unchanged, and reconfirming the offer left the property's row unchanged |
+| D03 | Evidenced | `test_red_team_gate::test_d03_each_reconfirmation_moves_its_own_clock_only`, in both directions |
 | D04 | Evidenced | `test_slice3_public::test_d04_a_public_property_whose_offers_are_all_withdrawn_is_absent` |
 | D05 | **Partial** | Refused without a willingness context: `test_slice4_step8::test_a_potential_property_without_willingness_context_is_not_evaluated`. **Never evaluated with one:** the schema has nowhere to record it (G4-9) |
 
@@ -85,9 +90,9 @@ A test is written `file::test`, under `tests/`, without `.py`.
 
 | # | Verdict | Evidence, and what is missing |
 |---|---|---|
-| E01 | **Test gap** | Offers, claims and both rows remain: `test_slice3_identity::test_e01_confirming_same_deletes_and_rewrites_nothing`. **Sources are not asserted.** Probe: sources and their links to offers unchanged |
+| E01 | Evidenced | `test_slice3_identity::test_e01_confirming_same_deletes_and_rewrites_nothing`, `test_red_team_gate::test_e01_confirming_same_keeps_every_source_offer_and_claim_as_it_was` |
 | E02 | Evidenced | `test_slice4_step8::test_an_alias_is_never_a_candidate`, `test_slice4_step8::test_the_schema_refuses_a_match_on_an_alias` |
-| E03 | **Test gap** | No alias is made: `test_slice3_identity::test_e03_similar_units_confirmed_distinct_create_no_alias`. **Its pair shares no image**, as the scenario requires. Probe, with one identical image on both: the signal is reported and no alias is made |
+| E03 | Evidenced | `test_red_team_gate::test_e03_units_that_share_images_confirmed_distinct_get_no_alias` |
 | E04 | Evidenced | `test_slice5_step6::test_e04_consolidation_with_two_real_open_opportunities_surfaces_work_and_closes_none` |
 
 ### F. Truth, evidence
@@ -139,8 +144,8 @@ A test is written `file::test`, under `tests/`, without `.py`.
 | K01 | Evidenced | `test_slice1_http::test_customer_cannot_read_a_party_internally` |
 | K02 | Evidenced | `test_authorization_integration::test_customer_cannot_read_another_customers_request`. Delegation is not implemented (RFC-001, decision 4) |
 | K03 | Evidenced | `test_slice3_public::test_no_field_below_the_r9_2_floor_is_rendered`, `test_dto_boundaries::test_dto_field_sets_are_exactly_the_allow_list` |
-| K04 | **Test gap** | Some fields on some PATCH routes: `test_slice1_http::test_patch_rejects_an_undeclared_field`, `test_slice3_offers::test_patch_cannot_change_what_the_contract_does_not_declare`. **`consent_id` is sent by no test, and none of the named fields to the request's PATCH.** Probe: the four named fields and an invented one, on all four PATCH routes, are each `422` and change nothing |
-| K05 | **Test gap** | The mechanism is one shared piece of code with its own tests, `test_idempotency::test_same_key_same_payload_replays_the_result`. Of the 41 operations that take a key, tests show both halves over HTTP for **19**. See §2.2 |
+| K04 | Evidenced | `test_red_team_gate::test_k04_a_generic_patch_refuses_the_field_and_changes_nothing`, the named fields on the four PATCH routes; `test_red_team_gate::test_k04_the_contract_has_no_other_patch` |
+| K05 | Evidenced | All 41 operations that take a key, over HTTP. 22 in `test_red_team_gate::test_k05_the_key_replays_its_body_and_refuses_another`, the other 19 in the tests that `test_red_team_gate::test_k05_no_keyed_operation_is_left_out` lists; it fails if the contract gains one |
 | K06 | Evidenced, **test environment only** | `K06_EVIDENCE.md`. The same proof on the deployed server is a condition before any deployment |
 
 ### 2.1 F05, not met
@@ -161,60 +166,39 @@ the same, and its §7 (line 210) gives the example: `valid_from` of `UNAVAILABLE
 Closing it needs a decision on the contract, because the frozen contract gives the date no
 place. No earlier gate record names this gap.
 
-### 2.2 K05, the 22 operations not shown in full over HTTP
-
-Measured by recording every request the whole suite sends through its HTTP client. Tests that
-call a service directly are not counted.
-
-- **Replay shown, the `409` for a changed body not shown (5):** `POST /external-leads`,
-  `/identity/candidates/{candidate_id}/review`, `/offers/{offer_id}/state`,
-  `/properties/{property_id}/relations`, `/ai-proposals/{proposal_id}/decision`.
-- **Neither shown (17):** `POST /parties/{party_id}/consents`,
-  `/parties/{party_id}/contact-points/phone`, `/consents/bindings`,
-  `/consents/{consent_id}/revoke`, `/requests/{request_id}/state`,
-  `/requests/{request_id}/reconfirm`, `/properties`, `/properties/{property_id}/reconfirm`,
-  `/properties/{property_id}/relations/{relation_id}/end`, `/offers/{offer_id}/sources`,
-  `/offers/{offer_id}/reconfirm`, `/observations`, `/claims`,
-  `/claims/{claim_id}/verification-events`, `/resolutions`, `/identity/candidates/generate`,
-  `/records/claim`.
-
-Probe, on all 22: the same call again gave the same answer and added no row to any table, and a
-changed body gave `409 IDEMPOTENCY_KEY_CONFLICT`.
-
 ---
 
-## 3. The suite has never run in CI
+## 3. The suite on GitHub
 
 The frozen Developer Handoff Master v1.0.3 (§16, the first successful milestone, line 472) asks
-that the red-team tests of the finished slices pass **in CI**. They do not run there.
+that the red-team tests of the finished slices pass **in CI**.
 
-- The workflow "PostgreSQL Execution Gate" has 352 recorded runs. **Five succeeded, all on
-  2026-09-18**, before the job that runs the suite existed.
-- **Since `d9e65b7` (2026-09-19) no run has succeeded**: up to and including `9ab72df`, 345
-  failed at the step "Install client tooling" and one was cancelled. The job that runs the
-  suite, `authorization`, waits for the job with that step and has been skipped every time.
-- **Causes read in the logs:** the first job uses Python 3.11, and `pyproject.toml` requires
-  3.12 or later. On the newer runner image the package `postgresql-client-16` is also not
-  found, and that now stops it first. Logs of the September runs have expired, so their cause
-  is inferred from the files.
-- **Expected next, not observed:** the checkout is shallow, and part of the suite needs the full
-  git history (`ENVIRONMENT_NOTES.md`, EN-03). Others may appear once these are fixed.
-
-**Records this corrects:** `GATE_RUN_REPORT.md` ("CI runs the identical script … on every push",
-and its preflight rows marked "Done") and `SLICE_0_CLOSURE_PACK.md` §2 were written about the
-runs of 2026-09-18. `README.md`'s line on `.github/workflows/` describes what the workflow is
-meant to do. None describes the present state, and no closure record said that CI was failing.
-Every result reported since is from local runs.
+- **From `d9e65b7` (2026-09-19) to `f265834` no run succeeded**, and the job that runs the suite
+  had never run. No closure record said so. The causes and the repair are in
+  `ENVIRONMENT_NOTES.md`, EN-04.
+- **The repaired workflow ran the suite there: 5940 of 5940 passed** at `303b04c` (run
+  52299937203, 2026-12-28), the same number as the bound run. That run's last step then failed,
+  because the committed authorization matrix still held the previous counts; the commit that
+  adds this line updates it. The first attempt, at `fe15861`, passed 5934 of 5938 and showed two
+  faults, repaired in `303b04c` (EN-04).
+- The project fixes no package version, so a later run of the same commit can meet newer
+  packages.
 
 ---
 
 ## 4. Also found, outside the 49 scenarios
 
-`POST /parties/{party_id}/consents` and `POST /parties/{party_id}/contact-points/phone` answer
-**`500 INTERNAL_ERROR`** when staff name a party that does not exist. The contract declares
-`404`. Nothing is written and the answer reveals no internals. It is a defect, not repaired here.
-Of the operations probed that name a record in their path, only these two did so. Identifiers
-inside bodies were not examined.
+- **Repaired:** a command naming a party that does not exist answered `500 INTERNAL_ERROR`. The
+  two routes that name it in the path, `POST /parties/{party_id}/consents` and
+  `POST /parties/{party_id}/contact-points/phone`, answer the contract's `404`. `POST /requests`,
+  which names it in the body, answers `422`, as an offer's `party_id` does. Tests:
+  `test_missing_party_404::test_staff_get_404_and_nothing_is_written`,
+  `test_missing_party_404::test_a_request_for_a_party_that_does_not_exist_is_422_and_writes_nothing`.
+- **Not repaired:** four fields that name another record still answer `500` when it does not
+  exist: `primary_location_id` in `POST /requests` and in `PATCH /requests/{request_id}`, and
+  `evidence_observation_id` in `POST /parties/{party_id}/consents` and
+  `POST /consents/{consent_id}/revoke`. Found by a probe of the identifiers in the request
+  bodies on 2026-12-28.
 
 ---
 
@@ -222,11 +206,9 @@ inside bodies were not examined.
 
 | | Gap | What closes it | Whose decision |
 |---|---|---|---|
-| 1 | CI (§3) | Repair the workflow, then see the whole suite pass there | The user approves the change |
-| 2 | D01, D03, E01, E03, K04, K05 | Write the missing tests. No behaviour is expected to change | The user approves the work |
-| 3 | The two `500` answers (§4) | A test that fails first, then the repair to `404` | The user approves the work |
-| 4 | F05 | Decide where the date of an availability change is recorded: a contract addition, then code and a test | **The user** |
-| 5 | A03 (property), C01 (RENT), C02, D05, J03 | Build each one, or record it as outside the first release. **The gate's text has no exception for A–H**, so leaving one out changes the gate itself | **The user** |
+| 1 | F05 | Decide where the date of an availability change is recorded: a contract addition, then code and a test | **The user** |
+| 2 | A03 (property), C01 (RENT), C02, D05, J03 | Build each one, or record it as outside the first release. **The gate's text has no exception for A–H**, so leaving one out changes the gate itself | **The user** |
+| 3 | The four `500` answers left (§4) | A test that fails first, then the repair to `422` | The user approves the work |
 
 Beyond this gate and unchanged by it: R-1 is UNMET; K06 must be proved again on the deployed
 server; OQ8-1 and Q10-5 are open. No real event, deployment or secret is allowed by this

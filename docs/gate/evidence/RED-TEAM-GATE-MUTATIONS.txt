@@ -1,0 +1,380 @@
+TURAB — the release gate's missing tests, and the missing-party answer
+============================================================
+Base commit       : fe15861c9ba8d45023c82ec82ab712ec3f987e98
+Source fingerprint: 20963c7b281a727f0c8e4ad2e89a19c826d71fc2d71fc2fac9573d5e0c29cee6
+Working tree      : CLEAN
+Recorded          : 2026-12-28 12:34:39 UTC
+Test file         : 33 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   33 passed, 2 warnings in 15.96s
+== A1 a new price reaches the property's other offers [src/turab/services/offers.py, 1 site(s)]  restored: sha256 e0c33ac0c2f50aeb identical
+   test: tests/test_red_team_gate.py::test_d01_a_change_to_one_offer_leaves_the_others_untouched
+   1 failed, 2 warnings in 3.99s
+   FAILED test_d01_a_change_to_one_offer_leaves_the_others_untouched
+   cause: AssertionError: assert {'58f99939-a8... 'RENT', ...}} == {'58f99939-a8... 'RENT', ...}}
+   cause: E   AssertionError: assert {'58f99939-a8... 'RENT', ...}} == {'58f99939-a8... 'RENT', ...}}
+== A2 a confirmation reaches the property's other offers [src/turab/services/offers.py, 1 site(s)]  restored: sha256 e0c33ac0c2f50aeb identical
+   test: tests/test_red_team_gate.py::test_d01_a_change_to_one_offer_leaves_the_others_untouched
+   1 failed, 2 warnings in 4.19s
+   FAILED test_d01_a_change_to_one_offer_leaves_the_others_untouched
+   cause: AssertionError: assert {'4f68b0a9-af... 'RENT', ...}} == {'4f68b0a9-af... 'RENT', ...}}
+   cause: E   AssertionError: assert {'4f68b0a9-af... 'RENT', ...}} == {'4f68b0a9-af... 'RENT', ...}}
+== A3 confirming the property confirms its offers [src/turab/services/properties.py, 1 site(s)]  restored: sha256 2e230d75011787cf identical
+   test: tests/test_red_team_gate.py::test_d03_each_reconfirmation_moves_its_own_clock_only
+   1 failed, 2 warnings in 4.04s
+   FAILED test_d03_each_reconfirmation_moves_its_own_clock_only
+   cause: AssertionError: the property's reconfirmation refreshed the offer
+   cause: E   AssertionError: the property's reconfirmation refreshed the offer
+== A4 confirming the offer confirms its property [src/turab/services/offers.py, 1 site(s)]  restored: sha256 e0c33ac0c2f50aeb identical
+   test: tests/test_red_team_gate.py::test_d03_each_reconfirmation_moves_its_own_clock_only
+   1 failed, 2 warnings in 4.23s
+   FAILED test_d03_each_reconfirmation_moves_its_own_clock_only
+   cause: AssertionError: the offer's reconfirmation refreshed the property
+   cause: E   AssertionError: the offer's reconfirmation refreshed the property
+== A5 the alias's source links lose their primary mark [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   test: tests/test_red_team_gate.py::test_e01_confirming_same_keeps_every_source_offer_and_claim_as_it_was
+   1 failed, 2 warnings in 4.45s
+   FAILED test_e01_confirming_same_keeps_every_source_offer_and_claim_as_it_was
+   cause: AssertionError: assert {'sources': (...3ad9ce'), ...} == {'sources': (...3ad9ce'), ...}
+   cause: E   AssertionError: assert {'sources': (...3ad9ce'), ...} == {'sources': (...3ad9ce'), ...}
+== A6 the alias's offers are moved to the canonical [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   test: tests/test_red_team_gate.py::test_e01_confirming_same_keeps_every_source_offer_and_claim_as_it_was
+   1 failed, 2 warnings in 4.44s
+   FAILED test_e01_confirming_same_keeps_every_source_offer_and_claim_as_it_was
+   cause: AssertionError: assert {'sources': (...d65a37'), ...} == {'sources': (...d65a37'), ...}
+   cause: E   AssertionError: assert {'sources': (...d65a37'), ...} == {'sources': (...d65a37'), ...}
+== A7 a source is added for the merge [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   test: tests/test_red_team_gate.py::test_e01_confirming_same_keeps_every_source_offer_and_claim_as_it_was
+   1 failed, 2 warnings in 4.37s
+   FAILED test_e01_confirming_same_keeps_every_source_offer_and_claim_as_it_was
+   cause: AssertionError: assert {'sources': (...6f926c'), ...} == {'sources': (...6f926c'), ...}
+   cause: E   AssertionError: assert {'sources': (...6f926c'), ...} == {'sources': (...6f926c'), ...}
+== A8 DISTINCT makes an alias [src/turab/services/identity.py, 1 site(s)]  restored: sha256 9158dead12f08739 identical
+   test: tests/test_red_team_gate.py::test_e03_units_that_share_images_confirmed_distinct_get_no_alias
+   1 failed, 2 warnings in 4.12s
+   FAILED test_e03_units_that_share_images_confirmed_distinct_get_no_alias
+   cause: AssertionError: assert [{'?column?': 1}] == []
+   cause: E   AssertionError: assert [{'?column?': 1}] == []
+== A9 the offers PATCH drops an undeclared field silently [src/turab/api/routes/offers.py, 1 site(s)]  restored: sha256 688d503a5873eef2 identical
+   test: tests/test_red_team_gate.py::test_k04_a_generic_patch_refuses_the_field_and_changes_nothing[status-/offers/{offer_id}]
+   1 failed, 2 warnings in 3.90s
+   FAILED test_k04_a_generic_patch_refuses_the_field_and_changes_nothing[status-/offers/{offer_id}]
+   cause: AssertionError: {"offer_id":"c30b88ba-e8bf-446e-b3af-90320607a6b3","property_id":"82d1850b-51d3-4dd5-81af-2cae1d091e96","party_id":"f1000000-0000-4000-8000-000000000002",
+   cause: E   AssertionError: {"offer_id":"c30b88ba-e8bf-446e-b3af-90320607a6b3","property_id":"82d1850b-51d3-4dd5-81af-2cae1d091e96","party_id":"f1000000-0000-4000-8000-0000000000
+== A10 the parties PATCH drops an undeclared field silently [src/turab/api/routes/parties.py, 1 site(s)]  restored: sha256 17c29f2387f18533 identical
+   test: tests/test_red_team_gate.py::test_k04_a_generic_patch_refuses_the_field_and_changes_nothing[status-/parties/{party_id}]
+   1 failed, 2 warnings in 3.94s
+   FAILED test_k04_a_generic_patch_refuses_the_field_and_changes_nothing[status-/parties/{party_id}]
+   cause: AssertionError: {"party_id":"c39c9bb2-289c-4202-a8c8-7b9c88bbc354","kind":"PERSON","status":"DISCOVERED","display_name":"k04","legal_name":null,"version":2,"created_at":"
+   cause: E   AssertionError: {"party_id":"c39c9bb2-289c-4202-a8c8-7b9c88bbc354","kind":"PERSON","status":"DISCOVERED","display_name":"k04","legal_name":null,"version":2,"created_a
+== A11 the properties PATCH drops an undeclared field silently [src/turab/api/routes/properties.py, 1 site(s)]  restored: sha256 30d799680f900e22 identical
+   test: tests/test_red_team_gate.py::test_k04_a_generic_patch_refuses_the_field_and_changes_nothing[status-/properties/{property_id}]
+   1 failed, 2 warnings in 4.12s
+   FAILED test_k04_a_generic_patch_refuses_the_field_and_changes_nothing[status-/properties/{property_id}]
+   cause: AssertionError: {"property_id":"51c1b315-896c-421f-83f2-9c0dbfff9854","property_type":"APARTMENT","supply_mode":"PUBLIC","management_mode":"ASSISTED","claim_status":"UNCL
+   cause: E   AssertionError: {"property_id":"51c1b315-896c-421f-83f2-9c0dbfff9854","property_type":"APARTMENT","supply_mode":"PUBLIC","management_mode":"ASSISTED","claim_status":"
+== A12 the requests PATCH drops an undeclared field silently [src/turab/api/routes/requests.py, 1 site(s)]  restored: sha256 49ac6f7fcb74dc8b identical
+   test: tests/test_red_team_gate.py::test_k04_a_generic_patch_refuses_the_field_and_changes_nothing[status-/requests/{request_id}]
+   1 failed, 2 warnings in 4.23s
+   FAILED test_k04_a_generic_patch_refuses_the_field_and_changes_nothing[status-/requests/{request_id}]
+   cause: AssertionError: {"request_id":"a5fa9b54-6ca5-41e6-b524-99b4431e393e","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","intent":
+   cause: E   AssertionError: {"request_id":"a5fa9b54-6ca5-41e6-b524-99b4431e393e","party_id":"f1000000-0000-4000-8000-000000000001","status":"RAW","transaction_intent":"BUY","inte
+== F1 a consent is granted unchecked [src/turab/services/consent.py, 1 site(s)]  restored: sha256 981948b38b6df742 identical
+   test: tests/test_missing_party_404.py::test_staff_get_404_and_nothing_is_written[ACC_OPERATOR-consents-body0]
+   1 failed, 2 warnings in 3.88s
+   FAILED test_staff_get_404_and_nothing_is_written[ACC_OPERATOR-consents-body0]
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"1b7440c88f8348859e847dbcb4aa984f"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"1b7440c88f8348859e847dbcb4aa984f"}
+== F2 a phone is attached unchecked [src/turab/services/parties.py, 1 site(s)]  restored: sha256 0fc7a51548eb510f identical
+   test: tests/test_missing_party_404.py::test_staff_get_404_and_nothing_is_written[ACC_OPERATOR-contact-points/phone-body1]
+   1 failed, 2 warnings in 3.62s
+   FAILED test_staff_get_404_and_nothing_is_written[ACC_OPERATOR-contact-points/phone-body1]
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"72f894c5bdf64458baa2b7b960a872db"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"72f894c5bdf64458baa2b7b960a872db"}
+== F3 a request is created unchecked [src/turab/services/requests.py, 1 site(s)]  restored: sha256 5c907ee520be4589 identical
+   test: tests/test_missing_party_404.py::test_a_request_for_a_party_that_does_not_exist_is_422_and_writes_nothing[ACC_OPERATOR]
+   1 failed, 2 warnings in 3.94s
+   FAILED test_a_request_for_a_party_that_does_not_exist_is_422_and_writes_nothing[ACC_OPERATOR]
+   cause: AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"7ac521f6ebd74c9ca20e2e5793d431a2"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Internal error","status":500,"code":"INTERNAL_ERROR","trace_id":"7ac521f6ebd74c9ca20e2e5793d431a2"}
+== P1 postPartiesPartyIdConsents: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/parties/{party_id}/consents]
+   1 failed, 2 warnings in 4.18s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/parties/{party_id}/consents]
+   cause: AssertionError: {"status":"GRANTED","consent_id":"3e9ce51e-3383-4520-90f5-748783ec4d78"}
+   cause: E   AssertionError: {"status":"GRANTED","consent_id":"3e9ce51e-3383-4520-90f5-748783ec4d78"}
+== P2 attachPartyPhoneContactPoint: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/parties/{party_id}/contact-points/phone]
+   1 failed, 2 warnings in 3.98s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/parties/{party_id}/contact-points/phone]
+   cause: AssertionError: {"kind":"PHONE","display_value":"+213770410001","control_status":"UNVERIFIED","contact_point_id":"4704d341-eac0-4ee4-919e-00a090ac305b","normalized_value"
+   cause: E   AssertionError: {"kind":"PHONE","display_value":"+213770410001","control_status":"UNVERIFIED","contact_point_id":"4704d341-eac0-4ee4-919e-00a090ac305b","normalized_va
+== P3 postConsentsBindings: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/consents/bindings]
+   1 failed, 2 warnings in 4.24s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/consents/bindings]
+   cause: AssertionError: {"purpose":"ASSISTED_ENTRY","bound_at":"2026-12-28T12:36:22.449734+00:00","consent_id":"78d05093-830e-4027-ba90-0cbf548b080f","revoked_at":null,"resource_
+   cause: E   AssertionError: {"purpose":"ASSISTED_ENTRY","bound_at":"2026-12-28T12:36:22.449734+00:00","consent_id":"78d05093-830e-4027-ba90-0cbf548b080f","revoked_at":null,"resou
+== P4 postConsentsConsentIdRevoke: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/consents/{consent_id}/revoke]
+   1 failed, 2 warnings in 4.16s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/consents/{consent_id}/revoke]
+   cause: AssertionError: {"status":"REVOKED","consent_id":"6c9824b5-433f-439e-9cf6-64a9835bf243","revoked_at":"2026-12-28T12:36:27.344496+00:00"}
+   cause: E   AssertionError: {"status":"REVOKED","consent_id":"6c9824b5-433f-439e-9cf6-64a9835bf243","revoked_at":"2026-12-28T12:36:27.344496+00:00"}
+== P5 postExternalLeads: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/external-leads]
+   1 failed, 2 warnings in 3.94s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/external-leads]
+   cause: AssertionError: {"status":"DISCOVERED","source_id":"08b71d95-c0ef-4620-aec4-5d39bfa2188f","external_lead_id":"3e88bf94-3206-4e35-8793-3fbc6d7f2c83"}
+   cause: E   AssertionError: {"status":"DISCOVERED","source_id":"08b71d95-c0ef-4620-aec4-5d39bfa2188f","external_lead_id":"3e88bf94-3206-4e35-8793-3fbc6d7f2c83"}
+== P6 postRequestsRequestIdState: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/requests/{request_id}/state]
+   1 failed, 2 warnings in 4.20s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/requests/{request_id}/state]
+   cause: AssertionError: {"intent":"ACTIVE_SEARCH","status":"CONTACTED","payment":"UNDECIDED","version":2,"party_id":"f1000000-0000-4000-8000-000000000001","created_at":"2026-12-2
+   cause: E   AssertionError: {"intent":"ACTIVE_SEARCH","status":"CONTACTED","payment":"UNDECIDED","version":2,"party_id":"f1000000-0000-4000-8000-000000000001","created_at":"2026-
+== P7 postRequestsRequestIdReconfirm: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/requests/{request_id}/reconfirm]
+   1 failed, 2 warnings in 4.04s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/requests/{request_id}/reconfirm]
+   cause: AssertionError: {"intent":"ACTIVE_SEARCH","status":"RAW","payment":"UNDECIDED","version":2,"party_id":"f1000000-0000-4000-8000-000000000001","created_at":"2026-12-28T12:3
+   cause: E   AssertionError: {"intent":"ACTIVE_SEARCH","status":"RAW","payment":"UNDECIDED","version":2,"party_id":"f1000000-0000-4000-8000-000000000001","created_at":"2026-12-28T
+== P8 postProperties: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/properties]
+   1 failed, 2 warnings in 4.33s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/properties]
+   cause: AssertionError: {"version":1,"created_at":"2026-12-28T12:36:46.702805+00:00","updated_at":"2026-12-28T12:36:46.702805+00:00","property_id":"b920cc4d-fc7d-4535-acee-b7e33b
+   cause: E   AssertionError: {"version":1,"created_at":"2026-12-28T12:36:46.702805+00:00","updated_at":"2026-12-28T12:36:46.702805+00:00","property_id":"b920cc4d-fc7d-4535-acee-b7
+== P9 postPropertiesPropertyIdReconfirm: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/properties/{property_id}/reconfirm]
+   1 failed, 2 warnings in 4.14s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/properties/{property_id}/reconfirm]
+   cause: AssertionError: {"version":2,"created_at":"2026-12-28T12:36:51.417577+00:00","updated_at":"2026-12-28T12:36:51.519214+00:00","property_id":"8805e1ce-4375-4bb1-b15a-d86071
+   cause: E   AssertionError: {"version":2,"created_at":"2026-12-28T12:36:51.417577+00:00","updated_at":"2026-12-28T12:36:51.519214+00:00","property_id":"8805e1ce-4375-4bb1-b15a-d8
+== P10 postPropertiesPropertyIdRelations: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/properties/{property_id}/relations]
+   1 failed, 2 warnings in 4.07s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/properties/{property_id}/relations]
+   cause: AssertionError: {"party_id":"f1000000-0000-4000-8000-000000000002","valid_to":null,"created_at":"2026-12-28T12:36:56.307247+00:00","valid_from":"2026-12-28T12:36:56.30724
+   cause: E   AssertionError: {"party_id":"f1000000-0000-4000-8000-000000000002","valid_to":null,"created_at":"2026-12-28T12:36:56.307247+00:00","valid_from":"2026-12-28T12:36:56.3
+== P11 postPropertyRelationEnd: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/properties/{property_id}/relations/{relation_id}/end]
+   1 failed, 2 warnings in 4.25s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/properties/{property_id}/relations/{relation_id}/end]
+   cause: AssertionError: {"party_id":"f1000000-0000-4000-8000-000000000002","valid_to":"2026-12-28T12:37:01.398621+00:00","created_at":"2026-12-28T12:37:01.306640+00:00","valid_fr
+   cause: E   AssertionError: {"party_id":"f1000000-0000-4000-8000-000000000002","valid_to":"2026-12-28T12:37:01.398621+00:00","created_at":"2026-12-28T12:37:01.306640+00:00","vali
+== P12 postOffersOfferIdState: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/offers/{offer_id}/state]
+   1 failed, 2 warnings in 4.08s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/offers/{offer_id}/state]
+   cause: AssertionError: {"status":"ACTIVE","version":2,"offer_id":"2687ee9b-4936-4d96-8622-530fa98c8009","party_id":"f1000000-0000-4000-8000-000000000002","created_at":"2026-12-2
+   cause: E   AssertionError: {"status":"ACTIVE","version":2,"offer_id":"2687ee9b-4936-4d96-8622-530fa98c8009","party_id":"f1000000-0000-4000-8000-000000000002","created_at":"2026-
+== P13 postOffersOfferIdSources: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/offers/{offer_id}/sources]
+   1 failed, 2 warnings in 4.10s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/offers/{offer_id}/sources]
+   cause: E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+   cause: json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+== P14 postOffersOfferIdReconfirm: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/offers/{offer_id}/reconfirm]
+   1 failed, 2 warnings in 4.12s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/offers/{offer_id}/reconfirm]
+   cause: AssertionError: {"status":"DRAFT","version":2,"offer_id":"2f0496f2-2f24-4e8a-b545-63ca4b047bee","party_id":"f1000000-0000-4000-8000-000000000002","created_at":"2026-12-28
+   cause: E   AssertionError: {"status":"DRAFT","version":2,"offer_id":"2f0496f2-2f24-4e8a-b545-63ca4b047bee","party_id":"f1000000-0000-4000-8000-000000000002","created_at":"2026-1
+
+SURVIVING MUTATIONS: none
+
+
+TURAB — the release gate's missing tests, and the missing-party answer
+============================================================
+Base commit       : fe15861c9ba8d45023c82ec82ab712ec3f987e98
+Source fingerprint: 20963c7b281a727f0c8e4ad2e89a19c826d71fc2d71fc2fac9573d5e0c29cee6
+Working tree      : CLEAN
+Recorded          : 2026-12-28 12:34:39 UTC
+Test file         : 33 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   33 passed, 2 warnings in 15.48s
+== P15 postObservations: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/observations]
+   1 failed, 2 warnings in 3.98s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/observations]
+   cause: AssertionError: {"recorded_at":"2026-12-28T12:35:00.339307+00:00","observation_id":"20cff509-ce9d-4f45-8b37-1f76ad3d9076"}
+   cause: E   AssertionError: {"recorded_at":"2026-12-28T12:35:00.339307+00:00","observation_id":"20cff509-ce9d-4f45-8b37-1f76ad3d9076"}
+== P16 postClaims: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/claims]
+   1 failed, 2 warnings in 4.26s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/claims]
+   cause: AssertionError: {"status":"ACTIVE","claim_id":"f5d5b320-36f9-4583-a41e-2b2834376f9c","verification_level":"DECLARED"}
+   cause: E   AssertionError: {"status":"ACTIVE","claim_id":"f5d5b320-36f9-4583-a41e-2b2834376f9c","verification_level":"DECLARED"}
+== P17 postClaimsClaimIdVerificationEvents: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/claims/{claim_id}/verification-events]
+   1 failed, 2 warnings in 4.10s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/claims/{claim_id}/verification-events]
+   cause: AssertionError: {"level":"DOCUMENT_SEEN","outcome":"CONFIRMED","verification_event_id":"3f46a036-590c-41a8-8692-fe8d9b0e4a2f"}
+   cause: E   AssertionError: {"level":"DOCUMENT_SEEN","outcome":"CONFIRMED","verification_event_id":"3f46a036-590c-41a8-8692-fe8d9b0e4a2f"}
+== P18 postResolutions: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/resolutions]
+   1 failed, 2 warnings in 4.17s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/resolutions]
+   cause: AssertionError: {"resolution_status":"CURRENT","resolved_value_id":"59cb9c6a-7427-430c-9092-3111107214ba"}
+   cause: E   AssertionError: {"resolution_status":"CURRENT","resolved_value_id":"59cb9c6a-7427-430c-9092-3111107214ba"}
+== P19 postIdentityCandidatesGenerate: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/identity/candidates/generate]
+   1 failed, 2 warnings in 4.09s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/identity/candidates/generate]
+   cause: AttributeError: 'list' object has no attribute 'get'
+   cause: E   AttributeError: 'list' object has no attribute 'get'
+== P20 postIdentityCandidatesCandidateIdReview: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/identity/candidates/{candidate_id}/review]
+   1 failed, 2 warnings in 4.26s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/identity/candidates/{candidate_id}/review]
+   cause: AssertionError: {"signals":{"floors":"BOTH_UNKNOWN","blocking":{"same_property_type":true,"same_canonical_location":true},"land_area":"CLOSE","built_area":"BOTH_UNKNOWN",
+   cause: E   AssertionError: {"signals":{"floors":"BOTH_UNKNOWN","blocking":{"same_property_type":true,"same_canonical_location":true},"land_area":"CLOSE","built_area":"BOTH_UNKNO
+== P21 postRecordsClaim: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/records/claim]
+   1 failed, 2 warnings in 3.98s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/records/claim]
+   cause: AssertionError: {"outcome":"CLAIMED","resource_id":"a71e899e-6491-4f75-b8e8-4004877c0cc1","resource_type":"REQUEST","claim_event_id":"c30c9d5a-1037-4d4f-a349-72dc5792ae25
+   cause: E   AssertionError: {"outcome":"CLAIMED","resource_id":"a71e899e-6491-4f75-b8e8-4004877c0cc1","resource_type":"REQUEST","claim_event_id":"c30c9d5a-1037-4d4f-a349-72dc5792
+== P22 postAiProposalsProposalIdDecision: the body is not in the fingerprint [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/ai-proposals/{proposal_id}/decision]
+   1 failed, 2 warnings in 4.53s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/ai-proposals/{proposal_id}/decision]
+   cause: AssertionError: {"claim_id":null,"decision":"REJECTED","proposal_id":"1d786c34-830b-468b-9d50-b43545b20602"}
+   cause: E   AssertionError: {"claim_id":null,"decision":"REJECTED","proposal_id":"1d786c34-830b-468b-9d50-b43545b20602"}
+== R1 postPartiesPartyIdConsents: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/parties/{party_id}/consents]
+   1 failed, 2 warnings in 3.91s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/parties/{party_id}/consents]
+   cause: AssertionError: assert (201, {'conse...': 'GRANTED'}) == (201, {'conse...': 'GRANTED'})
+   cause: E   AssertionError: assert (201, {'conse...': 'GRANTED'}) == (201, {'conse...': 'GRANTED'})
+== R2 attachPartyPhoneContactPoint: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/parties/{party_id}/contact-points/phone]
+   1 failed, 2 warnings in 4.16s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/parties/{party_id}/contact-points/phone]
+   cause: AssertionError: {"contact_point_id":"6dcfc8cc-a0c7-4372-9fbf-4a11e733d3d4","kind":"PHONE","normalized_value":"+213770410002","display_value":"+213770410002","control_stat
+   cause: E   AssertionError: {"contact_point_id":"6dcfc8cc-a0c7-4372-9fbf-4a11e733d3d4","kind":"PHONE","normalized_value":"+213770410002","display_value":"+213770410002","control_
+== R3 postConsentsBindings: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/consents/bindings]
+   1 failed, 2 warnings in 4.09s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/consents/bindings]
+   cause: AssertionError: assert (422, {'type'...FAILED', ...}) == (200, {'conse...EQUEST', ...})
+   cause: E   AssertionError: assert (422, {'type'...FAILED', ...}) == (200, {'conse...EQUEST', ...})
+== R4 postConsentsConsentIdRevoke: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/consents/{consent_id}/revoke]
+   1 failed, 2 warnings in 3.87s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/consents/{consent_id}/revoke]
+   cause: AssertionError: {"consent_id":"c56f0901-95c5-43fe-8a3e-ad8767c02fbe","status":"REVOKED","revoked_at":"2026-12-28T12:35:53.421219+00:00"}
+   cause: E   AssertionError: {"consent_id":"c56f0901-95c5-43fe-8a3e-ad8767c02fbe","status":"REVOKED","revoked_at":"2026-12-28T12:35:53.421219+00:00"}
+== R5 postExternalLeads: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/external-leads]
+   1 failed, 2 warnings in 5.34s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/external-leads]
+   cause: AssertionError: assert (201, {'exter...f9cf3e9f9fa'}) == (201, {'exter...0af378e824f'})
+   cause: E   AssertionError: assert (201, {'exter...f9cf3e9f9fa'}) == (201, {'exter...0af378e824f'})
+== R6 postRequestsRequestIdState: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/requests/{request_id}/state]
+   1 failed, 2 warnings in 4.09s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/requests/{request_id}/state]
+   cause: AssertionError: assert (422, {'type'...FAILED', ...}) == (200, {'reque...: 'BUY', ...})
+   cause: E   AssertionError: assert (422, {'type'...FAILED', ...}) == (200, {'reque...: 'BUY', ...})
+== R7 postRequestsRequestIdReconfirm: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/requests/{request_id}/reconfirm]
+   1 failed, 2 warnings in 4.35s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/requests/{request_id}/reconfirm]
+   cause: AssertionError: assert (200, {'reque...: 'BUY', ...}) == (200, {'reque...: 'BUY', ...})
+   cause: E   AssertionError: assert (200, {'reque...: 'BUY', ...}) == (200, {'reque...: 'BUY', ...})
+== R8 postProperties: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/properties]
+   1 failed, 2 warnings in 4.16s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/properties]
+   cause: AssertionError: assert (201, {'prope...SISTED', ...}) == (201, {'prope...SISTED', ...})
+   cause: E   AssertionError: assert (201, {'prope...SISTED', ...}) == (201, {'prope...SISTED', ...})
+== R9 postPropertiesPropertyIdReconfirm: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/properties/{property_id}/reconfirm]
+   1 failed, 2 warnings in 4.03s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/properties/{property_id}/reconfirm]
+   cause: AssertionError: assert (200, {'prope...SISTED', ...}) == (200, {'prope...SISTED', ...})
+   cause: E   AssertionError: assert (200, {'prope...SISTED', ...}) == (200, {'prope...SISTED', ...})
+== R10 postPropertiesPropertyIdRelations: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/properties/{property_id}/relations]
+   1 failed, 2 warnings in 4.25s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/properties/{property_id}/relations]
+   cause: AssertionError: assert (409, {'type'...VERLAP', ...}) == (201, {'party...CLARED', ...})
+   cause: E   AssertionError: assert (409, {'type'...VERLAP', ...}) == (201, {'party...CLARED', ...})
+== R11 postPropertyRelationEnd: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/properties/{property_id}/relations/{relation_id}/end]
+   1 failed, 2 warnings in 4.08s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/properties/{property_id}/relations/{relation_id}/end]
+   cause: AssertionError: assert (409, {'type'..._ENDED', ...}) == (200, {'party...CLARED', ...})
+   cause: E   AssertionError: assert (409, {'type'..._ENDED', ...}) == (200, {'party...CLARED', ...})
+== R12 postOffersOfferIdState: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/offers/{offer_id}/state]
+   1 failed, 2 warnings in 4.16s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/offers/{offer_id}/state]
+   cause: AssertionError: assert (422, {'type'...FAILED', ...}) == (200, {'offer... 'SALE', ...})
+   cause: E   AssertionError: assert (422, {'type'...FAILED', ...}) == (200, {'offer... 'SALE', ...})
+== R13 postOffersOfferIdSources: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/offers/{offer_id}/sources]
+   1 failed, 2 warnings in 4.34s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/offers/{offer_id}/sources]
+   cause: E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+   cause: json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+== R14 postOffersOfferIdReconfirm: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/offers/{offer_id}/reconfirm]
+   1 failed, 2 warnings in 4.21s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/offers/{offer_id}/reconfirm]
+   cause: AssertionError: assert (200, {'offer... 'SALE', ...}) == (200, {'offer... 'SALE', ...})
+   cause: E   AssertionError: assert (200, {'offer... 'SALE', ...}) == (200, {'offer... 'SALE', ...})
+== R15 postObservations: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/observations]
+   1 failed, 2 warnings in 4.15s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/observations]
+   cause: AssertionError: assert (201, {'obser...57457+00:00'}) == (201, {'obser...14411+00:00'})
+   cause: E   AssertionError: assert (201, {'obser...57457+00:00'}) == (201, {'obser...14411+00:00'})
+== R16 postClaims: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/claims]
+   1 failed, 2 warnings in 4.23s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/claims]
+   cause: AssertionError: assert (201, {'claim...s': 'ACTIVE'}) == (201, {'claim...s': 'ACTIVE'})
+   cause: E   AssertionError: assert (201, {'claim...s': 'ACTIVE'}) == (201, {'claim...s': 'ACTIVE'})
+== R17 postClaimsClaimIdVerificationEvents: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/claims/{claim_id}/verification-events]
+   1 failed, 2 warnings in 4.28s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/claims/{claim_id}/verification-events]
+   cause: AssertionError: assert (201, {'verif... 'CONFIRMED'}) == (201, {'verif... 'CONFIRMED'})
+   cause: E   AssertionError: assert (201, {'verif... 'CONFIRMED'}) == (201, {'verif... 'CONFIRMED'})
+== R18 postResolutions: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/resolutions]
+   1 failed, 2 warnings in 4.27s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/resolutions]
+   cause: AssertionError: assert (201, {'resol...': 'CURRENT'}) == (201, {'resol...': 'CURRENT'})
+   cause: E   AssertionError: assert (201, {'resol...': 'CURRENT'}) == (201, {'resol...': 'CURRENT'})
+== R19 postIdentityCandidatesGenerate: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/identity/candidates/generate]
+   1 failed, 2 warnings in 4.19s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/identity/candidates/generate]
+   cause: AttributeError: 'list' object has no attribute 'get'
+   cause: E   AttributeError: 'list' object has no attribute 'get'
+== R20 postIdentityCandidatesCandidateIdReview: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/identity/candidates/{candidate_id}/review]
+   1 failed, 2 warnings in 4.30s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/identity/candidates/{candidate_id}/review]
+   cause: AssertionError: assert (409, {'type'...ECIDED', ...}) == (200, {'ident...', ...}, ...})
+   cause: E   AssertionError: assert (409, {'type'...ECIDED', ...}) == (200, {'ident...', ...}, ...})
+== R21 postRecordsClaim: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/records/claim]
+   1 failed, 2 warnings in 4.06s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/records/claim]
+   cause: AssertionError: assert (200, {'outco...34bd895158a'}) == (200, {'outco...34bd895158a'})
+   cause: E   AssertionError: assert (200, {'outco...34bd895158a'}) == (200, {'outco...34bd895158a'})
+== R22 postAiProposalsProposalIdDecision: the key is ignored [src/turab/services/command.py, 1 site(s)]  restored: sha256 61eff3c537227a05 identical
+   test: tests/test_red_team_gate.py::test_k05_the_key_replays_its_body_and_refuses_another[/ai-proposals/{proposal_id}/decision]
+   1 failed, 2 warnings in 4.28s
+   FAILED test_k05_the_key_replays_its_body_and_refuses_another[/ai-proposals/{proposal_id}/decision]
+   cause: AssertionError: assert (409, {'type'...ECIDED', ...}) == (201, {'propo...im_id': None})
+   cause: E   AssertionError: assert (409, {'type'...ECIDED', ...}) == (201, {'propo...im_id': None})
+
+SURVIVING MUTATIONS: none
