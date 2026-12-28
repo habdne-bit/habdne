@@ -285,7 +285,7 @@ def test_a_bad_date_is_refused_and_writes_nothing(client, engine, ids, prop, lab
     before, row = _state(engine), _property(engine, prop)
     key = str(uuid.uuid4())
     r = _reconfirm(client, ids.ACC_AMINA, prop, key, availability="UNAVAILABLE", **dates)
-    assert (r.status_code, r.json()["code"]) == (422, "VALIDATION_FAILED"), f"{label}: {r.text}"
+    assert (r.status_code, r.json().get("code")) == (422, "VALIDATION_FAILED"), f"{label}: {r.text}"
     assert "valid_from" in r.text, "the refused field is named"
     assert (_state(engine), _property(engine, prop)) == (before, row)
     assert _reconfirm(client, ids.ACC_AMINA, prop, key,
@@ -302,7 +302,7 @@ def test_the_date_is_part_of_what_the_key_covers(client, engine, ids, prop):
     assert (again.status_code, again.json()) == (200, first.json())
     other = _reconfirm(client, ids.ACC_AMINA, prop, key,
                        **{**body, "valid_from": LEARNED.isoformat()})
-    assert (other.status_code, other.json()["code"]) == (409, "IDEMPOTENCY_KEY_CONFLICT")
+    assert (other.status_code, other.json().get("code")) == (409, "IDEMPOTENCY_KEY_CONFLICT")
     assert _state(engine) == after
 
 

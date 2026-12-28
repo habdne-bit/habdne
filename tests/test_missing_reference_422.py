@@ -51,7 +51,7 @@ def _state(engine):
 
 
 def _answer(r):
-    return r.status_code, r.json()["code"]
+    return r.status_code, r.json().get("code")
 
 
 @pytest.fixture

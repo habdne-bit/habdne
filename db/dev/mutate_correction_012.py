@@ -69,9 +69,18 @@ MUTATIONS = [
  ("F10 the route forgets the date", ROUTE, "valid_from=body.valid_from, ", "", FIELD),
  ("F11 the claim's record time takes the date", PROVENANCE,
   '''                           extracted_by, observed_at, valid_from,
-                           recorded_by_account_id)''',
-  '''                           extracted_by, observed_at, recorded_at,
-                           recorded_by_account_id)''', FIELD),
+                           recorded_by_account_id)
+                    VALUES (:subject_id, :code, CAST(:value AS jsonb),
+                            :asserted_by, :observation_id, :source,
+                            :extracted_by, clock_timestamp(), :valid_from,
+''',
+  '''                           extracted_by, observed_at, valid_from, recorded_at,
+                           recorded_by_account_id)
+                    VALUES (:subject_id, :code, CAST(:value AS jsonb),
+                            :asserted_by, :observation_id, :source,
+                            :extracted_by, clock_timestamp(), :valid_from,
+                            COALESCE(:valid_from, clock_timestamp()),
+''', FIELD),
 
  ("R1 a request created without the check", REQUESTS,
   '    _require_location(session, optional.get("primary_location_id"))\n', "", REFERENCE),
