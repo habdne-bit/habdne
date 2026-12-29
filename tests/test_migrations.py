@@ -43,7 +43,7 @@ VERSIONS = REPO_ROOT / "db" / "migrations" / "versions"
 sys.path.insert(0, str(REPO_ROOT / "db" / "gate"))
 from migration_deltas import DELTAS, for_revision, split_row  # noqa: E402
 BASELINE = "0001_frozen_baseline_v0_2_3"
-HEAD = "0012_opportunity_responses"
+HEAD = "0013_willingness_statements"
 
 PGHOST = os.environ.get("PGHOST", "127.0.0.1")
 PGUSER = os.environ.get("PGUSER", "turab")
@@ -274,8 +274,8 @@ def _migration_data(connection) -> dict[str, object]:
     not cover and a re-run could therefore disturb unnoticed.
 
     `0002` writes rows (three `reason_codes` in category `REQUEST_CLOSURE`),
-    so do `0007` (four in category `TASK_OUTCOME`) and `0012` (five in
-    `REQUEST_FEEDBACK`); `0003` replaces a
+    so do `0007` (four in category `TASK_OUTCOME`), `0012` (five in
+    `REQUEST_FEEDBACK`) and `0013` (one in `FRESHNESS`); `0003` replaces a
     function body and `0004` adds a constraint, neither of which touches data. The whole `reason_codes` table
     is digested rather than just that category, so a migration that modified a
     SEEDED row — the thing a migration must never do — would also show up.

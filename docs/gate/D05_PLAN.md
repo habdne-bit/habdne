@@ -1,9 +1,10 @@
 # D05 — a POTENTIAL property evaluated on its owner's recorded willingness
-## Implementation plan — **revision 1**
+## Implementation plan — **revision 2**
 
-**Status: PROPOSED on 2026-12-29.** Writing it was agreed by the user; nothing in it is approved,
-and no code, migration or contract change exists. §5 holds the user's decisions. Written and
-reviewed by us (§8), **not independently reviewed**.
+**Status: APPROVED by the user on 2026-12-29,** with QD-1 to QD-6 each as recommended, option (a),
+and its four steps to be carried out to the end. Written and reviewed by us (§8), **not
+independently reviewed**. Revision 2 records that approval and corrects one sentence of §4: the
+expected price is not copied into the provenance row, which says only whether one was stated.
 
 **Goal:** close the part of red-team scenario D05 that is not built, and with it G03's alternative
 ("or potential commercial snapshot"). Nothing else.
@@ -118,10 +119,10 @@ would stand:
 | > maximum, not negotiable | FAIL, `BUDGET_EXCEEDED` |
 | > maximum, otherwise | UNKNOWN, `PRICE_NEGOTIATION_UNCONFIRMED` |
 
-The figure stands in the statement, in the copies the audit and provenance rows keep of it, and in
-the internal commercial snapshot of the match and of its Opportunity. The criterion's row, its
-delta, the diagnostic, the tasks and the customer's view never carry it. A budget failure is
-therefore reported without a "raise the maximum by" suggestion, which would give the price away.
+The figure stands in the statement, in the copy its audit row keeps, and in the internal commercial
+snapshot of the match and of its Opportunity. The criterion's row, its delta, the diagnostic, the
+tasks and the customer's view never carry it. A budget failure is therefore reported without a
+"raise the maximum by" suggestion, which would give the price away.
 
 **Gates.**
 
@@ -145,7 +146,7 @@ therefore reported without a "raise the maximum by" suggestion, which would give
 one's answer for every offer, and an old match replays under the versions it recorded (M-8). As at
 every registry change (G4-19), the next run of a request stores new matches beside the old ones.
 
-## 5. Decisions asked of the user
+## 5. Decisions asked of the user — all answered (a) on 2026-12-29
 
 | # | Question | Options | Recommended |
 |---|---|---|---|

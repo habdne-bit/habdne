@@ -23,7 +23,7 @@ from sqlalchemy.exc import DBAPIError
 #: careless `logger.info(row)` should be defanged rather than shipped.
 _SENSITIVE_KEYS = {
     "otp", "otp_code", "code", "password", "secret", "token", "authorization",
-    "seller_expectation_dzd", "claimed_value", "raw_text", "payload",
+    "seller_expectation_dzd", "expected_price_dzd", "claimed_value", "raw_text", "payload",
     "document", "external_url", "external_ref", "notes",
 }
 

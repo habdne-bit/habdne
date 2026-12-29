@@ -407,6 +407,16 @@ def _new_property_body(kind):
             "claim_status": "UNCLAIMED"}
 
 
+def _willingness_case(c, e, ids):
+    prop = _post(c, ids.ACC_OPERATOR, "/properties", {
+        **_new_property_body("LAND"), "supply_mode": "POTENTIAL"})["property_id"]
+    _post(c, ids.ACC_OPERATOR, f"/properties/{prop}/relations",
+          {"party_id": str(ids.BRAHIM), "relation_code": "OWNER_DECLARED"})
+    said = {"party_id": str(ids.BRAHIM), "transaction_type": "SALE"}
+    return ({"property_id": prop}, {**said, "stance": "WILLING"},
+            {**said, "stance": "NOT_WILLING"})
+
+
 #: Operation -> a function giving (its path's ids, a body it accepts, another
 #: body it would accept for the same object).
 CASES = {
@@ -431,6 +441,7 @@ CASES = {
     "/properties/{property_id}/relations": _relation_case,
     "/properties/{property_id}/relations/{relation_id}/end": lambda c, e, ids: (
         _relation(c, ids), {}, {"reason_code": "OTHER"}),
+    "/properties/{property_id}/willingness-statements": _willingness_case,
     "/offers/{offer_id}/state": lambda c, e, ids: (
         {"offer_id": _offer(c, ids, _property(c, ids))}, {"status": "ACTIVE"},
         {"status": "WITHDRAWN"}),
@@ -477,7 +488,7 @@ def _keyed():
 
 def test_k05_no_keyed_operation_is_left_out():
     """A keyed operation added to the contract fails here until it is shown."""
-    assert len(_keyed()) == 42
+    assert len(_keyed()) == 43
     assert set(CASES) | set(SHOWN_ELSEWHERE) == _keyed()
     assert not set(CASES) & set(SHOWN_ELSEWHERE)
     for cited in SHOWN_ELSEWHERE.values():

@@ -25,6 +25,7 @@
 #   openapi_v0.2.3.yaml          b3b1eb864836d14e275d58e312f960e0e45c7e5b80d2170b54c0e8b39c1f7b72
 #   CONTRACT_CORRECTIONS.yaml    83a0d13a0c4869a8b9e51664c2a419e318d5049e7dfe28e9bb536232b87fbd2e
 #   addenda/ADD-C02_interest_conversion.yaml         eefecd710a6b54e7d2930d301e586ad6b1fd7d6f8757089cb20d03e964836020
+#   addenda/ADD-D05_willingness.yaml                 1def101cef55c0b3d22f690fabb78d16fe6a2fb489be92a7b8c6256432f18339
 #   addenda/ADD-G3-6_party_property_relations.yaml   21ecc93aed0d1a5ad5b34e5e49faf1157f68566f6293bf15fd0c98ec4952d83a
 #   addenda/ADD-SLICE10_pilot_report.yaml            9fd572beb4f82647c3fcb544f716f365e8868780aaf68c2fb6e89951ef0d6e15
 #   addenda/ADD-SLICE8_external_lead_workflow.yaml   fe73c88136817f6a1f1bf879c40a9402466c654a5b3372706500d688270a0987
@@ -32,7 +33,7 @@
 #   addenda/ADD-SLICE9_ai_assistance.yaml            998527a35858efe8e74280c7ed454f7548036e499e4f251eef86772289f1a9d0
 #
 # Corrections applied: CORRECTION-001 (postParties), CORRECTION-009 (postExternalLeadsLeadIdConvert), CORRECTION-004 (postRequestsRequestIdMatchingRun), CORRECTION-005 (postTasksTaskIdComplete), CORRECTION-011 (postOpportunitiesOpportunityIdResponses), CORRECTION-006 (postCommunicationThreads), CORRECTION-010 (postIdentityCandidatesGenerate), CORRECTION-012 (postPropertiesPropertyIdReconfirm), CORRECTION-007 (postWebhooksWhatsapp 500), CORRECTION-008 (postWebhooksWhatsapp 503), CORRECTION-002 (postRequestsRequestIdState)
-# Additions merged: ADD-C02 (postInterestsInterestIdConvertToRequest), ADD-G3-6 (getPropertiesPropertyIdRelations), ADD-G3-6 (postPropertiesPropertyIdRelations), ADD-G3-6 (postPropertyRelationEnd), ADD-SLICE10 (getBackofficePilotReport), ADD-SLICE8 (postExternalLeadsLeadIdContactAttempts), ADD-SLICE8 (postExternalLeadsLeadIdStatus), ADD-SLICE8 (getExternalLeadsLeadIdCallBrief), ADD-SLICE8 (getBackofficeQueuesExternalLeadsPage), ADD-SLICE9-B (postPropertiesPropertyIdImages), ADD-SLICE9-B (getRequestsRequestIdDiscovery), ADD-SLICE9-B (getCommunicationThreadsThreadIdSummary), ADD-SLICE9 (getObservationsObservationIdAiProposals), ADD-SLICE9 (postObservationsObservationIdAiProposals), ADD-SLICE9 (postAiProposalsProposalIdDecision), ADD-SLICE9 (getMatchesMatchIdNarrative), ADD-SLICE9 (getPropertiesPropertyIdAssistanceFlags), ADD-SLICE9 (getRequestsRequestIdAssistanceFlags)
+# Additions merged: ADD-C02 (postInterestsInterestIdConvertToRequest), ADD-D05 (getPropertiesPropertyIdWillingnessStatements), ADD-D05 (postPropertiesPropertyIdWillingnessStatements), ADD-G3-6 (getPropertiesPropertyIdRelations), ADD-G3-6 (postPropertiesPropertyIdRelations), ADD-G3-6 (postPropertyRelationEnd), ADD-SLICE10 (getBackofficePilotReport), ADD-SLICE8 (postExternalLeadsLeadIdContactAttempts), ADD-SLICE8 (postExternalLeadsLeadIdStatus), ADD-SLICE8 (getExternalLeadsLeadIdCallBrief), ADD-SLICE8 (getBackofficeQueuesExternalLeadsPage), ADD-SLICE9-B (postPropertiesPropertyIdImages), ADD-SLICE9-B (getRequestsRequestIdDiscovery), ADD-SLICE9-B (getCommunicationThreadsThreadIdSummary), ADD-SLICE9 (getObservationsObservationIdAiProposals), ADD-SLICE9 (postObservationsObservationIdAiProposals), ADD-SLICE9 (postAiProposalsProposalIdDecision), ADD-SLICE9 (getMatchesMatchIdNarrative), ADD-SLICE9 (getPropertiesPropertyIdAssistanceFlags), ADD-SLICE9 (getRequestsRequestIdAssistanceFlags)
 # =============================================================================
 openapi: 3.1.0
 info:
@@ -3569,6 +3570,101 @@ paths:
           Delta was reviewed by us, not independently.
         delta_document: docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
         delta_sha256: ca19f305de712f5aed0491738d62975299efda23146205667534809fa960dd80
+  /properties/{property_id}/willingness-statements:
+    get:
+      operationId: getPropertiesPropertyIdWillingnessStatements
+      summary: List what was said about selling a property, the latest first
+      tags:
+      - Properties
+      security:
+      - BearerAuth: []
+      x-roles:
+      - ADMIN
+      - OPERATOR
+      - REVIEWER
+      parameters:
+      - name: property_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Every statement of the property
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WillingnessStatementPage'
+        '401':
+          $ref: '#/components/responses/WillingnessProblem'
+        '403':
+          $ref: '#/components/responses/WillingnessProblem'
+        '404':
+          $ref: '#/components/responses/WillingnessProblem'
+        '422':
+          $ref: '#/components/responses/WillingnessProblem'
+      x-turab-addendum:
+        id: ADD-D05
+        kind: ADDITION
+        decision: docs/gate/D05_PLAN.md §3, QD-1 (a) and QD-2 (a), approved by the user on 2026-12-29.
+          The Contract Delta was reviewed by us, not independently.
+        delta_document: docs/gate/drafts/CONTRACT_DELTA_D05_willingness.md
+        delta_sha256: f786a967b6d317a27635d4cd0593aff4a33b586a16b86940ffe8ffe2706c479b
+    post:
+      operationId: postPropertiesPropertyIdWillingnessStatements
+      summary: Record what a party said about selling a POTENTIAL property
+      tags:
+      - Properties
+      security:
+      - BearerAuth: []
+      x-roles:
+      - ADMIN
+      - OPERATOR
+      x-authorization: Staff-only. The party must have a relation to the property in force. A statement
+        grants no authority and is no consent.
+      parameters:
+      - name: property_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WillingnessStatementInput'
+      responses:
+        '201':
+          description: Recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WillingnessStatement'
+        '400':
+          $ref: '#/components/responses/WillingnessProblem'
+        '401':
+          $ref: '#/components/responses/WillingnessProblem'
+        '403':
+          $ref: '#/components/responses/WillingnessProblem'
+        '404':
+          $ref: '#/components/responses/WillingnessProblem'
+        '409':
+          $ref: '#/components/responses/WillingnessProblem'
+        '422':
+          $ref: '#/components/responses/WillingnessProblem'
+      x-turab-addendum:
+        id: ADD-D05
+        kind: ADDITION
+        decision: docs/gate/D05_PLAN.md §3, QD-1 (a) and QD-2 (a), approved by the user on 2026-12-29.
+          The Contract Delta was reviewed by us, not independently.
+        delta_document: docs/gate/drafts/CONTRACT_DELTA_D05_willingness.md
+        delta_sha256: f786a967b6d317a27635d4cd0593aff4a33b586a16b86940ffe8ffe2706c479b
   /properties/{property_id}/relations:
     get:
       operationId: getPropertiesPropertyIdRelations
@@ -6448,6 +6544,129 @@ components:
           enum:
           - CREATED
           - LINKED
+    WillingnessStatementInput:
+      type: object
+      additionalProperties: false
+      required:
+      - party_id
+      - transaction_type
+      - stance
+      properties:
+        party_id:
+          type: string
+          format: uuid
+        transaction_type:
+          type: string
+          enum:
+          - SALE
+        stance:
+          type: string
+          enum:
+          - WILLING
+          - NOT_WILLING
+        expected_price_dzd:
+          type: integer
+          minimum: 0
+          description: Private. Never in a customer's or a public answer. Refused with NOT_WILLING.
+        price_negotiable:
+          type: string
+          enum:
+          - 'YES'
+          - 'NO'
+          - UNKNOWN
+          default: UNKNOWN
+        permission_scope:
+          type: string
+          enum:
+          - SUMMARY_ONLY
+          - PROPERTY_DETAILS_ALLOWED
+          - CONTACT_AFTER_CONFIRMATION
+          default: SUMMARY_ONLY
+        stated_at:
+          type: string
+          format: date-time
+    WillingnessStatement:
+      type: object
+      additionalProperties: false
+      required:
+      - willingness_statement_id
+      - property_id
+      - party_id
+      - transaction_type
+      - stance
+      - expected_price_dzd
+      - price_negotiable
+      - permission_scope
+      - stated_at
+      - recorded_at
+      - in_force
+      properties:
+        willingness_statement_id:
+          type: string
+          format: uuid
+        property_id:
+          type: string
+          format: uuid
+        party_id:
+          type: string
+          format: uuid
+        transaction_type:
+          type: string
+          enum:
+          - SALE
+        stance:
+          type: string
+          enum:
+          - WILLING
+          - NOT_WILLING
+        expected_price_dzd:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        price_negotiable:
+          type: string
+          enum:
+          - 'YES'
+          - 'NO'
+          - UNKNOWN
+        permission_scope:
+          type: string
+          enum:
+          - SUMMARY_ONLY
+          - PROPERTY_DETAILS_ALLOWED
+          - CONTACT_AFTER_CONFIRMATION
+        stated_at:
+          type: string
+          format: date-time
+        recorded_at:
+          type: string
+          format: date-time
+        in_force:
+          type: boolean
+          description: The party's latest statement, while their relation to the property is in force
+    WillingnessStatementPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - page_size
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WillingnessStatement'
+        page:
+          type: integer
+          minimum: 1
+        page_size:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
     PartyPropertyRelationInput:
       type: object
       additionalProperties: false
@@ -7813,6 +8032,12 @@ components:
                 minimum: 3
   responses:
     InterestConversionProblem:
+      description: Request rejected
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    WillingnessProblem:
       description: Request rejected
       content:
         application/problem+json:

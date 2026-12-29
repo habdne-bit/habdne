@@ -151,6 +151,8 @@ NOTICED = [
   "a_source_is_created_only_through_an_external_lead"),
  ("INSERT", "property_offers", "slice9_step3",
   "one_party_offering_both_is_one_strong_signal_not_two"),
+ ("INSERT", "property_willingness_statements", "d05_willingness",
+  "a_statement_is_recorded_whole"),
  ("INSERT", "record_claim_events", "slice2_http",
   "the_rightful_claimant_converts_the_record_in_place"),
  ("INSERT", "request_criteria", "slice8_step8",

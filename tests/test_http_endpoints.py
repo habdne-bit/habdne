@@ -168,4 +168,4 @@ def test_health_and_ready_are_outside_the_contract(client):
     assert client.get("/health").status_code == 200
     # 64 frozen operations + 3 from the approved G3-6 addendum + 4 from the
     # Slice 8 addendum (step 2).
-    assert client.get("/ready").json()["policy_operations"] == 82
+    assert client.get("/ready").json()["policy_operations"] == 84

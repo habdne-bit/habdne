@@ -25,7 +25,7 @@ from pydantic import BaseModel, ConfigDict
 NEVER_SERIALIZED: frozenset[str] = frozenset(
     {
         # internal pricing expectations
-        "seller_expectation_dzd",
+        "seller_expectation_dzd", "expected_price_dzd",
         # consent internals
         "consent_id", "consent_binding_id", "current_permission_binding_id",
         "permission_snapshot",

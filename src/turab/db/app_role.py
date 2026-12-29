@@ -45,9 +45,10 @@ INSERT = frozenset({
     "match_reviews", "observations", "opportunities", "opportunity_responses", "parties",
     "party_contact_points", "party_property_relations", "properties", "property_attributes",
     "property_identity_aliases", "property_identity_candidates", "property_images",
-    "property_offer_sources", "property_offers", "record_claim_events", "request_criteria",
-    "requests", "resolved_values", "resource_consent_bindings", "sources",
-    "task_completion_events", "tasks", "verification_events", "webhook_events",
+    "property_offer_sources", "property_offers", "property_willingness_statements",
+    "record_claim_events", "request_criteria", "requests", "resolved_values",
+    "resource_consent_bindings", "sources", "task_completion_events", "tasks",
+    "verification_events", "webhook_events",
 })
 
 UPDATE = frozenset({

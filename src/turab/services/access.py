@@ -255,6 +255,24 @@ class AccessService:
         )
         return items, total
 
+    def list_willingness_statements(self, property_id: uuid.UUID, *, page: int,
+                                    page_size: int, operation_id: str):
+        """D05, on the READ session, audited once for the page (R6.3c). Staff
+        only by role: a statement is not a customer resource, and no loader
+        reads it."""
+        from . import willingness as willingness_service
+
+        items, total = willingness_service.list_statements(
+            self._session, property_id=property_id, page=page, page_size=page_size)
+        self.record_list_access(
+            operation_id=operation_id,
+            resource_kind="WILLINGNESS_STATEMENT",
+            result_count=len(items),
+            query_shape={"property_id": str(property_id), "page": page,
+                         "page_size": page_size},
+        )
+        return items, total
+
     def list_identity_candidates(self, *, status: str | None, page: int,
                                  page_size: int, operation_id: str):
         """Step 7, on the READ session, audited once for the page (R6.3c).

@@ -1,0 +1,128 @@
+# Approved contract ADDITION — not a correction. Red-team scenario D05.
+#
+# The frozen openapi_v0.2.3.yaml is not modified, and no existing operation
+# changes: a match and an opportunity already allow a null offer id.
+#
+# Binding: `delta_sha256` is the sha256 of the Contract Delta. src/turab/auth/
+# contract.py refuses to start if the Delta changes without this addendum
+# being re-bound.
+addendum:
+  id: ADD-D05
+  kind: ADDITION
+  decision: >-
+    docs/gate/D05_PLAN.md §3, QD-1 (a) and QD-2 (a), approved by the user on
+    2026-12-29. The Contract Delta was reviewed by us, not independently.
+  delta_document: docs/gate/drafts/CONTRACT_DELTA_D05_willingness.md
+  delta_sha256: f786a967b6d317a27635d4cd0593aff4a33b586a16b86940ffe8ffe2706c479b
+
+paths:
+  /properties/{property_id}/willingness-statements:
+    post:
+      operationId: postPropertiesPropertyIdWillingnessStatements
+      summary: Record what a party said about selling a POTENTIAL property
+      tags: [Properties]
+      security: [{BearerAuth: []}]
+      x-roles: [ADMIN, OPERATOR]
+      x-authorization: >-
+        Staff-only. The party must have a relation to the property in force. A
+        statement grants no authority and is no consent.
+      parameters:
+        - {name: property_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/WillingnessStatementInput'}
+      responses:
+        '201':
+          description: Recorded
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WillingnessStatement'}
+        '400': {$ref: '#/components/responses/WillingnessProblem'}
+        '401': {$ref: '#/components/responses/WillingnessProblem'}
+        '403': {$ref: '#/components/responses/WillingnessProblem'}
+        '404': {$ref: '#/components/responses/WillingnessProblem'}
+        '409': {$ref: '#/components/responses/WillingnessProblem'}
+        '422': {$ref: '#/components/responses/WillingnessProblem'}
+    get:
+      operationId: getPropertiesPropertyIdWillingnessStatements
+      summary: List what was said about selling a property, the latest first
+      tags: [Properties]
+      security: [{BearerAuth: []}]
+      x-roles: [ADMIN, OPERATOR, REVIEWER]
+      parameters:
+        - {name: property_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Every statement of the property
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WillingnessStatementPage'}
+        '401': {$ref: '#/components/responses/WillingnessProblem'}
+        '403': {$ref: '#/components/responses/WillingnessProblem'}
+        '404': {$ref: '#/components/responses/WillingnessProblem'}
+        '422': {$ref: '#/components/responses/WillingnessProblem'}
+
+components:
+  responses:
+    WillingnessProblem:
+      description: Request rejected
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+  schemas:
+    WillingnessStatementInput:
+      type: object
+      additionalProperties: false
+      required: [party_id, transaction_type, stance]
+      properties:
+        party_id: {type: string, format: uuid}
+        transaction_type: {type: string, enum: [SALE]}
+        stance: {type: string, enum: [WILLING, NOT_WILLING]}
+        expected_price_dzd:
+          type: integer
+          minimum: 0
+          description: Private. Never in a customer's or a public answer. Refused with NOT_WILLING.
+        price_negotiable: {type: string, enum: ['YES', 'NO', UNKNOWN], default: UNKNOWN}
+        permission_scope:
+          type: string
+          enum: [SUMMARY_ONLY, PROPERTY_DETAILS_ALLOWED, CONTACT_AFTER_CONFIRMATION]
+          default: SUMMARY_ONLY
+        stated_at: {type: string, format: date-time}
+    WillingnessStatement:
+      type: object
+      additionalProperties: false
+      required: [willingness_statement_id, property_id, party_id, transaction_type, stance,
+                 expected_price_dzd, price_negotiable, permission_scope, stated_at, recorded_at,
+                 in_force]
+      properties:
+        willingness_statement_id: {type: string, format: uuid}
+        property_id: {type: string, format: uuid}
+        party_id: {type: string, format: uuid}
+        transaction_type: {type: string, enum: [SALE]}
+        stance: {type: string, enum: [WILLING, NOT_WILLING]}
+        expected_price_dzd: {type: [integer, 'null'], minimum: 0}
+        price_negotiable: {type: string, enum: ['YES', 'NO', UNKNOWN]}
+        permission_scope:
+          type: string
+          enum: [SUMMARY_ONLY, PROPERTY_DETAILS_ALLOWED, CONTACT_AFTER_CONFIRMATION]
+        stated_at: {type: string, format: date-time}
+        recorded_at: {type: string, format: date-time}
+        in_force:
+          type: boolean
+          description: The party's latest statement, while their relation to the property is in force
+    WillingnessStatementPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, page_size, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/WillingnessStatement'}
+        page: {type: integer, minimum: 1}
+        page_size: {type: integer, minimum: 1}
+        total: {type: integer, minimum: 0}

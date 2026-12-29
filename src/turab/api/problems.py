@@ -64,6 +64,11 @@ class ProblemCode(StrEnum):
     #: G3-6 §3.3: ending a relation that already has an end is a conflict,
     #: never a silent success.
     RELATION_ALREADY_ENDED = "RELATION_ALREADY_ENDED"
+    #: Red-team D05: a willingness statement is refused because of the property's
+    #: or the party's present state. 409.
+    PROPERTY_NOT_POTENTIAL = "PROPERTY_NOT_POTENTIAL"
+    PROPERTY_HAS_OFFER = "PROPERTY_HAS_OFFER"
+    PARTY_NOT_RELATED = "PARTY_NOT_RELATED"
     #: G3-10 (decided): lead conversion is refused until a recorded contact
     #: path (Slice 8) and a declared conversion schema exist. 409, a status the
     #: operation declares: the body is valid; the preconditions are not.
@@ -250,6 +255,9 @@ _CATALOGUE: dict[ProblemCode, tuple[int, str]] = {
     ProblemCode.PRIMARY_SOURCE_CONFLICT: (409, "Primary source conflict"),
     ProblemCode.RELATION_OVERLAP: (409, "Overlapping relation"),
     ProblemCode.RELATION_ALREADY_ENDED: (409, "Relation already ended"),
+    ProblemCode.PROPERTY_NOT_POTENTIAL: (409, "Property not potential"),
+    ProblemCode.PROPERTY_HAS_OFFER: (409, "Property has an offer"),
+    ProblemCode.PARTY_NOT_RELATED: (409, "Party not related to the property"),
     ProblemCode.EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE: (409, "Conversion not available"),
     ProblemCode.ATTRIBUTE_VOCABULARY_UNDECIDED: (422, "Attribute vocabulary undecided"),
     ProblemCode.IDENTITY_CANDIDATE_DECIDED: (409, "Identity decision is final"),

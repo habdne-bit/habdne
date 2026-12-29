@@ -623,7 +623,7 @@ def test_the_addendum_is_bound_and_the_report_is_for_admin_only():
     assert meta["delta_sha256"] == hashlib.sha256(DELTA.read_bytes()).hexdigest()
     table = build_policy_table()
     assert [r.value for r in table.get(REPORT).roles] == ["ADMIN"]
-    assert not table.get(REPORT).requires_idempotency and len(table) == 82
+    assert not table.get(REPORT).requires_idempotency and len(table) == 84
 
 
 @pytest.mark.parametrize("who", ["ACC_OPERATOR", "ACC_REVIEWER", "ACC_BRAHIM"])

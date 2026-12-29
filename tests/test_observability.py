@@ -101,7 +101,7 @@ def test_readiness_checks_the_database(client):
     assert body["database"] == "ok"
     # 64 frozen operations + 3 from the approved G3-6 addendum + 4 from the
     # Slice 8 addendum (step 2).
-    assert body["policy_operations"] == 82
+    assert body["policy_operations"] == 84
 
 
 def test_readiness_reports_503_when_the_database_is_unreachable(ids):
