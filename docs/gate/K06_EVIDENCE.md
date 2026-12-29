@@ -6,8 +6,8 @@
 
 > **K06: PASS in the test environment.** **No deployment is covered. Not a release authorization. R-1 is UNMET. SALE only.** Its limits are §5.
 
-- The JUnit run is recorded at commit `fc76fc86253479dd182ac3266110cf97276316e1`, source fingerprint `287ebb519ac74b7826fe93e24074dec9ecaa2ba5f179b2e990b938abdc377e95`, report sha256 `07f9ca2ccf9d1f057613f27f0226e53a1c92942b01d265b81be1a12f2fbd9757` (`docs/gate/evidence/TEST-RUN-PROVENANCE.txt`, which names the server too).
-- Counted in the report: 5991 test cases, 0 failures, 0 errors, 0 skipped.
+- The JUnit run is recorded at commit `0432eb6c484deb1a13488f834157a01dd919cc5c`, source fingerprint `33276e6f63fbdc24b0b8c735eb9aac874772c4b32917199839e19198a44305e4`, report sha256 `c839d61af771147a1904c1587e97fa0457f41f370f012b87bb40a61858e55355` (`docs/gate/evidence/TEST-RUN-PROVENANCE.txt`, which names the server too).
+- Counted in the report: 6134 test cases, 0 failures, 0 errors, 0 skipped.
 - Binding (`db/gate/run_binding.py`): the report's digest and counts are the recorded ones, and the current tree's source fingerprint is the run's and the gate run's.
 - Tests are named `module::name`.
 
@@ -64,7 +64,7 @@ Run as `turab_app`: `test_k06_application_role::test_k06_a_protected_table_canno
 
 G5-13 (b) asks that the full suite pass under the role. The suite's counts are above. Read in the tree:
 
-- **The application is built on the limited role's engine** in 73 places of 59 test files. The other places:
+- **The application is built on the limited role's engine** in 75 places of 61 test files. The other places:
   - `tests/test_observability.py`: a database that cannot be reached, on purpose.
   - `tests/test_k06_guard.py`: the guard's own tests: the owner's engine must be refused.
 - **DELETE is granted on:** `idempotency_records`. TRUNCATE, TRIGGER and REFERENCES: on nothing. The matrix is `src/turab/db/app_role.py`.

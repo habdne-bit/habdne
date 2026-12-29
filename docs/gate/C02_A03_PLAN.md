@@ -1,11 +1,15 @@
 # C02 and A03 — the interest converted by an explicit action; the property entered after consent
-## Implementation plan — **revision 2**
+## Implementation plan — **revision 3**
 
 **Status: APPROVED by the user on 2026-12-29, with QC-1, QA-1 and QA-2 settled as recommended
 (§5), and its three steps ordered** («نعم واصل», in answer to the question that named them). The
 approval covers neither R-1, OQ8-1, a scope beyond SALE, a deployment, a release nor a pull
 request. Written and reviewed by us (§8), **not independently reviewed**. Steps are executed in
 order, tests first and seen failing.
+
+**Carried out, 2026-12-29:** steps 1 and 2 at `0432eb6`; step 3's bound run there, 6134 passed,
+and the same number on GitHub. The one departure from §6: one function, `lead_workflow.convert`,
+serves both kinds, in place of a separate `convert_to_property`.
 
 **Goal:** close the parts of red-team scenarios C02 and A03 that are not built, and nothing else.
 

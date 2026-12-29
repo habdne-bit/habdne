@@ -12,9 +12,13 @@ exist. All three are done (§3, §2, §4). No verdict changed without a test.
 field for the date a property's availability changed (F05, §2.1), and the fields that still
 answered `500` (§4). F05 is now evidenced.
 
-**Result: the Core Release Gate is not met.** Of the 37 scenarios A–H, 33 are evidenced in
-full and 4 have a part that is not built (A03, C01, C02, D05). All 6 K scenarios are
-evidenced, K06 in the test environment only.
+**Revision 4, 2026-12-29.** On the user's approval of `C02_A03_PLAN.md`: the conversion of an
+interest to a request (C02), and the entry of a property after consent (A03). Both are now
+evidenced, with the limits of §2.2.
+
+**Result: the Core Release Gate is not met.** Of the 37 scenarios A–H, 35 are evidenced in
+full and 2 have a part that is not built (C01, D05). All 6 K scenarios are evidenced, K06 in
+the test environment only. J03 is partial too.
 
 **The gate's text** (`docs/handoff/07_QA_ACCEPTANCE/RED_TEAM_ACCEPTANCE_TESTS_v0.2.md`): "The
 implementation may pass Core Release Gate only when all A–H scenarios pass and all critical K
@@ -26,7 +30,7 @@ are implemented, so I and J are no longer deferrable and are counted too.
 
 ## 1. How it was made, and its limits
 
-- **What counts as evidence:** a test that passed in the bound run, at `fc76fc8`, 5991 passed
+- **What counts as evidence:** a test that passed in the bound run, at `0432eb6`, 6134 passed
   (`evidence/junit-run.xml`, `evidence/TEST-RUN-PROVENANCE.txt`). Every test named below was
   looked up in that file by a script and is recorded there as passed. That a test asserts its
   clause was judged by reading.
@@ -40,10 +44,10 @@ are implemented, so I and J are no longer deferrable and are counted too.
 
 | Group | Scenarios | Evidenced | Partial | Not met |
 |---|---|---|---|---|
-| A–H | 37 | 33 | 4 | 0 |
+| A–H | 37 | 35 | 2 | 0 |
 | I, J | 6 | 5 | 1 | 0 |
 | K | 6 | 6 | 0 | 0 |
-| **All** | **49** | **44** | **5** | **0** |
+| **All** | **49** | **46** | **3** | **0** |
 
 The 59 deliberate faults of `db/dev/mutate_red_team_gate.py` (`evidence/RED-TEAM-GATE-MUTATIONS.txt`,
 at `fe15861`) are each refused by the test they name. So are the 31 of
@@ -61,7 +65,7 @@ A test is written `file::test`, under `tests/`, without `.py`.
 |---|---|---|
 | A01 | Evidenced | `test_slice1_mandatory::test_one_phone_can_reach_two_parties_without_merging`, `test_slice1_mandatory::test_reusing_a_contact_point_does_not_transfer_its_verified_control` |
 | A02 | Evidenced | `test_slice1_mandatory::test_verify_phone_control_creates_no_account` |
-| A03 | **Partial** | Request half: `test_slice8_step5::test_mandatory_1_only_consent_and_the_conversion_make_a_request_and_no_account`. **Property half:** entry after consent is not built (PROPERTY conversion refused, G3-10 Q-2). Staff can create the property directly, and that path checks no consent. No test asserts that it makes no account; the probe saw none made |
+| A03 | Evidenced | Request half: `test_slice8_step5::test_mandatory_1_only_consent_and_the_conversion_make_a_request_and_no_account`. Property half: `test_a03_property_conversion::test_a_property_is_entered_after_consent_and_no_account_is_made`, `test_a03_property_conversion::test_no_property_before_consent_nor_after_the_end`, `test_a03_property_conversion::test_without_the_partys_current_grant_no_property_is_entered`. See §2.2 |
 
 ### B. Consent, permission
 
@@ -77,7 +81,7 @@ A test is written `file::test`, under `tests/`, without `.py`.
 | # | Verdict | Evidence, and what is missing |
 |---|---|---|
 | C01 | **Partial** | BUY: `test_slice4_step8::test_a_buy_request_never_evaluates_a_rent_offer`, `test_slice4_step3::test_a_request_evaluates_only_offers_of_its_transaction_type`. **RENT:** its evaluation is refused, by scope (SALE only, G4-5R open) |
-| C02 | **Partial** | An interest makes no request: `test_slice8_step5::test_mandatory_2_an_interest_on_a_listed_property_stays_an_interest`. **The explicit conversion of an interest does not exist** (G8-8, deferred) |
+| C02 | Evidenced | An interest makes no request: `test_c02_interest_conversion::test_expressing_an_interest_still_makes_no_request`. Converted on request to a new one or to one the party has: `test_c02_interest_conversion::test_a_customer_converts_their_interest_to_a_new_request`, `test_c02_interest_conversion::test_a_customer_links_their_interest_to_a_request_they_have`, `test_c02_interest_conversion::test_only_the_explicit_operation_writes_a_conversion`. See §2.2 |
 | C03 | Evidenced | `test_slice4_step8::test_a_required_unknown_is_need_more_information_never_pass_or_fail` |
 | C04 | Evidenced | `test_slice4_step8::test_c04_changing_criteria_makes_a_new_match_and_keeps_the_old` |
 | C05 | Evidenced | `test_slice8_step5::test_mandatory_3_from_discovery_to_claim_the_request_keeps_its_id` |
@@ -151,7 +155,7 @@ A test is written `file::test`, under `tests/`, without `.py`.
 | K02 | Evidenced | `test_authorization_integration::test_customer_cannot_read_another_customers_request`. Delegation is not implemented (RFC-001, decision 4) |
 | K03 | Evidenced | `test_slice3_public::test_no_field_below_the_r9_2_floor_is_rendered`, `test_dto_boundaries::test_dto_field_sets_are_exactly_the_allow_list` |
 | K04 | Evidenced | `test_red_team_gate::test_k04_a_generic_patch_refuses_the_field_and_changes_nothing`, the named fields on the four PATCH routes; `test_red_team_gate::test_k04_the_contract_has_no_other_patch` |
-| K05 | Evidenced | All 41 operations that take a key, over HTTP. 22 in `test_red_team_gate::test_k05_the_key_replays_its_body_and_refuses_another`, the other 19 in the tests that `test_red_team_gate::test_k05_no_keyed_operation_is_left_out` lists; it fails if the contract gains one |
+| K05 | Evidenced | All 42 operations that take a key, over HTTP. 22 in `test_red_team_gate::test_k05_the_key_replays_its_body_and_refuses_another`, the other 20 in the tests that `test_red_team_gate::test_k05_no_keyed_operation_is_left_out` lists; it fails if the contract gains one |
 | K06 | Evidenced, **test environment only** | `K06_EVIDENCE.md`. The same proof on the deployed server is a condition before any deployment |
 
 ### 2.1 F05, closed on 2026-12-28
@@ -170,6 +174,21 @@ the same, and its §7 (line 210) gives the example: `valid_from` of `UNAVAILABLE
 - **What it does not do:** no operation returns this history, which is read in the database; and
   a caller who gives no date gets none supposed.
 
+### 2.2 A03 and C02, closed on 2026-12-29, and what they do not cover
+
+- **A03.** A lead of kind PROPERTY, whose party gave a current consent for assisted entry, becomes
+  one property and the party's relation to it. The operator states the relation; TURAB infers
+  none. No account is made. The property has no offer, so it is neither listed nor matched.
+- **A03's limit, kept on the user's decision (QA-1 (a)):** `POST /properties` and
+  `POST /requests` still let staff enter an assisted record directly, and **they check no consent**.
+  On that path, recording the consent rests on the staff, not on the system.
+- **C02.** One operation, `POST /interests/{interest_id}/convert-to-request`, makes a new request or
+  links one the party has. The customer may ask for it, and so may staff who name the party's
+  current consent (QC-1 (a)). Nothing of the property is copied into the request.
+- The operation, the payload's fields and the error codes are our reading, not independently
+  reviewed. The frozen package is unchanged.
+- The deliberate faults: `evidence/C02-A03-MUTATIONS.txt`, its first run's survivors included.
+
 ---
 
 ## 3. The suite on GitHub
@@ -187,6 +206,9 @@ that the red-team tests of the finished slices pass **in CI**.
   faults, repaired in `303b04c` (EN-04).
 - **Revision 3's code passed there too: 5991 of 5991** at `fc76fc8` (run 52363093689,
   2026-12-28), the same number as the bound run. Its last step failed for the same reason, and
+  the commit that adds this line updates the matrix.
+- **Revision 4's code passed there too: 6134 of 6134** at `0432eb6` (run 52596899794,
+  2026-12-29), the same number as the bound run. Its last step failed for the same reason, and
   the commit that adds this line updates the matrix.
 - The project fixes no package version, so a later run of the same commit can meet newer
   packages.
@@ -218,7 +240,7 @@ that the red-team tests of the finished slices pass **in CI**.
 
 | | Gap | What closes it | Whose decision |
 |---|---|---|---|
-| 1 | A03 (property), C01 (RENT), C02, D05, J03 | Build each one, or record it as outside the first release. **The gate's text has no exception for A–H**, so leaving one out changes the gate itself | **The user** |
+| 1 | C01 (RENT), D05, J03 | Build each one, or record it as outside the first release. **The gate's text has no exception for A–H**, so leaving one out changes the gate itself | **The user** |
 
 Beyond this gate and unchanged by it: R-1 is UNMET; K06 must be proved again on the deployed
 server; OQ8-1 and Q10-5 are open. No real event, deployment or secret is allowed by this
