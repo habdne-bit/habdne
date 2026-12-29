@@ -100,6 +100,11 @@ slice's closure and whether Q-C4 should be applied, the user answered:
 
 ## 2. Declared not delivered (plan §0.4)
 
+> **Since 2026-12-29** two of these rows are built, outside this slice and on the user's
+> approval of `C02_A03_PLAN.md`: the PROPERTY entry after consent (red-team A03) and the
+> INTEREST → REQUEST conversion (red-team C02). §1's limit 4 no longer holds for Q-2 (b). The
+> table is kept as the slice was closed.
+
 | Row | Why |
 |---|---|
 | assisted PROPERTY entry after consent | PROPERTY conversion stays refused (G3-10 Q-2 (b)); no relation path is decided |

@@ -37,14 +37,17 @@ TESTS = "tests/test_slice8_step4.py"
 MUTATIONS = [
  # --- I1-I4: the route ------------------------------------------------------------------
  ("I1 the role not checked", ROUTE,
-  "    if not decision.allowed:\n", "    if False:\n"),
+  '    decision = command.authorize("postInterests")\n    if not decision.allowed:\n',
+  '    decision = command.authorize("postInterests")\n    if False:\n'),
  ("I2 the party scope not checked", ROUTE,
-  "    if not scope.allowed:\n", "    if False:\n"),
+  "    scope = command.authorize_party_scope(body.party_id)\n    if not scope.allowed:\n",
+  "    scope = command.authorize_party_scope(body.party_id)\n    if False:\n"),
  ("I3 another party answered 403, not concealed", ROUTE,
-  "trace_id_of(request), customer_scoped=True)", "trace_id_of(request), customer_scoped=False)"),
+  "trace_id_of(request), customer_scoped=True)\n\n    def prepare",
+  "trace_id_of(request), customer_scoped=False)\n\n    def prepare"),
  ("I4 the body open", ROUTE,
-  '    model_config = ConfigDict(extra="forbid")\n',
-  '    model_config = ConfigDict(extra="ignore")\n'),
+  '    model_config = ConfigDict(extra="forbid")\n\n    party_id',
+  '    model_config = ConfigDict(extra="ignore")\n\n    party_id'),
  # --- I5-I11: the service ---------------------------------------------------------------
  ("I5 the party not read", SVC,
   "    if exists is None:\n", "    if False:\n"),

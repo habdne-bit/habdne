@@ -403,7 +403,7 @@ def _check_enum(cid: str, enums: Any, properties: dict[str, Any]) -> None:
 #: what it checks.
 _ALL_OF_KEYWORDS = frozenset({
     "type", "enum", "const", "required", "properties", "additionalProperties", "items",
-    "anyOf", "if", "then", "minimum", "format", "default", "$ref",
+    "anyOf", "if", "then", "minimum", "exclusiveMinimum", "format", "default", "$ref",
 })
 #: The formats asserted: `uuid`, as the project's routes and CORRECTION-006's
 #: judge do. `date-time` is NOT admitted (review of a7a4fe9): its JSON Schema
@@ -465,7 +465,7 @@ def _value_problems(node: dict[str, Any]) -> list[str]:
     for key in ("const", "default"):
         if key in node and not _is_json(node[key]):
             problems.append(f"{key!r} must be a JSON value")
-    for key in ("const", "enum", "default", "minimum"):
+    for key in ("const", "enum", "default", "minimum", "exclusiveMinimum"):
         if key in node and _inexact(node[key]):
             problems.append(f"{key!r} holds a non-integral number, which YAML reads as an "
                             "inexact binary float")
@@ -481,6 +481,10 @@ def _value_problems(node: dict[str, Any]) -> list[str]:
         problems.append("'anyOf' must be a non-empty list of schemas")
     if "minimum" in node and not _type_holds("number", node["minimum"]):
         problems.append("'minimum' must be a number")
+    # A number (JSON Schema 2020-12, Validation §6.2.5): draft 4's boolean
+    # is refused.
+    if "exclusiveMinimum" in node and not _type_holds("number", node["exclusiveMinimum"]):
+        problems.append("'exclusiveMinimum' must be a number")
     if "format" in node and not (isinstance(node["format"], str)
                                  and node["format"] in _ALL_OF_FORMATS):
         problems.append(f"format {node['format']!r} is not asserted by the validator")
@@ -644,6 +648,9 @@ def body_violations(schema: dict[str, Any], value: Any, contract: dict[str, Any]
         out.append(f"{where}: not the required value")
     if "minimum" in schema and _type_holds("number", value) and value < schema["minimum"]:
         out.append(f"{where}: below {schema['minimum']}")
+    if "exclusiveMinimum" in schema and _type_holds("number", value) \
+            and value <= schema["exclusiveMinimum"]:
+        out.append(f"{where}: not above {schema['exclusiveMinimum']}")
     if "format" in schema and isinstance(value, str) and \
             not _format_holds(schema["format"], value):
         out.append(f"{where}: not a {schema['format']}")

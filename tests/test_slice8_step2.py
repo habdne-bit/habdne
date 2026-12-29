@@ -2,7 +2,7 @@
 
 Ref: the approved Contract Delta
 (`docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md`,
-sha256 `7cc9eabe…`): §3.0 (the unknown lead), §3.1 (attempts), §3.2 (status),
+two rows of §3.3 amended since): §3.0 (the unknown lead), §3.1 (attempts), §3.2 (status),
 §3.3 (the Call Brief), §3.4 (the paged queue), §4 (audit); its addendum
 `docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml`; the Slice 8
 plan §5A.7, §6.3, §6.8. Authorized under the delegation of 2026-12-18 (plan
@@ -39,8 +39,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 ADDENDUM = ROOT / "docs" / "contract" / "addenda" / "ADD-SLICE8_external_lead_workflow.yaml"
 DRAFT = ROOT / "docs" / "gate" / "drafts" / "ADD-SLICE8_external_lead_workflow.DRAFT.yaml"
 DELTA = ROOT / "docs" / "gate" / "drafts" / "CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md"
-#: The Delta as approved in the review of 5054bd0 (plan, "The review of 5054bd0").
-APPROVED_DELTA_SHA256 = "7cc9eabe5bdf5896cbc0050e6f3215e9e7d5f0c97fa06ac7b32c23c552496b90"
+#: The Delta as approved in the review of 5054bd0 (`7cc9eabe…`), with the two rows of §3.3
+#: amended on 2026-12-29 (`docs/gate/C02_A03_PLAN.md` M-6).
+APPROVED_DELTA_SHA256 = "6042868b7ea0830bcdbb258593f9e6620262286873fe53e9bc30eeee80b40e38"
 
 ATTEMPT = "postExternalLeadsLeadIdContactAttempts"
 STATUS = "postExternalLeadsLeadIdStatus"
@@ -247,13 +248,12 @@ def test_the_delta_is_the_approved_text_and_the_addendum_is_bound_to_it():
 
 def test_the_addendum_carries_the_drafts_operations_and_components_unchanged():
     """The draft's header: "copied unchanged … with delta_sha256 set". Its
-    `paths` and `components`, parsed, are equal; so is their text."""
-    active = yaml.safe_load(ADDENDUM.read_text(encoding="utf-8"))
-    draft = yaml.safe_load(DRAFT.read_text(encoding="utf-8"))
-    assert active["paths"] == draft["paths"]
-    assert active["components"] == draft["components"]
+    `paths` and `components` are the same text, but for one value: the Call Brief
+    no longer says a PROPERTY conversion does not exist (2026-12-29)."""
     text_of = lambda p: p.read_text(encoding="utf-8").split("\npaths:\n", 1)[1]  # noqa: E731
-    assert text_of(ADDENDUM) == text_of(DRAFT)
+    draft = text_of(DRAFT)
+    assert draft.count(", PROPERTY_CONVERSION_NOT_AVAILABLE") == 1
+    assert text_of(ADDENDUM) == draft.replace(", PROPERTY_CONVERSION_NOT_AVAILABLE", "")
 
 
 def test_the_policy_table_enforces_the_four_operations_with_their_roles():
@@ -811,14 +811,15 @@ def test_a_point_of_another_party_is_not_the_leads(client, engine, ids):
         ["ASSISTED_ENTRY"])
 
 
-def test_a_property_lead_says_its_conversion_is_not_available(client, engine, ids):
+def test_a_property_lead_says_what_its_conversion_needs(client, engine, ids):
+    payload = ["payload.property_type", "payload.supply_mode", "payload.relation_code"]
     party = _party(engine)
     _contact_point(engine, party, verified=True)
     _grant(engine, party)
     assert _facts(client, engine, ids, kind="PROPERTY", party=party) == (
-        THREE, [], ["PROPERTY_CONVERSION_NOT_AVAILABLE"])
+        THREE, payload, [])
     assert _facts(client, engine, ids, kind="PROPERTY") == (
-        [], THREE, ["ASSISTED_ENTRY", "PROPERTY_CONVERSION_NOT_AVAILABLE"])
+        [], THREE + payload, ["ASSISTED_ENTRY"])
 
 
 def test_the_brief_is_computed_at_the_read(client, engine, ids):

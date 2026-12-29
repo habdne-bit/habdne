@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import copy
 import datetime
+import decimal
 import json
 import math
 import pathlib
@@ -204,6 +205,8 @@ def _judge(schema, value, components) -> bool:
     if "const" in schema and not _same(value, schema["const"]):
         return False
     if "minimum" in schema and _number(value) and value < schema["minimum"]:
+        return False
+    if "exclusiveMinimum" in schema and _number(value) and value <= schema["exclusiveMinimum"]:
         return False
     if schema.get("format") == "uuid" and isinstance(value, str):
         try:
@@ -379,6 +382,16 @@ INVALID_VALUES = [
      "'minimum' must be a number"),
     ("minimum, not finite", [{"properties": {"payload": {"minimum": float("nan")}}}],
      "'minimum' must be a number"),
+    ("exclusiveMinimum, a string", [{"properties": {"payload": {"exclusiveMinimum": "0"}}}],
+     "'exclusiveMinimum' must be a number"),
+    ("exclusiveMinimum, draft 4's boolean",
+     [{"properties": {"payload": {"minimum": 0, "exclusiveMinimum": True}}}],
+     "'exclusiveMinimum' must be a number"),
+    ("exclusiveMinimum, not finite",
+     [{"properties": {"payload": {"exclusiveMinimum": float("nan")}}}],
+     "'exclusiveMinimum' must be a number"),
+    ("exclusiveMinimum, inexact", [{"properties": {"payload": {"exclusiveMinimum": 0.1}}}],
+     "'exclusiveMinimum' holds a non-integral number"),
     ("properties, a list", [{"properties": ["payload"]}], "'properties' must be"),
     ("properties, a name not a string", [{"properties": {1: {"type": "string"}}}],
      "'properties' must be"),
@@ -417,6 +430,8 @@ JUDGE_REFUSES = [
     ("required, a string", {"type": "object", "required": "target"}, {"t": 1},
      "'required' must be"),
     ("minimum, a string", {"type": "integer", "minimum": "1"}, 5, "'minimum' must be a number"),
+    ("exclusiveMinimum, a string", {"type": "number", "exclusiveMinimum": "0"}, 5,
+     "'exclusiveMinimum' must be a number"),
     ("enum, a string", {"enum": "REQUEST"}, "R", "'enum' must be"),
     ("properties, a list", {"type": "object", "properties": ["a"]}, {"a": 1},
      "'properties' must be"),
@@ -472,6 +487,20 @@ def test_a_minimum_too_large_for_a_float_is_judged_not_overflowed(tmp_path):
     schema = {"type": "integer", "minimum": huge}
     assert C.body_violations(schema, huge, C.load_contract()) == []
     assert C.body_violations(schema, huge - 1, C.load_contract()) == [f"body: below {huge}"]
+
+
+@pytest.mark.parametrize("value, holds", [
+    (0, False), (0.0, False), (decimal.Decimal("0.0"), False), (-1, False),
+    (decimal.Decimal("1e-400"), True), (decimal.Decimal("0.01"), True), (1, True),
+    (10 ** 400, True)])
+def test_an_exclusive_minimum_is_strict_and_exact(value, holds):
+    """JSON Schema 2020-12 Validation §6.2.5: "strictly greater than (not equal to)". An
+    exact decimal is compared as it is: `1e-400`, which a float reads as 0, is above 0.
+    A value that is no number is not judged by it (§6.2.5 applies to numbers)."""
+    schema = {"type": "number", "exclusiveMinimum": 0}
+    assert C.body_violations(schema, value, C.load_contract()) == (
+        [] if holds else ["body: not above 0"])
+    assert C.body_violations({"exclusiveMinimum": 0}, "a", C.load_contract()) == []
 
 
 def test_equality_is_json_equality_item_by_item():

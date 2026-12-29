@@ -1370,11 +1370,11 @@ RULES: tuple[Rule, ...] = (
          "Over HTTP, a Facebook or Ouedkniss discovery of either kind, walked through every "
          "status short of CONSENTED and closed, writes no record in any table; the "
          "conversion is refused at each status; CONSENTED needs a current grant of the "
-         "party; a PROPERTY lead stays unconverted even CONSENTED (G3-10 Q-2 (b)); "
+         "party; a PROPERTY lead becomes a property by the conversion alone, with no offer; "
          "CONSENTED with a grant revoked since refuses",
          ("test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record",
           "test_mandatory_1_consent_is_reached_only_with_a_current_grant_of_the_party",
-          "test_mandatory_1_a_property_lead_with_a_current_consent_still_becomes_no_property",
+          "test_mandatory_1_a_property_is_made_only_by_consent_and_the_conversion",
           "test_mandatory_1_consented_is_history_a_grant_revoked_since_refuses_the_conversion")),
     Rule("S8-5 / §6.2 / A03 / §3.5",
          "Only contact, consent and the conversion make a request: RAW, ASSISTED, UNCLAIMED, "
@@ -1383,10 +1383,10 @@ RULES: tuple[Rule, ...] = (
          ("test_mandatory_1_only_consent_and_the_conversion_make_a_request_and_no_account",)),
     Rule("S8-5 / §6.1 / §3.2 / C02 / mandatory test 2",
          "Over HTTP, an interest on a listed property is one ACTIVE interests row and "
-         "nothing else; it replays, and a new key is 409 writing nothing; no operation and "
-         "no statement under src/ converts an interest (G8-8 deferred)",
+         "nothing else; it replays, and a new key is 409 writing nothing; one operation, "
+         "asked for by id, converts an interest, and one service updates one",
          ("test_mandatory_2_an_interest_on_a_listed_property_stays_an_interest",
-          "test_mandatory_2_no_operation_converts_an_interest")),
+          "test_mandatory_2_only_the_explicit_operation_converts_an_interest")),
     Rule("S8-5 / §6.1 / §3.3 / C05 / mandatory test 3",
          "Over HTTP, from the discovery to the claim, the converted request is claimed in "
          "place: the same id, one claim event, no copy; a PROPERTY claim is 403 "
@@ -1524,6 +1524,46 @@ RULES: tuple[Rule, ...] = (
          "nothing",
          ("test_the_answer_is_the_contracts_and_names_nobody",
           "test_it_is_recorded_once_and_writes_nothing")),
+    # --- C02: an interest converted to a request (docs/gate/C02_A03_PLAN.md §3) --------------
+    Rule("C02 / QC-1 / R4.1",
+         "An interest is converted by the customer it belongs to, or by staff holding that "
+         "party's current ASSISTED_ENTRY grant; another party's interest answers as none, and "
+         "is recorded",
+         ("test_a_customer_converts_their_interest_to_a_new_request",
+          "test_staff_convert_for_a_person_with_no_account",
+          "test_without_the_partys_current_consent_staff_convert_nothing",
+          "test_another_partys_interest_answers_as_none",
+          "test_without_a_token_or_with_another_role_it_is_refused")),
+    Rule("C02 / plan §3 / the linked request",
+         "Only a request of the same party, not closed, is linked: another party's answers as "
+         "none",
+         ("test_a_customer_links_their_interest_to_a_request_they_have",
+          "test_a_request_of_another_party_answers_as_none",
+          "test_a_closed_request_is_not_linked")),
+    Rule("C02 / Master Architecture: never auto-created",
+         "An interest becomes a request by the explicit operation alone, once",
+         ("test_expressing_an_interest_still_makes_no_request",
+          "test_only_the_explicit_operation_writes_a_conversion",
+          "test_a_conversion_waits_for_one_under_way_and_then_finds_it_done")),
+    # --- A03: a PROPERTY lead converted (docs/gate/C02_A03_PLAN.md §4) --------------------------
+    Rule("A03 / G3-10 Q-2 / QA-2",
+         "Staff enter an assisted property after the party's current consent, and no account is "
+         "made; the relation is the one the operator stated",
+         ("test_a_property_is_entered_after_consent_and_no_account_is_made",
+          "test_the_relation_is_the_one_the_operator_stated",
+          "test_the_grant_is_bound_to_the_property_for_assisted_entry_only")),
+    Rule("A03 / plan §4 / the gates",
+         "No property before consent, without the party's current grant, from a lead of another "
+         "kind, or by a customer or reviewer; a revocation under way is waited for and seen",
+         ("test_no_property_before_consent_nor_after_the_end",
+          "test_without_the_partys_current_grant_no_property_is_entered",
+          "test_a_lead_is_converted_to_its_own_kind_only",
+          "test_a_customer_or_a_reviewer_enters_no_property",
+          "test_a_revocation_under_way_is_waited_for_and_seen")),
+    Rule("A03 / plan §4 / Privacy, R4.5",
+         "A converted property is neither listed nor matched, whatever its supply mode: entry "
+         "consent is not listing consent",
+         ("test_a_converted_property_is_neither_listed_nor_matched",)),
     # --- K06: the application's own database role -------------------------------------
     Rule("K06 / G5-13 (b)",
          "Under the application's role, five ways to empty each of the six tables are refused "

@@ -123,12 +123,14 @@ def test_s8_the_writes_section_names_the_decided_writers(tree):
     section = text.split("## 5.")[1].split("## 6.")[0]
     assert "**It is not a guarantee against a superuser's writes** (K06)" in section
     assert "NOT DECIDED" not in section
-    assert ("| `external_leads` | `close_reason_code`, `converted_request_id`, "
-            "`last_contact_at`, `party_id`, `status` |") in section
+    assert ("| `external_leads` | `close_reason_code`, `converted_property_id`, "
+            "`converted_request_id`, `last_contact_at`, `party_id`, `status` |") in section
     assert ("- `create_request` (in `src/turab/services/requests.py`) is called by: "
-            "`src/turab/api/routes/requests.py`, `src/turab/services/lead_workflow.py`.") in section
+            "`src/turab/api/routes/requests.py`.") in section
+    assert ("- `create_by_conversion` (in `src/turab/services/requests.py`) is called by: "
+            "`src/turab/services/interests.py`, `src/turab/services/lead_workflow.py`.") in section
     assert ("- `create_property` (in `src/turab/services/properties.py`) is called by: "
-            "`src/turab/api/routes/properties.py`.") in section
+            "`src/turab/api/routes/properties.py`, `src/turab/services/lead_workflow.py`.") in section
 
 
 @pytest.mark.parametrize("victim", [
@@ -205,12 +207,12 @@ def test_s8_a_write_not_decided_is_a_problem(tree, sql, problem):
     assert r.returncode == 1 and problem in r.stderr
 
 
-def test_s8_a_lead_update_setting_the_property_target_is_a_problem(tree):
+def test_s8_a_lead_update_setting_another_column_is_a_problem(tree):
     path = tree / "src/turab/services/lead_workflow.py"
     source = path.read_text()
-    old = "SET status = 'CONVERTED', converted_request_id = :r"
+    old = "SET status = 'CONVERTED', converted_request_id = :request_id"
     assert source.count(old) == 1
-    path.write_text(source.replace(old, old + ", converted_property_id = NULL"))
+    path.write_text(source.replace(old, old + ", discovered_at = now()"))
     r = _regenerated_with(tree, _all_passing())
     assert r.returncode == 1 and "external_leads UPDATE sets" in r.stderr
 
@@ -218,6 +220,8 @@ def test_s8_a_lead_update_setting_the_property_target_is_a_problem(tree):
 @pytest.mark.parametrize("path, call, problem", [
     ("src/turab/services/interests.py", "request_service.create_request(s)",
      "create_request is called by"),
+    ("src/turab/services/external_leads.py", "request_service.create_by_conversion(s)",
+     "create_by_conversion is called by"),
     ("src/turab/services/external_leads.py", "property_service.create_property(s)",
      "create_property is called by"),
 ])

@@ -173,6 +173,7 @@ def create_relation(
     valid_from: datetime | None,
     note: str | None,
     recorded_by_account_id: uuid.UUID,
+    source_reference: uuid.UUID | None = None,
 ) -> Mapping[str, Any]:
     from sqlalchemy.exc import IntegrityError
 
@@ -231,6 +232,7 @@ def create_relation(
         previous=None,
         recorded_by_account_id=recorded_by_account_id,
         channel=UpdateChannel.STAFF_RECORDED,
+        source_reference=source_reference,
         note=note,
     )
     _audit(session, relation_id, "INSERT", None, _json_of(session, relation_id))

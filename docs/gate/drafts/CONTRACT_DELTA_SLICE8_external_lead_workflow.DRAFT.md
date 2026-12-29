@@ -12,6 +12,10 @@ the directions of the reviews of `3922850` and `b39ad10`.
 **Its narrowing companion:** the conversion payload is NOT here. It narrows
 a frozen operation, so it is a CORRECTION
 (`docs/gate/drafts/CORRECTION-009-lead-conversion-payload.DRAFT.md`).
+**Amended on 2026-12-29** (`docs/gate/C02_A03_PLAN.md` M-6, approved by the user on that day):
+two rows of §3.3, `missing` and `permission_needed`, since a PROPERTY lead is now converted. The
+text approved in the review of `5054bd0` is `7cc9eabe…` in the repository's history; nothing else
+of it changed.
 
 ---
 
@@ -127,8 +131,8 @@ rule when Slice 8 implements the conversion is plan question Q-C2.
 | `lead_id`, `lead_kind`, `status`, `source_kind`, `discovered_at` | the lead and its source's kind |
 | `attempts` | `{count, last_outcome_code, last_occurred_at}` |
 | `known` | of `PARTY_IDENTIFIED`, `CONTACT_POINT_VERIFIED`, `CONSENT_CURRENT`: those TURAB holds as records **at the read** |
-| `missing` | those of the three absent; for a REQUEST lead, the conversion payload's required fields (CORRECTION-009), which no record holds before the conversion |
-| `permission_needed` | `ASSISTED_ENTRY` when `CONSENT_CURRENT` is absent; `PROPERTY_CONVERSION_NOT_AVAILABLE` for a PROPERTY lead |
+| `missing` | those of the three absent; and the conversion payload's required fields for the lead's kind (CORRECTION-009, as amended on 2026-12-29), which no record holds before the conversion |
+| `permission_needed` | `ASSISTED_ENTRY` when `CONSENT_CURRENT` is absent |
 | `as_of` | the read's time |
 
 - `CONTACT_POINT_VERIFIED`: a contact point of the lead's party whose

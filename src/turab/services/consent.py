@@ -58,6 +58,12 @@ class ConsentRevoked(ConsentError):
         )
 
 
+class ConsentNotCurrent(ConsentError):
+    def __init__(self, scope: str = "ASSISTED_ENTRY") -> None:
+        super().__init__("CONSENT_NOT_CURRENT",
+                         f"no current {scope} grant of that party under that id")
+
+
 class UnknownEvidence(ConsentError):
     """`evidence_observation_id` names no observation: the answer a task's
     completion gives (`tasks.prepare`), the id not echoed."""
@@ -143,6 +149,21 @@ def read_grant(session: Session, consent_id: uuid.UUID) -> Mapping[str, Any]:
     if row is None:
         raise ConsentNotFound(consent_id)
     return row
+
+
+def require_current_grant(session: Session, *, consent_id: uuid.UUID, party_id: uuid.UUID,
+                          scope: str) -> None:
+    """`409 CONSENT_NOT_CURRENT` unless that id is that party's grant of `scope`,
+    `GRANTED` and unrevoked. Read `FOR SHARE` (F8-13, M4), which conflicts with the
+    revocation's UPDATE: one committed before is seen, one attempted after waits for the
+    caller's transaction. Shared by every command that acts on a grant."""
+    grant = session.execute(
+        text("""SELECT party_id, scope::text AS scope, status::text AS status, revoked_at
+                  FROM turab.consent_grants WHERE consent_id = :c FOR SHARE"""),
+        {"c": consent_id}).mappings().first()
+    if (grant is None or grant["status"] != "GRANTED" or grant["revoked_at"] is not None
+            or grant["scope"] != scope or grant["party_id"] != party_id):
+        raise ConsentNotCurrent(scope)
 
 
 def revoke_consent(

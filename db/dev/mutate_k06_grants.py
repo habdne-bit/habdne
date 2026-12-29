@@ -47,6 +47,8 @@ NOTICED = [
   "a_move_replays_with_its_key"),
  ("UPDATE", "idempotency_records", "slice9_step6",
   "phones_and_addresses_are_masked_before_the_text_leaves"),
+ ("UPDATE", "interests", "c02_interest_conversion",
+  "the_conversion_is_audited_with_who_did_it"),
  ("UPDATE", "opportunities", "slice9_step6",
   "what_the_opportunitys_commands_record_is_on_its_buyers_thread_only"),
  ("UPDATE", "parties", "slice1_bola",

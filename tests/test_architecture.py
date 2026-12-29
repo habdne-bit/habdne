@@ -181,6 +181,8 @@ _SCOPE_GUARDS = (
     "authorize_offer_scope",
     # Slice 10, step 1. G5-7 (a) evaluated by REUSING `load_opportunity`.
     "authorize_opportunity_scope",
+    # Red-team C02. `load_interest` REUSED.
+    "authorize_interest_scope",
     "authorize_staff_only",
 )
 

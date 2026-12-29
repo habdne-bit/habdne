@@ -1,9 +1,11 @@
 # C02 and A03 — the interest converted by an explicit action; the property entered after consent
-## Implementation plan — **revision 1, a proposal**
+## Implementation plan — **revision 2**
 
-**Status: NOT APPROVED. No code is written.** The user agreed on 2026-12-29 («موافق») that this
-plan be written and shown before any code. Written and reviewed by us (§8), **not independently
-reviewed**. Steps are executed in order, tests first and seen failing.
+**Status: APPROVED by the user on 2026-12-29, with QC-1, QA-1 and QA-2 settled as recommended
+(§5), and its three steps ordered** («نعم واصل», in answer to the question that named them). The
+approval covers neither R-1, OQ8-1, a scope beyond SALE, a deployment, a release nor a pull
+request. Written and reviewed by us (§8), **not independently reviewed**. Steps are executed in
+order, tests first and seen failing.
 
 **Goal:** close the parts of red-team scenarios C02 and A03 that are not built, and nothing else.
 
@@ -97,9 +99,9 @@ In one transaction, in this order, each refusal before the first write:
 - **The Call Brief** names `payload.property_type`, `payload.supply_mode` and
   `payload.relation_code` as missing, and no longer says that the conversion does not exist.
 
-## 5. Decisions for the user
+## 5. Decisions of the user, 2026-12-29
 
-| # | Question | Options | Recommended |
+| # | Question | Options | Recommended, and approved |
 |---|---|---|---|
 | QC-1 | Who may convert an interest? | (a) the customer, and staff holding the party's current consent; (b) the customer only | **(a)**. TURAB has no operation that creates an account, so under (b) nobody assisted could convert |
 | QA-1 | `POST /properties` lets staff enter an assisted property with no consent recorded (M-7). `POST /requests` does the same for a request | (a) leave both, and state it in the inventory as a limit of A03; (b) refuse staff's ASSISTED creation outside a lead's conversion | **(a)**. A03 says what an operator *can* do after consent, and (b) would close the entry of people who come without a lead, which no source asks for. But under (a) recording the consent on that path rests on the staff, not on the system |

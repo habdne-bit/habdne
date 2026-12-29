@@ -25,13 +25,17 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from ...auth import contract
 from ...services import external_leads as lead_service
 from ...services import lead_workflow as workflow
+from ...services import properties as property_service
+from ...services import relations as relation_service
 from ...services import requests as request_service
 from ..deps import Access, Command
 from ..exact_json import ExactJsonBody, validated
-from ..json_types import BIGINT_MAX, FiniteJsonObject, JsonInteger
+from ..json_types import BIGINT_MAX, ExactPositiveArea, FiniteJsonObject, JsonInteger
 from ..problems import for_denial, trace_id_of
 from .lead_workflow import LeadVanished, _first_refusal
 from .parties import _run
+from .properties import AVAILABILITY_PATTERN, SUPPLY_MODE_PATTERN
+from .relations import RELATION_CODE_PATTERN
 from .requests import IMPORTANCE, PROPERTY_TYPE_PATTERN, RequestCriterionInput, _budget_conflict
 
 router = APIRouter(tags=["ExternalLeads"])
@@ -140,6 +144,23 @@ _VIOLATION = re.compile(r"^body((?:\.[^.\[]+|\[[0-9]+\])*): (.*)$", re.S)
 _STEP = re.compile(r"\.([^.\[]+)|\[([0-9]+)\]")
 
 
+class PropertyConversionPayload(_Body):
+    """CORRECTION-009 as amended: the frozen `PropertyCreate` without
+    `management_mode` and `claim_status`, closed, plus the relation the
+    operator states. Field for field `routes.properties.PropertyCreate`'s, a
+    test compares the two; the areas are exact, as every number of this body."""
+
+    property_type: str = Field(pattern=PROPERTY_TYPE_PATTERN)
+    supply_mode: str = Field(pattern=SUPPLY_MODE_PATTERN)
+    relation_code: str = Field(pattern=RELATION_CODE_PATTERN)
+    canonical_location_id: uuid.UUID | None = None
+    #: Omissible, never null; `model_dump(exclude_unset=True)` drops what was not sent.
+    local_location_detail: str = ""
+    land_area_m2: ExactPositiveArea = 0
+    built_area_m2: ExactPositiveArea = 0
+    current_availability: str = Field(default="", pattern=AVAILABILITY_PATTERN)
+
+
 def _judged(raw: Any) -> None:
     """The contract's verdict on the exact body, before anything else reads
     it (CORRECTION-009 §4: the runtime's judge on the effective body). A
@@ -193,8 +214,9 @@ def capture_lead(request: Request, body: ExternalLeadCreate, command: Command):
 @router.post("/external-leads/{lead_id}/convert",
              operation_id="postExternalLeadsLeadIdConvert", status_code=201)
 def convert_lead(request: Request, lead_id: uuid.UUID, raw: ExactJsonBody, command: Command):
-    """A REQUEST lead converted to one `RAW` assisted request (plan §5A.6);
-    a PROPERTY conversion refused `409 EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE`.
+    """A REQUEST lead converted to one `RAW` assisted request (plan §5A.6), a
+    PROPERTY lead to one assisted property and its party's relation to it
+    (red-team A03; `docs/gate/C02_A03_PLAN.md` §4).
 
     **The order of the checks**, each before the command's transaction, so a
     refusal writes nothing and consumes no idempotency key:
@@ -207,14 +229,12 @@ def convert_lead(request: Request, lead_id: uuid.UUID, raw: ExactJsonBody, comma
     5. the lead (Q-C2): a `lead_id` naming no lead is `403
        OBJECT_NOT_AUTHORIZED`, the denial recorded with the kind and the id,
        never 404 (it was 404 until Slice 8 step 3).
-    Then the command (`lead_workflow.convert_to_request`).
+    Then the command (`lead_workflow.convert`).
     """
     _judged(raw)
     body = validated(ExternalLeadConvert, raw)
-    payload = body.payload
-    if body.target == "REQUEST":
-        payload = validated(RequestConversionPayload, raw["payload"],
-                            at=("payload",)).model_dump(exclude_unset=True)
+    model = RequestConversionPayload if body.target == "REQUEST" else PropertyConversionPayload
+    payload = validated(model, raw["payload"], at=("payload",)).model_dump(exclude_unset=True)
     refused = _first_refusal(request, (
         lambda: command.authorize(CONVERT),
         lambda: command.authorize_staff_only(CONVERT, "converting a lead is a staff action"),
@@ -224,20 +244,21 @@ def convert_lead(request: Request, lead_id: uuid.UUID, raw: ExactJsonBody, comma
 
     def handler(session):
         try:
-            row = workflow.convert_to_request(
+            row = workflow.convert(
                 session, lead_id=lead_id, target=body.target, party_id=body.party_id,
                 consent_id=body.consent_id, payload=payload,
                 account_id=command.subject.account_id)
         except lead_service.LeadNotFound:
             raise LeadVanished() from None
-        return 201, {"request_id": str(row["request_id"]), "property_id": None,
-                     "status": row["status"]}
+        return 201, {name: None if row[name] is None else str(row[name])
+                     for name in ("request_id", "property_id", "status")}
 
     # The fingerprint is of the validated body, its numbers exact: a budget
     # an exact int, a criterion's value as parsed (services.idempotency).
     return _run(request, command, CONVERT, f"POST /external-leads/{lead_id}/convert",
                 {**body.model_dump(exclude_unset=True), "payload": payload}, handler, 201,
-                extra_errors=(lead_service.LeadError, request_service.RequestError))
+                extra_errors=(lead_service.LeadError, request_service.RequestError,
+                              property_service.PropertyError, relation_service.RelationError))
 
 
 @router.get("/backoffice/queues/external-leads",

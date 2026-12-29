@@ -1,0 +1,2270 @@
+Red-team C02 and A03: the deliberate faults, two runs (docs/gate/C02_A03_PLAN.md §6)
+====================================================================================
+Run on copies of the working tree, before it was committed: "Base commit" below is the commit
+the copies were first made from, not the tree they held. The tree is named by its fingerprint.
+
+RUN 1, C02's code (fingerprint 2f185811...). Four did not end as refused:
+  C9   null accepted for the request            no test sent null beside the other one
+  C11  null accepted for the request's id       the same
+  C18  the grant read without its lock          on a link whose grant is already bound, nothing
+                                                else waited for the revocation
+  W8   CONSENTED without a current grant        not a survivor of the tests: the fault itself left
+                                                an empty `if`, so the file did not compile
+A test was added for C9, C11 and C18; W8's fault was written again.
+
+RUN 2, after them and with A03's code (fingerprint 33276e6f...): those four, A03's 29 and the
+faults of Slice 8 whose place A03 moved. SURVIVING: none.
+
+Each part below is one script's output, as written.
+
+######## RUN 1, mc02a ########
+TURAB - red-team C02: which test refuses which weakening of the conversion
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 2f185811d2fc33f68659b5f988c141a3a4c9bd0d1835cc7268a1eea9b59a5822
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/problems.py
+ M src/turab/api/routes/interests.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_c02.py
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 18:54:25 UTC
+Test file         : tests/test_c02_interest_conversion.py
+
+=== baseline (no mutation) ===
+   50 passed, 2 warnings in 23.35s
+== C1 the role not checked [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 49 passed, 2 warnings in 23.21s
+   FAILED test_without_a_token_or_with_another_role_it_is_refused
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"e7fa87502ad749fbb9a4c3c636170f8e","detail":"consent_
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"e7fa87502ad749fbb9a4c3c636170f8e","detail":"cons
+== C4 staff need name no consent [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 49 passed, 2 warnings in 24.76s
+   FAILED test_staff_who_name_no_consent_are_refused
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"644984e82b4642c5b11edcb35753c7d3","detail":"no c
+   cause: E   AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"644984e82b4642c5b11edcb35753c7d3","detail":"
+== C7 another's interest answered 403 [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 49 passed, 2 warnings in 22.65s
+   FAILED test_another_partys_interest_answers_as_none
+   cause: AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"9783efdac5974163824af815fb7f39df"}
+   cause: E   AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"9783efdac5974163824af815fb7f39df"}
+== C10 null accepted for the consent [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 49 passed, 2 warnings in 22.06s
+   FAILED test_a_body_outside_the_contract_is_422[null
+   cause: AssertionError: {"interest_id":"39306a6e-5728-4748-bec5-8cdfdca553da","status":"CONVERTED_TO_REQUEST","request_id":"0ab1dcec-9009-4298-b796-d2fc4f2a9917","outcome":"CREAT
+   cause: E   AssertionError: {"interest_id":"39306a6e-5728-4748-bec5-8cdfdca553da","status":"CONVERTED_TO_REQUEST","request_id":"0ab1dcec-9009-4298-b796-d2fc4f2a9917","outcome":"C
+== C13 the interest read without its lock [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   1 failed, 49 passed, 2 warnings in 22.22s
+   FAILED test_a_conversion_waits_for_one_under_way_and_then_finds_it_done
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== C16 a closed interest converted [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   1 failed, 49 passed, 2 warnings in 22.73s
+   FAILED test_an_interest_no_longer_active_is_not_converted[CLOSED]
+   cause: AssertionError: {"interest_id":"4866f915-c626-4c56-bd9b-8a895f704653","status":"CONVERTED_TO_REQUEST","request_id":"2199ae7a-b3e3-4ea7-b96d-269e816b680a","outcome":"CREAT
+   cause: E   AssertionError: {"interest_id":"4866f915-c626-4c56-bd9b-8a895f704653","status":"CONVERTED_TO_REQUEST","request_id":"2199ae7a-b3e3-4ea7-b96d-269e816b680a","outcome":"C
+== C19 a grant whose status is not GRANTED accepted [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   2 failed, 48 passed, 2 warnings in 21.62s
+   FAILED test_without_the_partys_current_consent_staff_convert_nothing[status-linked]
+   FAILED test_without_the_partys_current_consent_staff_convert_nothing[status-new]
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"39e1fa7b897b43c2845c03de072066ee","detail":"Consent
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"7c1081821f164106a813a9f3dc669721","detail":"Consent
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"39e1fa7b897b43c2845c03de072066ee","detail":"Cons
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"7c1081821f164106a813a9f3dc669721","detail":"Cons
+== C22 what staff make recorded as self-managed [src/turab/services/requests.py, 1 site(s)]  restored: sha256 38082710b64bcfb5 identical
+   2 failed, 48 passed, 2 warnings in 23.44s
+   FAILED test_staff_convert_for_a_person_with_no_account[ACC_ADMIN]
+   FAILED test_staff_convert_for_a_person_with_no_account[ACC_OPERATOR]
+   cause: AssertionError: assert {'party_id': ...CLAIMED', ...} == {'party_id': ...CLAIMED', ...}
+   cause: E   AssertionError: assert {'party_id': ...CLAIMED', ...} == {'party_id': ...CLAIMED', ...}
+== C25 another party's request linked [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   1 failed, 49 passed, 2 warnings in 22.03s
+   FAILED test_a_request_of_another_party_answers_as_none
+   cause: AssertionError: {"interest_id":"95e4f60e-f629-46a5-a495-47fe0b07021a","status":"CONVERTED_TO_REQUEST","request_id":"c7469aa4-da0a-4479-bd1b-5b1de44f73a6","outcome":"LINKE
+   cause: E   AssertionError: {"interest_id":"95e4f60e-f629-46a5-a495-47fe0b07021a","status":"CONVERTED_TO_REQUEST","request_id":"c7469aa4-da0a-4479-bd1b-5b1de44f73a6","outcome":"L
+== C28 the request to link locked for sharing [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   1 failed, 49 passed, 2 warnings in 22.33s
+   FAILED test_two_links_of_one_request_bind_its_grant_once
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"a913611f2928466f805b59cdf7339467","detail":"this con
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"a913611f2928466f805b59cdf7339467","detail":"this
+== C31 a binding no longer in force taken for one that is [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   1 failed, 49 passed, 2 warnings in 21.82s
+   FAILED test_a_binding_no_longer_in_force_is_replaced_by_one_that_is
+   cause: E   assert [False] == [False, True]
+   cause: assert [False] == [False, True]
+== C34 the conversion not audited [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   2 failed, 48 passed, 2 warnings in 23.91s
+   FAILED test_a_customer_links_their_interest_to_a_request_they_have
+   FAILED test_the_conversion_is_audited_with_who_did_it
+   cause: AssertionError: assert {'idempotency..., 'interests'} == {'audit_log',..., 'interests'}
+   cause: E   AssertionError: assert {'idempotency..., 'interests'} == {'audit_log',..., 'interests'}
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+
+SURVIVING MUTATIONS: none
+TURAB — Slice 8 step 3: which test refuses which weakening of the REQUEST conversion
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 2f185811d2fc33f68659b5f988c141a3a4c9bd0d1835cc7268a1eea9b59a5822
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/problems.py
+ M src/turab/api/routes/interests.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_c02.py
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 18:59:58 UTC
+Test file         : tests/test_slice8_step3.py
+
+=== baseline (no mutation) ===
+   94 passed, 2 warnings in 24.60s
+== T20 the grant read without FOR SHARE [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   2 failed, 92 passed, 2 warnings in 25.85s
+   FAILED test_a_conversion_waits_for_a_revocation_in_progress_then_refuses
+   FAILED test_a_revocation_waits_for_the_conversion_that_read_the_grant
+   cause: AssertionError: converted under a grant being revoked
+   cause: E   AssertionError: converted under a grant being revoked
+   cause: E   Failed: DID NOT RAISE any of (OperationalError, DBAPIError)
+   cause: Failed: DID NOT RAISE any of (OperationalError, DBAPIError)
+== T21 a revoked grant accepted [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   2 failed, 92 passed, 2 warnings in 27.46s
+   FAILED test_a_conversion_waits_for_a_revocation_in_progress_then_refuses
+   FAILED test_without_a_current_grant_of_the_leads_party_nothing_is_converted[revoked
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"22f510868e2f4c969bfe33f01bc99b98","detail":"Consent
+   cause: AssertionError: {'error': ConsentBindingRejected('Consent grant must exist and be GRANTED')}
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"22f510868e2f4c969bfe33f01bc99b98","detail":"Cons
+   cause: E   AssertionError: {'error': ConsentBindingRejected('Consent grant must exist and be GRANTED')}
+== T22 a grant of another scope accepted [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   1 failed, 93 passed, 2 warnings in 26.51s
+   FAILED test_without_a_current_grant_of_the_leads_party_nothing_is_converted[another
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"0645531f48a44248955832386d119cae","detail":"Consent
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"0645531f48a44248955832386d119cae","detail":"Cons
+== T23 a grant of another party accepted [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   1 failed, 93 passed, 2 warnings in 25.66s
+   FAILED test_without_a_current_grant_of_the_leads_party_nothing_is_converted[another
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"40005a0f14604865928cc4ea6a4fa138","detail":"Request
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"40005a0f14604865928cc4ea6a4fa138","detail":"Requ
+
+SURVIVING MUTATIONS: none
+
+######## RUN 1, mc02b ########
+TURAB - red-team C02: which test refuses which weakening of the conversion
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 2f185811d2fc33f68659b5f988c141a3a4c9bd0d1835cc7268a1eea9b59a5822
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/problems.py
+ M src/turab/api/routes/interests.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_c02.py
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 18:54:25 UTC
+Test file         : tests/test_c02_interest_conversion.py
+
+=== baseline (no mutation) ===
+   50 passed, 2 warnings in 23.68s
+== C2 a request and an id accepted together, or neither [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   2 failed, 48 passed, 2 warnings in 24.01s
+   FAILED test_a_body_outside_the_contract_is_422[both]
+   FAILED test_a_body_outside_the_contract_is_422[neither]
+   cause: AssertionError: {"type":"about:blank","title":"Linked record not found","status":422,"code":"LINKED_RECORD_NOT_FOUND","trace_id":"9d66306da5aa4c5789113a3aa77a9614","detai
+   cause: AttributeError: 'NoneType' object has no attribute 'get'
+   cause: E   AssertionError: {"type":"about:blank","title":"Linked record not found","status":422,"code":"LINKED_RECORD_NOT_FOUND","trace_id":"9d66306da5aa4c5789113a3aa77a9614","d
+   cause: E   AttributeError: 'NoneType' object has no attribute 'get'
+== C5 a customer may name a consent [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 49 passed, 2 warnings in 24.13s
+   FAILED test_a_body_outside_the_contract_is_422[a
+   cause: AssertionError: {"interest_id":"611053ba-9f4e-4d5a-89e7-b6485779b079","status":"CONVERTED_TO_REQUEST","request_id":"eddd1382-adbf-4cb7-8832-2da973943f13","outcome":"CREAT
+   cause: E   AssertionError: {"interest_id":"611053ba-9f4e-4d5a-89e7-b6485779b079","status":"CONVERTED_TO_REQUEST","request_id":"eddd1382-adbf-4cb7-8832-2da973943f13","outcome":"C
+== C8 a customer's request made as staff make one [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   10 failed, 40 passed, 2 warnings in 22.34s
+   FAILED test_a_closed_request_is_not_linked
+   FAILED test_a_closure_under_way_is_waited_for_and_seen
+   FAILED test_a_customer_converts_their_interest_to_a_new_request
+   FAILED test_a_customer_links_their_interest_to_a_request_they_have
+   FAILED test_a_location_that_does_not_exist_leaves_nothing_behind
+   FAILED test_a_property_delisted_since_does_not_prevent_it
+   FAILED test_a_request_of_another_party_answers_as_none
+   FAILED test_the_conversion_is_audited_with_who_did_it
+   FAILED test_the_key_replays_and_refuses_another_body
+   FAILED test_the_new_request_carries_its_criteria
+   cause: AssertionError: assert (409, 'CONSENT_NOT_CURRENT') == (409, 'REQUEST_CLOSED')
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"076bf875d6b04372bd1692e58fc30118","detail":"no c
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"085b60ea72dd4848b611c5300535f21b","detail":"no c
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"14dd32da42794138a2c5eeafeaaf6862","detail":"no c
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"156b482f3c8e43098051c8bc672cbefa","detail":"no c
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"34e867c0fa7048ce8fdf4bb2f145fdd9","detail":"no c
+== C11 null accepted for the request's id [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   50 passed, 2 warnings in 21.74s
+== C14 no interest is not answered [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   1 failed, 49 passed, 2 warnings in 22.83s
+   FAILED test_staff_naming_no_interest_get_404
+   cause: E   TypeError: 'NoneType' object is not subscriptable
+   cause: TypeError: 'NoneType' object is not subscriptable
+== C17 staff's grant not checked [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   11 failed, 39 passed, 2 warnings in 22.25s
+   FAILED test_a_revocation_under_way_is_waited_for_and_seen
+   FAILED test_without_the_partys_current_consent_staff_convert_nothing[another
+   FAILED test_without_the_partys_current_consent_staff_convert_nothing[none-linked]
+   FAILED test_without_the_partys_current_consent_staff_convert_nothing[none-new]
+   FAILED test_without_the_partys_current_consent_staff_convert_nothing[revoked-linked]
+   FAILED test_without_the_partys_current_consent_staff_convert_nothing[revoked-new]
+   FAILED test_without_the_partys_current_consent_staff_convert_nothing[scope-linked]
+   FAILED test_without_the_partys_current_consent_staff_convert_nothing[scope-new]
+   FAILED test_without_the_partys_current_consent_staff_convert_nothing[status-linked]
+   FAILED test_without_the_partys_current_consent_staff_convert_nothing[status-new]
+   cause: AssertionError: {"interest_id":"6f81e265-11f9-4969-ae1d-4974aa612d0d","status":"CONVERTED_TO_REQUEST","request_id":"007705cd-aa47-4da3-a696-c787313c0a02","outcome":"CREAT
+   cause: AssertionError: {"interest_id":"80ff4eb0-c430-42d0-b28d-2040d23c018f","status":"CONVERTED_TO_REQUEST","request_id":"529402a5-ae83-4722-8570-9c4972cc13fc","outcome":"LINKE
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"25de4ec6077049228bfa54594ae874b5","detail":"Request
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"2c0faf3518a640d5aa8f87f25cb38b4d","detail":"Consent
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"3443bed4acb946c4b8eeda753e766d26","detail":"Consent
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"3fde3d84912f4e1d96f8aa223dcaa17e","detail":"Consent
+== C20 a grant of another scope accepted [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   2 failed, 48 passed, 2 warnings in 21.80s
+   FAILED test_without_the_partys_current_consent_staff_convert_nothing[scope-linked]
+   FAILED test_without_the_partys_current_consent_staff_convert_nothing[scope-new]
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"203427480e504f71ba9a997f62102236","detail":"Consent
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"4bb6703149b64153902dd559bc8da5fc","detail":"Consent
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"203427480e504f71ba9a997f62102236","detail":"Cons
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"4bb6703149b64153902dd559bc8da5fc","detail":"Cons
+== C23 what a customer says recorded as staff's [src/turab/services/requests.py, 1 site(s)]  restored: sha256 38082710b64bcfb5 identical
+   1 failed, 49 passed, 2 warnings in 23.72s
+   FAILED test_a_customer_converts_their_interest_to_a_new_request
+   cause: AssertionError: assert {('STAFF_RECORDED', None)} == {('SELF_SERVI...0000000001'))}
+   cause: E   AssertionError: assert {('STAFF_RECORDED', None)} == {('SELF_SERVI...0000000001'))}
+== C26 a closed request linked [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   2 failed, 48 passed, 2 warnings in 21.44s
+   FAILED test_a_closed_request_is_not_linked
+   FAILED test_a_closure_under_way_is_waited_for_and_seen
+   cause: AssertionError: {"interest_id":"b67c8046-131b-448f-80c2-fb8985154060","status":"CONVERTED_TO_REQUEST","request_id":"0b8e8b57-4799-4720-8334-3e6fc3ac1e71","outcome":"LINKE
+   cause: E   AssertionError: {"interest_id":"b67c8046-131b-448f-80c2-fb8985154060","status":"CONVERTED_TO_REQUEST","request_id":"0b8e8b57-4799-4720-8334-3e6fc3ac1e71","outcome":"L
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== C29 the grant never bound [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   4 failed, 46 passed, 2 warnings in 21.88s
+   FAILED test_a_binding_no_longer_in_force_is_replaced_by_one_that_is
+   FAILED test_staff_convert_for_a_person_with_no_account[ACC_ADMIN]
+   FAILED test_staff_convert_for_a_person_with_no_account[ACC_OPERATOR]
+   FAILED test_staff_link_and_bind_the_grant_once
+   cause: AssertionError: assert [] == [{'consent_id...force': True}]
+   cause: AssertionError: assert {'audit_log',...', 'requests'} == {'audit_log',...equests', ...}
+   cause: E   AssertionError: assert [] == [{'consent_id...force': True}]
+   cause: E   AssertionError: assert {'audit_log',...', 'requests'} == {'audit_log',...equests', ...}
+   cause: E   assert [False] == [False, True]
+   cause: assert [False] == [False, True]
+== C32 the interest left ACTIVE [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   3 failed, 47 passed, 2 warnings in 21.50s
+   FAILED test_a_customer_converts_their_interest_to_a_new_request
+   FAILED test_a_customer_links_their_interest_to_a_request_they_have
+   FAILED test_the_conversion_is_audited_with_who_did_it
+   cause: AssertionError: assert {'actor': UUI...d79ca8a', ...} == {'actor': UUI...d79ca8a', ...}
+   cause: AssertionError: assert {'status': 'A...10acfed57974'} == {'status': 'C...10acfed57974'}
+   cause: AssertionError: assert {'status': 'A...c47904f8bc24'} == {'status': 'C...c47904f8bc24'}
+   cause: E   AssertionError: assert {'actor': UUI...d79ca8a', ...} == {'actor': UUI...d79ca8a', ...}
+   cause: E   AssertionError: assert {'status': 'A...10acfed57974'} == {'status': 'C...10acfed57974'}
+   cause: E   AssertionError: assert {'status': 'A...c47904f8bc24'} == {'status': 'C...c47904f8bc24'}
+== C35 a link answered as a new request [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   3 failed, 47 passed, 2 warnings in 23.73s
+   FAILED test_a_customer_links_their_interest_to_a_request_they_have
+   FAILED test_staff_link_and_bind_the_grant_once
+   FAILED test_two_links_of_one_request_bind_its_grant_once
+   cause: AssertionError: assert 'CREATED' == 'LINKED'
+   cause: AssertionError: assert ('3ed60598-70...c', 'CREATED') == ('3ed60598-70...bc', 'LINKED')
+   cause: AssertionError: assert {'interest_id...e': 'CREATED'} == {'interest_id...me': 'LINKED'}
+   cause: E   AssertionError: assert 'CREATED' == 'LINKED'
+   cause: E   AssertionError: assert ('3ed60598-70...c', 'CREATED') == ('3ed60598-70...bc', 'LINKED')
+   cause: E   AssertionError: assert {'interest_id...e': 'CREATED'} == {'interest_id...me': 'LINKED'}
+
+SURVIVING MUTATIONS: C11 null accepted for the request's id
+TURAB — Slice 8 step 3: which test refuses which weakening of the REQUEST conversion
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 2f185811d2fc33f68659b5f988c141a3a4c9bd0d1835cc7268a1eea9b59a5822
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/problems.py
+ M src/turab/api/routes/interests.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_c02.py
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 18:59:58 UTC
+Test file         : tests/test_slice8_step3.py
+
+=== baseline (no mutation) ===
+   94 passed, 2 warnings in 24.87s
+== T24 the request self-managed [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 465c8034b7629d73 identical
+   6 failed, 88 passed, 2 warnings in 23.58s
+   FAILED test_a_conversion_activates_nothing_and_matches_nothing[BUY]
+   FAILED test_a_conversion_activates_nothing_and_matches_nothing[RENT]
+   FAILED test_a_converted_request_is_claimed_in_place
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[CONSENTED]
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[PENDING_INFO]
+   FAILED test_every_provenance_row_carries_the_leads_source
+   cause: AssertionError: assert ('RAW', 'SELF...AIMED', 'BUY') == ('RAW', 'ASSI...AIMED', 'BUY')
+   cause: AssertionError: assert ('RAW', 'SELF...IMED', 'RENT') == ('RAW', 'ASSI...IMED', 'RENT')
+   cause: AssertionError: assert {'SELF_SERVICE'} == {'STAFF_RECORDED'}
+   cause: AssertionError: assert {'party_id': ...CLAIMED', ...} == {'party_id': ...CLAIMED', ...}
+   cause: AssertionError: {"type":"about:blank","title":"Not claimable","status":409,"code":"RESOURCE_NOT_CLAIMABLE","trace_id":"32fadc89af954d2890026aef6cd57b2f","detail":"REQUEST
+   cause: E   AssertionError: assert ('RAW', 'SELF...AIMED', 'BUY') == ('RAW', 'ASSI...AIMED', 'BUY')
+== T25 the payload's fields not written [src/turab/services/requests.py, 1 site(s)]  restored: sha256 38082710b64bcfb5 identical
+   6 failed, 88 passed, 2 warnings in 26.21s
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[CONSENTED]
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[PENDING_INFO]
+   FAILED test_an_integral_budget_is_converted_and_stored_exactly[1.0-1]
+   FAILED test_an_integral_budget_is_converted_and_stored_exactly[1E+3-1000]
+   FAILED test_an_integral_budget_is_converted_and_stored_exactly[9007199254740993.0-9007199254740993]
+   FAILED test_an_integral_budget_is_converted_and_stored_exactly[9223372036854775807.0-9223372036854775807]
+   cause: AssertionError: assert {'party_id': ...CLAIMED', ...} == {'party_id': ...CLAIMED', ...}
+   cause: E   AssertionError: assert {'party_id': ...CLAIMED', ...} == {'party_id': ...CLAIMED', ...}
+   cause: E   assert None == 1
+   cause: E   assert None == 1000
+   cause: E   assert None == 9007199254740993
+   cause: E   assert None == 9223372036854775807
+== T26 the grant not bound to the request [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 465c8034b7629d73 identical
+   5 failed, 89 passed, 2 warnings in 24.99s
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[CONSENTED]
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[PENDING_INFO]
+   FAILED test_a_revocation_waits_for_the_conversion_that_read_the_grant
+   FAILED test_the_grant_is_bound_to_the_request_for_assisted_entry
+   FAILED test_two_conversions_of_one_lead_at_once_make_one_request
+   cause: AssertionError: assert 0 == 1
+   cause: AssertionError: assert [] == [{'consent_id...': None, ...}]
+   cause: E   AssertionError: assert 0 == 1
+   cause: E   AssertionError: assert [] == [{'consent_id...': None, ...}]
+   cause: E   assert 4 == (4 + 1)
+   cause: assert 4 == (4 + 1)
+== T27 the request's provenance not recorded [src/turab/services/requests.py, 1 site(s)]  restored: sha256 38082710b64bcfb5 identical
+   1 failed, 93 passed, 2 warnings in 25.00s
+   FAILED test_every_provenance_row_carries_the_leads_source
+   cause: AssertionError: assert ['criterion.BEDROOMS_MIN'] == ['budget_max_...ction_intent']
+   cause: E   AssertionError: assert ['criterion.BEDROOMS_MIN'] == ['budget_max_...ction_intent']
+
+SURVIVING MUTATIONS: none
+TURAB — Slice 8 step 5: the mandatory tests end to end
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 2f185811d2fc33f68659b5f988c141a3a4c9bd0d1835cc7268a1eea9b59a5822
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/problems.py
+ M src/turab/api/routes/interests.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_c02.py
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 19:02:19 UTC
+Test file         : tests/test_slice8_step5.py
+
+=== baseline (no mutation) ===
+   23 passed, 2 warnings in 17.21s
+== W5 the conversion's grant not re-checked [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 465c8034b7629d73 identical
+   1 failed, 22 passed, 2 warnings in 18.01s
+   FAILED test_mandatory_1_consented_is_history_a_grant_revoked_since_refuses_the_conversion
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"b50442baac15468ab7ab8e21b9733925","detail":"Consent
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"b50442baac15468ab7ab8e21b9733925","detail":"Cons
+== W6 no provenance written [src/turab/services/requests.py, 1 site(s)]  restored: sha256 38082710b64bcfb5 identical
+   1 failed, 22 passed, 2 warnings in 17.85s
+   FAILED test_mandatory_1_only_consent_and_the_conversion_make_a_request_and_no_account
+   cause: AssertionError: {'audit_log', 'external_leads', 'idempotency_records', 'requests', 'resource_consent_bindings'}
+   cause: E   AssertionError: {'audit_log', 'external_leads', 'idempotency_records', 'requests', 'resource_consent_bindings'}
+== W8 CONSENTED without a current grant [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 465c8034b7629d73 identical
+   2 warnings, 23 errors in 3.39s
+   cause: E     File "/tmp/claude-0/s/546874383627/scratchpad/mutb/src/turab/services/lead_workflow.py", line 186
+
+SURVIVING MUTATIONS: W8 CONSENTED without a current grant
+
+TURAB — Slice 8 step 5: the closure evidence's refusals
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 2f185811d2fc33f68659b5f988c141a3a4c9bd0d1835cc7268a1eea9b59a5822
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/problems.py
+ M src/turab/api/routes/interests.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_c02.py
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 19:03:21 UTC
+Test file         : tests/test_slice8_evidence.py
+
+=== baseline (no mutation) ===
+   32 passed in 45.15s
+
+SURVIVING MUTATIONS: none
+
+ALL PARTS, SURVIVING MUTATIONS: W8 CONSENTED without a current grant
+
+######## RUN 1, mc02c ########
+TURAB - red-team C02: which test refuses which weakening of the conversion
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 2f185811d2fc33f68659b5f988c141a3a4c9bd0d1835cc7268a1eea9b59a5822
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/problems.py
+ M src/turab/api/routes/interests.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_c02.py
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 18:54:24 UTC
+Test file         : tests/test_c02_interest_conversion.py
+
+=== baseline (no mutation) ===
+   50 passed, 2 warnings in 22.60s
+== C3 the body open [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 49 passed, 2 warnings in 23.81s
+   FAILED test_a_body_outside_the_contract_is_422[unknown
+   cause: AssertionError: {"interest_id":"944b41e5-c344-4c9d-b57e-08f4a2fac6d9","status":"CONVERTED_TO_REQUEST","request_id":"9319f58c-cb29-4f46-949e-ecaaea9d633a","outcome":"CREAT
+   cause: E   AssertionError: {"interest_id":"944b41e5-c344-4c9d-b57e-08f4a2fac6d9","status":"CONVERTED_TO_REQUEST","request_id":"9319f58c-cb29-4f46-949e-ecaaea9d633a","outcome":"C
+== C6 whose interest it is not checked [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 49 passed, 2 warnings in 25.29s
+   FAILED test_another_partys_interest_answers_as_none
+   cause: AssertionError: {"interest_id":"48f5210f-4aec-477a-9597-232676f1a7aa","status":"CONVERTED_TO_REQUEST","request_id":"ef0f1e1b-f96b-45a8-9a1c-21a373044fe9","outcome":"CREAT
+   cause: E   AssertionError: {"interest_id":"48f5210f-4aec-477a-9597-232676f1a7aa","status":"CONVERTED_TO_REQUEST","request_id":"ef0f1e1b-f96b-45a8-9a1c-21a373044fe9","outcome":"C
+== C9 null accepted for the request [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   50 passed, 2 warnings in 23.00s
+== C12 the denial not recorded with its kind [src/turab/services/command.py, 1 site(s)]  restored: sha256 830d0b2939b8a0cd identical
+   1 failed, 49 passed, 2 warnings in 22.49s
+   FAILED test_another_partys_interest_answers_as_none
+   cause: AssertionError: assert ((None, 'None') == ('INTEREST', ...4ede3361347b')
+   cause: E   AssertionError: assert ((None, 'None') == ('INTEREST', ...4ede3361347b')
+== C15 an interest converted or closed converted again [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   3 failed, 47 passed, 2 warnings in 22.80s
+   FAILED test_a_conversion_waits_for_one_under_way_and_then_finds_it_done
+   FAILED test_an_interest_no_longer_active_is_not_converted[CLOSED]
+   FAILED test_an_interest_no_longer_active_is_not_converted[CONVERTED_TO_REQUEST]
+   cause: AssertionError: {"interest_id":"60a87916-5ceb-47a0-8c33-7f4fb734e189","status":"CONVERTED_TO_REQUEST","request_id":"fab49d89-ef6c-4f8a-88c9-a5d6dfd3e3e2","outcome":"CREAT
+   cause: AssertionError: {"interest_id":"c4b3549e-7048-44dd-98a9-87b7690b4e57","status":"CONVERTED_TO_REQUEST","request_id":"a80139a6-d528-47bc-902e-9821355baf0d","outcome":"CREAT
+   cause: E   AssertionError: {"interest_id":"60a87916-5ceb-47a0-8c33-7f4fb734e189","status":"CONVERTED_TO_REQUEST","request_id":"fab49d89-ef6c-4f8a-88c9-a5d6dfd3e3e2","outcome":"C
+   cause: E   AssertionError: {"interest_id":"c4b3549e-7048-44dd-98a9-87b7690b4e57","status":"CONVERTED_TO_REQUEST","request_id":"a80139a6-d528-47bc-902e-9821355baf0d","outcome":"C
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== C18 the grant read without its lock [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   50 passed, 2 warnings in 22.20s
+== C21 a grant of another party accepted [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   2 failed, 48 passed, 2 warnings in 21.35s
+   FAILED test_without_the_partys_current_consent_staff_convert_nothing[another
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"1b4f3888f8af4cf0a466c3b789b107dc","detail":"Request
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"6d6e3baf2ce04e3db69147e14f4dd084","detail":"Request
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"1b4f3888f8af4cf0a466c3b789b107dc","detail":"Requ
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"6d6e3baf2ce04e3db69147e14f4dd084","detail":"Requ
+== C24 the criteria dropped [src/turab/services/requests.py, 1 site(s)]  restored: sha256 38082710b64bcfb5 identical
+   1 failed, 49 passed, 2 warnings in 23.45s
+   FAILED test_the_new_request_carries_its_criteria
+   cause: AssertionError: assert [] == [{'code': 'RO..., 'value': 3}]
+   cause: E   AssertionError: assert [] == [{'code': 'RO..., 'value': 3}]
+== C27 the request to link read without its lock [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   1 failed, 49 passed, 2 warnings in 21.57s
+   FAILED test_two_links_of_one_request_bind_its_grant_once
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"638620a10bb04408baed179cb57c56ba","detail":"this con
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"638620a10bb04408baed179cb57c56ba","detail":"this
+== C30 the grant bound again [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   2 failed, 48 passed, 2 warnings in 22.57s
+   FAILED test_staff_link_and_bind_the_grant_once
+   FAILED test_two_links_of_one_request_bind_its_grant_once
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"1500c23deaff4eca8dd2724fec8a9959","detail":"this con
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"f8732cff74284a26acbb56bf61fba172","detail":"this con
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"1500c23deaff4eca8dd2724fec8a9959","detail":"this
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"f8732cff74284a26acbb56bf61fba172","detail":"this
+== C33 the request not named on the interest [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   3 failed, 47 passed, 2 warnings in 20.65s
+   FAILED test_a_customer_converts_their_interest_to_a_new_request
+   FAILED test_a_customer_links_their_interest_to_a_request_they_have
+   FAILED test_the_conversion_is_audited_with_who_did_it
+   cause: AssertionError: assert {'actor': UUI...t': None, ...} == {'actor': UUI...f852b3b', ...}
+   cause: AssertionError: assert {'status': 'C...equest': None} == {'status': 'C...4d713fe454c6'}
+   cause: AssertionError: assert {'status': 'C...equest': None} == {'status': 'C...a37f284294eb'}
+   cause: E   AssertionError: assert {'actor': UUI...t': None, ...} == {'actor': UUI...f852b3b', ...}
+   cause: E   AssertionError: assert {'status': 'C...equest': None} == {'status': 'C...4d713fe454c6'}
+   cause: E   AssertionError: assert {'status': 'C...equest': None} == {'status': 'C...a37f284294eb'}
+
+SURVIVING MUTATIONS: C9 null accepted for the request, C18 the grant read without its lock
+TURAB — Slice 8 step 3: which test refuses which weakening of the REQUEST conversion
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 2f185811d2fc33f68659b5f988c141a3a4c9bd0d1835cc7268a1eea9b59a5822
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/problems.py
+ M src/turab/api/routes/interests.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_c02.py
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 18:59:31 UTC
+Test file         : tests/test_slice8_step3.py
+
+=== baseline (no mutation) ===
+   94 passed, 2 warnings in 26.00s
+== T28 the request's provenance without the lead's source [src/turab/services/requests.py, 1 site(s)]  restored: sha256 38082710b64bcfb5 identical
+   1 failed, 93 passed, 2 warnings in 23.57s
+   FAILED test_every_provenance_row_carries_the_leads_source
+   cause: AssertionError: assert {None, UUID('...fbcf72d6fe4')} == {UUID('3694a4...fbcf72d6fe4')}
+   cause: E   AssertionError: assert {None, UUID('...fbcf72d6fe4')} == {UUID('3694a4...fbcf72d6fe4')}
+== T29 the criteria dropped [src/turab/services/requests.py, 1 site(s)]  restored: sha256 38082710b64bcfb5 identical
+   3 failed, 91 passed, 2 warnings in 25.51s
+   FAILED test_a_criterions_value_is_stored_exactly_in_jsonb
+   FAILED test_a_failure_after_the_first_write_leaves_nothing
+   FAILED test_every_provenance_row_carries_the_leads_source
+   cause: AssertionError: assert ['budget_max_...ction_intent'] == ['budget_max_...ction_intent']
+   cause: AssertionError: {"request_id":"359f29b8-3cc0-43b8-b0c0-f7e98a268c1e","property_id":null,"status":"CONVERTED"}
+   cause: E   AssertionError: assert ['budget_max_...ction_intent'] == ['budget_max_...ction_intent']
+   cause: E   AssertionError: {"request_id":"359f29b8-3cc0-43b8-b0c0-f7e98a268c1e","property_id":null,"status":"CONVERTED"}
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== T30 the criteria's provenance without the lead's source [src/turab/services/requests.py, 1 site(s)]  restored: sha256 38082710b64bcfb5 identical
+   1 failed, 93 passed, 2 warnings in 27.20s
+   FAILED test_every_provenance_row_carries_the_leads_source
+   cause: AssertionError: assert {None, UUID('...568b77e6527')} == {UUID('f90ee0...568b77e6527')}
+   cause: E   AssertionError: assert {None, UUID('...568b77e6527')} == {UUID('f90ee0...568b77e6527')}
+
+SURVIVING MUTATIONS: none
+TURAB — Slice 8 step 1: which test refuses which weakening of the lead workflow
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 2f185811d2fc33f68659b5f988c141a3a4c9bd0d1835cc7268a1eea9b59a5822
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/problems.py
+ M src/turab/api/routes/interests.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_c02.py
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 19:01:27 UTC
+Test file         : tests/test_slice8_step1.py
+
+=== baseline (no mutation) ===
+   111 passed in 3.87s
+== S22 the grant read without its lock (F8-13) [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   1 failed, 110 passed in 3.16s
+   FAILED test_a_revocation_waits_for_the_consented_command_that_read_the_grant
+   cause: E   Failed: DID NOT RAISE any of (OperationalError, DBAPIError)
+   cause: Failed: DID NOT RAISE any of (OperationalError, DBAPIError)
+== S23 a missing grant not refused [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   1 failed, 110 passed in 3.76s
+   FAILED test_consented_needs_a_current_assisted_entry_grant_of_that_party[no
+   cause: E   TypeError: 'NoneType' object is not subscriptable
+   cause: TypeError: 'NoneType' object is not subscriptable
+== S24 the grant's status not checked [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   1 failed, 110 passed in 3.86s
+   FAILED test_consented_needs_a_current_assisted_entry_grant_of_that_party[REVOKED
+   cause: E   Failed: DID NOT RAISE ConsentNotCurrent
+   cause: Failed: DID NOT RAISE ConsentNotCurrent
+== S25 the grant's revoked_at not checked [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   1 failed, 110 passed in 4.03s
+   FAILED test_consented_needs_a_current_assisted_entry_grant_of_that_party[revoked_at
+   cause: E   Failed: DID NOT RAISE ConsentNotCurrent
+   cause: Failed: DID NOT RAISE ConsentNotCurrent
+== S26 the grant's scope not checked [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   1 failed, 110 passed in 4.02s
+   FAILED test_consented_needs_a_current_assisted_entry_grant_of_that_party[another
+   cause: E   Failed: DID NOT RAISE ConsentNotCurrent
+   cause: Failed: DID NOT RAISE ConsentNotCurrent
+== S27 the grant's party not checked [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   1 failed, 110 passed in 3.83s
+   FAILED test_consented_needs_a_current_assisted_entry_grant_of_that_party[another
+   cause: E   Failed: DID NOT RAISE ConsentNotCurrent
+   cause: Failed: DID NOT RAISE ConsentNotCurrent
+
+SURVIVING MUTATIONS: none
+TURAB — Slice 8 step 4: which test refuses which weakening of the Direct Interest
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 2f185811d2fc33f68659b5f988c141a3a4c9bd0d1835cc7268a1eea9b59a5822
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/problems.py
+ M src/turab/api/routes/interests.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_c02.py
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 19:01:58 UTC
+Test file         : tests/test_slice8_step4.py
+
+=== baseline (no mutation) ===
+   48 passed, 2 warnings in 18.24s
+== I1 the role not checked [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 47 passed, 2 warnings in 19.46s
+   FAILED test_a_role_outside_x_roles_is_403_and_nothing_is_written
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: a refusal writes nothing, in any table
+== I2 the party scope not checked [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 47 passed, 2 warnings in 19.35s
+   FAILED test_a_customer_naming_another_party_is_concealed_as_absent
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: a refusal writes nothing, in any table
+== I3 another party answered 403, not concealed [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 47 passed, 2 warnings in 18.15s
+   FAILED test_a_customer_naming_another_party_is_concealed_as_absent
+   cause: E   assert 403 == 404
+   cause: assert 403 == 404
+== I4 the body open [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 47 passed, 2 warnings in 18.05s
+   FAILED test_the_body_is_closed_and_both_ids_are_required[unknown
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+
+SURVIVING MUTATIONS: none
+TURAB — K06 step 2: each privilege of the application taken away
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 2f185811d2fc33f68659b5f988c141a3a4c9bd0d1835cc7268a1eea9b59a5822
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/problems.py
+ M src/turab/api/routes/interests.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_c02.py
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 19:03:42 UTC
+Test file         : 45 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   45 passed, 2 warnings in 20.19s
+== U8 UPDATE on interests taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 bfaf25ae3a21c011 identical
+   test: tests/test_c02_interest_conversion.py::test_the_conversion_is_audited_with_who_did_it
+   1 failed, 2 warnings in 4.77s
+   FAILED test_the_conversion_is_audited_with_who_did_it
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table interests
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table interests
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table interests
+
+SURVIVING MUTATIONS: none
+
+######## RUN 2, ma03a ########
+TURAB - red-team A03: which test refuses which weakening of the property's entry
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 33276e6f63fbdc24b0b8c735eb9aac874772c4b32917199839e19198a44305e4
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_prep_numbers.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step2.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/contract/CONTRACT_CORRECTIONS.yaml
+ M docs/contract/CORRECTION-009-lead-conversion-payload.md
+ M docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/json_types.py
+ M src/turab/api/problems.py
+ M src/turab/api/routes/external_leads.py
+ M src/turab/api/routes/interests.py
+ M src/turab/api/routes/lead_workflow.py
+ M src/turab/auth/contract.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/external_leads.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/properties.py
+ M src/turab/services/relations.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_contract_add_all_of.py
+ M tests/test_correction_001.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice3_sources.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step2.py
+ M tests/test_slice8_step3.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_a03.py
+?? db/dev/mutate_c02.py
+?? docs/contract/CORRECTION-009-A-property-payload.md
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_a03_property_conversion.py
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 19:08:49 UTC
+Test file         : tests/test_a03_property_conversion.py
+
+=== baseline (no mutation) ===
+   69 passed, 2 warnings in 24.26s
+== P1 a REQUEST lead made a property [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   1 failed, 68 passed, 2 warnings in 22.54s
+   FAILED test_a_lead_is_converted_to_its_own_kind_only[REQUEST-PROPERTY-payload1]
+   cause: E   psycopg.errors.CheckViolation: new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+== P4 a property before consent [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   5 failed, 64 passed, 2 warnings in 22.91s
+   FAILED test_no_property_before_consent_nor_after_the_end[CONSENT_PENDING-EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED]
+   FAILED test_no_property_before_consent_nor_after_the_end[CONTACTED-EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED]
+   FAILED test_no_property_before_consent_nor_after_the_end[CONTACT_ATTEMPTED-EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED]
+   FAILED test_no_property_before_consent_nor_after_the_end[DISCOVERED-EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED]
+   FAILED test_no_property_before_consent_nor_after_the_end[UNREACHABLE-EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED]
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"050ef64bf9824dfb836bcce5832b0998","detail":"no c
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"2281ba01359d4b5780afac7589eca2ec","detail":"no c
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"38ca0675a86140a586f0e23bf5d8f85d","detail":"no c
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"7f09728fdc2b4f27883f490c878fb18f","detail":"no c
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"a26d334a13024bd3a179e05d4d926956","detail":"no c
+   cause: E   AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"050ef64bf9824dfb836bcce5832b0998","detail":"
+== P7 the grant not checked [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   5 failed, 64 passed, 2 warnings in 22.51s
+   FAILED test_a_revocation_under_way_is_waited_for_and_seen
+   FAILED test_without_the_partys_current_grant_no_property_is_entered[another
+   FAILED test_without_the_partys_current_grant_no_property_is_entered[no
+   FAILED test_without_the_partys_current_grant_no_property_is_entered[revoked]
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"43457b3ca9c34ef5888d4312f95290c9","detail":"Consent
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"4cbda28b48614cb1a3a9e9c1e85adc0c","detail":"Consent
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"7becf0ff615f431fa6fa871b0141a1bc","detail":"Property
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"e2bf6a5c30a94c4b84dd1953a95278dd","detail":"Consent
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"43457b3ca9c34ef5888d4312f95290c9","detail":"Cons
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"4cbda28b48614cb1a3a9e9c1e85adc0c","detail":"Cons
+== P10 the lead read without its lock [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   1 failed, 68 passed, 3 warnings in 24.33s
+   FAILED test_two_conversions_at_once_make_one_property
+   cause: E   assert [201] == [201, 409]
+   cause: assert [201] == [201, 409]
+== P13 the property entered by nobody [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   2 failed, 67 passed, 2 warnings in 23.55s
+   FAILED test_a_property_is_entered_after_consent_and_no_account_is_made[CONSENTED]
+   FAILED test_a_property_is_entered_after_consent_and_no_account_is_made[PENDING_INFO]
+   cause: AssertionError: assert {'type': 'LAN...CLAIMED', ...} == {'type': 'LAN...CLAIMED', ...}
+   cause: E   AssertionError: assert {'type': 'LAN...CLAIMED', ...} == {'type': 'LAN...CLAIMED', ...}
+== P16 the grant not bound [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   3 failed, 66 passed, 2 warnings in 24.18s
+   FAILED test_a_property_is_entered_after_consent_and_no_account_is_made[CONSENTED]
+   FAILED test_a_property_is_entered_after_consent_and_no_account_is_made[PENDING_INFO]
+   FAILED test_the_grant_is_bound_to_the_property_for_assisted_entry_only
+   cause: AssertionError: assert [] == [{'consent_id...': None, ...}]
+   cause: AssertionError: assert {'audit_log',...lations', ...} == {'audit_log',...lations', ...}
+   cause: E   AssertionError: assert [] == [{'consent_id...': None, ...}]
+   cause: E   AssertionError: assert {'audit_log',...lations', ...} == {'audit_log',...lations', ...}
+== P19 the relation's provenance without the lead's source [src/turab/services/relations.py, 1 site(s)]  restored: sha256 e5d7276afca66e91 identical
+   1 failed, 68 passed, 2 warnings in 24.72s
+   FAILED test_every_provenance_row_carries_the_leads_source
+   cause: AssertionError: assert {(UUID('4a4d3... (None, None)} == {(UUID('4a4d3...b087aaaaec'))}
+   cause: E   AssertionError: assert {(UUID('4a4d3... (None, None)} == {(UUID('4a4d3...b087aaaaec'))}
+== P22 the lead's change not audited [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   1 failed, 68 passed, 2 warnings in 23.59s
+   FAILED test_the_command_is_audited_with_the_produced_property
+   cause: AssertionError: assert [] == [{'old': 'CON...00002'), ...}]
+   cause: E   AssertionError: assert [] == [{'old': 'CON...00002'), ...}]
+== P25 the relation optional in the model [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 91598ca807367546 identical
+   1 failed, 68 passed, 2 warnings in 21.73s
+   FAILED test_the_payload_model_is_property_create_without_the_two_fields
+   cause: AssertionError: assert False
+   cause: E   AssertionError: assert False
+== P28 exclusiveMinimum read as minimum [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 b3914676f65909cc identical
+   1 failed, 68 passed, 2 warnings in 22.58s
+   FAILED test_a_payload_outside_the_contract_is_422[change9-land_area_m2]
+   cause: AssertionError: the contract itself refuses it, for one reason
+   cause: E   AssertionError: the contract itself refuses it, for one reason
+
+SURVIVING MUTATIONS: none
+TURAB — Slice 8 step 3: which test refuses which weakening of the REQUEST conversion
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 33276e6f63fbdc24b0b8c735eb9aac874772c4b32917199839e19198a44305e4
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_prep_numbers.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step2.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/contract/CONTRACT_CORRECTIONS.yaml
+ M docs/contract/CORRECTION-009-lead-conversion-payload.md
+ M docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/json_types.py
+ M src/turab/api/problems.py
+ M src/turab/api/routes/external_leads.py
+ M src/turab/api/routes/interests.py
+ M src/turab/api/routes/lead_workflow.py
+ M src/turab/auth/contract.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/external_leads.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/properties.py
+ M src/turab/services/relations.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_contract_add_all_of.py
+ M tests/test_correction_001.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice3_sources.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step2.py
+ M tests/test_slice8_step3.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_a03.py
+?? db/dev/mutate_c02.py
+?? docs/contract/CORRECTION-009-A-property-payload.md
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_a03_property_conversion.py
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 19:13:35 UTC
+Test file         : tests/test_slice8_step3.py
+
+=== baseline (no mutation) ===
+   97 passed, 2 warnings in 22.68s
+== T1 the body not judged by the contract [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 91598ca807367546 identical
+   5 failed, 92 passed, 2 warnings in 22.63s
+   FAILED test_a_budget_that_is_not_an_integer_is_refused_as_the_schema_refuses_it[0.99999999999999999]
+   FAILED test_a_budget_that_is_not_an_integer_is_refused_as_the_schema_refuses_it[1.0000000000000001]
+   FAILED test_a_budget_that_is_not_an_integer_is_refused_as_the_schema_refuses_it[1.5]
+   FAILED test_a_budget_that_is_not_an_integer_is_refused_as_the_schema_refuses_it[1e-400]
+   FAILED test_the_route_refuses_what_the_contract_refuses[payload
+   cause: AssertionError: ('payload not an object', ['body.payload: not of type object', 'body.payload: not of type object'])
+   cause: AssertionError: assert [{'field': 'p...SON integer'}] == [{'field': 'p...ype integer'}]
+   cause: E   AssertionError: ('payload not an object', ['body.payload: not of type object', 'body.payload: not of type object'])
+   cause: E   AssertionError: assert [{'field': 'p...SON integer'}] == [{'field': 'p...ype integer'}]
+== T2 a REQUEST payload not validated by its model [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 91598ca807367546 identical
+   9 failed, 88 passed, 2 warnings in 22.05s
+   FAILED test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[1e400]
+   FAILED test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[5000
+   FAILED test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[BIGINT_MAX
+   FAILED test_incoherent_budgets_are_422
+   FAILED test_where_the_route_is_stricter_than_the_contract_it_says_why[a
+   FAILED test_where_the_route_is_stricter_than_the_contract_it_says_why[an
+   cause: AssertionError: a budget the bigint column cannot hold (F-3)
+   cause: AssertionError: a sort_order the smallint column cannot hold
+   cause: AssertionError: a target budget above the maximum (CHECK budget_target_dzd <= budget_max_dzd)
+   cause: AssertionError: an area the numeric(12,2) column rounds to 0 (F-3)
+   cause: AssertionError: an unknown criterion key: RequestCriterionInput is closed
+   cause: E   AssertionError: a budget the bigint column cannot hold (F-3)
+== T3 the payload's errors not located under payload [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 91598ca807367546 identical
+   3 failed, 94 passed, 2 warnings in 22.22s
+   FAILED test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[1e400]
+   FAILED test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[5000
+   FAILED test_a_budget_the_column_cannot_hold_is_refused_as_not_storable[BIGINT_MAX
+   cause: AssertionError: assert ['budget_max_dzd'] == ['payload.budget_max_dzd']
+   cause: E   AssertionError: assert ['budget_max_dzd'] == ['payload.budget_max_dzd']
+== T12 the answer's status the request's [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 91598ca807367546 identical
+   2 failed, 95 passed, 2 warnings in 22.25s
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[CONSENTED]
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[PENDING_INFO]
+   cause: AssertionError: assert (None, 'RAW') == (None, 'CONVERTED')
+   cause: E   AssertionError: assert (None, 'RAW') == (None, 'CONVERTED')
+== T13 the lead read without its lock [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   1 failed, 96 passed, 2 warnings in 24.14s
+   FAILED test_two_conversions_of_one_lead_at_once_make_one_request
+   cause: AssertionError: {'error': ProgrammingError("(psycopg.errors.RaiseException) a terminal lead's workflow columns are frozen (a link may only become NULL)
+   cause: E   AssertionError: {'error': ProgrammingError("(psycopg.errors.RaiseException) a terminal lead's workflow columns are frozen (a link may only become NULL)
+
+SURVIVING MUTATIONS: none
+
+######## RUN 2, ma03b ########
+TURAB - red-team A03: which test refuses which weakening of the property's entry
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 33276e6f63fbdc24b0b8c735eb9aac874772c4b32917199839e19198a44305e4
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_prep_numbers.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step2.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/contract/CONTRACT_CORRECTIONS.yaml
+ M docs/contract/CORRECTION-009-lead-conversion-payload.md
+ M docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/json_types.py
+ M src/turab/api/problems.py
+ M src/turab/api/routes/external_leads.py
+ M src/turab/api/routes/interests.py
+ M src/turab/api/routes/lead_workflow.py
+ M src/turab/auth/contract.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/external_leads.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/properties.py
+ M src/turab/services/relations.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_contract_add_all_of.py
+ M tests/test_correction_001.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice3_sources.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step2.py
+ M tests/test_slice8_step3.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_a03.py
+?? db/dev/mutate_c02.py
+?? docs/contract/CORRECTION-009-A-property-payload.md
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_a03_property_conversion.py
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 19:08:49 UTC
+Test file         : tests/test_a03_property_conversion.py
+
+=== baseline (no mutation) ===
+   69 passed, 2 warnings in 24.32s
+== P2 a PROPERTY lead made a request [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   1 failed, 68 passed, 2 warnings in 22.77s
+   FAILED test_a_lead_is_converted_to_its_own_kind_only[PROPERTY-REQUEST-payload0]
+   cause: E   psycopg.errors.CheckViolation: new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+== P5 PENDING_INFO refused [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   2 failed, 67 passed, 2 warnings in 22.98s
+   FAILED test_a_conversion_under_way_is_waited_for_and_only_one_property_is_made
+   FAILED test_a_property_is_entered_after_consent_and_no_account_is_made[PENDING_INFO]
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"9e0f092bf23f4733a2cc106
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"b43ce8a7bd56454e877be25
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"9e0f092bf23f4733a2c
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"b43ce8a7bd56454e877
+== P8 a grant of another scope accepted [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   1 failed, 68 passed, 2 warnings in 23.31s
+   FAILED test_without_the_partys_current_grant_no_property_is_entered[another
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"b005d3b0520a4615bf11089e53b47025","detail":"Consent
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"b005d3b0520a4615bf11089e53b47025","detail":"Cons
+== P11 the role not checked [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 91598ca807367546 identical
+   42 failed, 27 passed, 6 warnings in 50.38s
+   FAILED test_a_conversion_under_way_is_waited_for_and_only_one_property_is_made
+   FAILED test_a_converted_lead_is_not_converted_again
+   FAILED test_a_converted_property_is_neither_listed_nor_matched
+   FAILED test_a_customer_or_a_reviewer_enters_no_property[ACC_AMINA]
+   FAILED test_a_customer_or_a_reviewer_enters_no_property[ACC_REVIEWER]
+   FAILED test_a_lead_is_converted_to_its_own_kind_only[PROPERTY-REQUEST-payload0]
+   FAILED test_a_lead_is_converted_to_its_own_kind_only[REQUEST-PROPERTY-payload1]
+   FAILED test_a_property_is_entered_after_consent_and_no_account_is_made[CONSENTED]
+   FAILED test_a_property_is_entered_after_consent_and_no_account_is_made[PENDING_INFO]
+   FAILED test_a_revocation_under_way_is_waited_for_and_seen
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[0.005-0.01]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[1.00499999999999999999-1.00]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[1.2E+2-120.00]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[120.55-120.55]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[250-250.00]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[250.0-250.00]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[9999999999.994-9999999999.99]
+   FAILED test_an_unknown_location_leaves_nothing_behind
+   FAILED test_every_provenance_row_carries_the_leads_source
+   FAILED test_no_property_before_consent_nor_after_the_end[CLOSED-EXTERNAL_LEAD_TERMINAL]
+   FAILED test_no_property_before_consent_nor_after_the_end[CONSENT_PENDING-EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED]
+   FAILED test_no_property_before_consent_nor_after_the_end[CONTACTED-EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED]
+   FAILED test_no_property_before_consent_nor_after_the_end[CONTACT_ATTEMPTED-EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED]
+   FAILED test_no_property_before_consent_nor_after_the_end[DECLINED-EXTERNAL_LEAD_TERMINAL]
+   FAILED test_no_property_before_consent_nor_after_the_end[DISCOVERED-EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED]
+   FAILED test_no_property_before_consent_nor_after_the_end[UNREACHABLE-EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED]
+   FAILED test_the_command_is_audited_with_the_produced_property
+   FAILED test_the_grant_is_bound_to_the_property_for_assisted_entry_only
+   FAILED test_the_key_replays_and_refuses_another_body
+   FAILED test_the_relation_is_the_one_the_operator_stated[AGENCY]
+   FAILED test_the_relation_is_the_one_the_operator_stated[BROKER]
+   FAILED test_the_relation_is_the_one_the_operator_stated[CONTACT_PERSON]
+   FAILED test_the_relation_is_the_one_the_operator_stated[DEVELOPER]
+   FAILED test_the_relation_is_the_one_the_operator_stated[OCCUPANT]
+   FAILED test_the_relation_is_the_one_the_operator_stated[OTHER]
+   FAILED test_the_relation_is_the_one_the_operator_stated[OWNER_DECLARED]
+   FAILED test_two_conversions_at_once_make_one_property
+   FAILED test_without_the_partys_current_grant_no_property_is_entered[another
+   FAILED test_without_the_partys_current_grant_no_property_is_entered[no
+   FAILED test_without_the_partys_current_grant_no_property_is_entered[revoked]
+   FAILED test_without_the_partys_current_grant_no_property_is_entered[the
+   cause: E   KeyError: 'response'
+   cause: E   TypeError: 'function' object is not iterable
+   cause: E   assert [] == [201, 409]
+   cause: KeyError: 'response'
+   cause: TypeError: 'function' object is not iterable
+   cause: assert [] == [201, 409]
+== P14 what the operator gave beyond the two required dropped [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   11 failed, 58 passed, 2 warnings in 24.58s
+   FAILED test_a_property_is_entered_after_consent_and_no_account_is_made[CONSENTED]
+   FAILED test_a_property_is_entered_after_consent_and_no_account_is_made[PENDING_INFO]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[0.005-0.01]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[1.00499999999999999999-1.00]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[1.2E+2-120.00]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[120.55-120.55]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[250-250.00]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[250.0-250.00]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[9999999999.994-9999999999.99]
+   FAILED test_an_unknown_location_leaves_nothing_behind
+   FAILED test_every_provenance_row_carries_the_leads_source
+   cause: AssertionError: assert 'None' == '0.01'
+   cause: AssertionError: assert 'None' == '1.00'
+   cause: AssertionError: assert 'None' == '120.00'
+   cause: AssertionError: assert 'None' == '120.55'
+   cause: AssertionError: assert 'None' == '250.00'
+   cause: AssertionError: assert 'None' == '9999999999.99'
+== P17 the binding made by nobody [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   1 failed, 68 passed, 2 warnings in 24.90s
+   FAILED test_the_grant_is_bound_to_the_property_for_assisted_entry_only
+   cause: AssertionError: assert [{'consent_id...': None, ...}] == [{'consent_id...': None, ...}]
+   cause: E   AssertionError: assert [{'consent_id...': None, ...}] == [{'consent_id...': None, ...}]
+== P20 the lead does not name the property [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   24 failed, 45 passed, 5 warnings in 22.36s
+   FAILED test_a_conversion_under_way_is_waited_for_and_only_one_property_is_made
+   FAILED test_a_converted_lead_is_not_converted_again
+   FAILED test_a_converted_property_is_neither_listed_nor_matched
+   FAILED test_a_property_is_entered_after_consent_and_no_account_is_made[CONSENTED]
+   FAILED test_a_property_is_entered_after_consent_and_no_account_is_made[PENDING_INFO]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[0.005-0.01]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[1.00499999999999999999-1.00]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[1.2E+2-120.00]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[120.55-120.55]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[250-250.00]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[250.0-250.00]
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[9999999999.994-9999999999.99]
+   FAILED test_every_provenance_row_carries_the_leads_source
+   FAILED test_the_command_is_audited_with_the_produced_property
+   FAILED test_the_grant_is_bound_to_the_property_for_assisted_entry_only
+   FAILED test_the_key_replays_and_refuses_another_body
+   FAILED test_the_relation_is_the_one_the_operator_stated[AGENCY]
+   FAILED test_the_relation_is_the_one_the_operator_stated[BROKER]
+   FAILED test_the_relation_is_the_one_the_operator_stated[CONTACT_PERSON]
+   FAILED test_the_relation_is_the_one_the_operator_stated[DEVELOPER]
+   FAILED test_the_relation_is_the_one_the_operator_stated[OCCUPANT]
+   FAILED test_the_relation_is_the_one_the_operator_stated[OTHER]
+   FAILED test_the_relation_is_the_one_the_operator_stated[OWNER_DECLARED]
+   FAILED test_two_conversions_at_once_make_one_property
+   cause: E   KeyError: 'response'
+   cause: E   assert [] == [201, 409]
+   cause: E   psycopg.errors.CheckViolation: new row for relation "external_leads" violates check constraint "ck_external_lead_converted_target"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_leads" violates check constraint "ck_external_lead_converted_target"
+   cause: KeyError: 'response'
+   cause: assert [] == [201, 409]
+== P23 the relation optional in the contract [docs/contract/CONTRACT_CORRECTIONS.yaml, 1 site(s)]  restored: sha256 83a0d13a0c4869a8 identical
+   2 failed, 67 passed, 2 warnings in 21.65s
+   FAILED test_a_payload_outside_the_contract_is_422[change0-relation_code]
+   FAILED test_the_payload_is_the_frozen_property_without_what_the_server_sets
+   cause: AssertionError: assert ['property_ty...'supply_mode'] == ['property_ty...'supply_mode']
+   cause: AssertionError: the contract itself refuses it, for one reason
+   cause: E   AssertionError: assert ['property_ty...'supply_mode'] == ['property_ty...'supply_mode']
+   cause: E   AssertionError: the contract itself refuses it, for one reason
+== P26 an area not checked for its column [src/turab/api/json_types.py, 1 site(s)]  restored: sha256 35527ba7ed7ab57b identical
+   5 failed, 64 passed, 2 warnings in 22.38s
+   FAILED test_an_area_the_column_cannot_hold_is_422[0.004]
+   FAILED test_an_area_the_column_cannot_hold_is_422[1000000000000000000000000000000]
+   FAILED test_an_area_the_column_cannot_hold_is_422[1e-400]
+   FAILED test_an_area_the_column_cannot_hold_is_422[1e400]
+   FAILED test_an_area_the_column_cannot_hold_is_422[9999999999.995]
+   cause: E   psycopg.errors.CheckViolation: new row for relation "properties" violates check constraint "properties_land_area_m2_check"
+   cause: E   psycopg.errors.NumericValueOutOfRange: numeric field overflow
+   cause: E   sqlalchemy.exc.DataError: (psycopg.errors.NumericValueOutOfRange) numeric field overflow
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "properties" violates check constraint "properties_land_area_m2_check"
+   cause: sqlalchemy.exc.DataError: (psycopg.errors.NumericValueOutOfRange) numeric field overflow
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "properties" violates check constraint "properties_land_area_m2_check"
+== P29 the brief silent on what a property needs [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   1 failed, 68 passed, 2 warnings in 21.32s
+   FAILED test_the_brief_names_what_a_property_conversion_needs
+   cause: AssertionError: assert [] == ['payload.pro...elation_code']
+   cause: E   AssertionError: assert [] == ['payload.pro...elation_code']
+
+SURVIVING MUTATIONS: none
+TURAB — Slice 8 step 3: which test refuses which weakening of the REQUEST conversion
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 33276e6f63fbdc24b0b8c735eb9aac874772c4b32917199839e19198a44305e4
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_prep_numbers.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step2.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/contract/CONTRACT_CORRECTIONS.yaml
+ M docs/contract/CORRECTION-009-lead-conversion-payload.md
+ M docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/json_types.py
+ M src/turab/api/problems.py
+ M src/turab/api/routes/external_leads.py
+ M src/turab/api/routes/interests.py
+ M src/turab/api/routes/lead_workflow.py
+ M src/turab/auth/contract.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/external_leads.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/properties.py
+ M src/turab/services/relations.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_contract_add_all_of.py
+ M tests/test_correction_001.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice3_sources.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step2.py
+ M tests/test_slice8_step3.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_a03.py
+?? db/dev/mutate_c02.py
+?? docs/contract/CORRECTION-009-A-property-payload.md
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_a03_property_conversion.py
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 19:13:59 UTC
+Test file         : tests/test_slice8_step3.py
+
+=== baseline (no mutation) ===
+   97 passed, 2 warnings in 22.59s
+== T14 a REQUEST lead converted to a PROPERTY [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   1 failed, 96 passed, 2 warnings in 21.67s
+   FAILED test_a_request_lead_is_not_converted_to_a_property
+   cause: E   psycopg.errors.CheckViolation: new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+== T15 a PROPERTY lead converted to a REQUEST [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   1 failed, 96 passed, 2 warnings in 22.63s
+   FAILED test_a_property_lead_is_not_converted_to_a_request
+   cause: E   psycopg.errors.CheckViolation: new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+== T16 a terminal lead not answered as terminal [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   4 failed, 93 passed, 2 warnings in 21.97s
+   FAILED test_a_terminal_lead_is_not_converted[CLOSED]
+   FAILED test_a_terminal_lead_is_not_converted[CONVERTED]
+   FAILED test_a_terminal_lead_is_not_converted[DECLINED]
+   FAILED test_two_conversions_of_one_lead_at_once_make_one_request
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"2d39b677084d4206932ab4b
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"837f17fd891b4aad95c3292
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"9eafeb8e0ac745d3a523cb8
+   cause: AssertionError: {'error': TransitionNotAllowed('a lead does not move from CONVERTED to CONVERTED')}
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"2d39b677084d4206932
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"837f17fd891b4aad95c
+== T19 the body's party not compared with the lead's [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   1 failed, 96 passed, 2 warnings in 24.78s
+   FAILED test_without_a_current_grant_of_the_leads_party_nothing_is_converted[the
+   cause: AssertionError: {"request_id":"7da6ade2-20db-47f6-b16b-c726d118c63f","property_id":null,"status":"CONVERTED"}
+   cause: E   AssertionError: {"request_id":"7da6ade2-20db-47f6-b16b-c726d118c63f","property_id":null,"status":"CONVERTED"}
+== T24 the request self-managed [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   6 failed, 91 passed, 2 warnings in 21.82s
+   FAILED test_a_conversion_activates_nothing_and_matches_nothing[BUY]
+   FAILED test_a_conversion_activates_nothing_and_matches_nothing[RENT]
+   FAILED test_a_converted_request_is_claimed_in_place
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[CONSENTED]
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[PENDING_INFO]
+   FAILED test_every_provenance_row_carries_the_leads_source
+   cause: AssertionError: assert ('RAW', 'SELF...AIMED', 'BUY') == ('RAW', 'ASSI...AIMED', 'BUY')
+   cause: AssertionError: assert ('RAW', 'SELF...IMED', 'RENT') == ('RAW', 'ASSI...IMED', 'RENT')
+   cause: AssertionError: assert {'SELF_SERVICE'} == {'STAFF_RECORDED'}
+   cause: AssertionError: assert {'party_id': ...CLAIMED', ...} == {'party_id': ...CLAIMED', ...}
+   cause: AssertionError: {"type":"about:blank","title":"Not claimable","status":409,"code":"RESOURCE_NOT_CLAIMABLE","trace_id":"39b4f2f9e5cd4105939c16ebf8360021","detail":"REQUEST
+   cause: E   AssertionError: assert ('RAW', 'SELF...AIMED', 'BUY') == ('RAW', 'ASSI...AIMED', 'BUY')
+
+SURVIVING MUTATIONS: none
+TURAB — Slice 8 step 2: which test refuses which weakening of the four operations
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 33276e6f63fbdc24b0b8c735eb9aac874772c4b32917199839e19198a44305e4
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_prep_numbers.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step2.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/contract/CONTRACT_CORRECTIONS.yaml
+ M docs/contract/CORRECTION-009-lead-conversion-payload.md
+ M docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/json_types.py
+ M src/turab/api/problems.py
+ M src/turab/api/routes/external_leads.py
+ M src/turab/api/routes/interests.py
+ M src/turab/api/routes/lead_workflow.py
+ M src/turab/auth/contract.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/external_leads.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/properties.py
+ M src/turab/services/relations.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_contract_add_all_of.py
+ M tests/test_correction_001.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice3_sources.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step2.py
+ M tests/test_slice8_step3.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_a03.py
+?? db/dev/mutate_c02.py
+?? docs/contract/CORRECTION-009-A-property-payload.md
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_a03_property_conversion.py
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 19:16:32 UTC
+Test file         : tests/test_slice8_step2.py
+
+=== baseline (no mutation) ===
+   160 passed, 2 warnings in 43.63s
+== T39 a PROPERTY lead's payload fields not missing [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   1 failed, 159 passed, 2 warnings in 42.14s
+   FAILED test_a_property_lead_says_what_its_conversion_needs
+   cause: AssertionError: assert (['PARTY_IDEN...ENT'], [], []) == (['PARTY_IDEN...on_code'], [])
+   cause: E   AssertionError: assert (['PARTY_IDEN...ENT'], [], []) == (['PARTY_IDEN...on_code'], [])
+
+SURVIVING MUTATIONS: none
+
+######## RUN 2, ma03c ########
+TURAB - red-team A03: which test refuses which weakening of the property's entry
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 33276e6f63fbdc24b0b8c735eb9aac874772c4b32917199839e19198a44305e4
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_prep_numbers.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step2.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/contract/CONTRACT_CORRECTIONS.yaml
+ M docs/contract/CORRECTION-009-lead-conversion-payload.md
+ M docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/json_types.py
+ M src/turab/api/problems.py
+ M src/turab/api/routes/external_leads.py
+ M src/turab/api/routes/interests.py
+ M src/turab/api/routes/lead_workflow.py
+ M src/turab/auth/contract.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/external_leads.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/properties.py
+ M src/turab/services/relations.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_contract_add_all_of.py
+ M tests/test_correction_001.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice3_sources.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step2.py
+ M tests/test_slice8_step3.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_a03.py
+?? db/dev/mutate_c02.py
+?? docs/contract/CORRECTION-009-A-property-payload.md
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_a03_property_conversion.py
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 19:08:49 UTC
+Test file         : tests/test_a03_property_conversion.py
+
+=== baseline (no mutation) ===
+   69 passed, 2 warnings in 24.30s
+== P3 a lead that ended not told apart [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   4 failed, 65 passed, 2 warnings in 23.43s
+   FAILED test_a_conversion_under_way_is_waited_for_and_only_one_property_is_made
+   FAILED test_a_converted_lead_is_not_converted_again
+   FAILED test_no_property_before_consent_nor_after_the_end[CLOSED-EXTERNAL_LEAD_TERMINAL]
+   FAILED test_no_property_before_consent_nor_after_the_end[DECLINED-EXTERNAL_LEAD_TERMINAL]
+   cause: AssertionError: assert (409, 'EXTERN..._NOT_ALLOWED') == (409, 'EXTERN...EAD_TERMINAL')
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"2ce9bef0649f4637b0e487e
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"40542d90a6d74e8382874d5
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"678c3166195b46d38a5dad0
+   cause: E   AssertionError: assert (409, 'EXTERN..._NOT_ALLOWED') == (409, 'EXTERN...EAD_TERMINAL')
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"2ce9bef0649f4637b0e
+== P6 the body's party not compared with the lead's [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   1 failed, 68 passed, 2 warnings in 22.96s
+   FAILED test_without_the_partys_current_grant_no_property_is_entered[the
+   cause: AssertionError: {"request_id":null,"property_id":"59052088-edc7-4789-bfa8-c3fbaf83980c","status":"CONVERTED"}
+   cause: E   AssertionError: {"request_id":null,"property_id":"59052088-edc7-4789-bfa8-c3fbaf83980c","status":"CONVERTED"}
+== P9 a grant of another party accepted [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   1 failed, 68 passed, 2 warnings in 23.08s
+   FAILED test_without_the_partys_current_grant_no_property_is_entered[another
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"76f416b0beec4825a454864195be902e","detail":"Property
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"76f416b0beec4825a454864195be902e","detail":"Prop
+== P12 the property self-managed [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   2 failed, 67 passed, 2 warnings in 24.40s
+   FAILED test_a_property_is_entered_after_consent_and_no_account_is_made[CONSENTED]
+   FAILED test_a_property_is_entered_after_consent_and_no_account_is_made[PENDING_INFO]
+   cause: AssertionError: assert {'type': 'LAN...CLAIMED', ...} == {'type': 'LAN...CLAIMED', ...}
+   cause: E   AssertionError: assert {'type': 'LAN...CLAIMED', ...} == {'type': 'LAN...CLAIMED', ...}
+== P15 the relation inferred [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   6 failed, 63 passed, 2 warnings in 23.68s
+   FAILED test_the_relation_is_the_one_the_operator_stated[AGENCY]
+   FAILED test_the_relation_is_the_one_the_operator_stated[BROKER]
+   FAILED test_the_relation_is_the_one_the_operator_stated[CONTACT_PERSON]
+   FAILED test_the_relation_is_the_one_the_operator_stated[DEVELOPER]
+   FAILED test_the_relation_is_the_one_the_operator_stated[OCCUPANT]
+   FAILED test_the_relation_is_the_one_the_operator_stated[OTHER]
+   cause: AssertionError: assert [{'party_id':...id_to': None}] == [{'party_id':...id_to': None}]
+   cause: E   AssertionError: assert [{'party_id':...id_to': None}] == [{'party_id':...id_to': None}]
+== P18 the property's provenance without the lead's source [src/turab/services/properties.py, 1 site(s)]  restored: sha256 b74c6ef9554afd10 identical
+   1 failed, 68 passed, 2 warnings in 24.22s
+   FAILED test_every_provenance_row_carries_the_leads_source
+   cause: AssertionError: assert {(None, None)...ba4801f8db'))} == {(UUID('2cecf...ba4801f8db'))}
+   cause: E   AssertionError: assert {(None, None)...ba4801f8db'))} == {(UUID('2cecf...ba4801f8db'))}
+== P21 the lead left at its status [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   6 failed, 63 passed, 2 warnings in 24.77s
+   FAILED test_a_conversion_under_way_is_waited_for_and_only_one_property_is_made
+   FAILED test_a_converted_lead_is_not_converted_again
+   FAILED test_a_property_is_entered_after_consent_and_no_account_is_made[CONSENTED]
+   FAILED test_a_property_is_entered_after_consent_and_no_account_is_made[PENDING_INFO]
+   FAILED test_the_command_is_audited_with_the_produced_property
+   FAILED test_two_conversions_at_once_make_one_property
+   cause: AssertionError: assert [{'old': 'CON...00002'), ...}] == [{'old': 'CON...00002'), ...}]
+   cause: AssertionError: assert {'status': 'C...4350ae4900a')} == {'status': 'C...4350ae4900a')}
+   cause: AssertionError: assert {'status': 'P...f901754f2df')} == {'status': 'C...f901754f2df')}
+   cause: AssertionError: {"request_id":null,"property_id":"e9040d6a-13e0-47a5-af02-8225f5d196ce","status":"CONVERTED"}
+   cause: E   AssertionError: assert [{'old': 'CON...00002'), ...}] == [{'old': 'CON...00002'), ...}]
+   cause: E   AssertionError: assert {'status': 'C...4350ae4900a')} == {'status': 'C...4350ae4900a')}
+== P24 the payload open in the contract [docs/contract/CONTRACT_CORRECTIONS.yaml, 1 site(s)]  restored: sha256 83a0d13a0c4869a8 identical
+   4 failed, 65 passed, 2 warnings in 22.50s
+   FAILED test_a_payload_outside_the_contract_is_422[change6-management_mode]
+   FAILED test_a_payload_outside_the_contract_is_422[change7-claim_status]
+   FAILED test_a_payload_outside_the_contract_is_422[change8-party_id]
+   FAILED test_the_payload_is_the_frozen_property_without_what_the_server_sets
+   cause: AssertionError: the contract itself refuses it, for one reason
+   cause: E   AssertionError: the contract itself refuses it, for one reason
+   cause: E   KeyError: 'additionalProperties'
+   cause: KeyError: 'additionalProperties'
+== P27 an area read as a float [src/turab/api/json_types.py, 1 site(s)]  restored: sha256 35527ba7ed7ab57b identical
+   1 failed, 68 passed, 22 warnings in 21.77s
+   FAILED test_an_area_is_stored_as_the_column_rounds_what_was_sent[1.00499999999999999999-1.00]
+   cause: AssertionError: assert '1.01' == '1.00'
+   cause: E   AssertionError: assert '1.01' == '1.00'
+
+SURVIVING MUTATIONS: none
+TURAB — Slice 8 step 3: which test refuses which weakening of the REQUEST conversion
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 33276e6f63fbdc24b0b8c735eb9aac874772c4b32917199839e19198a44305e4
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_prep_numbers.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step2.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/contract/CONTRACT_CORRECTIONS.yaml
+ M docs/contract/CORRECTION-009-lead-conversion-payload.md
+ M docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/json_types.py
+ M src/turab/api/problems.py
+ M src/turab/api/routes/external_leads.py
+ M src/turab/api/routes/interests.py
+ M src/turab/api/routes/lead_workflow.py
+ M src/turab/auth/contract.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/external_leads.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/properties.py
+ M src/turab/services/relations.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_contract_add_all_of.py
+ M tests/test_correction_001.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice3_sources.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step2.py
+ M tests/test_slice8_step3.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_a03.py
+?? db/dev/mutate_c02.py
+?? docs/contract/CORRECTION-009-A-property-payload.md
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_a03_property_conversion.py
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 19:13:11 UTC
+Test file         : tests/test_slice8_step3.py
+
+=== baseline (no mutation) ===
+   97 passed, 2 warnings in 23.09s
+== T26 the grant not bound to the request [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   5 failed, 92 passed, 2 warnings in 23.20s
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[CONSENTED]
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[PENDING_INFO]
+   FAILED test_a_revocation_waits_for_the_conversion_that_read_the_grant
+   FAILED test_the_grant_is_bound_to_the_request_for_assisted_entry
+   FAILED test_two_conversions_of_one_lead_at_once_make_one_request
+   cause: AssertionError: assert 0 == 1
+   cause: AssertionError: assert [] == [{'consent_id...': None, ...}]
+   cause: E   AssertionError: assert 0 == 1
+   cause: E   AssertionError: assert [] == [{'consent_id...': None, ...}]
+   cause: E   assert 4 == (4 + 1)
+   cause: assert 4 == (4 + 1)
+== T31 the lead's UPDATE not audited [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   1 failed, 96 passed, 2 warnings in 22.51s
+   FAILED test_the_command_is_audited_with_the_produced_request
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== T32 the lead left at its status [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   4 failed, 93 passed, 2 warnings in 22.21s
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[CONSENTED]
+   FAILED test_a_request_lead_converts_to_one_raw_assisted_request_of_its_party[PENDING_INFO]
+   FAILED test_the_command_is_audited_with_the_produced_request
+   FAILED test_two_conversions_of_one_lead_at_once_make_one_request
+   cause: AssertionError: a second request from one lead
+   cause: AssertionError: assert {'old': 'CONS...000002'), ...} == {'old': 'CONS...000002'), ...}
+   cause: AssertionError: assert {'status': 'C...rty_id': None} == {'status': 'C...rty_id': None}
+   cause: AssertionError: assert {'status': 'P...rty_id': None} == {'status': 'C...rty_id': None}
+   cause: E   AssertionError: a second request from one lead
+   cause: E   AssertionError: assert {'old': 'CONS...000002'), ...} == {'old': 'CONS...000002'), ...}
+
+SURVIVING MUTATIONS: none
+TURAB — Slice 8 step 5: the mandatory tests end to end
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 33276e6f63fbdc24b0b8c735eb9aac874772c4b32917199839e19198a44305e4
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_prep_numbers.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step2.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/contract/CONTRACT_CORRECTIONS.yaml
+ M docs/contract/CORRECTION-009-lead-conversion-payload.md
+ M docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/json_types.py
+ M src/turab/api/problems.py
+ M src/turab/api/routes/external_leads.py
+ M src/turab/api/routes/interests.py
+ M src/turab/api/routes/lead_workflow.py
+ M src/turab/auth/contract.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/external_leads.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/properties.py
+ M src/turab/services/relations.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_contract_add_all_of.py
+ M tests/test_correction_001.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice3_sources.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step2.py
+ M tests/test_slice8_step3.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_a03.py
+?? db/dev/mutate_c02.py
+?? docs/contract/CORRECTION-009-A-property-payload.md
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_a03_property_conversion.py
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 19:14:54 UTC
+Test file         : tests/test_slice8_step5.py
+
+=== baseline (no mutation) ===
+   23 passed, 2 warnings in 13.86s
+== W1 a REQUEST lead converted to a PROPERTY [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   2 failed, 21 passed, 2 warnings in 12.43s
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[FACEBOOK_POST-REQUEST]
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[OUEDKNISS_POST-REQUEST]
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"1255cc35d3384327b06e622
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"4bd3ab0b195045e1a3b488a
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"1255cc35d3384327b06
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"4bd3ab0b195045e1a3b
+== W2 a PROPERTY lead converted to a REQUEST [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   4 failed, 19 passed, 2 warnings in 12.43s
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[FACEBOOK_POST-PROPERTY]
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[OUEDKNISS_POST-PROPERTY]
+   FAILED test_mandatory_1_a_property_is_made_only_by_consent_and_the_conversion[FACEBOOK_POST]
+   FAILED test_mandatory_1_a_property_is_made_only_by_consent_and_the_conversion[OUEDKNISS_POST]
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"207a246ec3164dadb67ccf9
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"a9af789c3a5e437085e807f
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"207a246ec3164dadb67
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"a9af789c3a5e437085e
+   cause: E   psycopg.errors.CheckViolation: new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "external_leads" violates check constraint "ck_external_lead_conversion_kind"
+== W3 a terminal lead not told apart [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   4 failed, 19 passed, 2 warnings in 15.17s
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[FACEBOOK_POST-PROPERTY]
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[FACEBOOK_POST-REQUEST]
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[OUEDKNISS_POST-PROPERTY]
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[OUEDKNISS_POST-REQUEST]
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"32a9f5e3eff54087a62344b
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"603beba537e74b4ea802ab1
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"7a3ea4516be54a2c9c0557c
+   cause: AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"a70d8996cd0a45d6ae32608
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"32a9f5e3eff54087a62
+   cause: E   AssertionError: {"type":"about:blank","title":"Lead transition not allowed","status":409,"code":"EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED","trace_id":"603beba537e74b4ea80
+== W4 any status converts [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   4 failed, 19 passed, 2 warnings in 13.21s
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[FACEBOOK_POST-PROPERTY]
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[FACEBOOK_POST-REQUEST]
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[OUEDKNISS_POST-PROPERTY]
+   FAILED test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record[OUEDKNISS_POST-REQUEST]
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"209227a80d0e4beba3b9eb8aac4be9f0","detail":"no c
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"30d1a20c96104ebab82b75652f3612d8","detail":"no c
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"984b65a3b5174c458afa1d41105b6b7b","detail":"no c
+   cause: AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"fc5109efb7d14019996c7ba8dc05fa62","detail":"no c
+   cause: E   AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"209227a80d0e4beba3b9eb8aac4be9f0","detail":"
+   cause: E   AssertionError: {"type":"about:blank","title":"Consent not current","status":409,"code":"CONSENT_NOT_CURRENT","trace_id":"30d1a20c96104ebab82b75652f3612d8","detail":"
+== W5 the conversion's grant not re-checked [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   1 failed, 22 passed, 2 warnings in 13.69s
+   FAILED test_mandatory_1_consented_is_history_a_grant_revoked_since_refuses_the_conversion
+   cause: AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"4edd9867b92a4a5982828f6504291534","detail":"Consent
+   cause: E   AssertionError: {"type":"about:blank","title":"Validation failed","status":422,"code":"VALIDATION_FAILED","trace_id":"4edd9867b92a4a5982828f6504291534","detail":"Cons
+== W8 CONSENTED without a current grant [src/turab/services/lead_workflow.py, 1 site(s)]  restored: sha256 cea611b7b689a78b identical
+   4 failed, 19 passed, 2 warnings in 13.70s
+   FAILED test_mandatory_1_consent_is_reached_only_with_a_current_grant_of_the_party[another
+   FAILED test_mandatory_1_consent_is_reached_only_with_a_current_grant_of_the_party[none]
+   FAILED test_mandatory_1_consent_is_reached_only_with_a_current_grant_of_the_party[re-scoped]
+   FAILED test_mandatory_1_consent_is_reached_only_with_a_current_grant_of_the_party[revoked]
+   cause: AssertionError: {"lead_id":"435ef37e-89fc-48b2-bea6-f29eff7b15e6","status":"CONSENTED"}
+   cause: AssertionError: {"lead_id":"4c4ea487-18d6-47ee-a553-08c87641cac9","status":"CONSENTED"}
+   cause: AssertionError: {"lead_id":"7109dc17-c411-4b64-87ee-871547516f9e","status":"CONSENTED"}
+   cause: AssertionError: {"lead_id":"c523a8e9-4f99-41cb-9ed5-3202bf75273c","status":"CONSENTED"}
+   cause: E   AssertionError: {"lead_id":"435ef37e-89fc-48b2-bea6-f29eff7b15e6","status":"CONSENTED"}
+   cause: E   AssertionError: {"lead_id":"4c4ea487-18d6-47ee-a553-08c87641cac9","status":"CONSENTED"}
+
+SURVIVING MUTATIONS: none
+
+TURAB — Slice 8 step 5: the closure evidence's refusals
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 33276e6f63fbdc24b0b8c735eb9aac874772c4b32917199839e19198a44305e4
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_prep_numbers.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step2.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/contract/CONTRACT_CORRECTIONS.yaml
+ M docs/contract/CORRECTION-009-lead-conversion-payload.md
+ M docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/json_types.py
+ M src/turab/api/problems.py
+ M src/turab/api/routes/external_leads.py
+ M src/turab/api/routes/interests.py
+ M src/turab/api/routes/lead_workflow.py
+ M src/turab/auth/contract.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/external_leads.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/properties.py
+ M src/turab/services/relations.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_contract_add_all_of.py
+ M tests/test_correction_001.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice3_sources.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step2.py
+ M tests/test_slice8_step3.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_a03.py
+?? db/dev/mutate_c02.py
+?? docs/contract/CORRECTION-009-A-property-payload.md
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_a03_property_conversion.py
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 19:16:39 UTC
+Test file         : tests/test_slice8_evidence.py
+
+=== baseline (no mutation) ===
+   32 passed in 44.53s
+
+SURVIVING MUTATIONS: none
+
+ALL PARTS, SURVIVING MUTATIONS: none
+TURAB - red-team C02: which test refuses which weakening of the conversion
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 33276e6f63fbdc24b0b8c735eb9aac874772c4b32917199839e19198a44305e4
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_prep_numbers.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step2.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/contract/CONTRACT_CORRECTIONS.yaml
+ M docs/contract/CORRECTION-009-lead-conversion-payload.md
+ M docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/json_types.py
+ M src/turab/api/problems.py
+ M src/turab/api/routes/external_leads.py
+ M src/turab/api/routes/interests.py
+ M src/turab/api/routes/lead_workflow.py
+ M src/turab/auth/contract.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/external_leads.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/properties.py
+ M src/turab/services/relations.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_contract_add_all_of.py
+ M tests/test_correction_001.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice3_sources.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step2.py
+ M tests/test_slice8_step3.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_a03.py
+?? db/dev/mutate_c02.py
+?? docs/contract/CORRECTION-009-A-property-payload.md
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_a03_property_conversion.py
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 19:17:24 UTC
+Test file         : tests/test_c02_interest_conversion.py
+
+=== baseline (no mutation) ===
+   53 passed, 2 warnings in 22.39s
+== C9 null accepted for the request [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 52 passed, 2 warnings in 19.32s
+   FAILED test_a_body_outside_the_contract_is_422[a
+   cause: AssertionError: {"type":"about:blank","title":"Linked record not found","status":422,"code":"LINKED_RECORD_NOT_FOUND","trace_id":"82ede5956d25474b8b05b0d20d288191","detai
+   cause: E   AssertionError: {"type":"about:blank","title":"Linked record not found","status":422,"code":"LINKED_RECORD_NOT_FOUND","trace_id":"82ede5956d25474b8b05b0d20d288191","d
+== C11 null accepted for the request's id [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 52 passed, 2 warnings in 18.95s
+   FAILED test_a_body_outside_the_contract_is_422[a
+   cause: AssertionError: {"interest_id":"5fc5d18c-3ad4-456d-bff3-51295bb83a97","status":"CONVERTED_TO_REQUEST","request_id":"8ffd001f-cb65-4ddb-9114-76f4b004fc9c","outcome":"CREAT
+   cause: E   AssertionError: {"interest_id":"5fc5d18c-3ad4-456d-bff3-51295bb83a97","status":"CONVERTED_TO_REQUEST","request_id":"8ffd001f-cb65-4ddb-9114-76f4b004fc9c","outcome":"C
+== C18 the grant read without its lock [src/turab/services/consent.py, 1 site(s)]  restored: sha256 b404bfa02169672b identical
+   2 failed, 51 passed, 2 warnings in 79.35s (0:01:19)
+   FAILED test_a_revocation_under_way_is_seen_where_the_grant_is_already_bound
+   FAILED test_a_revocation_under_way_is_waited_for_and_seen
+   cause: AssertionError: no backend waited on a lock
+   cause: E   AssertionError: no backend waited on a lock
+
+SURVIVING MUTATIONS: none
+TURAB — preparatory step: exact numbers (Slice 8 plan Q-C1 (a))
+============================================================
+Base commit       : 69a0223baadbedb724690db5a287a48e0ba95700
+Source fingerprint: 33276e6f63fbdc24b0b8c735eb9aac874772c4b32917199839e19198a44305e4
+Working tree      : DIRTY
+M README.md
+ M db/dev/mutate_k06_grants.py
+ M db/dev/mutate_prep_numbers.py
+ M db/dev/mutate_slice8_step1.py
+ M db/dev/mutate_slice8_step2.py
+ M db/dev/mutate_slice8_step3.py
+ M db/dev/mutate_slice8_step4.py
+ M db/dev/mutate_slice8_step5.py
+ M db/gate/authorization_evidence.py
+ M db/gate/slice8_evidence.py
+ M docs/api/API_INVENTORY_GENERATED.md
+ M docs/api/openapi_effective_v0.2.3.yaml
+ M docs/contract/CONTRACT_CORRECTIONS.yaml
+ M docs/contract/CORRECTION-009-lead-conversion-payload.md
+ M docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml
+ M docs/gate/AUTHORIZATION_EVIDENCE_MATRIX.md
+ M docs/gate/K06_EVIDENCE.md
+ M docs/gate/RELEASE_GATE_INVENTORY.md
+ M docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md
+ M docs/gate/evidence/TEST-RUN-PROVENANCE.txt
+ M docs/gate/evidence/gate-run.txt
+ M docs/gate/evidence/junit-run.xml
+ M src/turab/api/json_types.py
+ M src/turab/api/problems.py
+ M src/turab/api/routes/external_leads.py
+ M src/turab/api/routes/interests.py
+ M src/turab/api/routes/lead_workflow.py
+ M src/turab/auth/contract.py
+ M src/turab/db/app_role.py
+ M src/turab/services/command.py
+ M src/turab/services/consent.py
+ M src/turab/services/external_leads.py
+ M src/turab/services/interests.py
+ M src/turab/services/lead_workflow.py
+ M src/turab/services/properties.py
+ M src/turab/services/relations.py
+ M src/turab/services/requests.py
+ M tests/test_architecture.py
+ M tests/test_contract_add_all_of.py
+ M tests/test_correction_001.py
+ M tests/test_http_endpoints.py
+ M tests/test_observability.py
+ M tests/test_red_team_gate.py
+ M tests/test_slice10_step3.py
+ M tests/test_slice3_sources.py
+ M tests/test_slice8_evidence.py
+ M tests/test_slice8_step2.py
+ M tests/test_slice8_step3.py
+ M tests/test_slice8_step5.py
+ M tests/test_slice9_step6.py
+?? db/dev/mutate_a03.py
+?? db/dev/mutate_c02.py
+?? docs/contract/CORRECTION-009-A-property-payload.md
+?? docs/contract/addenda/ADD-C02_interest_conversion.yaml
+?? docs/gate/C02_A03_PLAN.md
+?? docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+?? docs/gate/evidence/CORRECTION-012-MUTATIONS.txt
+?? tests/test_a03_property_conversion.py
+?? tests/test_c02_interest_conversion.py
+Recorded          : 2026-12-29 19:19:54 UTC
+Test file         : tests/test_exact_numbers.py
+
+=== baseline (no mutation) ===
+   58 passed, 2 warnings in 10.91s
+== E7 minimum not checked for exactness [src/turab/auth/contract.py, 1 site(s)]  restored: sha256 b3914676f65909cc identical
+   1 failed, 57 passed, 2 warnings in 13.89s
+   FAILED test_a_non_integral_number_in_the_schema_is_refused_at_load[minimum]
+   cause: E   Failed: DID NOT RAISE ContractError
+   cause: Failed: DID NOT RAISE ContractError
+
+SURVIVING MUTATIONS: none

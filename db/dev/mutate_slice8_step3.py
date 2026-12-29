@@ -32,6 +32,7 @@ from mutation_runner import ROOT, run
 
 ROUTE = "src/turab/api/routes/external_leads.py"
 SVC = "src/turab/services/lead_workflow.py"
+GRANT = "src/turab/services/consent.py"
 IDEM = "src/turab/services/idempotency.py"
 EXACT = "src/turab/exact_json.py"
 REQ = "src/turab/services/requests.py"
@@ -45,11 +46,11 @@ MUTATIONS = [
   "    _judged(raw)\n    body = validated(ExternalLeadConvert, raw)\n",
   "    body = validated(ExternalLeadConvert, raw)\n"),
  ("T2 a REQUEST payload not validated by its model", ROUTE,
-  '    if body.target == "REQUEST":\n        payload = validated(',
-  '    if False:\n        payload = validated('),
+  '    payload = validated(model, raw["payload"], at=("payload",)).model_dump(exclude_unset=True)',
+  '    payload = body.payload'),
  ("T3 the payload's errors not located under payload", ROUTE,
-  '                            at=("payload",)).model_dump(exclude_unset=True)',
-  '                            at=()).model_dump(exclude_unset=True)'),
+  'raw["payload"], at=("payload",)).model_dump(exclude_unset=True)',
+  'raw["payload"], at=()).model_dump(exclude_unset=True)'),
  ("T4 an unknown key judged not UNKNOWN_FIELD", ROUTE,
   '"type": "extra_forbidden" if what == "not allowed" else "contract",',
   '"type": "contract",'),
@@ -77,22 +78,20 @@ MUTATIONS = [
   "                account_id=command.subject.account_id)\n"
   "        except lead_service.LeadNotFound:\n            raise\n"),
  ("T12 the answer's status the request's", ROUTE,
-  '        return 201, {"request_id": str(row["request_id"]), "property_id": None,\n'
-  '                     "status": row["status"]}',
-  '        return 201, {"request_id": str(row["request_id"]), "property_id": None,\n'
-  '                     "status": "RAW"}'),
+  '                     for name in ("request_id", "property_id", "status")}',
+  '                     for name in ("request_id", "property_id")} | {"status": "RAW"}'),
  # --- T13-T32: the service (§5A.6) -------------------------------------------------------
  ("T13 the lead read without its lock", SVC,
   "                  FROM turab.external_leads WHERE external_lead_id = :l FOR UPDATE\"\"\"),\n"
   "        {\"l\": lead_id}).mappings().first()\n    if lead is None:",
   "                  FROM turab.external_leads WHERE external_lead_id = :l\"\"\"),\n"
   "        {\"l\": lead_id}).mappings().first()\n    if lead is None:"),
- ("T14 a PROPERTY target converted", SVC,
-  '    if target != "REQUEST" or lead["lead_kind"] != "REQUEST":',
-  '    if lead["lead_kind"] != "REQUEST":'),
- ("T15 a PROPERTY lead converted", SVC,
-  '    if target != "REQUEST" or lead["lead_kind"] != "REQUEST":',
-  '    if target != "REQUEST":'),
+ ("T14 a REQUEST lead converted to a PROPERTY", SVC,
+  '    if target != lead["lead_kind"]:',
+  '    if target == "REQUEST" and lead["lead_kind"] != "REQUEST":'),
+ ("T15 a PROPERTY lead converted to a REQUEST", SVC,
+  '    if target != lead["lead_kind"]:',
+  '    if target == "PROPERTY" and lead["lead_kind"] != "PROPERTY":'),
  ("T16 a terminal lead not answered as terminal", SVC,
   '    if lead["status"] in TERMINAL:\n        raise LeadTerminal()\n    if lead["status"] not in',
   '    if lead["status"] not in'),
@@ -106,55 +105,47 @@ MUTATIONS = [
   '    if lead["party_id"] is None or lead["party_id"] != party_id:\n'
   '        raise ConsentNotCurrent()\n',
   ""),
- ("T20 the grant read without FOR SHARE", SVC,
-  "\n                  FROM turab.consent_grants WHERE consent_id = :c FOR SHARE\"\"\"),",
-  "\n                  FROM turab.consent_grants WHERE consent_id = :c\"\"\"),"),
- ("T21 a revoked grant accepted", SVC,
-  '\n    if (grant is None or grant["status"] != "GRANTED" or grant["revoked_at"] is not None\n',
-  '\n    if (grant is None\n'),
- ("T22 a grant of another scope accepted", SVC,
-  '\n            or grant["scope"] != "ASSISTED_ENTRY" or grant["party_id"] != party_id):\n'
-  '        raise ConsentNotCurrent()\n\n    given',
-  '\n            or grant["party_id"] != party_id):\n'
-  '        raise ConsentNotCurrent()\n\n    given'),
- ("T23 a grant of another party accepted", SVC,
-  '\n            or grant["scope"] != "ASSISTED_ENTRY" or grant["party_id"] != party_id):\n'
-  '        raise ConsentNotCurrent()\n\n    given',
-  '\n            or grant["scope"] != "ASSISTED_ENTRY"):\n'
-  '        raise ConsentNotCurrent()\n\n    given'),
+ ("T20 the grant read without FOR SHARE", GRANT,
+  "FROM turab.consent_grants WHERE consent_id = :c FOR SHARE\"\"\"",
+  "FROM turab.consent_grants WHERE consent_id = :c\"\"\""),
+ ("T21 a revoked grant accepted", GRANT,
+  '    if (grant is None or grant["status"] != "GRANTED" or grant["revoked_at"] is not None\n',
+  '    if (grant is None\n'),
+ ("T22 a grant of another scope accepted", GRANT,
+  'or grant["scope"] != scope or', "or"),
+ ("T23 a grant of another party accepted", GRANT,
+  ' or grant["party_id"] != party_id):\n        raise ConsentNotCurrent', '):\n        raise ConsentNotCurrent'),
  ("T24 the request self-managed", SVC,
-  'management_mode="ASSISTED", claim_status="UNCLAIMED",',
-  'management_mode="SELF_MANAGED", claim_status="CLAIMED",'),
- ("T25 the payload's fields not written", SVC,
-  "        created_by_account_id=account_id, **given)",
-  "        created_by_account_id=account_id, intent=given['intent'],\n"
-  "        transaction_intent=given['transaction_intent'])"),
+  "given=payload, assisted=True,", "given=payload, assisted=False,"),
+ ("T25 the payload's fields not written", REQ,
+  "        created_by_account_id=account_id, **fields)",
+  "        created_by_account_id=account_id, intent=fields['intent'],\n"
+  "        transaction_intent=fields['transaction_intent'])"),
  ("T26 the grant not bound to the request", SVC,
   "    consent_service.bind_consent(\n"
-  "        session, consent_id=consent_id, purpose=\"ASSISTED_ENTRY\", resource_type=\"REQUEST\",\n"
-  "        resource_id=request_id, bound_by_account_id=account_id)\n",
+  "        session, consent_id=consent_id, purpose=\"ASSISTED_ENTRY\", resource_type=target,\n"
+  "        resource_id=made, bound_by_account_id=account_id)\n",
   ""),
- ("T27 the request's provenance not recorded", SVC,
-  "    request_service.record_provenance(\n"
-  "        session, request_id=request_id, party_id=party_id, changes=given, previous=None,\n",
-  "    given and None and request_service.record_provenance(\n"
-  "        session, request_id=request_id, party_id=party_id, changes=given, previous=None,\n"),
- ("T28 the request's provenance without the lead's source", SVC,
-  '        source_reference=lead["source_id"])\n    for criterion',
-  '        source_reference=None)\n    for criterion'),
- ("T29 the criteria dropped", SVC,
-  '    for criterion in payload.get("criteria") or ():',
+ ("T27 the request's provenance not recorded", REQ,
+  "    record_provenance(\n"
+  "        session, request_id=request_id, party_id=party_id, changes=fields, previous=None,\n",
+  "    fields and None and record_provenance(\n"
+  "        session, request_id=request_id, party_id=party_id, changes=fields, previous=None,\n"),
+ ("T28 the request's provenance without the lead's source", REQ,
+  "channel=channel, source_reference=source_reference)\n    for criterion",
+  "channel=channel, source_reference=None)\n    for criterion"),
+ ("T29 the criteria dropped", REQ,
+  '    for criterion in given.get("criteria") or ():',
   '    for criterion in ():'),
- ("T30 the criteria's provenance without the lead's source", SVC,
-  '            source_reference=lead["source_id"])\n\n    before = audit_rows',
-  '            source_reference=None)\n\n    before = audit_rows'),
+ ("T30 the criteria's provenance without the lead's source", REQ,
+  "            source_reference=source_reference)\n    return request_id",
+  "            source_reference=None)\n    return request_id"),
  ("T31 the lead's UPDATE not audited", SVC,
-  '    _audit_update(session, lead_id, before)\n    return {"request_id": request_id, '
-  '"status": "CONVERTED"}',
-  '    return {"request_id": request_id, "status": "CONVERTED"}'),
+  '    _audit_update(session, lead_id, before)\n    return {**produced, "status": "CONVERTED"}',
+  '    return {**produced, "status": "CONVERTED"}'),
  ("T32 the lead left at its status", SVC,
-  "                   SET status = 'CONVERTED', converted_request_id = :r",
-  "                   SET converted_request_id = :r"),
+  "                   SET status = 'CONVERTED', converted_request_id = :request_id",
+  "                   SET converted_request_id = :request_id"),
  # --- T33-T39: exactness -------------------------------------------------------------------
  ("T33 a Decimal fingerprinted as a string", IDEM,
   "    if exact_json.holds_decimal(payload):", "    if False:"),

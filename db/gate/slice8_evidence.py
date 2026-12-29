@@ -55,6 +55,7 @@ M9 = "test_migration_0009_external_lead_workflow"
 S1, S2, S3, S4, S5 = (f"test_slice8_step{n}" for n in (1, 2, 3, 4, 5))
 PUB, SRC, ARCH = "test_slice3_public", "test_slice3_sources", "test_architecture"
 CLAIM = "test_slice2_http"
+A03 = "test_a03_property_conversion"
 
 #: §6.1: (number, the slices document's wording, tests). The end-to-end tests first.
 MANDATORY = (
@@ -62,17 +63,19 @@ MANDATORY = (
           "consent/workflow",
      (f"{S5}::test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record",
       f"{S5}::test_mandatory_1_consent_is_reached_only_with_a_current_grant_of_the_party",
-      f"{S5}::test_mandatory_1_a_property_lead_with_a_current_consent_still_becomes_no_property",
+      f"{S5}::test_mandatory_1_a_property_is_made_only_by_consent_and_the_conversion",
       f"{S5}::test_mandatory_1_only_consent_and_the_conversion_make_a_request_and_no_account",
       f"{S5}::test_mandatory_1_consented_is_history_a_grant_revoked_since_refuses_the_conversion",
       f"{SRC}::test_capture_writes_a_discovery_record_and_nothing_else",
-      f"{S3}::test_a_property_conversion_stays_refused",
+      f"{S3}::test_a_request_lead_is_not_converted_to_a_property",
       f"{S3}::test_a_property_lead_is_not_converted_to_a_request",
       f"{S3}::test_nothing_is_converted_before_consented",
+      f"{A03}::test_no_property_before_consent_nor_after_the_end",
+      f"{A03}::test_a_converted_property_is_neither_listed_nor_matched",
       f"{S3}::test_a_conversion_activates_nothing_and_matches_nothing")),
     ("2", "Direct Interest remains INTEREST until explicit REQUEST conversion",
      (f"{S5}::test_mandatory_2_an_interest_on_a_listed_property_stays_an_interest",
-      f"{S5}::test_mandatory_2_no_operation_converts_an_interest",
+      f"{S5}::test_mandatory_2_only_the_explicit_operation_converts_an_interest",
       f"{S4}::test_one_interest_row_its_audit_row_and_the_key_nothing_else",
       f"{S4}::test_two_concurrent_inserts_make_one_row_and_one_already_active")),
     ("3", "assisted record claim reuses existing domain id",
@@ -97,7 +100,7 @@ RED_TEAM = (
      (f"{S5}::test_mandatory_1_only_consent_and_the_conversion_make_a_request_and_no_account",)),
     ("C02", "an interest is not a request",
      (f"{S5}::test_mandatory_2_an_interest_on_a_listed_property_stays_an_interest",
-      f"{S5}::test_mandatory_2_no_operation_converts_an_interest")),
+      f"{S5}::test_mandatory_2_only_the_explicit_operation_converts_an_interest")),
     ("C05", "an assisted request, converted from a lead, is claimed in place",
      (f"{S5}::test_mandatory_3_from_discovery_to_claim_the_request_keeps_its_id",
       f"{S3}::test_a_converted_request_is_claimed_in_place")),
@@ -198,7 +201,8 @@ ACCEPTANCE = (
      "the callers of `create_request` and `create_property` (§5) are read from `src/`, not "
      "a guarantee against a superuser (K06)"),
     ("3", "no path creates a REQUEST from an interest implicitly",
-     (MANDATORY[1][2][0], MANDATORY[1][2][1]), "the explicit conversion is deferred (G8-8)"),
+     (MANDATORY[1][2][0], MANDATORY[1][2][1]), "the explicit conversion is red-team C02's "
+     "(`tests/test_c02_interest_conversion.py`)"),
     ("4", "no new path creates a duplicate on claim",
      (MANDATORY[2][2][0], MANDATORY[2][2][2]), "PROPERTY claim deferred (G3-2)"),
     ("5", "no new projection exposes a floor field (K03)",
@@ -225,22 +229,25 @@ ACCEPTANCE = (
 WORKFLOW = "src/turab/services/lead_workflow.py"
 WRITES = {
     "external_lead_contact_attempts": {"INSERT": [WORKFLOW], "UPDATE": [], "DELETE": []},
-    "interests": {"INSERT": ["src/turab/services/interests.py"], "UPDATE": [], "DELETE": []},
+    "interests": {"INSERT": ["src/turab/services/interests.py"],
+                  "UPDATE": ["src/turab/services/interests.py"], "DELETE": []},
     "external_leads": {"INSERT": ["src/turab/services/external_leads.py"],
                        "UPDATE": [WORKFLOW], "DELETE": []},
     "requests": {"INSERT": ["src/turab/services/requests.py"]},
     "properties": {"INSERT": ["src/turab/services/properties.py"]},
 }
 UPDATE_COLUMNS = {
-    "external_leads": ["close_reason_code", "converted_request_id", "last_contact_at",
-                       "party_id", "status"],
+    "external_leads": ["close_reason_code", "converted_property_id", "converted_request_id",
+                       "last_contact_at", "party_id", "status"],
 }
 #: Who calls the function that holds a record's INSERT.
 RECORD_CALLERS = {
     "create_request": ("src/turab/services/requests.py",
-                       ["src/turab/api/routes/requests.py", WORKFLOW]),
+                       ["src/turab/api/routes/requests.py"]),
+    "create_by_conversion": ("src/turab/services/requests.py",
+                             ["src/turab/services/interests.py", WORKFLOW]),
     "create_property": ("src/turab/services/properties.py",
-                        ["src/turab/api/routes/properties.py"]),
+                        ["src/turab/api/routes/properties.py", WORKFLOW]),
 }
 OPERATIONS = ("postExternalLeadsLeadIdContactAttempts", "postExternalLeadsLeadIdStatus",
               "getExternalLeadsLeadIdCallBrief", "getBackofficeQueuesExternalLeadsPage",
@@ -249,14 +256,10 @@ APPROVED = ("CORRECTION-009",)
 
 #: §0.4: the rows declared deferred, never delivered.
 DEFERRED = (
-    "**assisted PROPERTY entry after consent:** PROPERTY conversion stays refused (G3-10 "
-    "Q-2 (b)); no relation path is decided",
     "**self-service create:** works only for accounts nothing in TURAB can create (DL-07); "
     "fixture accounts prove nothing about it",
     "**self-service PROPERTY claim** (G3-2); the REQUEST claim is CORRECTION-003's, as it "
     "existed",
-    "**INTEREST → REQUEST conversion** (G8-8): mandatory test 2 holds because the "
-    "conversion does not exist",
     "**mandatory test 3 for a PROPERTY** (G3-2)",
 )
 #: §0.3: carried, unchanged.
@@ -414,8 +417,8 @@ def render(results: dict[str, str], junit: pathlib.Path) -> tuple[str, list[str]
                        f"{', '.join(f'`{f}`' for f in sorted(approved)) or 'none'} | "
                        f"{', '.join(f'`{f}`' for f in found) or 'none'} | "
                        f"{'as decided' if found == sorted(approved) else '**NOT DECIDED**'} |")
-    out += ["", "**The columns each UPDATE of a lead sets** (never `converted_property_id`: "
-            "PROPERTY conversion is refused):", "", "| Table | Decided | Found |", "|---|---|---|"]
+    out += ["", "**The columns each UPDATE of a lead sets** (a PROPERTY "
+            "lead's conversion is red-team A03's, `tests/test_a03_property_conversion.py`):", "", "| Table | Decided | Found |", "|---|---|---|"]
     for table, approved in UPDATE_COLUMNS.items():
         found = _updated_columns(table)
         if found != approved:

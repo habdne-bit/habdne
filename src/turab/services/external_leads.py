@@ -18,9 +18,8 @@ What that means for each operation:
   * **capture** is fully determined: a discovery record, never inventory
     (§4.3 "It is not an active REQUEST or PROPERTY");
   * **convert** was REFUSED by decision G3-10 until its preconditions
-    existed. Since Slice 8 step 3 a REQUEST lead is converted
-    (`lead_workflow.convert_to_request`, CORRECTION-009); a PROPERTY
-    conversion stays refused (`ConversionNotAvailable`);
+    existed. A lead is now converted to its own kind
+    (`lead_workflow.convert`, CORRECTION-009 as amended);
   * **the queue** lists leads with the choices recorded in G3-10 §3, each of
     which is reversible and none of which writes anything.
 """
@@ -59,28 +58,26 @@ class LeadNotFound(LeadError):
 
 
 class ConversionNotAvailable(LeadError):
-    """A PROPERTY conversion is refused BY DECISION (G3-10 Q-2 (b)). Until
-    Slice 8 step 3 every conversion was; each clause below is a decision:
+    """A lead is converted to its own kind only. The decisions behind the
+    conversion (G3-10), each met before it was built:
 
-      * Q-1 (b): a consent is not evidence of a contact attempt. Met since
-        Slice 8: attempts are recorded, and a lead reaches CONSENTED only
-        through the status command.
-      * Q-2 (b): a PROPERTY conversion is refused until an explicit path for
-        the party–property relation and the consent binding is defined; no
-        relation is inferred from a conversion.
-      * Q-3 (b): the conversion payload needs a schema declared by an approved
-        contract change. Met for REQUEST by CORRECTION-009.
-      * Q-4 (c), for when it IS implemented: the lead records the produced
-        resource id, and the produced resource's provenance carries the lead's
-        `source_id`, both inside the conversion's transaction.
+      * Q-1 (b): a consent is not evidence of a contact attempt. Attempts are
+        recorded, and a lead reaches CONSENTED only through the status
+        command (Slice 8).
+      * Q-2 (b): no party-property relation is inferred from a conversion. The
+        PROPERTY payload states it (`relation_code`, required).
+      * Q-3 (b): the payload's schema is declared by an approved contract
+        change: CORRECTION-009, amended for a PROPERTY.
+      * Q-4 (c): the lead records the produced resource's id, and every
+        provenance row of that resource carries the lead's `source_id`, both
+        inside the conversion's transaction.
     """
 
     def __init__(self) -> None:
         super().__init__(
             "EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE",
-            "converting to a PROPERTY is not available (decision G3-10 Q-2 (b)): "
-            "it needs an explicit relation and consent-binding path; only a "
-            "REQUEST lead is converted, to a REQUEST",
+            "a lead is converted to its own kind only: a REQUEST lead to a REQUEST, a "
+            "PROPERTY lead to a PROPERTY (decision G3-10)",
         )
 
 

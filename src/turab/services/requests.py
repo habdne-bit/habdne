@@ -401,6 +401,43 @@ def create_request(
     return _row(session, request_id)
 
 
+#: The request's scalar fields a conversion may carry: the frozen `RequestCreate` without
+#: `party_id`, `management_mode` and `claim_status`, `criteria` apart.
+CONVERSION_FIELDS = ("transaction_intent", "intent", "payment", "desired_property_type",
+                     "property_type_importance", "primary_location_id", "location_importance",
+                     "local_location_detail", "budget_target_dzd", "budget_max_dzd",
+                     "budget_importance", "budget_flexibility")
+
+
+def create_by_conversion(session: Session, *, party_id: uuid.UUID, given: Mapping[str, Any],
+                         assisted: bool, account_id: uuid.UUID,
+                         source_reference: uuid.UUID | None = None) -> uuid.UUID:
+    """A `RAW` request from what a lead's or an interest's conversion was given: a claim per
+    field and per criterion, carrying `source_reference`. `ASSISTED` / `UNCLAIMED` when staff
+    make it, `SELF_MANAGED` / `CLAIMED` when its party does. Nothing moves it further."""
+    channel = UpdateChannel.STAFF_RECORDED if assisted else UpdateChannel.SELF_SERVICE
+    fields = {name: given[name] for name in CONVERSION_FIELDS if given.get(name) is not None}
+    request_id = create_request(
+        session, party_id=party_id,
+        management_mode="ASSISTED" if assisted else "SELF_MANAGED",
+        claim_status="UNCLAIMED" if assisted else "CLAIMED",
+        created_by_account_id=account_id, **fields)["request_id"]
+    record_provenance(
+        session, request_id=request_id, party_id=party_id, changes=fields, previous=None,
+        recorded_by_account_id=account_id, channel=channel, source_reference=source_reference)
+    for criterion in given.get("criteria") or ():
+        add_criterion(
+            session, request_id=request_id, criterion_code=criterion["criterion_code"],
+            importance=criterion["importance"], operator=criterion["operator"],
+            value=criterion["value"], unit=criterion.get("unit"),
+            blocking_if_unknown=criterion.get("blocking_if_unknown", False),
+            sort_order=criterion.get("sort_order", 100),
+            request_criterion_id=criterion.get("request_criterion_id"),
+            recorded_by_account_id=account_id, channel=channel,
+            source_reference=source_reference)
+    return request_id
+
+
 def read_request(session: Session, request_id: uuid.UUID) -> Mapping[str, Any]:
     return _row(session, request_id)
 

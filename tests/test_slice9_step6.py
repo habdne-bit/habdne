@@ -196,7 +196,7 @@ def test_the_two_reads_are_enforced_with_their_roles():
     from turab.auth.roles import SEPARATION_SENSITIVE_OPERATIONS
 
     table = build_policy_table()
-    assert len(table) == 81
+    assert len(table) == 82
     assert sorted(r.value for r in table.get(DISCOVERY).roles) == [
         "ADMIN", "OPERATOR", "REVIEWER"]
     assert sorted(r.value for r in table.get(SUMMARY).roles) == ["ADMIN", "OPERATOR"]

@@ -148,7 +148,9 @@ request_body_narrowings:
   - id: CORRECTION-009
     decision: 'G3-10 Q-3 (b); Slice 8 plan G8-5 (REQUEST conversion only), Q-A5 and Q-B3 (a). Approved
       as in the row 0b package under the delegation of 2026-12-18 (Slice 8 plan revision 12), applied
-      in step 3; not independently reviewed.'
+      in step 3; not independently reviewed. Amended on 2026-12-29 with the PROPERTY branch, which
+      replaces G3-10 Q-2 (b): docs/gate/C02_A03_PLAN.md §4 and QA-2 (a), approved by the user on that
+      day; its text is ours, not independently reviewed.'
     approved: "2026-12-18"
     operation_id: postExternalLeadsLeadIdConvert
     require:
@@ -243,14 +245,82 @@ request_body_narrowings:
                 enum:
                 - BUY
                 - RENT
+    - if:
+        properties:
+          target:
+            const: PROPERTY
+        required:
+        - target
+      then:
+        properties:
+          payload:
+            type: object
+            additionalProperties: false
+            required:
+            - property_type
+            - supply_mode
+            - relation_code
+            properties:
+              property_type:
+                type: string
+                enum:
+                - HOUSE_VILLA
+                - APARTMENT
+                - LAND
+                - SHOP_COMMERCIAL
+                - AGRICULTURAL_PROPERTY
+                - BUILDING
+                - OTHER
+              canonical_location_id:
+                anyOf:
+                - type: string
+                  format: uuid
+                - type: 'null'
+              local_location_detail:
+                type: string
+              land_area_m2:
+                type: number
+                exclusiveMinimum: 0
+              built_area_m2:
+                type: number
+                exclusiveMinimum: 0
+              current_availability:
+                type: string
+                enum:
+                - AVAILABLE
+                - POTENTIALLY_AVAILABLE
+                - UNDER_DISCUSSION
+                - TEMPORARILY_UNAVAILABLE
+                - UNAVAILABLE
+                - NEEDS_CONFIRMATION
+                - UNKNOWN
+              supply_mode:
+                type: string
+                enum:
+                - PUBLIC
+                - PRIVATE
+                - POTENTIAL
+              relation_code:
+                type: string
+                enum:
+                - OWNER_DECLARED
+                - BROKER
+                - AGENCY
+                - DEVELOPER
+                - OCCUPANT
+                - CONTACT_PERSON
+                - OTHER
     frozen_defaults: {}
     rationale: 'The payload is an open object, and G3-10 Q-3 (b) requires its schema to be declared before
-      a conversion exists. REQUEST only: PROPERTY stays refused by decision (409), not by schema.'
+      a conversion exists. Each target has its branch. The relation is stated in the PROPERTY payload,
+      never inferred (G3-10 Q-2).'
     runtime_rule: The body is parsed from its bytes, its numbers exact (Slice 8 plan Q-C1 (a)). A body
-      without target or payload, or a REQUEST payload outside the schema, is refused 422 VALIDATION_FAILED;
-      a budget the bigint column cannot hold is refused 422 VALIDATION_FAILED as not storable (decision
-      F-3), though the schema admits it. A refusal writes nothing and consumes no idempotency key.
-    reference: docs/contract/CORRECTION-009-lead-conversion-payload.md
+      without target or payload, or a payload outside its target's schema, is refused 422 VALIDATION_FAILED;
+      a budget the bigint column cannot hold, or an area the numeric(12,2) column cannot store as a
+      positive value, is refused 422 VALIDATION_FAILED as not storable (decision F-3), though the schema
+      admits it. A target that is not the lead's kind is refused 409. A refusal writes nothing and
+      consumes no idempotency key.
+    reference: docs/contract/CORRECTION-009-A-property-payload.md
   - id: CORRECTION-011
     decision: >-
       Q10-2, Slice 10 plan (docs/gate/SLICE_10_PLAN.md §10): decided by the user

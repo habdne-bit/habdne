@@ -185,6 +185,10 @@ class ProblemCode(StrEnum):
     #: the party already has an ACTIVE interest in the property. Nothing is
     #: written and no key consumed.
     INTEREST_ALREADY_ACTIVE = "INTEREST_ALREADY_ACTIVE"
+    #: Red-team C02, the interest's conversion (Delta C02). 409, state: the
+    #: interest was converted or closed; the request to link is CLOSED.
+    INTEREST_NOT_ACTIVE = "INTEREST_NOT_ACTIVE"
+    REQUEST_CLOSED = "REQUEST_CLOSED"
     #: Slice 10 step 1, the customer's answer (plan §5.1). 409, state: staff
     #: record an answer to an opportunity never shared (a customer gets the
     #: 404 of an unknown one). 422, input: a reason that is not one of Spec
@@ -290,6 +294,8 @@ _CATALOGUE: dict[ProblemCode, tuple[int, str]] = {
     ProblemCode.EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED: (409, "Lead transition not allowed"),
     ProblemCode.CONSENT_NOT_CURRENT: (409, "Consent not current"),
     ProblemCode.INTEREST_ALREADY_ACTIVE: (409, "Interest already active"),
+    ProblemCode.INTEREST_NOT_ACTIVE: (409, "Interest not active"),
+    ProblemCode.REQUEST_CLOSED: (409, "Request closed"),
     ProblemCode.OPPORTUNITY_NOT_SHARED: (409, "Opportunity not shared"),
     ProblemCode.RESPONSE_REASON_NOT_ALLOWED: (422, "Response reason not allowed"),
     ProblemCode.AI_ASSISTANCE_DISABLED: (503, "AI assistance switched off"),

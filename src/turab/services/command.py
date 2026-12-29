@@ -183,6 +183,24 @@ class CommandService:
             return deny(DenyReason.OBJECT_NOT_AUTHORIZED, "not your request")
         return ALLOW_DECISION
 
+    def authorize_interest_scope(self, interest_id: uuid.UUID, operation_id: str) -> Decision:
+        """Delta C02 rule 2: a CUSTOMER converts their own interest only, by
+        REUSING `load_interest`; another's and none are one refusal, recorded.
+        Staff are authorized by role; none is the service's 404."""
+        if self.is_staff:
+            return ALLOW_DECISION
+        from ..auth.loaders import load_interest
+
+        result = load_interest(self._read_session, self._subject, interest_id)
+        if not result.authorized:
+            reason = result.reason or DenyReason.OBJECT_NOT_AUTHORIZED
+            self._auditor.denied(
+                subject=self._subject, operation_id=operation_id, trace_id=self._trace_id,
+                reason_code=reason.value, resource_kind=result.kind.value,
+                resource_id=interest_id)
+            return deny(reason, "not an available interest")
+        return ALLOW_DECISION
+
     def _conflict_denial(self, conflict, operation_id: str, message: str) -> Decision:
         """INV-1 on the command path, with the READ path's disclosure rule
         (`AccessService._may_learn_of_conflict`).

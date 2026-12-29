@@ -3,6 +3,7 @@
 | | |
 |---|---|
 | **Status of this text** | **APPROVED under the delegation of 2026-12-18** (Slice 8 plan revision 12: "CORRECTION-009 approved as in the row `0b` package"), **not independently reviewed**. Entered `docs/contract/CONTRACT_CORRECTIONS.yaml` in Slice 8 step 3, which wires the conversion; the entry is §3's draft text with two lines changed, `decision` and `approved` (§3). Made from the draft `docs/gate/drafts/CORRECTION-009-lead-conversion-payload.DRAFT.md`, which stays as committed |
+| **Amended** | on 2026-12-29, by `CORRECTION-009-A-property-payload.md`: a second branch, for `target = PROPERTY`. **§2.3 below no longer holds**, nor §5's `409` for every PROPERTY; §3 is the entry as it was, and the entry in force is that document's §3. What this text says of a REQUEST is unchanged |
 | **Classification** | a narrowing of a frozen operation's request body |
 | **Operation** | `postExternalLeadsLeadIdConvert` (`POST /external-leads/{lead_id}/convert`) |
 | **Decision it implements** | G3-10 Q-3 (b) ("a conversion schema must be declared by an approved contract change"); Slice 8 G8-5, REQUEST conversion only, as directed in the reviews of `3922850` and `b39ad10` |

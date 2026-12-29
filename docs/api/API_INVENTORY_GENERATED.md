@@ -3,8 +3,8 @@
 **Do not edit.** Regenerate with `db/gate/generate_api_inventory.py`.
 
 - Source: `docs/api/openapi_effective_v0.2.3.yaml`
-- Source SHA-256: `df7c0fb4064845db33dfdc049be866f991a8aa96af00fa49fa1b1b9ce1b786d7`
-- Operations: 81 · role-annotated: 74 · unauthenticated: 6
+- Source SHA-256: `b53905ad0be2b78c45053dad4402dcd383993f16ff57f3c5ab581559dc9c5df3`
+- Operations: 82 · role-annotated: 75 · unauthenticated: 6
 
 ## Unauthenticated operations
 
@@ -86,6 +86,7 @@ Each needs an explicit policy decision before implementation.
 | `postIdentityCandidatesCandidateIdReview` | POST | `/identity/candidates/{candidate_id}/review` | `ADMIN`, `REVIEWER` | — |
 | `postIdentityCandidatesGenerate` | POST | `/identity/candidates/generate` | `ADMIN`, `OPERATOR` | — |
 | `postInterests` | POST | `/interests` | `CUSTOMER`, `ADMIN`, `OPERATOR` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
+| `postInterestsInterestIdConvertToRequest` | POST | `/interests/{interest_id}/convert-to-request` | `CUSTOMER`, `ADMIN`, `OPERATOR` | A CUSTOMER converts their own party's interest only; another's is concealed as one that does not exist. Staff need the party's current ASSISTED_ENTRY consent. |
 | `postMatchesMatchIdReview` | POST | `/matches/{match_id}/review` | `ADMIN`, `REVIEWER` | — |
 | `postObservations` | POST | `/observations` | `ADMIN`, `OPERATOR` | — |
 | `postObservationsObservationIdAiProposals` | POST | `/observations/{observation_id}/ai-proposals` | `ADMIN`, `OPERATOR` | Staff-only and separation-sensitive (INV-2). Refused 503 AI_ASSISTANCE_DISABLED while the assistance is switched off. An observation_id or property_id that names nothing is refused 403 OBJECT_NOT_AUTHORIZED and recorded; never 404. Changes no property, offer, request, claim or opportunity. |

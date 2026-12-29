@@ -6,6 +6,10 @@
 and consumes no idempotency key. The queue choices are accepted **for this
 slice only**. §4 records the decisions verbatim in substance.
 
+**Replaced since:** a REQUEST lead is converted since Slice 8 (CORRECTION-009). Q-2 (b), "no
+PROPERTY conversion", was replaced on 2026-12-29 by the user's approval of `C02_A03_PLAN.md`
+§4: the operator states the relation, and TURAB still infers none.
+
 ## 1. What was delivered in step 3, and why only that
 
 The plan pulled the three SOURCE operations into Slice 3 for one reason:

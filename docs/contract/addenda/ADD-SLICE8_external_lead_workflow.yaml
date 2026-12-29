@@ -7,7 +7,8 @@
 #
 # Origin: docs/gate/drafts/ADD-SLICE8_external_lead_workflow.DRAFT.yaml (sha256
 # b8d8a58a106f954ca3027eebcf34b2e0bdab088f7940dd7d8c0dfafd660dca66), as its
-# own header directs: its `paths` and `components` copied unchanged; only this
+# own header directs: its `paths` and `components` copied unchanged but for the one
+# value removed on 2026-12-29 (`decision`, below); only this
 # comment, `decision`, `delta_document` (unchanged) and `delta_sha256` written
 # here. tests/test_slice8_step2.py holds the two to that.
 #
@@ -28,9 +29,11 @@ addendum:
     Slice 8 plan G8-4. The Contract Delta and migration 0009 approved in the
     review of 5054bd0 (identified by sha256); this addendum activated in
     step 2 under the delegation of 2026-12-18 (plan revision 12), accepted
-    under the delegation, not independently reviewed.
+    under the delegation, not independently reviewed. Re-bound on 2026-12-29 to the
+    Delta as amended on that day (docs/gate/C02_A03_PLAN.md M-6): the Call Brief no
+    longer says that a PROPERTY conversion does not exist.
   delta_document: docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md
-  delta_sha256: 7cc9eabe5bdf5896cbc0050e6f3215e9e7d5f0c97fa06ac7b32c23c552496b90
+  delta_sha256: 6042868b7ea0830bcdbb258593f9e6620262286873fe53e9bc30eeee80b40e38
 
 paths:
   /external-leads/{lead_id}/contact-attempts:
@@ -230,7 +233,7 @@ components:
         permission_needed:
           type: array
           uniqueItems: true
-          items: {type: string, enum: [ASSISTED_ENTRY, PROPERTY_CONVERSION_NOT_AVAILABLE]}
+          items: {type: string, enum: [ASSISTED_ENTRY]}
         as_of: {type: string, format: date-time}
     LeadQueuePage:
       type: object

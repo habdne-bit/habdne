@@ -299,6 +299,8 @@ SHOWN_ELSEWHERE = {
         "test_slice8_step6::test_pinned_a_key_replays_its_body_and_refuses_another",
     "/interests": "test_slice8_step4::test_the_same_key_replays_the_first_result "
                   "test_slice8_step4::test_the_same_key_with_another_body_is_a_conflict",
+    "/interests/{interest_id}/convert-to-request":
+        "test_c02_interest_conversion::test_the_key_replays_and_refuses_another_body",
     "/requests/{request_id}/matching/run":
         "test_slice4_step7::test_an_identical_call_replays_and_writes_nothing_more "
         "test_slice4_step7::test_an_undeclared_field_is_part_of_the_body_for_idempotency",
@@ -475,7 +477,7 @@ def _keyed():
 
 def test_k05_no_keyed_operation_is_left_out():
     """A keyed operation added to the contract fails here until it is shown."""
-    assert len(_keyed()) == 41
+    assert len(_keyed()) == 42
     assert set(CASES) | set(SHOWN_ELSEWHERE) == _keyed()
     assert not set(CASES) & set(SHOWN_ELSEWHERE)
     for cited in SHOWN_ELSEWHERE.values():

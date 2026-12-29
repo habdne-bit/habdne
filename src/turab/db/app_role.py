@@ -52,11 +52,11 @@ INSERT = frozenset({
 
 UPDATE = frozenset({
     "claims", "communication_messages", "communication_threads", "consent_grants",
-    "contact_points", "external_leads", "idempotency_records", "opportunities", "parties",
-    "party_contact_points", "party_property_relations", "properties", "property_attributes",
-    "property_identity_candidates", "property_offer_sources", "property_offers",
-    "request_criteria", "requests", "resolved_values", "tasks", "user_accounts",
-    "webhook_events",
+    "contact_points", "external_leads", "idempotency_records", "interests", "opportunities",
+    "parties", "party_contact_points", "party_property_relations", "properties",
+    "property_attributes", "property_identity_candidates", "property_offer_sources",
+    "property_offers", "request_criteria", "requests", "resolved_values", "tasks",
+    "user_accounts", "webhook_events",
 })
 
 LOCK_ONLY: Mapping[str, str] = {

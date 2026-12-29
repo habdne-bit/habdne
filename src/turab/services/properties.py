@@ -234,9 +234,13 @@ def create_property(
     created_by_account_id: uuid.UUID | None,
     recorded_by_account_id: uuid.UUID | None = None,
     channel: UpdateChannel = UpdateChannel.STAFF_RECORDED,
+    source_reference: uuid.UUID | None = None,
     **optional: Any,
 ) -> Mapping[str, Any]:
     """Create the physical record.
+
+    `source_reference` is the lead's source, when a conversion makes the
+    property (G3-10 Q-4 (c)); nobody else has one.
 
     `created_by_account_id` is the only thing this writes that later grants
     anyone authority (R4.1), so it is passed explicitly and never defaulted
@@ -294,6 +298,7 @@ def create_property(
         previous=None,
         recorded_by_account_id=recorded_by_account_id or created_by_account_id,
         channel=channel,
+        source_reference=source_reference,
     )
     return _row(session, property_id)
 

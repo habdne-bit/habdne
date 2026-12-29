@@ -1,0 +1,196 @@
+# Approved contract ADDITION — not a correction. Red-team scenario C02.
+#
+# The frozen openapi_v0.2.3.yaml is not modified, and postInterests does not
+# change: an interest never becomes a request by itself.
+#
+# Binding: `delta_sha256` is the sha256 of the Contract Delta. src/turab/auth/
+# contract.py refuses to start if the Delta changes without this addendum
+# being re-bound.
+addendum:
+  id: ADD-C02
+  kind: ADDITION
+  decision: >-
+    docs/gate/C02_A03_PLAN.md §3 and QC-1 (a), approved by the user on
+    2026-12-29. The Contract Delta was reviewed by us, not independently.
+  delta_document: docs/gate/drafts/CONTRACT_DELTA_C02_interest_conversion.md
+  delta_sha256: ca19f305de712f5aed0491738d62975299efda23146205667534809fa960dd80
+
+paths:
+  /interests/{interest_id}/convert-to-request:
+    post:
+      operationId: postInterestsInterestIdConvertToRequest
+      summary: Convert an interest, by an explicit action, to a new or a linked request
+      tags:
+      - Public
+      security:
+      - BearerAuth: []
+      x-roles:
+      - CUSTOMER
+      - ADMIN
+      - OPERATOR
+      x-authorization: A CUSTOMER converts their own party's interest only; another's is concealed as
+        one that does not exist. Staff need the party's current ASSISTED_ENTRY consent.
+      parameters:
+      - name: interest_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InterestConversion'
+      responses:
+        '200':
+          description: Converted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InterestConverted'
+        '400':
+          $ref: '#/components/responses/InterestConversionProblem'
+        '401':
+          $ref: '#/components/responses/InterestConversionProblem'
+        '403':
+          $ref: '#/components/responses/InterestConversionProblem'
+        '404':
+          $ref: '#/components/responses/InterestConversionProblem'
+        '409':
+          $ref: '#/components/responses/InterestConversionProblem'
+        '422':
+          $ref: '#/components/responses/InterestConversionProblem'
+components:
+  responses:
+    InterestConversionProblem:
+      description: Request rejected
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    InterestConversion:
+      type: object
+      additionalProperties: false
+      oneOf:
+      - required:
+        - request
+      - required:
+        - request_id
+      properties:
+        request:
+          $ref: '#/components/schemas/InterestRequestInput'
+        request_id:
+          type: string
+          format: uuid
+        consent_id:
+          type: string
+          format: uuid
+          description: Required from staff, refused from a CUSTOMER
+    InterestRequestInput:
+      type: object
+      required:
+      - intent
+      - transaction_intent
+      properties:
+        intent:
+          type: string
+          enum:
+          - EXPLORING
+          - ACTIVE_SEARCH
+          - READY_TO_ACT
+        payment:
+          type: string
+          enum:
+          - CASH
+          - BANK_FINANCING
+          - MIXED
+          - UNDECIDED
+        desired_property_type:
+          anyOf:
+          - type: string
+            enum:
+            - HOUSE_VILLA
+            - APARTMENT
+            - LAND
+            - SHOP_COMMERCIAL
+            - AGRICULTURAL_PROPERTY
+            - BUILDING
+            - OTHER
+          - type: 'null'
+        property_type_importance:
+          type: string
+          enum:
+          - REQUIRED
+          - PREFERRED
+          - FLEXIBLE
+        primary_location_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        location_importance:
+          type: string
+          enum:
+          - REQUIRED
+          - PREFERRED
+          - FLEXIBLE
+        local_location_detail:
+          type: string
+        budget_target_dzd:
+          type: integer
+          minimum: 0
+        budget_max_dzd:
+          type: integer
+          minimum: 0
+        budget_importance:
+          type: string
+          enum:
+          - REQUIRED
+          - PREFERRED
+          - FLEXIBLE
+        budget_flexibility:
+          type: string
+          enum:
+          - STRICT
+          - LOW
+          - MODERATE
+          - HIGH
+          - UNSPECIFIED
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequestCriterion'
+        transaction_intent:
+          type: string
+          enum:
+          - BUY
+          - RENT
+      additionalProperties: false
+    InterestConverted:
+      type: object
+      additionalProperties: false
+      required:
+      - interest_id
+      - status
+      - request_id
+      - outcome
+      properties:
+        interest_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - CONVERTED_TO_REQUEST
+        request_id:
+          type: string
+          format: uuid
+        outcome:
+          type: string
+          enum:
+          - CREATED
+          - LINKED

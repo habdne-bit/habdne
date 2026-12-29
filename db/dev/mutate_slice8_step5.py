@@ -35,6 +35,7 @@ import sys
 from mutation_runner import ROOT, run
 
 FLOW = "src/turab/services/lead_workflow.py"
+REQ = "src/turab/services/requests.py"
 LIST = "src/turab/services/public_listing.py"
 CLAIMS = "src/turab/services/claims.py"
 GEN = "db/gate/slice8_evidence.py"
@@ -43,31 +44,31 @@ EVIDENCE_TESTS = "tests/test_slice8_evidence.py"
 
 MUTATIONS = [
  # --- W1-W6: the conversion's order (§5A.6) ---------------------------------------------
- ("W1 a PROPERTY target converted as a REQUEST", FLOW,
-  '    if target != "REQUEST" or lead["lead_kind"] != "REQUEST":\n',
-  '    if lead["lead_kind"] != "REQUEST":\n'),
+ ("W1 a REQUEST lead converted to a PROPERTY", FLOW,
+  '    if target != lead["lead_kind"]:\n',
+  '    if target == "REQUEST" and lead["lead_kind"] != "REQUEST":\n'),
  ("W2 a PROPERTY lead converted to a REQUEST", FLOW,
-  '    if target != "REQUEST" or lead["lead_kind"] != "REQUEST":\n',
-  '    if target != "REQUEST":\n'),
+  '    if target != lead["lead_kind"]:\n',
+  '    if target == "PROPERTY" and lead["lead_kind"] != "PROPERTY":\n'),
  ("W3 a terminal lead not told apart", FLOW,
   "        raise ConversionNotAvailable()\n    if lead[\"status\"] in TERMINAL:\n",
   "        raise ConversionNotAvailable()\n    if False:\n"),
  ("W4 any status converts", FLOW,
   '    if lead["status"] not in CONVERTIBLE:\n', "    if False:\n"),
  ("W5 the conversion's grant not re-checked", FLOW,
-  '{"c": consent_id}).mappings().first()\n'
-  '    if (grant is None or grant["status"] != "GRANTED" or grant["revoked_at"] is not None\n',
-  '{"c": consent_id}).mappings().first()\n'
-  '    if (grant is None\n'),
- ("W6 no provenance written", FLOW,
-  "    request_service.record_provenance(\n", "    (lambda *a, **k: None)(\n"),
+  '    require_current_grant(session, consent_id=consent_id, party_id=party_id,\n'
+  '                          scope="ASSISTED_ENTRY")\n\n    make = ',
+  '    make = '),
+ ("W6 no provenance written", REQ,
+  "    record_provenance(\n        session, request_id=request_id, party_id=party_id, changes=fields",
+  "    (lambda *a, **k: None)(\n        session, request_id=request_id, party_id=party_id, changes=fields"),
  # --- W7-W8: the status machine (§5A.1) -------------------------------------------------
  ("W7 a terminal lead takes an attempt", FLOW,
   "    lead = _locked_lead(session, lead_id)\n    if lead[\"status\"] in TERMINAL:\n",
   "    lead = _locked_lead(session, lead_id)\n    if False:\n"),
  ("W8 CONSENTED without a current grant", FLOW,
-  '        if (grant is None or grant["status"] != "GRANTED" or grant["revoked_at"] is not None\n',
-  '        if (grant is None\n'),
+  '        require_current_grant(session, consent_id=consent_id, party_id=party_id,\n'
+  '                              scope="ASSISTED_ENTRY")\n', "        pass\n"),
  # --- W9-W10: publication eligibility (§3.4) --------------------------------------------
  ("W9 supply_mode = PUBLIC dropped from is_listed", LIST,
   "           AND q.supply_mode = 'PUBLIC'\n", ""),

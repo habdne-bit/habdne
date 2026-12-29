@@ -2,7 +2,7 @@
 
 Ref: the approved Contract Delta
 `docs/gate/drafts/CONTRACT_DELTA_SLICE8_external_lead_workflow.DRAFT.md`
-(sha256 `7cc9eabe…`, approved in the review of `5054bd0`), carried by
+(approved in the review of `5054bd0`, amended on 2026-12-29), carried by
 `docs/contract/addenda/ADD-SLICE8_external_lead_workflow.yaml`; the Slice 8
 plan §5A.1, §5A.7, §5A.8, §6.3, §6.8; `services/lead_workflow.py`.
 

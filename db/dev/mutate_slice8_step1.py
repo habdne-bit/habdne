@@ -31,6 +31,7 @@ import sys
 from mutation_runner import ROOT, run
 
 SVC = "src/turab/services/lead_workflow.py"
+GRANT = "src/turab/services/consent.py"
 TESTS = "tests/test_slice8_step1.py"
 
 MUTATIONS = [
@@ -89,21 +90,18 @@ MUTATIONS = [
   '    "PENDING_INFO": frozenset({"CONSENTED"}),', '    "PENDING_INFO": frozenset(),'),
  ("S21 the closure's code not checked", SVC,
   '    if closing and not _code_in(session, reason_code, "LEAD_CLOSURE"):', "    if False:"),
- ("S22 the grant read without its lock (F8-13)", SVC,
-  " " * 22 + "FROM turab.consent_grants WHERE consent_id = :c FOR SHARE\"\"\"",
-  " " * 22 + "FROM turab.consent_grants WHERE consent_id = :c\"\"\""),
- ("S23 a missing grant not refused", SVC, "        if (grant is None or grant", "        if (grant"),
- ("S24 the grant's status not checked", SVC,
-  '        if (grant is None or grant["status"] != "GRANTED" or grant["revoked_at"]',
-  '        if (grant is None or grant["revoked_at"]'),
- ("S25 the grant's revoked_at not checked", SVC,
-  '        if (grant is None or grant["status"] != "GRANTED" or grant["revoked_at"] is not None\n',
-  '        if (grant is None or grant["status"] != "GRANTED"\n'),
- ("S26 the grant's scope not checked", SVC,
-  " " * 16 + 'or grant["scope"] != "ASSISTED_ENTRY" or', " " * 16 + "or"),
- ("S27 the grant's party not checked", SVC,
-  " " * 16 + 'or grant["scope"] != "ASSISTED_ENTRY" or grant["party_id"] != party_id):',
-  " " * 16 + 'or grant["scope"] != "ASSISTED_ENTRY"):'),
+ ("S22 the grant read without its lock (F8-13)", GRANT,
+  "FROM turab.consent_grants WHERE consent_id = :c FOR SHARE\"\"\"",
+  "FROM turab.consent_grants WHERE consent_id = :c\"\"\""),
+ ("S23 a missing grant not refused", GRANT, "    if (grant is None or grant", "    if (grant"),
+ ("S24 the grant's status not checked", GRANT,
+  'grant["status"] != "GRANTED" or ', ""),
+ ("S25 the grant's revoked_at not checked", GRANT,
+  ' or grant["revoked_at"] is not None\n', "\n"),
+ ("S26 the grant's scope not checked", GRANT,
+  'or grant["scope"] != scope or', "or"),
+ ("S27 the grant's party not checked", GRANT,
+  ' or grant["party_id"] != party_id):\n        raise ConsentNotCurrent', '):\n        raise ConsentNotCurrent'),
  ("S28 the party not recorded", SVC,
   "party_id = COALESCE(CAST(:p AS uuid), party_id),", "party_id = party_id,"),
  ("S29 the reason not recorded", SVC,
@@ -116,8 +114,8 @@ def _check_anchors() -> None:
     """Each anchor must name ONE site: the runner replaces every occurrence,
     and a second site would weaken two rules under one name. Each mutation
     has its own label. Run before a run, never on import."""
-    source = (ROOT / SVC).read_text()
-    for name, _rel, old, _new in MUTATIONS:
+    for name, rel, old, _new in MUTATIONS:
+        source = (ROOT / rel).read_text()
         assert source.count(old) == 1, (name, source.count(old))
     assert len({m[0].split()[0] for m in MUTATIONS}) == len(MUTATIONS)
 

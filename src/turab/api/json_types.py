@@ -57,7 +57,7 @@ import sys
 from decimal import Decimal
 from typing import Annotated, Any
 
-from pydantic import AfterValidator, BeforeValidator
+from pydantic import AfterValidator, BeforeValidator, PlainValidator
 
 #: PostgreSQL `bigint` and `smallint` (PostgreSQL 16 documentation, §8.1.1,
 #: Table 8.2) and the largest `numeric(12,2)` (§8.1.2: precision 12, scale 2).
@@ -112,16 +112,18 @@ def _json_number(value: Any) -> Any:
     return value
 
 
-def as_bound_to_numeric(value: float | int) -> Decimal:
+def as_bound_to_numeric(value: float | int | Decimal) -> Decimal:
     """The decimal PostgreSQL converts this parameter to, before the typmod.
 
     A float travels as `double precision` and is converted with 15
-    significant digits (`DBL_DIG`); an int is exact.
+    significant digits (`DBL_DIG`); an int is exact, and so is a Decimal.
     """
+    if isinstance(value, Decimal):
+        return value
     return Decimal(str(value) if isinstance(value, int) else format(value, ".15g"))
 
 
-def numeric_12_2_stores_as_positive(value: float | int) -> bool:
+def numeric_12_2_stores_as_positive(value: float | int | Decimal) -> bool:
     """True exactly when a `numeric(12,2) CHECK (> 0)` column accepts it."""
     if isinstance(value, float) and not math.isfinite(value):
         return False
@@ -137,6 +139,12 @@ def _positive_area(value: Any) -> Any:
             "0.005 (stored as 0.01) and below 9999999999.995 (stored as "
             "9999999999.99)")
     return value
+
+
+def _exact_positive_area(value: Any) -> Any:
+    if isinstance(value, bool) or not isinstance(value, (int, Decimal)):
+        raise ValueError("must be a JSON number")
+    return _positive_area(value)
 
 
 def _finite_tree(value: Any) -> Any:
@@ -201,6 +209,10 @@ JsonNumber = Annotated[float, BeforeValidator(_json_number)]
 #: implied: every accepted value is at least 0.005.
 PositiveArea = Annotated[float, BeforeValidator(_json_number),
                          AfterValidator(_positive_area)]
+#: The same field in an exact body (`api.exact_json`), which holds an `int` or
+#: a `Decimal` and never a float: kept exact, so the column rounds what was
+#: sent and not a double near it.
+ExactPositiveArea = Annotated[int | Decimal, PlainValidator(_exact_positive_area)]
 #: A value stored as `jsonb`: finite, and, for an exact number, storable. A
 #: body FastAPI parses holds no Decimal, so only an exact body meets the second.
 FiniteJson = Annotated[Any, AfterValidator(_finite_tree), AfterValidator(_storable_tree)]

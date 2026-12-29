@@ -179,7 +179,7 @@ def test_a_customer_cannot_capture(client, ids):
     assert r.status_code == 403, r.text
 
 
-# --- convert: refused by decision G3-10 --------------------------------------
+# --- convert: refused, whatever the lead, before consent (G3-10; Slice 8) -----
 
 def _convert(client, ids, lead_id, who=None, headers=None):
     return client.post(
@@ -187,7 +187,9 @@ def _convert(client, ids, lead_id, who=None, headers=None):
         headers=headers or {**as_(who or ids.ACC_OPERATOR), **key()},
         json={"party_id": str(ids.AMINA),
               "consent_id": "f8000000-0000-4000-8000-000000000001",
-              "target": "PROPERTY", "payload": {"property_type": "LAND"}})
+              "target": "PROPERTY", "payload": {
+                  "property_type": "LAND", "supply_mode": "PRIVATE",
+                  "relation_code": "OWNER_DECLARED"}})
 
 
 def test_conversion_is_refused_with_a_typed_409_and_changes_nothing(client, ids, engine):
@@ -198,8 +200,9 @@ def test_conversion_is_refused_with_a_typed_409_and_changes_nothing(client, ids,
     k = {**as_(ids.ACC_OPERATOR), **key()}
     r = _convert(client, ids, lead["external_lead_id"], headers=k)
     assert r.status_code == 409, r.text
-    assert r.json()["code"] == "EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE"
-    assert "G3-10" in r.json()["detail"]
+    # The refusal was G3-10's for every PROPERTY until the conversion was built
+    # (`docs/gate/C02_A03_PLAN.md`); a lead just discovered is refused for its status.
+    assert r.json()["code"] == "EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED"
     assert _db(engine, counts)[0] == before
     status = _db(engine, "SELECT status::text AS s FROM turab.external_leads "
                          "WHERE external_lead_id = :l", l=lead["external_lead_id"])

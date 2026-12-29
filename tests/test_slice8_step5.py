@@ -112,7 +112,8 @@ def _move(client, ids, lead, body):
 
 
 def _convert(client, account, lead, party, consent, *, target="REQUEST", key=None):
-    payload = dict(MINIMAL) if target == "REQUEST" else {"property_type": "LAND"}
+    payload = dict(MINIMAL) if target == "REQUEST" else {
+        "property_type": "LAND", "supply_mode": "PRIVATE", "relation_code": "OWNER_DECLARED"}
     return client.post(f"/external-leads/{lead}/convert", headers=_headers(account, key),
                        json={"party_id": str(party), "consent_id": str(consent),
                              "target": target, "payload": payload})
@@ -149,7 +150,7 @@ def _refused_whole(engine, call, status, code):
 
 # ==============================================================================================
 # Mandatory test 1: "external Facebook/Ouedkniss discovery cannot become active property
-# without consent/workflow" (§3.1; §0.4: PROPERTY conversion stays refused, G3-10 Q-2 (b))
+# without consent/workflow" (§3.1)
 # ==============================================================================================
 
 #: Every status short of CONSENTED a lead reaches through the workflow, and how.
@@ -174,35 +175,33 @@ def test_mandatory_1_a_discovery_walked_short_of_consent_becomes_no_record(
     party = _party(engine)
     consent = _grant(engine, party)
     before = _snapshot(engine)
-    expected = ("EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE" if lead_kind == "PROPERTY"
-                else "EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED")
+    expected = "EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED"
 
     lead = _capture(client, ids, source_kind=source_kind, lead_kind=lead_kind)
     assert lead["status"] == "DISCOVERED"
     lead_id = lead["external_lead_id"]
     seen = ["DISCOVERED"]
     for target in ("REQUEST", "PROPERTY"):
-        code = ("EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE" if target == "PROPERTY" else expected)
+        code = expected if target == lead_kind else "EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE"
         _refused_whole(engine, lambda k, t=target: _convert(
             client, ids.ACC_OPERATOR, lead_id, party, consent, target=t, key=k), 409, code)
     for outcome, status in WALK:
         assert _attempt(client, ids, lead_id, outcome) == status
         seen.append(status)
         _refused_whole(engine, lambda k: _convert(
-            client, ids.ACC_OPERATOR, lead_id, party, consent, key=k), 409, expected)
+            client, ids.ACC_OPERATOR, lead_id, party, consent, target=lead_kind, key=k), 409, expected)
     assert _move(client, ids, lead_id, {"to": "CONSENT_PENDING"}) == "CONSENT_PENDING"
     seen.append("CONSENT_PENDING")
     _refused_whole(engine, lambda k: _convert(
-        client, ids.ACC_OPERATOR, lead_id, party, consent, key=k), 409, expected)
+        client, ids.ACC_OPERATOR, lead_id, party, consent, target=lead_kind, key=k), 409, expected)
     assert seen == ["DISCOVERED", "CONTACT_ATTEMPTED", "UNREACHABLE", "CONTACTED",
                     "CONSENT_PENDING"]
 
     closed = CLOSE[source_kind]
     assert _move(client, ids, lead_id, closed) == closed["to"]
     _refused_whole(engine, lambda k: _convert(
-        client, ids.ACC_OPERATOR, lead_id, party, consent, key=k), 409,
-        "EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE" if lead_kind == "PROPERTY"
-        else "EXTERNAL_LEAD_TERMINAL")
+        client, ids.ACC_OPERATOR, lead_id, party, consent, target=lead_kind, key=k), 409,
+        "EXTERNAL_LEAD_TERMINAL")
     _refused_whole(engine, lambda k: client.post(
         f"/external-leads/{lead_id}/contact-attempts", headers=_headers(ids.ACC_OPERATOR, k),
         json={"channel": "PHONE", "outcome_code": "LEAD_REACHED",
@@ -246,36 +245,41 @@ def test_mandatory_1_consent_is_reached_only_with_a_current_grant_of_the_party(
 
 
 @pytest.mark.parametrize("source_kind", ["FACEBOOK_POST", "OUEDKNISS_POST"])
-def test_mandatory_1_a_property_lead_with_a_current_consent_still_becomes_no_property(
+def test_mandatory_1_a_property_is_made_only_by_consent_and_the_conversion(
         client, engine, ids, source_kind):
-    """The workflow's whole length for a PROPERTY discovery: reached,
-    CONSENTED under a current grant, PENDING_INFO. The conversion stays
-    refused for either target, writing nothing: PROPERTY entry after consent
-    is deferred (§0.4; G3-10 Q-2 (b)). No property, no listing."""
+    """The workflow's whole length for a PROPERTY discovery: reached, CONSENTED
+    under a current grant, PENDING_INFO. Consent alone makes no property; the
+    lead never becomes a REQUEST; the conversion makes one property, ASSISTED
+    and UNCLAIMED, with no offer: it is not an active listing. (Until
+    2026-12-29 no PROPERTY was converted, G3-10 Q-2 (b);
+    `tests/test_a03_property_conversion.py` holds the conversion's own tests.)"""
     party = _party(engine)
     consent = _grant(engine, party)
     lead = _capture(client, ids, source_kind=source_kind, lead_kind="PROPERTY")
     lead_id = lead["external_lead_id"]
+    before = _snapshot(engine)
     assert _attempt(client, ids, lead_id, "LEAD_REACHED") == "CONTACTED"
     assert _move(client, ids, lead_id, {"to": "CONSENTED", "party_id": str(party),
                                         "consent_id": str(consent)}) == "CONSENTED"
-    before = _snapshot(engine)
-    for target in ("PROPERTY", "REQUEST"):
-        problem = _refused_whole(engine, lambda k, t=target: _convert(
-            client, ids.ACC_OPERATOR, lead_id, party, consent, target=t, key=k),
-            409, "EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE")
-        assert "G3-10" in problem["detail"]
-    assert _move(client, ids, lead_id, {"to": "PENDING_INFO"}) == "PENDING_INFO"
     _refused_whole(engine, lambda k: _convert(
-        client, ids.ACC_OPERATOR, lead_id, party, consent, target="PROPERTY", key=k),
+        client, ids.ACC_OPERATOR, lead_id, party, consent, target="REQUEST", key=k),
         409, "EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE")
+    assert _move(client, ids, lead_id, {"to": "PENDING_INFO"}) == "PENDING_INFO"
     after = _snapshot(engine)
     assert _changed(before, after) <= WORKFLOW_TABLES
     for table in RECORD_TABLES:
         assert before[table] == after[table], table
+    made = _ok(_convert(client, ids.ACC_OPERATOR, lead_id, party, consent,
+                        target="PROPERTY"), 201)["property_id"]
     row = _lead_row(engine, lead_id)
-    assert (row["status"], row["party_id"], row["converted_property_id"]) == (
-        "PENDING_INFO", party, None)
+    assert (row["status"], row["party_id"], str(row["converted_property_id"])) == (
+        "CONVERTED", party, made)
+    assert _all(engine, """
+        SELECT management_mode::text AS mode, claim_status::text AS claim,
+               (SELECT count(*) FROM turab.property_offers o
+                 WHERE o.property_id = p.property_id) AS offers
+          FROM turab.properties p WHERE property_id = :p""", p=made) == [
+        {"mode": "ASSISTED", "claim": "UNCLAIMED", "offers": 0}]
 
 
 def test_mandatory_1_only_consent_and_the_conversion_make_a_request_and_no_account(
@@ -343,7 +347,7 @@ def test_mandatory_1_consented_is_history_a_grant_revoked_since_refuses_the_conv
 
 # ==============================================================================================
 # Mandatory test 2: "Direct Interest remains INTEREST until explicit REQUEST conversion"
-# (§3.2; §0.4: the explicit conversion is deferred, G8-8)
+# (§3.2; the explicit conversion: red-team C02, since 2026-12-29)
 # ==============================================================================================
 
 def test_mandatory_2_an_interest_on_a_listed_property_stays_an_interest(client, engine, ids):
@@ -374,23 +378,21 @@ def test_mandatory_2_an_interest_on_a_listed_property_stays_an_interest(client, 
         assert before[table] == _snapshot(engine)[table], table
 
 
-def test_mandatory_2_no_operation_converts_an_interest(client):
-    """The explicit conversion does not exist (G8-8, deferred): the only
-    operation on interests is `POST /interests`, and no statement under
-    `src/` writes an interest's `converted_request_id` or its status
-    `CONVERTED`. So no path makes a request from an interest (acceptance 3)."""
+def test_mandatory_2_only_the_explicit_operation_converts_an_interest(client):
+    """Acceptance 3: no path makes a request from an interest implicitly. Since C02
+    (`docs/gate/C02_A03_PLAN.md`) one operation converts, asked for by id, and one service
+    updates an interest (`tests/test_c02_interest_conversion.py`); `POST /interests` still
+    only records it."""
     paths = client.app.openapi()["paths"]
     assert {p: sorted(ops) for p, ops in paths.items() if "interest" in p} == {
-        "/interests": ["post"]}
+        "/interests": ["post"], "/interests/{interest_id}/convert-to-request": ["post"]}
     sources = {p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8")
                for p in sorted((ROOT / "src").rglob("*.py"))}
-    updates = {name for name, body in sources.items()
-               if re.search(r"UPDATE\s+turab\.interests\b", body)}
-    assert updates == set(), updates
-    inserts = {name for name, body in sources.items()
-               if re.search(r"INSERT\s+INTO\s+turab\.interests\b", body)}
-    assert inserts == {"src/turab/services/interests.py"}
-    assert "converted_request_id" not in sources["src/turab/services/interests.py"]
+    for statement in (r"UPDATE\s+turab\.interests\b", r"INSERT\s+INTO\s+turab\.interests\b"):
+        assert [n for n, body in sources.items() if re.search(statement, body)] == [
+            "src/turab/services/interests.py"], statement
+    assert [n for n, body in sources.items() if "interest_service.convert(" in body] == [
+        "src/turab/api/routes/interests.py"]
 
 
 # ==============================================================================================

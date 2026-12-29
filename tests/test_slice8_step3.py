@@ -41,7 +41,7 @@ from turab.auth.audit import AccessAuditor, RecordingAuditSink
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DRAFT = ROOT / "docs" / "gate" / "drafts" / "CORRECTION-009-lead-conversion-payload.DRAFT.md"
-REFERENCE = ROOT / "docs" / "contract" / "CORRECTION-009-lead-conversion-payload.md"
+REFERENCE = ROOT / "docs" / "contract" / "CORRECTION-009-A-property-payload.md"
 CONVERT = "postExternalLeadsLeadIdConvert"
 ROUTE = ("/external-leads/{lead_id}/convert", "post")
 D = decimal.Decimal
@@ -189,14 +189,22 @@ def _applied_entry():
 
 def test_correction_009_is_the_drafts_entry_with_its_decision_and_approval_set():
     """The row 0b package: the entry enters the corrections file in step 3,
-    `approved` dated. Every other key is the draft's §3, unchanged."""
+    `approved` dated. Its REQUEST branch, and every key that says nothing of a
+    PROPERTY, is the draft's §3, unchanged. The amendment of 2026-12-29 adds one
+    branch and rewrites the three texts that spoke of a PROPERTY."""
     draft, applied = _draft_entry(), _applied_entry()
     assert draft["approved"] is None and draft["decision"].endswith("DRAFT: approval pending.")
     assert applied["approved"] == "2026-12-18"
     assert "delegation of 2026-12-18" in applied["decision"]
     assert "not independently reviewed" in applied["decision"]
-    strip = lambda e: {k: v for k, v in e.items() if k not in ("decision", "approved")}  # noqa: E731
-    assert strip(applied) == strip(draft)
+    assert "Amended on 2026-12-29" in applied["decision"]
+    assert set(applied) == set(draft)
+    amended = {"decision", "approved", "add_all_of", "rationale", "runtime_rule", "reference"}
+    for key in set(draft) - amended:
+        assert applied[key] == draft[key], key
+    request, prop = applied["add_all_of"]
+    assert [request] == draft["add_all_of"]
+    assert prop["if"]["properties"]["target"] == {"const": "PROPERTY"}
 
 
 def test_the_reference_document_carries_the_applied_entry_literally():
@@ -381,10 +389,11 @@ def test_a_converted_request_is_claimed_in_place(client, engine, ids):
 # What is refused, each before any write and any key (§5A.6; §6.1 mandatory test 1)
 # ==============================================================================================
 
-def test_a_property_conversion_stays_refused(client, engine, ids):
+def test_a_request_lead_is_not_converted_to_a_property(client, engine, ids):
     lead, party, consent, _ = _ready(engine)
     problem = _refused(engine, lambda k: _convert(
-        client, lead, _body(party, consent, target="PROPERTY", payload={"property_type": "LAND"}),
+        client, lead, _body(party, consent, target="PROPERTY", payload={
+            "property_type": "LAND", "supply_mode": "PRIVATE", "relation_code": "BROKER"}),
         ids.ACC_OPERATOR, k), 409, "EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE", lead)
     assert "G3-10" in problem["detail"]
 
@@ -399,7 +408,7 @@ def test_a_property_lead_is_not_converted_to_a_request(client, engine, ids):
                                     "CONTACTED", "CONSENT_PENDING"])
 def test_nothing_is_converted_before_consented(client, engine, ids, status):
     """§6.1 mandatory test 1: no REQUEST before CONSENTED (nor a PROPERTY:
-    the test above)."""
+    `tests/test_a03_property_conversion.py`)."""
     lead, party, consent, _ = _ready(engine, status)
     _refused(engine, lambda k: _convert(client, lead, _body(party, consent), ids.ACC_OPERATOR, k),
              409, "EXTERNAL_LEAD_TRANSITION_NOT_ALLOWED", lead)
@@ -565,8 +574,14 @@ AGREEMENT = [
                          "payload": MINIMAL}),
     ("RENT", {"party_id": _P, "consent_id": _K, "target": "REQUEST",
               "payload": {**MINIMAL, "transaction_intent": "RENT"}}),
-    ("PROPERTY, any payload", {"party_id": _P, "consent_id": _K, "target": "PROPERTY",
-                               "payload": {"anything": 1}}),
+    ("PROPERTY", {"party_id": _P, "consent_id": _K, "target": "PROPERTY", "payload": {
+        "property_type": "LAND", "supply_mode": "PRIVATE", "relation_code": "BROKER",
+        "land_area_m2": 250, "canonical_location_id": None}}),
+    ("PROPERTY, a payload it does not declare", {
+        "party_id": _P, "consent_id": _K, "target": "PROPERTY", "payload": {"anything": 1}}),
+    ("PROPERTY, an area of 0", {"party_id": _P, "consent_id": _K, "target": "PROPERTY",
+                                "payload": {"property_type": "LAND", "supply_mode": "PRIVATE",
+                                            "relation_code": "BROKER", "land_area_m2": 0}}),
     ("every field", {"party_id": _P, "consent_id": _K, "target": "REQUEST", "payload": {
         **MINIMAL, "payment": "CASH", "desired_property_type": None,
         "property_type_importance": "FLEXIBLE", "primary_location_id": None,
@@ -614,6 +629,10 @@ KNOWN_DIFFERENCES = [
      {"party_id": _P, "consent_id": _K, "target": "REQUEST", "payload": {**MINIMAL, "criteria": [
          {"criterion_code": "ROOMS_MIN", "importance": "PREFERRED", "operator": "GTE",
           "value": 2, "sort_order": 40000}]}}),
+    ("an area the numeric(12,2) column rounds to 0 (F-3)",
+     {"party_id": _P, "consent_id": _K, "target": "PROPERTY", "payload": {
+         "property_type": "LAND", "supply_mode": "PRIVATE", "relation_code": "BROKER",
+         "land_area_m2": 0.004}}),
     ("a target budget above the maximum (CHECK budget_target_dzd <= budget_max_dzd)",
      {"party_id": _P, "consent_id": _K, "target": "REQUEST",
       "payload": {**MINIMAL, "budget_target_dzd": 2, "budget_max_dzd": 1}}),
@@ -816,9 +835,9 @@ def test_a_revocation_waits_for_the_conversion_that_read_the_grant(engine, ids):
     try:
         with command.begin():
             _as_actor(command, ids.ACC_OPERATOR)
-            row = W.convert_to_request(command, lead_id=lead, target="REQUEST", party_id=party,
-                                       consent_id=consent, payload=dict(MINIMAL),
-                                       account_id=ids.ACC_OPERATOR)
+            row = W.convert(command, lead_id=lead, target="REQUEST", party_id=party,
+                            consent_id=consent, payload=dict(MINIMAL),
+                            account_id=ids.ACC_OPERATOR)
             with engine.connect() as other:
                 other.execute(text("SET lock_timeout = '300ms'"))
                 with pytest.raises((OperationalError, DBAPIError), match="lock timeout"):
@@ -847,7 +866,7 @@ def test_two_conversions_of_one_lead_at_once_make_one_request(engine, ids):
                 with other.begin():
                     other.execute(text("SET LOCAL lock_timeout = '10s'"))
                     _as_actor(other, ids.ACC_OPERATOR)
-                    outcome["row"] = W.convert_to_request(
+                    outcome["row"] = W.convert(
                         other, lead_id=lead, target="REQUEST", party_id=party,
                         consent_id=consent, payload=dict(MINIMAL), account_id=ids.ACC_OPERATOR)
             except Exception as exc:  # reported by the assertions below
@@ -857,9 +876,9 @@ def test_two_conversions_of_one_lead_at_once_make_one_request(engine, ids):
     try:
         with first.begin():
             _as_actor(first, ids.ACC_OPERATOR)
-            row = W.convert_to_request(first, lead_id=lead, target="REQUEST", party_id=party,
-                                       consent_id=consent, payload=dict(MINIMAL),
-                                       account_id=ids.ACC_OPERATOR)
+            row = W.convert(first, lead_id=lead, target="REQUEST", party_id=party,
+                            consent_id=consent, payload=dict(MINIMAL),
+                            account_id=ids.ACC_OPERATOR)
             worker = threading.Thread(target=second)
             worker.start()
             _wait_for_a_lock_wait(engine)
@@ -886,7 +905,7 @@ def test_a_conversion_waits_for_a_revocation_in_progress_then_refuses(engine, id
                 with other.begin():
                     other.execute(text("SET LOCAL lock_timeout = '10s'"))
                     _as_actor(other, ids.ACC_OPERATOR)
-                    outcome["row"] = W.convert_to_request(
+                    outcome["row"] = W.convert(
                         other, lead_id=lead, target="REQUEST", party_id=party,
                         consent_id=consent, payload=dict(MINIMAL), account_id=ids.ACC_OPERATOR)
             except Exception as exc:  # reported by the assertions below
