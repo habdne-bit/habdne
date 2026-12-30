@@ -106,8 +106,7 @@ MUTATIONS = [
   "    message_interactions.write(session, row[\"message_id\"])", "    pass"),
  # --- J: J03 ------------------------------------------------------------------------------
  ("J1 the content archived without the consent", HOOK,
-  "        if _archive_consent_holds(session, thread_id=thread[\"thread_id\"],",
-  "        if True or _archive_consent_holds(session, thread_id=thread[\"thread_id\"],"),
+  "        if binding is not None:", "        if True or binding is not None:"),
  ("J2 the content kept when the consent does not hold", HOOK,
   "            body = media = None\n", "            pass\n"),
  ("J3 the event keeps every key of the payload", HOOK,

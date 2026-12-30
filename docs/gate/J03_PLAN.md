@@ -1,9 +1,12 @@
 # J03 — how long archived messages are kept, and what a revocation does to them
-## Implementation plan — **revision 1**
+## Implementation plan — **revision 2**
 
-**Status: PROPOSED, not approved. Nothing in it has been carried out.** The user asked on 2026-12-30
-for this plan only, with the possible periods and their sources to choose from. Written and reviewed
-by us (§9), **not independently reviewed**.
+**Status: APPROVED by the user on 2026-12-30, being carried out.** Asked whether they agreed to this
+plan "with the five recommendations (one year; hide at once, then erase within ten days; erase the
+text alone; a command the operator runs; messages only) and to carrying out its four steps up to the
+evidence round", the user answered «واصل». So QJ-1 (a), QJ-2 (a), QJ-3 (a), QJ-4 (a) and QJ-5 (a) are
+decided. It approves no real message, no deployment and no release. Written and reviewed by us (§9),
+**not independently reviewed**.
 
 **This is not legal advice.** The texts in §2 were read by us, not by a lawyer. J03 itself leaves the
 rules to "pilot/legal review". §5 lists what a lawyer has to answer, and nothing real may be stored

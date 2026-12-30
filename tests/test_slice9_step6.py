@@ -352,11 +352,15 @@ def _summary(client, thread, account):
 
 
 def _message(engine, thread, direction, at, body=None, archived=True):
+    """Under the thread's newest consent, as the commands store it (J03)."""
     return str(_one(engine, """
         INSERT INTO turab.communication_messages (thread_id, direction, body_text, occurred_at,
                                                   metadata)
         VALUES (:t, CAST(:d AS turab.message_direction), :b, CAST(:at AS timestamptz),
-                jsonb_build_object('content_archived', CAST(:archived AS boolean)))
+                jsonb_build_object('content_archived', CAST(:archived AS boolean),
+                    'consent_binding_id', (SELECT consent_binding_id
+                        FROM turab.resource_consent_bindings WHERE thread_id = :t
+                       ORDER BY bound_at DESC LIMIT 1)))
         RETURNING message_id""", t=thread, d=direction, b=body, at=at,
         archived=body is not None and archived))
 
@@ -476,7 +480,8 @@ def test_a_fact_said_twice_is_given_once_from_where_it_was_said_last(client, eng
 
 
 def test_no_body_is_read_without_a_consent_in_force_now(client, engine, ids, thread):
-    """Plan §11.6 row 22: archived under a consent since withdrawn."""
+    """Plan §11.6 row 22: archived under a consent since withdrawn. Since J03, a later
+    consent covers what is stored under it, and not that body."""
     t, party = thread
     grant = _archive_consent(engine, party, t)
     _message(engine, t, "INBOUND", "2026-11-02T10:00:00Z", SAID)
@@ -492,6 +497,8 @@ def test_no_body_is_read_without_a_consent_in_force_now(client, engine, ids, thr
                   "WHERE consent_id = :c", c=grant)
     assert read() == withdrawn
     other = _archive_consent(engine, party, t)
+    assert read() == ("NONE", [], [call])
+    _message(engine, t, "INBOUND", "2026-11-02T10:00:00Z", SAID)
     assert read()[0] == "READ"
     _exec(engine, "UPDATE turab.resource_consent_bindings SET revoked_at = now() "
                   "WHERE consent_id = :c", c=other)

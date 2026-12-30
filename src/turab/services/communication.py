@@ -66,8 +66,9 @@ the binding table had no foreign key to the thread and that a binding in
 flight was not waited for; that was wrong.
 
 **What a message writes (G7-9, G7-11, G7-18).** `metadata` holds
-`content_archived`, written here, and for a `CONFIRMATION_LINK` its two
-checked ids; nothing else. Its interaction is written in the same
+`content_archived`, written here, with content the `consent_binding_id` it is
+stored under (J03), and for a `CONFIRMATION_LINK` its two checked ids; nothing
+else. Its interaction is written in the same
 transaction (`message_interactions.write`, G7-8 (a)). The audit row withholds
 `body_text` and `media_ref`. No content reaches a log or a refusal.
 
@@ -274,7 +275,8 @@ class PreparedMessage:
     media_ref: str | None
     delivery_status: str
     occurred_at: datetime
-    content_archived: bool
+    #: J03: the consent the content is stored under; None without content.
+    consent_binding_id: uuid.UUID | None
     #: G7-10: a CONFIRMATION_LINK's two ids, checked; empty otherwise.
     link: Mapping[str, str] = None  # type: ignore[assignment]
 
@@ -310,11 +312,12 @@ def check_message_body(*, direction: str, delivery_status: str | None,
 
 
 def _archive_consent_holds(session: Session, *, thread_id: uuid.UUID,
-                           party_id: uuid.UUID | None) -> bool:
+                           party_id: uuid.UUID | None) -> uuid.UUID | None:
+    """The binding that holds, the newest of several, or None."""
     if party_id is None:
-        return False
+        return None
     return session.execute(text("""
-        SELECT 1
+        SELECT b.consent_binding_id
           FROM turab.resource_consent_bindings b
           JOIN turab.consent_grants g ON g.consent_id = b.consent_id
          WHERE b.thread_id = :t
@@ -323,8 +326,16 @@ def _archive_consent_holds(session: Session, *, thread_id: uuid.UUID,
            AND b.revoked_at IS NULL
            AND g.party_id = :party
            AND g.status = 'GRANTED'
-         ORDER BY b.consent_binding_id
-           FOR SHARE OF b, g"""), {"t": thread_id, "party": party_id}).first() is not None
+         ORDER BY b.bound_at DESC, b.consent_binding_id
+           FOR SHARE OF b, g"""), {"t": thread_id, "party": party_id}).scalars().first()
+
+
+def archive_metadata(binding: uuid.UUID | None) -> dict[str, Any]:
+    """J03: what a message says of its content. The consent is named, so that its
+    revocation, and no later consent, decides who reads it (`retention.READABLE`)."""
+    if binding is None:
+        return {"content_archived": False}
+    return {"content_archived": True, "consent_binding_id": str(binding)}
 
 
 def _link_ids(metadata: Mapping[str, Any] | None) -> tuple[uuid.UUID, uuid.UUID]:
@@ -419,8 +430,9 @@ def prepare_message(session: Session, *, thread_id: uuid.UUID, direction: str,
         provider = PROVIDER
         _refuse_taken_message_ref(session, external_message_ref)
     has_content = body_text is not None or media_ref is not None
-    if has_content and not _archive_consent_holds(session, thread_id=thread_id,
-                                                  party_id=thread["party_id"]):
+    binding = (_archive_consent_holds(session, thread_id=thread_id, party_id=thread["party_id"])
+               if has_content else None)
+    if has_content and binding is None:
         raise CommunicationRefused(
             "CONTENT_NOT_ARCHIVABLE",
             "the thread's party has no archive consent for this thread; send the "
@@ -431,7 +443,7 @@ def prepare_message(session: Session, *, thread_id: uuid.UUID, direction: str,
         media_ref=media_ref,
         delivery_status=(delivery_status or "UNKNOWN") if direction == "OUTBOUND"
         else "UNKNOWN",
-        occurred_at=occurred_at, content_archived=has_content, link=link)
+        occurred_at=occurred_at, consent_binding_id=binding, link=link)
 
 
 def _refuse_taken_message_ref(session: Session, ref: str) -> None:
@@ -465,8 +477,8 @@ def record_message(session: Session, prepared: PreparedMessage, *,
                  "mt": prepared.message_type, "body": prepared.body_text,
                  "media": prepared.media_ref, "ds": prepared.delivery_status,
                  "at": prepared.occurred_at, "acct": sent_by_account_id,
-                 "meta": json.dumps({"content_archived": prepared.content_archived,
-                                     **(prepared.link or {})})},
+                 "meta": json.dumps(archive_metadata(prepared.consent_binding_id)
+                                    | dict(prepared.link or {}))},
             ).mappings().one()
     except IntegrityError as exc:
         if _constraint(exc) != MESSAGE_REF_KEY:

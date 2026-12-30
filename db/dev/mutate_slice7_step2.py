@@ -119,8 +119,7 @@ MUTATIONS = [
  ("M9 the message reference's backstop raises (500)", SVC,
   "        if _constraint(exc) != MESSAGE_REF_KEY:", "        if True:"),
  ("M11 content stored without the consent", SVC,
-  "    if has_content and not _archive_consent_holds(session, thread_id=thread_id,",
-  "    if False and not _archive_consent_holds(session, thread_id=thread_id,"),
+  "    if has_content and binding is None:", "    if False and binding is None:"),
  ("M12 a consent bound to any thread counts", SVC,
   "         WHERE b.thread_id = :t\n", "         WHERE (b.thread_id = :t OR true)\n"),
  ("M13 a consent of any purpose counts", SVC,
@@ -131,8 +130,8 @@ MUTATIONS = [
  ("M15 a revoked grant counts", SVC,
   "           AND g.status = 'GRANTED'\n", ""),
  ("M16 the consent read without a lock", SVC,
-  "           FOR SHARE OF b, g\"\"\"), {\"t\": thread_id, \"party\": party_id}).first()",
-  "           \"\"\"), {\"t\": thread_id, \"party\": party_id}).first()"),
+  "           FOR SHARE OF b, g\"\"\"), {\"t\": thread_id, \"party\": party_id}).scalars()",
+  "           \"\"\"), {\"t\": thread_id, \"party\": party_id}).scalars()"),
  ("M17 the thread read without a lock (G7-16 (iv))", SVC,
   "          FROM turab.communication_threads WHERE thread_id = :t FOR UPDATE\"\"\"),",
   "          FROM turab.communication_threads WHERE thread_id = :t\"\"\"),"),
@@ -145,10 +144,9 @@ MUTATIONS = [
  ("M20 the sender not recorded", SVC,
   "                 \"at\": prepared.occurred_at, \"acct\": sent_by_account_id,",
   "                 \"at\": prepared.occurred_at, \"acct\": None,"),
- # Re-anchored in step 4: the line now also carries a CONFIRMATION_LINK's ids.
+ # Re-anchored in step 4, and in J03: `archive_metadata` writes it.
  ("M21 content_archived always false", SVC,
-  "                 \"meta\": json.dumps({\"content_archived\": prepared.content_archived,",
-  "                 \"meta\": json.dumps({\"content_archived\": False,"),
+  "    return {\"content_archived\": True,", "    return {\"content_archived\": False,"),
  ("M22 the message not audited", SVC,
   "    audit_rows.write(session, \"communication_messages\", row[\"message_id\"], \"INSERT\", "
   "None,",

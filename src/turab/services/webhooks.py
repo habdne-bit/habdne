@@ -67,7 +67,8 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
 from . import audit_rows, message_interactions
-from .communication import MESSAGE_REF_KEY, PROVIDER, _archive_consent_holds
+from .communication import (
+    MESSAGE_REF_KEY, PROVIDER, _archive_consent_holds, archive_metadata)
 
 logger = logging.getLogger("turab.webhook")
 
@@ -229,12 +230,12 @@ def _process_message(session: Session, event_id: uuid.UUID, envelope: Envelope, 
     if taken is not None:
         return "IGNORED", MESSAGE_REF_TAKEN
     body, media = p.get("body_text"), p.get("media_ref")
-    metadata: dict[str, Any] = {"content_archived": False,
-                                "webhook_event_id": str(event_id)}
+    metadata: dict[str, Any] = {"webhook_event_id": str(event_id)} | archive_metadata(None)
     if body is not None or media is not None:
-        if _archive_consent_holds(session, thread_id=thread["thread_id"],
-                                  party_id=thread["party_id"]):
-            metadata["content_archived"] = True
+        binding = _archive_consent_holds(session, thread_id=thread["thread_id"],
+                                         party_id=thread["party_id"])
+        if binding is not None:
+            metadata |= archive_metadata(binding)
         else:
             body = media = None
             metadata["content_withheld_reason"] = "NO_ARCHIVE_CONSENT"

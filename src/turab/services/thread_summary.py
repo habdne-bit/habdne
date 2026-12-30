@@ -6,7 +6,8 @@ Spec v0.1 §26 (H).
 
 **Always the rules, never a provider,** whatever is configured: no consent of
 the frozen five covers sending a message to a third party. A body is read only
-while an archive consent is in force NOW, and no stored word is quoted.
+while the consent it was stored under stands and its period has not passed
+(`retention.READABLE`, J03), and no stored word is quoted.
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ from ..assistance import concepts
 from ..assistance import extract as rules
 from .ai_proposals import _json, _locations
 from .communication import _archive_consent_holds
+from .retention import READABLE
 
 
 def _facts(texts: list[tuple[str, uuid.UUID, str]], places: list) -> list[dict[str, Any]]:
@@ -48,12 +50,11 @@ def summary(session: Session, thread_id: uuid.UUID) -> dict[str, Any] | None:
     # a revocation that commits before it is seen, and one after it waits.
     consent = _archive_consent_holds(session, thread_id=thread_id, party_id=thread["party_id"])
     messages = session.execute(
-        text("""SELECT message_id, direction::text AS direction, occurred_at,
-                       CASE WHEN :consent AND (metadata->>'content_archived')::boolean
-                            THEN body_text END AS body
-                  FROM turab.communication_messages WHERE thread_id = :t
-              ORDER BY occurred_at, created_at, message_id"""),
-        {"t": thread_id, "consent": consent}).mappings().all()
+        text(f"""SELECT m.message_id, m.direction::text AS direction, m.occurred_at,
+                       CASE WHEN {READABLE} THEN m.body_text END AS body
+                  FROM turab.communication_messages m WHERE m.thread_id = :t
+              ORDER BY m.occurred_at, m.created_at, m.message_id"""),
+        {"t": thread_id}).mappings().all()
     # A command on an opportunity records its note and outcome there, with the
     # request's party and no thread. A message's own interaction holds no note.
     recorded = session.execute(
@@ -84,7 +85,7 @@ def summary(session: Session, thread_id: uuid.UUID) -> dict[str, Any] | None:
         "last_at": max(times).isoformat() if times else None,
         "awaiting_reply": spoken[-1:] == ["INBOUND"],
         "last_outcome": outcomes[-1] if outcomes else None,
-        "content": "NO_CONSENT" if not consent else "READ" if bodies else "NONE",
+        "content": "NO_CONSENT" if consent is None else "READ" if bodies else "NONE",
         "topics": sorted({c for _, _, words in texts for c in concepts.read(words)}),
         "facts": _facts(texts, _locations(session)),
     }

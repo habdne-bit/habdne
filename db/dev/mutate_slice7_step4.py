@@ -123,8 +123,8 @@ MUTATIONS = [
   "          FROM turab.observations WHERE observation_id = :o FOR SHARE\"\"\"),",
   "          FROM turab.observations WHERE observation_id = :o\"\"\"),"),
  ("L12 the link's ids not stored", SVC,
-  "                                     **(prepared.link or {})})},",
-  "                                     })},"),
+  "                                    | dict(prepared.link or {}))},",
+  "                                    )},"),
  ("L13 a link refusal answered 409", PROBLEMS,
   "    ProblemCode.DECISION_NOT_LINKABLE: (422,", "    ProblemCode.DECISION_NOT_LINKABLE: (409,"),
 ]

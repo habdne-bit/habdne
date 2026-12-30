@@ -19,6 +19,8 @@ from typing import Any, Mapping
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from .retention import READABLE
+
 #: Contract bounds for `#/components/parameters/Page` and `PageSize`.
 DEFAULT_PAGE_SIZE = 25
 MAX_PAGE_SIZE = 100
@@ -73,7 +75,7 @@ def validate_pagination(page: int, page_size: int) -> tuple[int, int]:
 
 
 #: G7-8 (a), G7-18 (vi): the keys of a message item's `message`, and the two
-#: added only when its content was archived (G7-9).
+#: added only while its content may be read (G7-9, J03).
 _MESSAGE_FIELDS = ("message_id", "direction", "message_type", "delivery_status",
                    "occurred_at", "content_archived")
 _CONTENT_FIELDS = ("body_text", "media_ref")
@@ -104,8 +106,9 @@ def entry(row: Mapping[str, Any]) -> dict[str, Any]:
     interaction that names a message, and on no other: every other item keeps
     exactly the keys above. Its keys are `_MESSAGE_FIELDS`, read live from
     `communication_messages` (a later delivery status shows), and
-    `body_text` and `media_ref` only when the message's content was archived
-    under the consent of G7-9. `interactions.metadata` stays withheld: the
+    `body_text` and `media_ref` only while they may be read
+    (`retention.READABLE`, J03): afterwards the item is the one of a message
+    stored without content, `content_archived` false. `interactions.metadata` stays withheld: the
     message is joined by it, not shown from it. The operation's roles are
     ADMIN, OPERATOR and REVIEWER, so a REVIEWER reads archived content too.
     """
@@ -156,8 +159,7 @@ def read_party_timeline(
                    m.message_type AS m_message_type,
                    m.delivery_status::text AS m_delivery_status,
                    m.occurred_at AS m_occurred_at,
-                   COALESCE((m.metadata->>'content_archived')::boolean, false)
-                       AS m_content_archived,
+                   {READABLE} AS m_content_archived,
                    m.body_text AS m_body_text, m.media_ref AS m_media_ref
               FROM turab.interactions i
               LEFT JOIN turab.communication_messages m

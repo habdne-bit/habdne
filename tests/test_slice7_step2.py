@@ -161,6 +161,13 @@ def _archive_consent(engine, party, thread_id, *, scope="COMMUNICATION_ARCHIVE")
     return grant
 
 
+def _archived_under(engine, thread_id):
+    """What a message stored with content says of it (J03): the consent, by its binding."""
+    return {"content_archived": True, "consent_binding_id": str(_one(
+        engine, "SELECT consent_binding_id FROM turab.resource_consent_bindings "
+                "WHERE thread_id = :t", t=thread_id))}
+
+
 def _stored(engine, message_id):
     return _all(engine, """
         SELECT thread_id, provider, external_message_ref, direction::text AS direction,
@@ -571,7 +578,7 @@ def test_g7_9_with_the_archive_consent_content_is_archived(client, engine, ids):
                         ids.ACC_OPERATOR))
     row = _stored(engine, sent["message_id"])
     assert (row["body_text"], row["media_ref"], row["metadata"]) == (
-        SECRET, "media://x", {"content_archived": True})
+        SECRET, "media://x", _archived_under(engine, thread))
 
 
 @pytest.mark.parametrize("case", ["revoked", "bound_to_another_thread",
@@ -632,7 +639,7 @@ def test_g7_11_the_content_never_reaches_the_audit_log_or_a_log(client, engine, 
     assert len(rows) == 1
     new_row = json.loads(rows[0]["new_row"])
     assert "body_text" not in new_row and "media_ref" not in new_row
-    assert new_row["metadata"] == {"content_archived": True}
+    assert new_row["metadata"] == _archived_under(engine, thread)
     assert SECRET not in caplog.text and "media://y" not in caplog.text
 
 

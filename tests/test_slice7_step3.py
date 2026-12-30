@@ -35,7 +35,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tests.test_slice4_step7 import _all, _exec, _one
-from tests.test_slice7_step2 import _archive_consent, _message, _new_thread, _ok, _party, _ref
+from tests.test_slice7_step2 import (
+    _archive_consent, _archived_under, _message, _new_thread, _ok, _party, _ref)
 from turab.auth.audit import AccessAuditor, AccessEvent, RecordingAuditSink
 
 KEY = "relay-test-key-5d1c"
@@ -590,7 +591,7 @@ def test_g7_9_with_the_archive_consent_the_content_is_archived(client, engine, i
     [m] = _messages(engine, envelope["payload"]["external_message_ref"])
     assert (m["body_text"], m["media_ref"]) == (SECRET, MEDIA)
     assert m["metadata"] == {
-        "content_archived": True,
+        **_archived_under(engine, thread),
         "webhook_event_id": str(_event(engine, envelope["provider_event_id"])[
             "webhook_event_id"])}
 

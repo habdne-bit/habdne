@@ -5,7 +5,7 @@ thread's summary and of the provider layer.
 
 - V*: `assistance/concepts.py`, the vocabulary;
 - D*: `services/discovery.py`;
-- T*: `services/thread_summary.py`;
+- T*: `services/thread_summary.py`, and T1 and T2 `services/retention.py` (J03);
 - R*: the two routes and their access;
 - P*: `assistance/provider.py` and its place in `services/ai_proposals.py`.
 
@@ -18,6 +18,7 @@ from mutation_runner import ROOT, run
 VOC = "src/turab/assistance/concepts.py"
 DIS = "src/turab/services/discovery.py"
 SUM = "src/turab/services/thread_summary.py"
+RET = "src/turab/services/retention.py"
 ACC = "src/turab/services/access.py"
 ROUTE = "src/turab/api/routes/ai_assistance.py"
 PRO = "src/turab/assistance/provider.py"
@@ -72,11 +73,10 @@ MUTATIONS = [
  ("D13 a property with nothing in common shown", DIS, "if shared or similar:", "if True:"),
  ("D14 a similar place alone not shown", DIS, "if shared or similar:", "if shared:"),
  # --- T: the summary -------------------------------------------------------------------------
- ("T1 a body read without a consent", SUM, "CASE WHEN :consent AND (metadata",
-  "CASE WHEN (:consent OR true) AND (metadata"),
- ("T2 a body not marked archived read", SUM,
-  "(metadata->>'content_archived')::boolean", "true"),
- ("T3 no consent answered as nothing said", SUM, '"NO_CONSENT" if not consent else ', ""),
+ ("T1 a body read without a consent", RET, "AND {COVERED})", ")"),
+ ("T2 a body not marked archived read", RET,
+  "COALESCE((m.metadata->>'content_archived')::boolean, false)", "true"),
+ ("T3 no consent answered as nothing said", SUM, '"NO_CONSENT" if consent is None else ', ""),
  ("T4 the opportunity's records left out", SUM,
   "WHERE thread_id = :t OR (thread_id IS NULL AND opportunity_id = :o\n"
   "                                          AND party_id = :party)",
