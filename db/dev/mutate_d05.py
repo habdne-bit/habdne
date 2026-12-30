@@ -137,6 +137,9 @@ MUTATIONS = [
  # --- replay
  ("E21 an old next action replayed by the new version", WORDS, "*(version or NEXT_ACTION)",
   "*NEXT_ACTION", E_TESTS),
+ ("E23 the recorded next action not passed on", AGAIN,
+  """,
+        version=tuple(engine["next_action"].split("@")))""", ")", E_TESTS),
  ("E22 the statement's freshness not replayed", AGAIN, '.get("kind") == "POTENTIAL":',
   '.get("kind") == "NONE":', E_TESTS),
 

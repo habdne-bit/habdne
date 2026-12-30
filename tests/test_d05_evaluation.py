@@ -572,6 +572,11 @@ def test_a_match_written_before_this_change_still_replays(client, engine, ids, m
         stored, rows = _rows(engine, match["match_id"])
         assert reconstruct.reconstruct(stored, rows) == []
         assert reconstruct.replay(stored, rows) == []
+        # Each by the next action it recorded, not by the one in use: for an offer the two
+        # versions agree, so only the absence of one in use shows which was run.
+        with monkeypatch.context() as none_in_use:
+            none_in_use.setattr(explain, "NEXT_ACTION", ("action.next", "0"))
+            assert reconstruct.reconstruct(stored, rows) == []
     for run in (old_run, new_run):
         with engine.connect() as conn:
             row = conn.execute(text("SELECT * FROM turab.match_diagnostic_runs "

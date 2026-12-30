@@ -95,8 +95,8 @@ def _worded(reason: Mapping[str, Any]) -> dict:
 def next_action(hard: HardGate, verdict: Eligibility,
                 subjects: Mapping[str, Any],
                 version: tuple[str, str] | None = None) -> dict | None:
-    """D5, by the pinned `action.next`, in the version in use
-    or, for a replay, the one the match recorded (`version`). `subjects` maps REQUEST, PROPERTY
+    """D5, by the pinned `action.next`: in the version in use or, for a replay,
+    the one the match recorded (`version`). `subjects` maps REQUEST, PROPERTY
     and PROPERTY_OFFER to their ids."""
     actionable = set(hard.actionable_unknowns)
     information = [{"criterion": r.criterion_code, "ordinal": r.ordinal,
