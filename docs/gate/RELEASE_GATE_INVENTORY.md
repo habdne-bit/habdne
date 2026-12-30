@@ -20,9 +20,15 @@ evidenced, with the limits of §2.2.
 evaluated on its owner's recorded willingness, with no offer (D05). It is now evidenced, and G03's
 alternative with it, with the limits of §2.3.
 
+**Revision 6, 2026-12-30.** On the user's approval of `J03_PLAN.md`: the content of archived
+messages is kept for one year, hidden at once when its consent is revoked, and erased (J03). It is
+now evidenced in the test environment only; **the legal review that the scenario names has not been
+done** (§2.4).
+
 **Result: the Core Release Gate is not met.** Of the 37 scenarios A–H, 36 are evidenced in
 full and 1 has a part that is not built (C01). All 6 K scenarios are evidenced, K06 in
-the test environment only. J03 is partial too.
+the test environment only. All 6 I and J scenarios are evidenced, J03 in the test environment only
+and without its legal review. **C01 alone keeps the gate from being met.**
 
 **The gate's text** (`docs/handoff/07_QA_ACCEPTANCE/RED_TEAM_ACCEPTANCE_TESTS_v0.2.md`): "The
 implementation may pass Core Release Gate only when all A–H scenarios pass and all critical K
@@ -34,7 +40,7 @@ are implemented, so I and J are no longer deferrable and are counted too.
 
 ## 1. How it was made, and its limits
 
-- **What counts as evidence:** a test that passed in the bound run, at `f4c788e`, 6290 passed
+- **What counts as evidence:** a test that passed in the bound run, at `bb21415`, 6367 passed
   (`evidence/junit-run.xml`, `evidence/TEST-RUN-PROVENANCE.txt`). Every test named below was
   looked up in that file by a script and is recorded there as passed. That a test asserts its
   clause was judged by reading.
@@ -49,9 +55,9 @@ are implemented, so I and J are no longer deferrable and are counted too.
 | Group | Scenarios | Evidenced | Partial | Not met |
 |---|---|---|---|---|
 | A–H | 37 | 36 | 1 | 0 |
-| I, J | 6 | 5 | 1 | 0 |
+| I, J | 6 | 6 | 0 | 0 |
 | K | 6 | 6 | 0 | 0 |
-| **All** | **49** | **47** | **2** | **0** |
+| **All** | **49** | **48** | **1** | **0** |
 
 The 59 deliberate faults of `db/dev/mutate_red_team_gate.py` (`evidence/RED-TEAM-GATE-MUTATIONS.txt`,
 at `fe15861`) are each refused by the test they name. So are the 31 of
@@ -149,7 +155,7 @@ A test is written `file::test`, under `tests/`, without `.py`.
 | I03 | Evidenced | `test_slice6_step5::test_i03_a_scenario_changes_no_request_and_an_explicit_criterion_does` |
 | J01 | Evidenced | `test_slice7_step5::test_mandatory_1_the_same_envelope_twice_makes_one_event_one_message_one_interaction` |
 | J02 | Evidenced | `test_slice7_step5::test_mandatory_2_staff_first_then_the_webhook_into_another_thread_writes_nothing`, `test_slice7_step5::test_mandatory_2_the_webhook_first_then_staff_into_another_thread_is_409` |
-| J03 | **Partial** | Consent: `test_slice7_step5::test_j03_content_reaches_the_timeline_only_under_the_consent`. **Retention: no source defines its rules** (OQ7-1) |
+| J03 | Evidenced, **in the test environment only; the legal review has not been done** | Consent: `test_slice7_step5::test_j03_content_reaches_the_timeline_only_under_the_consent`, `test_j03_reading::test_a_revocation_hides_the_content_from_both_readers_at_once`, `test_j03_reading::test_a_new_consent_does_not_bring_back_what_a_revoked_one_covered`. Retention: `test_j03_reading::test_the_period_ends_the_reading_in_both`, `test_j03_erasure::test_it_erases_what_is_past_its_period_and_nothing_a_second_younger`, `test_j03_erasure::test_it_erases_what_a_revoked_consent_covered_and_not_what_another_covers`, `test_j03_erasure::test_the_content_and_its_digest_are_nowhere_afterwards`. See §2.4 |
 
 ### K. Security, API boundaries
 
@@ -213,6 +219,24 @@ the same, and its §7 (line 210) gives the example: `valid_from` of `UNAVAILABLE
 - The deliberate faults, 70 of them, each refused by a test: `evidence/D05-MUTATIONS.txt`, its first
   run's two survivors included.
 
+### 2.4 J03, closed on 2026-12-30, and what it does not cover
+
+- **The scenario's words:** "Communication archive behavior respects relevant consent policy and
+  retention rules defined for pilot/legal review."
+- **The rule** (`retention-0.1.0`): content is kept one year from the time TURAB stored it. Each
+  message records the consent it was stored under. When that consent is revoked the content is hidden
+  at once and erased within ten days. The message stays, with the reason and the time.
+- **Who erases:** an operator, with `db/ops/erase_archived_content.py`, every day. The application
+  cannot. `--check` fails when something is late. **Nothing runs it by itself:** no deployment exists.
+- **One year is our reading, by analogy, and the user's decision. No legal text we read says it of
+  messages.** Four questions wait for a lawyer (`J03_PLAN.md` §5), and must be answered before
+  the first real message.
+- **What it does not cover** (`J03_PLAN.md` §7): WhatsApp's own copy, backups, PostgreSQL's log of
+  changes and the raw disk; a hold for a dispute; a person's request to erase everything about them;
+  captured posts (OQ8-1), names, numbers and notes.
+- The deliberate faults, 56 of them, each refused by a test: `evidence/J03-MUTATIONS.txt`, its first
+  run's six survivors included.
+
 ---
 
 ## 3. The suite on GitHub
@@ -237,6 +261,8 @@ that the red-team tests of the finished slices pass **in CI**.
 - **Revision 5's code passed there too: 6290 of 6290** at `f4c788e` (run 52658652056,
   2026-12-30), the same number as the bound run. Its last step failed for the same reason, and
   the commit that adds this line updates the matrix.
+- **Revision 6's code passed there too: 6367 of 6367** at `bb21415` (run 52762113870,
+  2026-12-30), the same number as the bound run. Every step passed, the matrix's included.
 - The project fixes no package version, so a later run of the same commit can meet newer
   packages.
 
@@ -267,7 +293,8 @@ that the red-team tests of the finished slices pass **in CI**.
 
 | | Gap | What closes it | Whose decision |
 |---|---|---|---|
-| 1 | C01 (RENT), J03 | Build each one, or record it as outside the first release. **The gate's text has no exception for A–H**, so leaving one out changes the gate itself | **The user** |
+| 1 | C01 (RENT) | Build it, or record it as outside the first release. **The gate's text has no exception for A–H**, so leaving it out changes the gate itself | **The user** |
+| 2 | J03's legal review | The four questions of `J03_PLAN.md` §5, answered before the first real message | **A lawyer**, asked by the user |
 
 Beyond this gate and unchanged by it: R-1 is UNMET; K06 must be proved again on the deployed
 server; OQ8-1 and Q10-5 are open. No real event, deployment or secret is allowed by this

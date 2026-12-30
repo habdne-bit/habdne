@@ -93,7 +93,8 @@ of `40338be`).
    constraint-level, and are never counted as K06.
 3. **G4-5R is open.** The scope is SALE only.
 4. **Retention is not claimed** (OQ7-1). Content archived under a consent
-   stays after the consent's revocation.
+   stays after the consent's revocation. *(Added 2026-12-30: no longer so. J03
+   hides it at once and has it erased; see `J03_PLAN.md`.)*
 5. **One interaction per message holds within the service's paths only**
    (G7-18 (iv)). It is not a database constraint, and there is no `0009`. A
    message written outside the service's paths has none.

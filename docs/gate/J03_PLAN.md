@@ -1,7 +1,7 @@
 # J03 — how long archived messages are kept, and what a revocation does to them
-## Implementation plan — **revision 2**
+## Implementation plan — **revision 3**
 
-**Status: APPROVED by the user on 2026-12-30, being carried out.** Asked whether they agreed to this
+**Status: APPROVED by the user on 2026-12-30, and carried out the same day (§11).** Asked whether they agreed to this
 plan "with the five recommendations (one year; hide at once, then erase within ten days; erase the
 text alone; a command the operator runs; messages only) and to carrying out its four steps up to the
 evidence round", the user answered «واصل». So QJ-1 (a), QJ-2 (a), QJ-3 (a), QJ-4 (a) and QJ-5 (a) are
@@ -187,12 +187,23 @@ already gives for a message stored without content. To be confirmed in step 1.
 **J03 becomes *evidenced* in the test environment only,** with "the legal review has not been done"
 written beside it.
 
+**Settled while building step 3.** The plan gave a revocation ten days and gave nothing to what ends
+by itself. The command is meant to run every day, so `--check` counts a message past its period, or
+an expired replay record, as late once it has been due for more than one day (`RUN_EVERY`). That
+number is ours, inside the approved design; it changes no period.
+
 ## 7. What it would not do
 
 - **It does not decide any question of law** (§5), and does not contact the authority.
 - **Copies outside TURAB** are untouched: WhatsApp's own, and the person's phone.
 - **Backups:** none exists today. Before any deployment, a backup must not outlive the period, and a
   restored one must have the command run on it before use.
+- **The disk itself.** VACUUM "removes dead row versions … and marks the space available for future
+  reuse" (PostgreSQL 16, §25.1.2). It does not promise to overwrite that space at once, and
+  PostgreSQL's log of changes (WAL) keeps earlier writes until it is recycled. No query and no dump
+  shows the content after a run; someone reading the raw disk might find it.
+- **Nothing runs the command by itself.** No scheduler exists here, as there is no deployment. Until
+  it runs, the content is hidden, not erased. Whoever deploys must schedule it, and `--check`.
 - **What a phone decision said is lost with its content;** that it was taken, when, and its
   confirmation remain. A decision that matters is recorded by its own command, not only in a message.
 - **Hold for a dispute:** none is built (QL-4).
@@ -251,3 +262,19 @@ legal review, which no test can give.
   `https://www.cnil.fr/sites/cnil/files/atoms/files/referentiel_traitements-donnees-caractere-personnel_gestion-activites-commerciales.pdf`
 - GDPR (non-official copy): `https://gdpr-info.eu/art-5-gdpr/`, `/art-7-gdpr/`, `/art-17-gdpr/`
 - PostgreSQL 16, Routine Vacuuming: `https://www.postgresql.org/docs/16/routine-vacuuming.html`
+
+## 11. What was built, and its evidence
+
+| Step | Built | Tests |
+|---|---|---|
+| 1 | the rule, `services/retention.py`; each message names its consent; both readers ask the rule | `test_j03_reading.py` |
+| 2 | migration `0014_content_erasure`; the application's privilege on messages is `delivery_status` alone | `test_migration_0014_content_erasure.py`, `test_k06_application_role.py` |
+| 3 | `db/ops/erase_archived_content.py`, with `--check` | `test_j03_erasure.py` |
+| 4 | 56 deliberate faults. The first run let 6 pass; five were columns that an erasure must not change, one was the lock two runs share. Tests were added, and the second run let none pass (`evidence/J03-MUTATIONS.txt`) | `db/dev/mutate_j03.py` |
+
+- **The contract did not change**, as §6 expected.
+- **The bound run** at `bb21415`: 6367 passed, none failed or skipped. GitHub ran the same commit with
+  the same number, and every step passed (run 52762113870). The execution gate passed. All of it is
+  ours: **not independently reviewed**.
+- Step 1's code was written before its tests were run. They were then run on the old code, where 11 of
+  15 failed as they should, and on the new, where all passed.
