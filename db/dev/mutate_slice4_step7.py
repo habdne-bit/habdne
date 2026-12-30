@@ -172,10 +172,10 @@ MUTATIONS = [
  ("A4 the offer reconfirmed before the request", G,
   '    for subject, entity, kind in (("REQUEST", "REQUEST", "RECONFIRM_REQUEST"),\n'
   '                                  ("PROPERTY", "PROPERTY", "RECONFIRM_PROPERTY"),\n'
-  '                                  ("OFFER", "PROPERTY_OFFER", "CONFIRM_PRICE")):',
+  '                                  ("OFFER", "PROPERTY_OFFER", "CONFIRM_PRICE"),\n',
   '    for subject, entity, kind in (("OFFER", "PROPERTY_OFFER", "CONFIRM_PRICE"),\n'
   '                                  ("REQUEST", "REQUEST", "RECONFIRM_REQUEST"),\n'
-  '                                  ("PROPERTY", "PROPERTY", "RECONFIRM_PROPERTY")):'),
+  '                                  ("PROPERTY", "PROPERTY", "RECONFIRM_PROPERTY"),\n'),
  ("A5 permission before reconfirmation", G,
   "        for reason in freshness_reasons:\n            if reason[\"subject\"] == subject:",
   "        for reason in []:\n            if reason[\"subject\"] == subject:"),

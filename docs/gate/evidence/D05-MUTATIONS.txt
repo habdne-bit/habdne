@@ -12,11 +12,16 @@ Two of its three baselines and M1 also had one error: the three copies shared on
 
 RUN 2, at d8df45d, 69 faults, in three parts. SURVIVING: none.
 
-RUN 3, on run 2's tree with two of these scripts changed: E24 (added), and the three older faults
-whose place D05 had moved: Q12 of Slice 10 step 3, D8 and A4 of Slice 4 step 7. In step 2 A4 had
-been moved, by mistake, to the new version of the function, which that script's tests do not
-read, and it survived here; it is back on the old one, and E24 is its like for the new.
-SURVIVING: A4 before that repair; none after it.
+RUN 3, on run 2's tree with one of these scripts changed: E24 (added), and Q12 of Slice 10 step 3
+and D8 of Slice 4 step 7, whose place D05 had moved. SURVIVING: none.
+
+RUN 4, the same for A4 of Slice 4 step 7. It SURVIVED (its first part): D05 has a second version of
+action.next, which is the one in use, and that script's tests read the first one only. They now read
+both, and require them to agree; the second and third parts are A1 to A8 and D8 after that.
+SURVIVING: none.
+(At 86a3bf5 A4 was put on the first version instead. That was wrong: the rule
+test_every_gate_mutation_reaches_the_version_in_use refused it, here and on GitHub, 1 failed and
+6289 passed.)
 
 Each part below is one script's output, as written.
 
@@ -633,7 +638,7 @@ Test file         : 4 tests, each mutation's own named with it
 
 SURVIVING MUTATIONS: none
 
-######## RUN 3, part 1 ########
+######## RUN 3, mo1 ########
 Slice 10 step 3 mutations: the pilot report
 ============================================================
 Base commit       : d8df45d0a16814931e2c9af634d3ee4ef7caae3e
@@ -652,29 +657,7 @@ Test file         : tests/test_slice10_step3.py
 
 SURVIVING MUTATIONS: none
 
-######## RUN 3, part 2 ########
-TURAB — Slice 4 step 7: which run decision, refusal or record fails which test
-============================================================
-Base commit       : d8df45d0a16814931e2c9af634d3ee4ef7caae3e
-Source fingerprint: 2c09e85237aa9291409a834df807088fe6835cbe0991a0e9ede0555bc9ca5ecc
-Working tree      : CLEAN
-Recorded          : 2026-12-30 01:10:23 UTC
-Test file         : tests/test_slice4_step7.py
-
-=== baseline (no mutation) ===
-   90 passed, 2 warnings in 31.12s
-== D8 the summary carries no wording for the permission basis [src/turab/matching/explain.py, 1 site(s)]  restored: sha256 d90c10066becc2be identical
-   2 failed, 88 passed, 2 warnings in 30.01s
-   FAILED test_permission_missing_is_worded_from_its_basis
-   FAILED test_the_blocker_summary_counts_a_candidate_once_per_key
-   cause: E   KeyError: 'wording'
-   cause: KeyError: 'wording'
-== A4 the offer reconfirmed before the request [src/turab/matching/gates.py, 1 site(s)]  restored: sha256 7cf8003a40f8ae22 identical
-   90 passed, 2 warnings in 29.02s
-
-SURVIVING MUTATIONS: A4 the offer reconfirmed before the request
-
-######## RUN 3, part 3 ########
+######## RUN 3, mo3 ########
 D05: mutation evidence
 ============================================================
 Base commit       : d8df45d0a16814931e2c9af634d3ee4ef7caae3e
@@ -699,27 +682,126 @@ Test file         : 4 tests, each mutation's own named with it
 
 SURVIVING MUTATIONS: none
 
-######## RUN 3, part 4 ########
+######## RUN 3 and 4: D8, and A4 surviving ########
 TURAB — Slice 4 step 7: which run decision, refusal or record fails which test
 ============================================================
 Base commit       : d8df45d0a16814931e2c9af634d3ee4ef7caae3e
-Source fingerprint: fe25074ad6b4dafc731d7739869adfcc40ff38976662dae2d64c065082b8a807
-Working tree      : DIRTY
-M db/dev/mutate_d05.py
- M db/dev/mutate_slice4_step7.py
-Recorded          : 2026-12-30 01:12:27 UTC
+Source fingerprint: 2c09e85237aa9291409a834df807088fe6835cbe0991a0e9ede0555bc9ca5ecc
+Working tree      : CLEAN
+Recorded          : 2026-12-30 01:10:23 UTC
 Test file         : tests/test_slice4_step7.py
 
 === baseline (no mutation) ===
-   90 passed, 2 warnings in 31.24s
+   90 passed, 2 warnings in 31.12s
+== D8 the summary carries no wording for the permission basis [src/turab/matching/explain.py, 1 site(s)]  restored: sha256 d90c10066becc2be identical
+   2 failed, 88 passed, 2 warnings in 30.01s
+   FAILED test_permission_missing_is_worded_from_its_basis
+   FAILED test_the_blocker_summary_counts_a_candidate_once_per_key
+   cause: E   KeyError: 'wording'
+   cause: KeyError: 'wording'
 == A4 the offer reconfirmed before the request [src/turab/matching/gates.py, 1 site(s)]  restored: sha256 7cf8003a40f8ae22 identical
-   2 failed, 88 passed, 2 warnings in 29.63s
+   90 passed, 2 warnings in 29.02s
+
+SURVIVING MUTATIONS: A4 the offer reconfirmed before the request
+
+######## RUN 4, mo4 ########
+TURAB — Slice 4 step 7: which run decision, refusal or record fails which test
+============================================================
+Base commit       : d8df45d0a16814931e2c9af634d3ee4ef7caae3e
+Source fingerprint: 5207a878dae8b273493008ad3c79b1f63d2e53517bbc1223e23df9c9eaaa5a90
+Working tree      : DIRTY
+M tests/test_slice4_step7.py
+Recorded          : 2026-12-30 01:52:38 UTC
+Test file         : tests/test_slice4_step7.py
+
+=== baseline (no mutation) ===
+   90 passed, 2 warnings in 33.32s
+== A1 a next action for REJECTED [src/turab/matching/gates.py, 2 site(s)]  restored: sha256 7cf8003a40f8ae22 identical
+   1 failed, 89 passed, 2 warnings in 32.06s
+   FAILED test_there_is_no_next_action_for_eligible_or_rejected[REJECTED]
+   cause: AssertionError: assert {'type': 'VERIFY_DOCUMENT', 'priority': 'HIGH', 'subject': {'entity': 'PROPERTY', 'id': 'p', 'gate': 'INFORMATION', 'criterion': 'DOCUMENT_TYPE', .
+   cause: E   AssertionError: assert {'type': 'VERIFY_DOCUMENT', 'priority': 'HIGH', 'subject': {'entity': 'PROPERTY', 'id': 'p', 'gate': 'INFORMATION', 'criterion': 'DOCUMENT_TYPE
+== A2 no tie-break: REQUIRED not first [src/turab/matching/gates.py, 2 site(s)]  restored: sha256 7cf8003a40f8ae22 identical
+   1 failed, 89 passed, 2 warnings in 34.25s
+   FAILED test_the_information_tie_break_is_required_first_then_evaluation_order
+   cause: AssertionError: assert 'BEDROOMS_MIN' == 'RIGHT_TYPE'
+   cause: E   AssertionError: assert 'BEDROOMS_MIN' == 'RIGHT_TYPE'
+== A3 an information action at NORMAL priority [src/turab/matching/gates.py, 2 site(s)]  restored: sha256 7cf8003a40f8ae22 identical
+   8 failed, 82 passed, 2 warnings in 30.61s
+   FAILED test_a_missing_document_gives_verify_document_on_the_property
+   FAILED test_an_actionable_unknown_gives_a_high_priority_information_action[unknown0-VERIFY_DOCUMENT-PROPERTY]
+   FAILED test_an_actionable_unknown_gives_a_high_priority_information_action[unknown1-VERIFY_DOCUMENT-PROPERTY]
+   FAILED test_an_actionable_unknown_gives_a_high_priority_information_action[unknown2-CONFIRM_PRICE-REQUEST]
+   FAILED test_an_actionable_unknown_gives_a_high_priority_information_action[unknown3-CONFIRM_PRICE-PROPERTY_OFFER]
+   FAILED test_an_actionable_unknown_gives_a_high_priority_information_action[unknown4-CONFIRM_PRICE-PROPERTY_OFFER]
+   FAILED test_an_actionable_unknown_gives_a_high_priority_information_action[unknown5-OTHER-PROPERTY]
+   FAILED test_an_actionable_unknown_gives_a_high_priority_information_action[unknown6-OTHER-REQUEST]
+   cause: AssertionError: assert {'type': 'CON...ET_MAX', ...}} == {'type': 'CON...ET_MAX', ...}}
+   cause: AssertionError: assert {'type': 'OTH...EA_MIN', ...}} == {'type': 'OTH...EA_MIN', ...}}
+   cause: AssertionError: assert {'type': 'OTH...RIBUTE', ...}} == {'type': 'OTH...RIBUTE', ...}}
+   cause: AssertionError: assert {'type': 'VER...T_TYPE', ...}} == {'type': 'VER...T_TYPE', ...}}
+   cause: AssertionError: assert {'type': 'VER...ty': 'NORMAL'} == {'type': 'VER...T_TYPE', ...}}
+   cause: E   AssertionError: assert {'type': 'CON...ET_MAX', ...}} == {'type': 'CON...ET_MAX', ...}}
+== A4 the offer reconfirmed before the request [src/turab/matching/gates.py, 1 site(s)]  restored: sha256 7cf8003a40f8ae22 identical
+   2 failed, 88 passed, 2 warnings in 33.08s
    FAILED test_reconfirmation_comes_before_permission_in_a_fixed_order[freshness0-RECONFIRM_REQUEST-REQUEST]
    FAILED test_reconfirmation_comes_before_permission_in_a_fixed_order[freshness1-RECONFIRM_PROPERTY-PROPERTY]
-   cause: AssertionError: assert ('CONFIRM_PRI...Y_OFFER', 'o') == ('RECONFIRM_P...ROPERTY', 'p')
-   cause: AssertionError: assert ('CONFIRM_PRI...Y_OFFER', 'o') == ('RECONFIRM_R...REQUEST', 'r')
-   cause: E   AssertionError: assert ('CONFIRM_PRI...Y_OFFER', 'o') == ('RECONFIRM_P...ROPERTY', 'p')
-   cause: E   AssertionError: assert ('CONFIRM_PRI...Y_OFFER', 'o') == ('RECONFIRM_R...REQUEST', 'r')
+   cause: AssertionError: assert {'type': 'REC...': None, ...}} == {'type': 'CON..._STALE', ...}}
+   cause: AssertionError: assert {'type': 'REC..._STALE', ...}} == {'type': 'CON..._STALE', ...}}
+   cause: E   AssertionError: assert {'type': 'REC...': None, ...}} == {'type': 'CON..._STALE', ...}}
+   cause: E   AssertionError: assert {'type': 'REC..._STALE', ...}} == {'type': 'CON..._STALE', ...}}
+
+SURVIVING MUTATIONS: none
+
+######## RUN 4, mo5 ########
+TURAB — Slice 4 step 7: which run decision, refusal or record fails which test
+============================================================
+Base commit       : d8df45d0a16814931e2c9af634d3ee4ef7caae3e
+Source fingerprint: 5207a878dae8b273493008ad3c79b1f63d2e53517bbc1223e23df9c9eaaa5a90
+Working tree      : DIRTY
+M tests/test_slice4_step7.py
+Recorded          : 2026-12-30 01:52:38 UTC
+Test file         : tests/test_slice4_step7.py
+
+=== baseline (no mutation) ===
+   90 passed, 2 warnings in 32.97s
+== D8 the summary carries no wording for the permission basis [src/turab/matching/explain.py, 1 site(s)]  restored: sha256 d90c10066becc2be identical
+   2 failed, 88 passed, 2 warnings in 32.16s
+   FAILED test_permission_missing_is_worded_from_its_basis
+   FAILED test_the_blocker_summary_counts_a_candidate_once_per_key
+   cause: E   KeyError: 'wording'
+   cause: KeyError: 'wording'
+== A5 permission before reconfirmation [src/turab/matching/gates.py, 2 site(s)]  restored: sha256 7cf8003a40f8ae22 identical
+   3 failed, 87 passed, 2 warnings in 34.72s
+   FAILED test_reconfirmation_comes_before_permission_in_a_fixed_order[freshness0-RECONFIRM_REQUEST-REQUEST]
+   FAILED test_reconfirmation_comes_before_permission_in_a_fixed_order[freshness1-RECONFIRM_PROPERTY-PROPERTY]
+   FAILED test_reconfirmation_comes_before_permission_in_a_fixed_order[freshness2-CONFIRM_PRICE-PROPERTY_OFFER]
+   cause: AssertionError: assert ('CONFIRM_PER...Y_OFFER', 'o') == ('CONFIRM_PRI...Y_OFFER', 'o')
+   cause: AssertionError: assert ('CONFIRM_PER...Y_OFFER', 'o') == ('RECONFIRM_P...ROPERTY', 'p')
+   cause: AssertionError: assert ('CONFIRM_PER...Y_OFFER', 'o') == ('RECONFIRM_R...REQUEST', 'r')
+   cause: E   AssertionError: assert ('CONFIRM_PER...Y_OFFER', 'o') == ('CONFIRM_PRI...Y_OFFER', 'o')
+   cause: E   AssertionError: assert ('CONFIRM_PER...Y_OFFER', 'o') == ('RECONFIRM_P...ROPERTY', 'p')
+   cause: E   AssertionError: assert ('CONFIRM_PER...Y_OFFER', 'o') == ('RECONFIRM_R...REQUEST', 'r')
+== A6 every unknown on the property [src/turab/matching/gates.py, 2 site(s)]  restored: sha256 7cf8003a40f8ae22 identical
+   2 failed, 88 passed, 2 warnings in 30.56s
+   FAILED test_an_actionable_unknown_gives_a_high_priority_information_action[unknown2-CONFIRM_PRICE-REQUEST]
+   FAILED test_an_actionable_unknown_gives_a_high_priority_information_action[unknown6-OTHER-REQUEST]
+   cause: AssertionError: assert {'type': 'CON...ET_MAX', ...}} == {'type': 'CON...ET_MAX', ...}}
+   cause: AssertionError: assert {'type': 'OTH...RIBUTE', ...}} == {'type': 'OTH...RIBUTE', ...}}
+   cause: E   AssertionError: assert {'type': 'CON...ET_MAX', ...}} == {'type': 'CON...ET_MAX', ...}}
+   cause: E   AssertionError: assert {'type': 'OTH...RIBUTE', ...}} == {'type': 'OTH...RIBUTE', ...}}
+== A7 a budget unknown typed OTHER [src/turab/matching/gates.py, 2 site(s)]  restored: sha256 7cf8003a40f8ae22 identical
+   3 failed, 87 passed, 2 warnings in 33.24s
+   FAILED test_an_actionable_unknown_gives_a_high_priority_information_action[unknown2-CONFIRM_PRICE-REQUEST]
+   FAILED test_an_actionable_unknown_gives_a_high_priority_information_action[unknown3-CONFIRM_PRICE-PROPERTY_OFFER]
+   FAILED test_an_actionable_unknown_gives_a_high_priority_information_action[unknown4-CONFIRM_PRICE-PROPERTY_OFFER]
+   cause: AssertionError: assert {'type': 'OTH...ET_MAX', ...}} == {'type': 'CON...ET_MAX', ...}}
+   cause: E   AssertionError: assert {'type': 'OTH...ET_MAX', ...}} == {'type': 'CON...ET_MAX', ...}}
+== A8 an information action for any unknown, actionable or not [src/turab/matching/explain.py, 1 site(s)]  restored: sha256 d90c10066becc2be identical
+   1 failed, 89 passed, 2 warnings in 32.25s
+   FAILED test_a_soft_unknown_that_does_not_block_gives_no_information_action
+   cause: AssertionError: assert 'OTHER' == 'CONFIRM_PERMISSION'
+   cause: E   AssertionError: assert 'OTHER' == 'CONFIRM_PERMISSION'
 
 SURVIVING MUTATIONS: none
 

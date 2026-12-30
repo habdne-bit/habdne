@@ -3,7 +3,7 @@
 Ref: `docs/gate/SLICE_4_PLAN.md` §3.3, §3.6, G4-13, G4-15 (decided in the
 review of b3246b0: D1–D6 with their constraints) and the seven conditions
 recorded under G4-15; CORRECTION-004; `services/matching_run.py`,
-`matching/explain.py`, `gates.next_action_v1`.
+`matching/explain.py`, `gates.next_action_v1` and `_v2`.
 
 **Isolation.** HTTP tests commit to the shared test database. Each test
 builds its own request, properties and offers, and every run is narrowed to
@@ -31,7 +31,14 @@ from turab.matching.hard_gate import CriterionResult, classify
 from turab.services import matching_run
 
 VERSION = "0.2.0"
-NEXT = gates.next_action_v1
+
+
+def NEXT(*call):
+    """`action.next` in the version in use. Every subject below has an offer, for which version 1,
+    kept to replay older matches, must say the same (D05)."""
+    said = gates.next_action_v2(*call)
+    assert gates.next_action_v1(*call) == said
+    return said
 
 
 @pytest.fixture
@@ -741,13 +748,14 @@ def test_every_type_is_a_task_type_of_the_contract():
                          .read_text(encoding="utf-8"))
     task_types = set(doc["components"]["schemas"]["Task"]["properties"]["task_type"]["enum"])
     import inspect
-    source = inspect.getsource(gates.next_action_v1)
-    emitted = {t for t in task_types | {"VERIFY_DOCUMENT", "CONFIRM_PRICE", "OTHER",
-                                        "RECONFIRM_REQUEST", "RECONFIRM_PROPERTY",
-                                        "CONFIRM_PERMISSION"} if f'"{t}"' in source}
-    assert emitted == {"VERIFY_DOCUMENT", "CONFIRM_PRICE", "OTHER", "RECONFIRM_REQUEST",
-                       "RECONFIRM_PROPERTY", "CONFIRM_PERMISSION"}
-    assert emitted <= task_types
+    before = {"VERIFY_DOCUMENT", "CONFIRM_PRICE", "OTHER", "RECONFIRM_REQUEST",
+              "RECONFIRM_PROPERTY", "CONFIRM_PERMISSION"}
+    for function, types in ((gates.next_action_v1, before),
+                            (gates.next_action_v2, before | {"CONTACT_PARTY"})):
+        source = inspect.getsource(function)
+        emitted = {t for t in task_types | types if f'"{t}"' in source}
+        assert emitted == types
+        assert emitted <= task_types
 
 
 def test_a_missing_document_gives_verify_document_on_the_property(client, ids, engine):
