@@ -136,7 +136,7 @@ MUTATIONS = [
  ("E20 suggested without an offer", FIND, "if c.offer_id is not None]", "if True]", E_TESTS),
  # --- replay
  ("E21 an old next action replayed by the new version", WORDS, "*(version or NEXT_ACTION)",
-  "*NEXT_ACTION", "tests/test_slice4_step8.py"),
+  "*NEXT_ACTION", E_TESTS),
  ("E22 the statement's freshness not replayed", AGAIN, '.get("kind") == "POTENTIAL":',
   '.get("kind") == "NONE":', E_TESTS),
 
@@ -209,5 +209,5 @@ def _check_anchors() -> None:
 
 if __name__ == "__main__":
     _check_anchors()
-    run("D05: mutation evidence", (M_TESTS, S_TESTS, E_TESTS, O_TESTS,
-                                  "tests/test_slice4_step8.py"), MUTATIONS, set(sys.argv[1:]))
+    run("D05: mutation evidence", (M_TESTS, S_TESTS, E_TESTS, O_TESTS), MUTATIONS,
+        set(sys.argv[1:]))

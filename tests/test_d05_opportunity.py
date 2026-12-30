@@ -362,6 +362,46 @@ def test_an_approval_waits_for_a_relation_being_ended(client, app_engine, engine
     assert r.status_code == 409 and ("WILLINGNESS", "NOT_STATED") in _fields(r.json())
 
 
+def test_a_share_waits_for_a_relation_being_ended_and_neither_deadlocks(
+        client, app_engine, engine, ids, monkeypatch):
+    """The end of a relation holds the relation, then needs the property, by its provenance
+    row's foreign key. A share that held the property first would deadlock with it."""
+    from turab.services import provenance
+
+    w = _approved(client, engine, ids)
+    relation = _one(engine, "SELECT party_property_relation_id "
+                            "FROM turab.party_property_relations WHERE property_id = :p",
+                    p=w["property"])
+    out, ended, release = {}, threading.Event(), threading.Event()
+    real = provenance.record
+
+    def held(session, **kwargs):
+        if "party_property_relation" in (kwargs.get("changes") or {}):
+            out["pid"] = session.execute(text("SELECT pg_backend_pid()")).scalar_one()
+            ended.set()
+            assert release.wait(30), "the end was never released"
+        return real(session, **kwargs)
+    monkeypatch.setattr(provenance, "record", held)
+    ending = _in_thread(app_engine, out, "ending", lambda c: c.post(
+        f"/properties/{w['property']}/relations/{relation}/end", json={},
+        headers={"Authorization": f"Bearer {ids.ACC_OPERATOR}",
+                 "Idempotency-Key": str(uuid.uuid4())}))
+    share = None
+    try:
+        assert ended.wait(30), "the relation was never ended"
+        share = _in_thread(app_engine, out, "share", lambda c: _share(c, ids, w["opportunity"]))
+        waited = _watch(engine, out["pid"], share)
+    finally:
+        release.set()
+        ending.join(30)
+        if share is not None:
+            share.join(30)
+    assert waited, "the share must wait for the end of the relation"
+    assert out["ending"].status_code == 200, out["ending"].text
+    assert out["share"].status_code == 409, out["share"].text
+    assert ("WILLINGNESS", "NOT_STATED") in _fields(out["share"].json())
+
+
 @pytest.mark.parametrize("what", ["refusal", "offer", "relation"])
 def test_what_would_stop_a_share_waits_for_the_share(client, app_engine, engine, ids,
                                                      monkeypatch, what):
