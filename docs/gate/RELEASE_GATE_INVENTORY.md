@@ -16,8 +16,12 @@ answered `500` (§4). F05 is now evidenced.
 interest to a request (C02), and the entry of a property after consent (A03). Both are now
 evidenced, with the limits of §2.2.
 
-**Result: the Core Release Gate is not met.** Of the 37 scenarios A–H, 35 are evidenced in
-full and 2 have a part that is not built (C01, D05). All 6 K scenarios are evidenced, K06 in
+**Revision 5, 2026-12-30.** On the user's approval of `D05_PLAN.md`: a POTENTIAL property is
+evaluated on its owner's recorded willingness, with no offer (D05). It is now evidenced, and G03's
+alternative with it, with the limits of §2.3.
+
+**Result: the Core Release Gate is not met.** Of the 37 scenarios A–H, 36 are evidenced in
+full and 1 has a part that is not built (C01). All 6 K scenarios are evidenced, K06 in
 the test environment only. J03 is partial too.
 
 **The gate's text** (`docs/handoff/07_QA_ACCEPTANCE/RED_TEAM_ACCEPTANCE_TESTS_v0.2.md`): "The
@@ -30,7 +34,7 @@ are implemented, so I and J are no longer deferrable and are counted too.
 
 ## 1. How it was made, and its limits
 
-- **What counts as evidence:** a test that passed in the bound run, at `0432eb6`, 6134 passed
+- **What counts as evidence:** a test that passed in the bound run, at `f4c788e`, 6290 passed
   (`evidence/junit-run.xml`, `evidence/TEST-RUN-PROVENANCE.txt`). Every test named below was
   looked up in that file by a script and is recorded there as passed. That a test asserts its
   clause was judged by reading.
@@ -44,10 +48,10 @@ are implemented, so I and J are no longer deferrable and are counted too.
 
 | Group | Scenarios | Evidenced | Partial | Not met |
 |---|---|---|---|---|
-| A–H | 37 | 35 | 2 | 0 |
+| A–H | 37 | 36 | 1 | 0 |
 | I, J | 6 | 5 | 1 | 0 |
 | K | 6 | 6 | 0 | 0 |
-| **All** | **49** | **46** | **3** | **0** |
+| **All** | **49** | **47** | **2** | **0** |
 
 The 59 deliberate faults of `db/dev/mutate_red_team_gate.py` (`evidence/RED-TEAM-GATE-MUTATIONS.txt`,
 at `fe15861`) are each refused by the test they name. So are the 31 of
@@ -94,7 +98,7 @@ A test is written `file::test`, under `tests/`, without `.py`.
 | D02 | Evidenced | `test_slice4_step8::test_seller_expectation_can_pass_price_and_is_never_exposed`, `test_slice5_step4::test_no_private_value_reaches_the_customer_at_any_scope`, `test_slice3_public::test_seller_expectation_never_appears_in_the_public_list` |
 | D03 | Evidenced | `test_red_team_gate::test_d03_each_reconfirmation_moves_its_own_clock_only`, in both directions |
 | D04 | Evidenced | `test_slice3_public::test_d04_a_public_property_whose_offers_are_all_withdrawn_is_absent` |
-| D05 | **Partial** | Refused without a willingness context: `test_slice4_step8::test_a_potential_property_without_willingness_context_is_not_evaluated`. **Never evaluated with one:** the schema has nowhere to record it (G4-9) |
+| D05 | Evidenced | Only if a context exists: `test_d05_evaluation::test_without_a_statement_it_is_not_evaluated`, `test_d05_evaluation::test_a_willing_owner_is_evaluated_with_no_offer_against_the_exact_statement`, `test_d05_evaluation::test_a_refusal_in_force_stops_it_even_beside_a_willing_party`. Structured: `test_d05_willingness::test_a_statement_is_recorded_whole`, `test_migration_0013_willingness_statements::test_a_statement_cannot_be_rewritten`. Re-confirmation: `test_d05_evaluation::test_willingness_is_fresh_for_the_window_of_an_offers_terms`, `test_d05_opportunity::test_a_fact_changed_since_the_run_refuses_the_approval`. Permission: `test_d05_evaluation::test_without_a_current_consent_it_is_not_eligible`, `test_d05_evaluation::test_another_partys_consent_does_not_count`. See §2.3 |
 
 ### E. Property identity
 
@@ -121,7 +125,7 @@ A test is written `file::test`, under `tests/`, without `.py`.
 |---|---|---|
 | G01 | Evidenced | `test_slice4_step8::test_a_hard_fail_is_rejected_whatever_the_soft_score` |
 | G02 | Evidenced | `test_slice4_step8::test_negotiable_above_max_is_unknown_not_pass` |
-| G03 | Evidenced | `test_slice4_step8::test_g03_each_match_names_its_evaluated_offer_and_version`. Its alternative, a potential commercial snapshot, belongs to D05 |
+| G03 | Evidenced | The offer: `test_slice4_step8::test_g03_each_match_names_its_evaluated_offer_and_version`. The potential commercial snapshot: `test_d05_evaluation::test_a_willing_owner_is_evaluated_with_no_offer_against_the_exact_statement` |
 | G04 | Evidenced | `test_slice4_step8::test_an_old_match_replays_from_its_snapshots_after_everything_changed` |
 | G05 | Evidenced | `test_slice4_step8::test_g05_a_match_names_an_existing_policy_and_its_version` |
 | G06 | Evidenced | `test_slice4_step7::test_no_candidate_is_a_valid_run`, `test_slice4_step8::test_m01_a_required_location_fail_rejects_whatever_else` |
@@ -189,6 +193,26 @@ the same, and its §7 (line 210) gives the example: `valid_from` of `UNAVAILABLE
   reviewed. The frozen package is unchanged.
 - The deliberate faults: `evidence/C02-A03-MUTATIONS.txt`, its first run's survivors included.
 
+### 2.3 D05, closed on 2026-12-30, and what it does not cover
+
+- **What is recorded:** staff write down what a party with a relation in force said: willing or
+  not, the price they expect, whether it can be discussed, how far it may be shared, and when. A
+  statement is never changed; a later one takes its place. It is asked for by
+  `POST /properties/{property_id}/willingness-statements`.
+- **What it allows:** a POTENTIAL property that never had an offer is evaluated for SALE, with no
+  offer id, against that exact statement. A refusal in force stops it, even beside a willing party.
+- **The gates:** a statement older than an offer's terms may be asks for the owner to be contacted;
+  without the same party's current consent the match is not eligible. Both are read again at
+  approval and at sharing.
+- **What it does not cover, as the approved plan says (§7).** A property that ever had an offer is
+  not evaluated on a statement. The system contacts nobody. A POTENTIAL property without a statement
+  raises no task. **Whether the staff wrote down what was really said cannot be checked by the
+  system.** Semantic suggestions keep to offers. How long statements are kept is J03's question.
+- The operations, the fields and the thresholds are the approved plan's, not independently
+  reviewed. The frozen package is unchanged.
+- The deliberate faults, 70 of them, each refused by a test: `evidence/D05-MUTATIONS.txt`, its first
+  run's two survivors included.
+
 ---
 
 ## 3. The suite on GitHub
@@ -209,6 +233,9 @@ that the red-team tests of the finished slices pass **in CI**.
   the commit that adds this line updates the matrix.
 - **Revision 4's code passed there too: 6134 of 6134** at `0432eb6` (run 52596899794,
   2026-12-29), the same number as the bound run. Its last step failed for the same reason, and
+  the commit that adds this line updates the matrix.
+- **Revision 5's code passed there too: 6290 of 6290** at `f4c788e` (run 52658652056,
+  2026-12-30), the same number as the bound run. Its last step failed for the same reason, and
   the commit that adds this line updates the matrix.
 - The project fixes no package version, so a later run of the same commit can meet newer
   packages.
@@ -240,7 +267,7 @@ that the red-team tests of the finished slices pass **in CI**.
 
 | | Gap | What closes it | Whose decision |
 |---|---|---|---|
-| 1 | C01 (RENT), D05, J03 | Build each one, or record it as outside the first release. **The gate's text has no exception for A–H**, so leaving one out changes the gate itself | **The user** |
+| 1 | C01 (RENT), J03 | Build each one, or record it as outside the first release. **The gate's text has no exception for A–H**, so leaving one out changes the gate itself | **The user** |
 
 Beyond this gate and unchanged by it: R-1 is UNMET; K06 must be proved again on the deployed
 server; OQ8-1 and Q10-5 are open. No real event, deployment or secret is allowed by this

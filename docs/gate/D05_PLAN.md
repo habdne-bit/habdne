@@ -1,10 +1,16 @@
 # D05 — a POTENTIAL property evaluated on its owner's recorded willingness
-## Implementation plan — **revision 2**
+## Implementation plan — **revision 3**
 
 **Status: APPROVED by the user on 2026-12-29,** with QD-1 to QD-6 each as recommended, option (a),
 and its four steps to be carried out to the end. Written and reviewed by us (§8), **not
 independently reviewed**. Revision 2 records that approval and corrects one sentence of §4: the
 expected price is not copied into the provenance row, which says only whether one was stated.
+
+**Carried out, 2026-12-30:** step 1 at `4b68d98`, step 2 at `b1169c3`, step 3 at `d4bf13e`, step 4's
+bound run at `f4c788e`, 6290 passed, and the same number on GitHub. Migration 0013 was written
+together with its tests, so those were not seen failing first; the ten faults put into it
+(`evidence/D05-MUTATIONS.txt`, M1 to M10) show that they can. The one departure from §6 is written
+in step 3.
 
 **Goal:** close the part of red-team scenario D05 that is not built, and with it G03's alternative
 ("or potential commercial snapshot"). Nothing else.
