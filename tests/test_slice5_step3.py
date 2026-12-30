@@ -197,6 +197,7 @@ def test_each_reason_code_is_seeded_and_names_its_fact(engine):
         ("REQUEST_FRESHNESS", "STALE"): "REQUEST_STALE",
         ("PROPERTY_FRESHNESS", "STALE"): "PROPERTY_STALE",
         ("OFFER_FRESHNESS", "STALE"): "OFFER_STALE",
+        ("WILLINGNESS_FRESHNESS", "STALE"): "OWNER_WILLINGNESS_UNKNOWN",  # D05
         ("AVAILABILITY", "UNAVAILABLE"): "PROPERTY_UNAVAILABLE",
         ("PERMISSION", "FAIL"): "CONSENT_REVOKED",
         ("PERMISSION", "UNKNOWN"): "PERMISSION_MISSING"}
@@ -626,7 +627,7 @@ def test_the_check_uses_the_thresholds_and_versions_the_match_recorded(client, e
         assert match["threshold_days"] == {
             k: int(v) for k, v in m["freshness_snapshot"]["threshold_days"].items()}
         assert match["engine"]["freshness_state"] == "freshness.state@1"
-        assert match["engine"]["permission_gate"] == "permission.gate@1"
+        assert match["engine"]["permission_gate"] == "permission.gate@2"
         # A threshold of 0 days, under the request's age (1 day), makes it STALE.
         short = {**match, "threshold_days": {**match["threshold_days"], "request": 0}}
         got = currency.check(s, match=short, offer_id=uuid.UUID(m["evaluated_offer_id"]))

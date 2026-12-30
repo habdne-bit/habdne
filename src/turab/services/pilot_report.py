@@ -25,7 +25,9 @@ from sqlalchemy.orm import Session
 from .. import exact_json
 from . import freshness
 
-DEFINITIONS_VERSION = "pilot-0.1.0"
+#: 0.2.0: `stale` counts an owner's statement where an offer's terms would
+#: stand (`CONTRACT_DELTA_D05_willingness.md` §4); all else as 0.1.0.
+DEFINITIONS_VERSION = "pilot-0.2.0"
 
 #: Delta §3.4: the group of each source kind; any other kind is OTHER.
 _GROUP_OF = {"FACEBOOK_POST": "FACEBOOK", "WHATSAPP": "WHATSAPP", "BROKER": "BROKER",
@@ -144,12 +146,19 @@ open AS (
     SELECT o.validity_status::text AS validity,
            NOT {_fresh('r.last_confirmed_at', 'request')} AS request,
            NOT {_fresh('p.availability_last_confirmed_at', 'property')} AS property,
-           o.current_offer_id IS NOT NULL AND
-           NOT {_fresh('f.commercial_terms_last_confirmed_at', 'offer_terms')} AS offer
+           CASE WHEN o.current_offer_id IS NOT NULL
+                THEN NOT {_fresh('f.commercial_terms_last_confirmed_at', 'offer_terms')}
+                WHEN m.commercial_context_snapshot->>'kind' = 'POTENTIAL'
+                THEN NOT {_fresh('said.stated_at', 'offer_terms')}
+                ELSE false END AS offer
       FROM w, opp o JOIN buy r USING (request_id)
       JOIN turab.properties p ON p.property_id = o.property_id
       JOIN turab.match_candidates m ON m.match_id = o.approved_match_id
       LEFT JOIN turab.property_offers f ON f.offer_id = o.current_offer_id
+      LEFT JOIN LATERAL (
+        SELECT max(s.stated_at) AS stated_at FROM turab.property_willingness_statements s
+         WHERE s.property_id = o.property_id
+           AND s.party_id = (m.commercial_context_snapshot->>'party_id')::uuid) said ON true
      WHERE o.status <> 'CLOSED'),
 
 reviews AS (

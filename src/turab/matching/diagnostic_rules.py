@@ -4,7 +4,8 @@ Ref: `docs/gate/SLICE_6_PLAN.md` G6-2 (a), G6-3, G6-5 (i) (a), (ii) (a),
 (iii)-(vi), G6-6, G6-11, decided in the review of bd54216; §3.2-§3.5;
 F6-1, F6-3, F6-6, F6-8, F6-10.
 
-Three functions (two of them in two versions, D05), registered in `REGISTRY` and pinned (G4-2, G6-11):
+Three functions, two of them in two versions (D05), registered in `REGISTRY`
+and pinned (G4-2, G6-11):
 - `diagnostic.value@1`: the high-value unknowns of one candidate (G6-2);
 - `diagnostic.actions@1`: `suggested_actions` (G6-3);
 - `diagnostic.relaxation@1`: `relaxation_scenarios` (G6-5, G6-6).

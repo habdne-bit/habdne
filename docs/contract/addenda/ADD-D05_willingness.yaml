@@ -13,7 +13,7 @@ addendum:
     docs/gate/D05_PLAN.md §3, QD-1 (a) and QD-2 (a), approved by the user on
     2026-12-29. The Contract Delta was reviewed by us, not independently.
   delta_document: docs/gate/drafts/CONTRACT_DELTA_D05_willingness.md
-  delta_sha256: f786a967b6d317a27635d4cd0593aff4a33b586a16b86940ffe8ffe2706c479b
+  delta_sha256: aaefb97d5808ac880d8352d70f70423f2e416cbdc981f1aed5b9b92a5e637391
 
 paths:
   /properties/{property_id}/willingness-statements:

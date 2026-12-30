@@ -3,7 +3,7 @@
 **Do not edit.** Regenerate with `db/gate/generate_api_inventory.py`.
 
 - Source: `docs/api/openapi_effective_v0.2.3.yaml`
-- Source SHA-256: `32b2536e034aa6f8807e2f3624d54f71c6174227d2d98038e4141ce12671f177`
+- Source SHA-256: `1464f97b915914307cba9311703eeaea84d437da6bb64f43f4e5f30f16d951f8`
 - Operations: 84 · role-annotated: 77 · unauthenticated: 6
 
 ## Unauthenticated operations

@@ -44,7 +44,7 @@ MUTATIONS = [
  ("Q9 today's policy for the match's threshold", SVC, "(m.freshness_snapshot->'threshold_days'->>'{key}')::int)", "w.days)"),
  ("Q10 never confirmed is fresh", SVC, '::int), false)")', '::int), true)")'),
  ("Q11 closed ones may be stale", SVC, "     WHERE o.status <> 'CLOSED'),\n", "),\n"),
- ("Q12 the offer's terms are not read", SVC, "o.current_offer_id IS NOT NULL AND\n", "false AND\n"),
+ ("Q12 the offer's terms are not read", SVC, "CASE WHEN o.current_offer_id IS NOT NULL\n", "CASE WHEN false\n"),
  ("Q13 days of the calendar and a day more", SVC, "make_interval(hours => 24 * \"\n", "make_interval(hours => 1 + 24 * \"\n"),
 
  ("W1 approval over every review", SVC, "decision IN ('APPROVED', 'REJECTED')", "decision IS NOT NULL"),

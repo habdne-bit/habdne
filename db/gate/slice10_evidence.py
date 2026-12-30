@@ -14,8 +14,9 @@ the run's and the gate run's. **No skipped case is accepted.**
 **What it computes from the tree:**
 - the writers of the customer's answers;
 - that the report's modules hold no statement that writes;
-- that the definitions' version in the code is the one the Contract Delta
-  defines, the addendum's binding, and that each operation is routed.
+- that the definitions' version in the code is the one the Contract Delta, or
+  the last that replaced it (D05's), defines, the addendum's binding, and
+  that each operation is routed.
 
 This is an inventory of the statements read here, **not a guarantee against a
 superuser's writes** (K06). **It proves the instrument, not the hypothesis:**
@@ -154,13 +155,20 @@ def mapped_names() -> set[str]:
     return {t for *_, tests in METRICS + RULES for t in tests}
 
 
+#: The later Deltas that replaced a definition, in order.
+LATER_DEFINITIONS = ("docs/gate/drafts/CONTRACT_DELTA_D05_willingness.md",)
+
+
 def _version_problem() -> str | None:
-    """The code's version of the definitions must be the one the Delta defines."""
+    """The code's version of the definitions must be the one the Delta defines,
+    or the last of the later Deltas that replaced it."""
     code = re.findall(r'^DEFINITIONS_VERSION = "([^"]+)"$',
                       (ROOT / REPORT[0]).read_text(encoding="utf-8"), re.M)
     bound = yaml.safe_load(ADDENDUM.read_text(encoding="utf-8"))["addendum"]
-    delta = (ROOT / bound["delta_document"]).read_text(encoding="utf-8")
-    said = re.findall(r"`definitions_version`, `([^`]+)`", delta)
+    said = []
+    for name in (bound["delta_document"], *LATER_DEFINITIONS):
+        said = re.findall(r"`definitions_version`, `([^`]+)`",
+                          (ROOT / name).read_text(encoding="utf-8")) or said
     return None if code == said and len(code) == 1 else (
         f"the definitions' version is {code} in the code and {said} in the Delta")
 
@@ -251,7 +259,7 @@ def render(results: dict[str, str], junit: pathlib.Path) -> tuple[str, list[str]
             + f"bound to `{bound['delta_document']}` (sha256 `{digest}`), our text, not "
             "independently reviewed.",
             "- **The definitions' version** in the code is "
-            + ("the one that text defines." if not version else "**NOT** the one it defines."),
+            + ("" if not version else "**NOT** ") + "the one the last Delta to state it defines.",
             "- **CORRECTION-011** requires a reason with `NOT_SUITABLE` "
             "(`docs/contract/CORRECTION-011-response-reason.md`).",
             "- **The operations:** " + ", ".join(

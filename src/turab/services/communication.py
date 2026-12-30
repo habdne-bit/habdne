@@ -170,9 +170,12 @@ def prepare_thread(session: Session, *, channel: str, party_id: uuid.UUID,
     if opportunity_id is not None:
         opp = session.execute(text("""
             SELECT o.request_id, o.property_id, r.party_id AS buyer,
-                   co.party_id AS seller,
+                   CASE WHEN o.current_offer_id IS NOT NULL THEN co.party_id
+                        ELSE (m.commercial_context_snapshot->>'party_id')::uuid END AS seller,
                    r.transaction_intent::text AS intent,
-                   eo.transaction_type::text AS evaluated_type
+                   CASE WHEN m.evaluated_offer_id IS NOT NULL THEN eo.transaction_type::text
+                        ELSE m.commercial_context_snapshot->>'transaction_type'
+                   END AS evaluated_type
               FROM turab.opportunities o
               JOIN turab.requests r ON r.request_id = o.request_id
               JOIN turab.match_candidates m ON m.match_id = o.approved_match_id

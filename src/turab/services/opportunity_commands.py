@@ -125,15 +125,17 @@ def _lock(session: Session, opportunity_id: uuid.UUID) -> Mapping[str, Any]:
 def _match_context(session: Session, match_id: uuid.UUID) -> dict[str, Any]:
     """What `currency.check` needs from the approved match: its request and
     property, the pinned rule versions it recorded (`explanation.engine`) and
-    its freshness thresholds. A match is never changed after its run, so it
-    is read without a lock."""
+    its freshness thresholds and commercial snapshot. A match is never
+    changed after its run, so it is read without a lock."""
     row = session.execute(text("""
         SELECT request_id, property_id, (explanation -> 'engine')::text AS engine,
-               (freshness_snapshot -> 'threshold_days')::text AS threshold_days
+               (freshness_snapshot -> 'threshold_days')::text AS threshold_days,
+               commercial_context_snapshot::text AS commercial
           FROM turab.match_candidates WHERE match_id = :m"""),
         {"m": match_id}).mappings().one()
     return {"request_id": row["request_id"], "property_id": row["property_id"],
             "engine": exact_json.loads(row["engine"]),
+            "commercial": exact_json.loads(row["commercial"]),
             "threshold_days": {k: int(v) for k, v in
                                exact_json.loads(row["threshold_days"]).items()}}
 
@@ -249,7 +251,7 @@ def _contact_first(session: Session, opportunity: Mapping[str, Any], match: Mapp
     from ..matching import snapshots
 
     rule = currency._engine_rule(match, "permission_binding_state")
-    party = checked.permission_snapshot["offer_party_id"]
+    party = snapshots.counting_party(checked.permission_snapshot)
     found = []
     for row in session.execute(text("""
             SELECT b.consent_binding_id,
@@ -279,8 +281,8 @@ def prepare_share(session: Session, *, opportunity_id: uuid.UUID,
     3. the check now is VALID, else 409 `CONSENT_REVOKED` when the
        permission is FAIL, `OPPORTUNITY_NOT_VALID` otherwise; every failing
        fact is named;
-    4. the offer's `permission_scope` now is not narrower than the
-       opportunity's `sharing_scope`, else 409 `SHARING_SCOPE_NARROWED`;
+    4. the `permission_scope` now, the offer's or (D05) the owner's, is not
+       narrower than the opportunity's `sharing_scope`, else 409 `SHARING_SCOPE_NARROWED`;
     5. G5-8 (iii) (a): no CURRENT CONTACT_BEFORE_SHARING binding, else 409
        `CONTACT_BEFORE_SHARING_REQUIRED`.
     What the check found is NOT stored by a refusal: `revalidate` stores it."""
@@ -304,7 +306,8 @@ def prepare_share(session: Session, *, opportunity_id: uuid.UUID,
     if SCOPE_RANK[checked.sharing_scope] < SCOPE_RANK[opportunity["sharing_scope"]]:
         raise OpportunityRefused(
             "SHARING_SCOPE_NARROWED",
-            f"the offer's permission scope is now {checked.sharing_scope}, narrower than "
+            f"the {'owner' if opportunity['current_offer_id'] is None else 'offer'}'s "
+            f"permission scope is now {checked.sharing_scope}, narrower than "
             f"the opportunity's {opportunity['sharing_scope']}",
             [{"field": "SHARING_SCOPE", "code": checked.sharing_scope,
               "message": f"narrower than {opportunity['sharing_scope']}"}])

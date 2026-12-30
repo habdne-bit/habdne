@@ -25,7 +25,7 @@
 #   openapi_v0.2.3.yaml          b3b1eb864836d14e275d58e312f960e0e45c7e5b80d2170b54c0e8b39c1f7b72
 #   CONTRACT_CORRECTIONS.yaml    83a0d13a0c4869a8b9e51664c2a419e318d5049e7dfe28e9bb536232b87fbd2e
 #   addenda/ADD-C02_interest_conversion.yaml         eefecd710a6b54e7d2930d301e586ad6b1fd7d6f8757089cb20d03e964836020
-#   addenda/ADD-D05_willingness.yaml                 1def101cef55c0b3d22f690fabb78d16fe6a2fb489be92a7b8c6256432f18339
+#   addenda/ADD-D05_willingness.yaml                 b43dc303555fe34a4076f9c39274d56a1a775697042d89a0e535fdc0d46883d3
 #   addenda/ADD-G3-6_party_property_relations.yaml   21ecc93aed0d1a5ad5b34e5e49faf1157f68566f6293bf15fd0c98ec4952d83a
 #   addenda/ADD-SLICE10_pilot_report.yaml            9fd572beb4f82647c3fcb544f716f365e8868780aaf68c2fb6e89951ef0d6e15
 #   addenda/ADD-SLICE8_external_lead_workflow.yaml   fe73c88136817f6a1f1bf879c40a9402466c654a5b3372706500d688270a0987
@@ -3612,7 +3612,7 @@ paths:
         decision: docs/gate/D05_PLAN.md §3, QD-1 (a) and QD-2 (a), approved by the user on 2026-12-29.
           The Contract Delta was reviewed by us, not independently.
         delta_document: docs/gate/drafts/CONTRACT_DELTA_D05_willingness.md
-        delta_sha256: f786a967b6d317a27635d4cd0593aff4a33b586a16b86940ffe8ffe2706c479b
+        delta_sha256: aaefb97d5808ac880d8352d70f70423f2e416cbdc981f1aed5b9b92a5e637391
     post:
       operationId: postPropertiesPropertyIdWillingnessStatements
       summary: Record what a party said about selling a POTENTIAL property
@@ -3664,7 +3664,7 @@ paths:
         decision: docs/gate/D05_PLAN.md §3, QD-1 (a) and QD-2 (a), approved by the user on 2026-12-29.
           The Contract Delta was reviewed by us, not independently.
         delta_document: docs/gate/drafts/CONTRACT_DELTA_D05_willingness.md
-        delta_sha256: f786a967b6d317a27635d4cd0593aff4a33b586a16b86940ffe8ffe2706c479b
+        delta_sha256: aaefb97d5808ac880d8352d70f70423f2e416cbdc981f1aed5b9b92a5e637391
   /properties/{property_id}/relations:
     get:
       operationId: getPropertiesPropertyIdRelations

@@ -1564,6 +1564,52 @@ RULES: tuple[Rule, ...] = (
          "A converted property is neither listed nor matched, whatever its supply mode: entry "
          "consent is not listing consent",
          ("test_a_converted_property_is_neither_listed_nor_matched",)),
+    # --- D05: a POTENTIAL property on its owner's word (docs/gate/D05_PLAN.md) ------------------
+    Rule("D05 / QD-1, plan §3",
+         "The owner's word is recorded by staff as an immutable statement, by a party with a "
+         "relation in force, about a POTENTIAL property that never had an offer; the latest "
+         "said is in force",
+         ("test_a_statement_cannot_be_rewritten", "test_a_statement_cannot_be_deleted",
+          "test_only_staff_record_and_only_staff_read",
+          "test_a_party_with_no_relation_in_force_is_refused",
+          "test_a_property_that_is_not_potential_is_refused",
+          "test_a_property_with_an_offer_is_refused_whatever_its_state",
+          "test_the_latest_said_is_in_force_not_the_latest_entered")),
+    Rule("D05 / the scenario / only if",
+         "A POTENTIAL property is evaluated with no offer id only on such a statement; a refusal "
+         "in force stops it, even beside a willing party",
+         ("test_without_a_statement_it_is_not_evaluated",
+          "test_a_willing_owner_is_evaluated_with_no_offer_against_the_exact_statement",
+          "test_a_refusal_in_force_stops_it_even_beside_a_willing_party",
+          "test_a_statement_whose_relation_ended_does_not_count",
+          "test_a_rent_request_never_uses_a_statement")),
+    Rule("D05 / QD-6 (a) / re-confirmation, permission",
+         "A statement older than an offer's terms may be asks for the owner to be contacted; "
+         "without the same party's current consent the match is not eligible",
+         ("test_willingness_is_fresh_for_the_window_of_an_offers_terms",
+          "test_an_old_statement_asks_for_the_owner_to_be_contacted",
+          "test_without_a_current_consent_it_is_not_eligible",
+          "test_another_partys_consent_does_not_count")),
+    Rule("D05 / plan §4 / the price",
+         "The expected price is judged by the table approved for sale; the figure stands in the "
+         "staff's snapshot alone, not in the customer's view",
+         ("test_the_expected_price_is_judged_by_the_table_approved_for_sale",
+          "test_the_figure_stands_in_the_snapshot_alone",
+          "test_the_customers_view_holds_no_price_party_or_statement")),
+    Rule("D05 / G03 / replay",
+         "The match names the statement it stood on, and matches written before the change "
+         "still replay",
+         ("test_a_willing_owner_is_evaluated_with_no_offer_against_the_exact_statement",
+          "test_a_match_written_before_this_change_still_replays",
+          "test_an_offers_snapshots_are_as_they_were")),
+    Rule("D05 / plan §4 / approval and sharing",
+         "Approval and sharing read the owner's word again: a refusal, a changed term, a new "
+         "offer, an old statement or a narrower scope refuses, also while in flight",
+         ("test_a_fact_changed_since_the_run_refuses_the_approval",
+          "test_a_fact_changed_after_approval_refuses_the_share_and_is_recorded",
+          "test_a_narrower_scope_said_since_refuses_the_share",
+          "test_an_approval_waits_for_a_refusal_in_flight_and_reads_it",
+          "test_an_approval_waits_for_a_relation_being_ended")),
     # --- K06: the application's own database role -------------------------------------
     Rule("K06 / G5-13 (b)",
          "Under the application's role, five ways to empty each of the six tables are refused "

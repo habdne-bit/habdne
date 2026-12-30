@@ -207,7 +207,8 @@ def _lock_match(session: Session, match_id: uuid.UUID) -> Mapping[str, Any] | No
                freshness_gate_status::text AS freshness_gate_status,
                permission_gate_status::text AS permission_gate_status,
                next_action, (explanation -> 'engine')::text AS engine,
-               (freshness_snapshot -> 'threshold_days')::text AS threshold_days
+               (freshness_snapshot -> 'threshold_days')::text AS threshold_days,
+               commercial_context_snapshot::text AS commercial
           FROM turab.match_candidates WHERE match_id = :m FOR UPDATE"""),
         {"m": match_id}).mappings().first()
     if row is None:
@@ -216,6 +217,7 @@ def _lock_match(session: Session, match_id: uuid.UUID) -> Mapping[str, Any] | No
     out["engine"] = exact_json.loads(row["engine"]) if row["engine"] else {}
     out["threshold_days"] = ({k: int(v) for k, v in exact_json.loads(
         row["threshold_days"]).items()} if row["threshold_days"] else {})
+    out["commercial"] = exact_json.loads(row["commercial"])
     return out
 
 
@@ -309,6 +311,10 @@ def _open_opportunity(session: Session, match: Mapping[str, Any]) -> uuid.UUID |
         {"r": match["request_id"], "p": match["property_id"]}).scalar_one_or_none()
 
 
+def _stood_on(match: Mapping[str, Any]) -> str:
+    return "property" if match["evaluated_offer_id"] is None else "offer"
+
+
 def _approval(session: Session, match: Mapping[str, Any], clock: Any) -> currency.Checked:
     """5a–5d, in order, under the match lock. Returns the currency check's
     result for `record` to write from."""
@@ -321,7 +327,8 @@ def _approval(session: Session, match: Mapping[str, Any], clock: Any) -> currenc
     newer = _superseded_by(session, match)
     if newer is not None:
         raise ReviewRefused("MATCH_SUPERSEDED",
-                            f"a later evaluation of the same offer exists: match {newer}; "
+                            f"a later evaluation of the same {_stood_on(match)} exists: match "
+                            f"{newer}; "
                             "review that match")
     checked = currency.check(session, match=match, offer_id=match["evaluated_offer_id"],
                              clock=clock)
@@ -459,7 +466,8 @@ def _create_opportunity(session: Session, prepared: Prepared,
                         reviewer_account_id: uuid.UUID) -> dict[str, Any]:
     """The one opportunity of an APPROVED review, after the review row (the
     frozen gate reads the latest review). G5-5 (a):
-    - `sharing_scope`: the evaluated offer's `permission_scope` now, recorded
+    - `sharing_scope`: the `permission_scope` now of the evaluated offer, or of
+      the statement that counts when there is none (D05), recorded
       in the permission snapshot of the approval;
     - `commercial_context_snapshot`: the match's, copied in SQL, so it is the
       stored bytes (mandatory test 4); `current_offer_id`: the evaluated offer;

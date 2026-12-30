@@ -49,4 +49,12 @@ Every statement of the property, the latest said first; none is hidden.
 6. **What is written:** the statement, its provenance (`STAFF_RECORDED`) and its audit row. Never a
    match, an opportunity, a task, an offer or a change of the property.
 
+## 4. The pilot report's `stale`
+
+The `definitions_version`, `pilot-0.2.0`, replaces `pilot-0.1.0`. An open opportunity with no offer counts under `offer`
+when the last word of the party its match was evaluated on is older than the match's own `offer_terms`
+threshold, as an offer's terms would. Under `pilot-0.1.0` no such opportunity could exist, so no
+number changes for the ones that did. Everything else is
+`CONTRACT_DELTA_SLICE10_pilot_report.md`'s.
+
 `400`, `401`, `403 ROLE_NOT_PERMITTED`, `409 IDEMPOTENCY_KEY_CONFLICT` and `422` as everywhere.

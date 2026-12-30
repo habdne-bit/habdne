@@ -202,6 +202,9 @@ guard (`db/dev/mutate_d05.py`), none surviving; a delivery commit.
 
 ### Step 3 — the opportunity
 
+- **Added while doing it** (the plan had missed it): `services/communication.py` read the sale and
+  the seller from the offer alone, so no call or message could be recorded on an Opportunity without
+  one. Both now come from the statement when there is no offer.
 - **Modify** `services/currency.py` (the second table), `match_review.py` (`OWNER_WILLINGNESS_UNKNOWN`
   → `CONTACT_PARTY`), `opportunity_commands.py`, `pilot_report.py` (a stale statement counts under
   "offer", as the commercial terms).

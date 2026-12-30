@@ -52,6 +52,19 @@ what the other waits for. The matching run's foreign keys on
 `match_candidates` lock the property before the offer, in the same order.
 Revalidate keeps `FOR SHARE`: it does not depend on the absence of a
 binding.
+
+**With no offer (D05, `docs/gate/D05_PLAN.md` §4).** The match stood on what
+the owner said. `POTENTIAL_TABLE` has two facts in place of the offer's two:
+- `WILLINGNESS`: a refusal in force, no statement in force, an offer made
+  since, or terms (the party, the price, whether it can be discussed) other
+  than those evaluated; a newer statement with the same terms counts;
+- `WILLINGNESS_FRESHNESS`: the counting statement's age, by the threshold of
+  an offer's terms (QD-6 (a)).
+A new statement takes the property `FOR NO KEY UPDATE`, so it waits, or is
+waited for, as an offer's writer is. Whose word counts depends on the
+relations: their rows are locked `FOR SHARE` BEFORE the property, because
+ending one locks the relation and then, by the foreign key of its provenance
+row, the property.
 """
 from __future__ import annotations
 
@@ -65,6 +78,8 @@ from sqlalchemy.orm import Session
 
 from turab.matching import snapshots
 from turab.matching.registry import REGISTRY
+
+from . import willingness
 
 VALID, NEEDS_CONFIRMATION, INVALID = "VALID", "NEEDS_CONFIRMATION", "INVALID"
 #: The order of the classes, worst last.
@@ -93,6 +108,18 @@ TABLE: Mapping[str, Mapping[str, str]] = {
     "PERMISSION": {"PASS": VALID, "UNKNOWN": NEEDS_CONFIRMATION, "FAIL": INVALID},
 }
 
+#: The same with no offer (D05): the owner's word in place of the offer's two.
+_OFFER_FACTS = ("OFFER_STATUS", "OFFER_FRESHNESS")
+POTENTIAL_TABLE: Mapping[str, Mapping[str, str]] = {
+    "WILLINGNESS": {"WILLING": VALID, "TERMS_CHANGED": NEEDS_CONFIRMATION,
+                    "OFFER_EXISTS": NEEDS_CONFIRMATION, "NOT_WILLING": INVALID,
+                    "NOT_STATED": INVALID},
+    "WILLINGNESS_FRESHNESS": _FRESHNESS,
+    **{fact: classes for fact, classes in TABLE.items() if fact not in _OFFER_FACTS},
+}
+#: What must still be as evaluated for the owner's word to be the same.
+TERMS = ("party_id", "expected_price_dzd", "price_negotiable")
+
 #: A seeded reason code, only where its name and label state the fact (the
 #: rule `eligibility.py` follows). Every other reason carries no code; its
 #: fact and value say what it is.
@@ -100,6 +127,7 @@ REASON_CODES: Mapping[tuple[str, str], str] = {
     ("REQUEST_FRESHNESS", "STALE"): "REQUEST_STALE",
     ("PROPERTY_FRESHNESS", "STALE"): "PROPERTY_STALE",
     ("OFFER_FRESHNESS", "STALE"): "OFFER_STALE",
+    ("WILLINGNESS_FRESHNESS", "STALE"): "OWNER_WILLINGNESS_UNKNOWN",
     ("AVAILABILITY", "UNAVAILABLE"): "PROPERTY_UNAVAILABLE",
     ("PERMISSION", "FAIL"): "CONSENT_REVOKED",
     ("PERMISSION", "UNKNOWN"): "PERMISSION_MISSING",
@@ -115,10 +143,11 @@ class Currency:
 def classify(facts: Mapping[str, str]) -> Currency:
     """§3.7, pure: the worst class over the facts, and one reason per fact
     that is not VALID, in the table's order."""
-    if set(facts) != set(TABLE):
-        raise ValueError(f"the facts must be exactly {sorted(TABLE)}")
+    table = POTENTIAL_TABLE if "WILLINGNESS" in facts else TABLE
+    if set(facts) != set(table):
+        raise ValueError(f"the facts must be exactly {sorted(table)}")
     worst, reasons = VALID, []
-    for fact, classes in TABLE.items():
+    for fact, classes in table.items():
         value = facts[fact]
         cls = classes.get(value, INVALID)
         if RANK[cls] > RANK[worst]:
@@ -155,6 +184,10 @@ def _lock(session: Session, *, request_id, property_id, offer_id,
         SELECT status::text AS status, last_confirmed_at
           FROM turab.requests WHERE request_id = :r FOR NO KEY UPDATE"""),
         {"r": request_id}).mappings().one()
+    if offer_id is None:
+        session.execute(text("""
+            SELECT 1 FROM turab.party_property_relations WHERE property_id = :p
+             ORDER BY party_property_relation_id FOR SHARE"""), {"p": property_id}).all()
     prop = session.execute(text("""
         SELECT current_availability::text AS availability, availability_last_confirmed_at
           FROM turab.properties WHERE property_id = :p """ + mode),
@@ -162,7 +195,7 @@ def _lock(session: Session, *, request_id, property_id, offer_id,
     offer = session.execute(text("""
         SELECT status::text AS status, commercial_terms_last_confirmed_at
           FROM turab.property_offers WHERE offer_id = :o """ + mode),
-        {"o": offer_id}).mappings().one()
+        {"o": offer_id}).mappings().one() if offer_id is not None else None
     session.execute(text("""
         SELECT 1 FROM turab.resource_consent_bindings b
           JOIN turab.consent_grants g ON g.consent_id = b.consent_id
@@ -181,14 +214,36 @@ def _binding_order(binding: Mapping[str, Any]):
             str(binding["consent_binding_id"]))
 
 
-def check(session: Session, *, match: Mapping[str, Any], offer_id: uuid.UUID,
+def _word(session: Session, match: Mapping[str, Any]) -> tuple[str, Any, uuid.UUID]:
+    """D05: what the owner's word is now, when it was said, and the statement
+    the permission is read on: the one that counts, or the one evaluated when
+    none does."""
+    evaluated = match["commercial"]
+    stated = willingness.in_force(session, match["property_id"])
+    refusals = [s for s in stated if s["stance"] == willingness.NOT_WILLING]
+    said = next(iter(refusals or stated), None)
+    if said is None or refusals:
+        return ("NOT_WILLING" if refusals else "NOT_STATED",
+                said and said["stated_at"], evaluated["willingness_statement_id"])
+    if session.execute(text("SELECT 1 FROM turab.property_offers WHERE property_id = :p LIMIT 1"),
+                       {"p": match["property_id"]}).first() is not None:
+        value = "OFFER_EXISTS"
+    elif any(snapshots.stored_form(said[t]) != evaluated[t] for t in TERMS):
+        value = "TERMS_CHANGED"
+    else:
+        value = "WILLING"
+    return value, said["stated_at"], said["willingness_statement_id"]
+
+
+def check(session: Session, *, match: Mapping[str, Any], offer_id: uuid.UUID | None,
           clock: Any = None, exclusive: bool = False) -> Checked:
     """Lock the facts, read them now, and classify them (§3.7).
 
     `match` carries `request_id`, `property_id`, `engine` (the match's
     `explanation.engine`) and `threshold_days` (its freshness snapshot's).
     `offer_id` is the offer the opportunity stands on: at approval, the
-    evaluated offer.
+    evaluated offer. It is None when the match stood on the owner's word
+    (D05); `match` then carries `commercial` too, its commercial snapshot.
 
     The check's instant is read AFTER the locks, so a check that waited on a
     writer judges freshness at the instant it reads the facts. `clock` pins
@@ -206,26 +261,34 @@ def check(session: Session, *, match: Mapping[str, Any], offer_id: uuid.UUID,
 
     # The permission snapshot of this instant, each binding's state derived by
     # the version the match recorded, and that version named.
-    permission = snapshots.permission_snapshot(session, offer_id, as_of=as_of)
+    if offer_id is None:
+        word, stated_at, statement_id = _word(session, match)
+        permission = snapshots.potential_permission_snapshot(session, statement_id, as_of=as_of)
+        commercial = {"WILLINGNESS": word,
+                      "WILLINGNESS_FRESHNESS": fresh(stated_at, days["offer_terms"])}
+    else:
+        permission = snapshots.permission_snapshot(session, offer_id, as_of=as_of)
+        commercial = {
+            "OFFER_STATUS": rows["offer"]["status"],
+            "OFFER_FRESHNESS": fresh(rows["offer"]["commercial_terms_last_confirmed_at"],
+                                     days["offer_terms"])}
     binding_rule = _engine_rule(match, "permission_binding_state")
     permission["derived_by"] = match["engine"]["permission_binding_state"]
     for binding in permission["bindings"]:
         binding["state"] = binding_rule.evaluate(snapshots.stored_form(binding),
-                                                 permission["offer_party_id"], as_of)
+                                                 snapshots.counting_party(permission), as_of)
     gate = _engine_rule(match, "permission_gate").evaluate(permission)["status"]
     current = sorted((b for b in permission["bindings"] if b["state"] == "CURRENT"),
                      key=_binding_order)
 
     facts = {
         "REQUEST_STATUS": rows["request"]["status"],
-        "OFFER_STATUS": rows["offer"]["status"],
+        **commercial,
         "AVAILABILITY": rows["property"]["availability"],
         "IDENTITY": "ALIAS" if rows["alias"] else "CANONICAL",
         "REQUEST_FRESHNESS": fresh(rows["request"]["last_confirmed_at"], days["request"]),
         "PROPERTY_FRESHNESS": fresh(rows["property"]["availability_last_confirmed_at"],
                                     days["property"]),
-        "OFFER_FRESHNESS": fresh(rows["offer"]["commercial_terms_last_confirmed_at"],
-                                 days["offer_terms"]),
         "PERMISSION": gate,
     }
     return Checked(currency=classify(facts), facts=facts,
