@@ -334,6 +334,13 @@ def test_two_runs_at_once_erase_and_audit_once(engine, talk, command):
         two = {}
         second = threading.Thread(target=lambda: two.setdefault("status", command.main([])))
         second.start()
+        for _ in range(1000):                    # both have found it due, and both wait
+            if _one(engine, "SELECT count(*) FROM pg_stat_activity WHERE datname = "
+                            "current_database() AND wait_event_type = 'Lock'") == 2:
+                break
+            threading.Event().wait(0.02)
+        else:
+            pytest.fail("the second run does not wait")
         holder.commit()
         first.join(20), second.join(20)
     assert (one, two) == ({"status": 0}, {"status": 0})

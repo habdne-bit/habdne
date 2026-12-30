@@ -110,6 +110,11 @@ development; elsewhere the owner creates it and runs
 `db/ops/provision_app_role.py` after each migration (K06,
 [`docs/gate/K06_PLAN.md`](docs/gate/K06_PLAN.md) §3).
 
+The owner also runs `db/ops/erase_archived_content.py` every day: it erases the
+content of archived messages a year old, or whose consent was revoked, and
+`--check` fails when that is late (J03,
+[`docs/gate/J03_PLAN.md`](docs/gate/J03_PLAN.md) §6).
+
 Authorization is enforced structurally: routes import no session, repository or
 SQLAlchemy, and reach data only through application services backed by
 actor-scoped, policy-checked loaders. Architecture tests hold that line; the

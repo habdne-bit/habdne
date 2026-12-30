@@ -95,6 +95,34 @@ def test_anything_but_that_erasure_is_refused(session, wrong):
              FROZEN, m=_message(session), **({"reason": "PERIOD_ENDED"} if MARK in wrong else {}))
 
 
+@pytest.mark.parametrize("with_it", [
+    "message_id = gen_random_uuid()", "external_message_ref = 'wamid.other'",
+    "external_message_ref = NULL, provider = NULL", "sent_by_account_id = :account",
+    "thread_id = (SELECT thread_id FROM turab.communication_threads WHERE thread_id <> "
+    "communication_messages.thread_id LIMIT 1)"])
+def test_the_erasure_of_a_providers_message_changes_nothing_that_names_it(session, ids, with_it):
+    _message(session)                                       # another thread, to be moved to
+    thread = session.execute(text(
+        "INSERT INTO turab.communication_threads (channel, external_thread_ref) "
+        "VALUES ('WHATSAPP', :r) RETURNING thread_id"), {"r": f"m0014:{uuid.uuid4().hex}"}
+        ).scalar_one()
+    message = session.execute(text("""
+        INSERT INTO turab.communication_messages (thread_id, provider, external_message_ref,
+                                                  direction, body_text, occurred_at, metadata)
+        VALUES (:t, 'whatsapp', :r, 'INBOUND', 'x', now(), CAST(:m AS jsonb))
+        RETURNING message_id"""), {"t": thread, "r": f"wamid.{uuid.uuid4().hex}",
+                                   "m": json.dumps(STORED)}).scalar_one()
+    params = {"account": ids.ACC_OPERATOR} if ":account" in with_it else {}
+    _refused(session, ERASE.replace("SET ", f"SET {with_it}, ", 1), FROZEN, m=message,
+             reason="PERIOD_ENDED", **params)
+    session.execute(text(ERASE), {"m": message, "reason": "PERIOD_ENDED"})
+
+
+def test_a_message_without_a_provider_gains_none_by_its_erasure(session):
+    _refused(session, ERASE.replace("SET ", "SET provider = 'whatsapp', ", 1), FROZEN,
+             m=_message(session), reason="PERIOD_ENDED")
+
+
 @pytest.mark.parametrize("reason", ["", "OTHER", "period_ended", None])
 def test_only_the_two_reasons_are_accepted(session, reason):
     _refused(session, ERASE, FROZEN, m=_message(session), reason=reason)
