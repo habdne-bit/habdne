@@ -39,7 +39,7 @@ precise:
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 
 @dataclass(frozen=True, slots=True)
@@ -1795,6 +1795,16 @@ DELTAS: tuple[Delta, ...] = (
         reason=('D05 plan §3 (approved by the user on 2026-12-29): a statement is kept as said; UPDATE and DELETE on it are refused.'),
         proven_by=('test_a_statement_cannot_be_rewritten', 'test_a_statement_cannot_be_deleted'),
     ),
+    Delta(
+        revision='0014_content_erasure',
+        section='functions',
+        object_name='guard_communication_message()',
+        kind='trigger function',
+        digest_before='bf3708b86c6ece265ddd4e606512307db8564dae9a4ca1464005c7b1d5671b6e',
+        digest_after='e353fc45802929fcf4ded3c37dbccca14b8e9a9e49f7accd8703fe91f96aa114',
+        reason=("J03 plan §6 (approved by the user on 2026-12-30): archived content could be erased by nobody. A message's content may now become NULL, once, only with its reason and time; every other change is refused as before."),
+        proven_by=('test_the_content_is_erased_with_its_reason_and_time', 'test_anything_but_that_erasure_is_refused', 'test_what_was_erased_is_not_erased_again_and_never_comes_back'),
+    ),
 )
 
 
@@ -1802,13 +1812,25 @@ def for_revision(revision: str) -> tuple[Delta, ...]:
     return tuple(d for d in DELTAS if d.revision == revision)
 
 
+def net() -> dict[tuple[str, str], Delta]:
+    """What `head` differs by, one delta an object. `0014` is the first revision to change an
+    object an earlier one created: the two are joined, and each must begin where the one before
+    it ended."""
+    out: dict[tuple[str, str], Delta] = {}
+    for d in DELTAS:
+        key = (d.section, d.object_name)
+        if key in out:
+            assert d.digest_before == out[key].digest_after, f"{d.revision}: {key} broken chain"
+            d = replace(d, digest_before=out[key].digest_before)
+        out[key] = d
+    return out
+
+
 def expected_after(section: str, object_name: str) -> str | None:
     """The digest an object is approved to have at `head`, or `None` if it has
     no delta and must therefore match the baseline exactly."""
-    for d in DELTAS:
-        if d.section == section and d.object_name == object_name:
-            return d.digest_after
-    return None
+    d = net().get((section, object_name))
+    return d.digest_after if d else None
 
 
 def declared_objects() -> frozenset[tuple[str, str]]:

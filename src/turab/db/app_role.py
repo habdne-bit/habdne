@@ -10,6 +10,9 @@ relations. Each set says who needs it:
   function that runs as the caller: `audit_row_change` writes `audit_log`,
   `apply_verification_event` updates `claims`, and the two `touch_*` functions
   update the versions of `requests`, `properties` and `property_offers`;
+- UPDATE_COLUMN: the one column a command changes of a row otherwise kept. A
+  message's content is erased by `db/ops/erase_archived_content.py`, run as the
+  owner, and never by the application (J03);
 - LOCK_ONLY: a row lock on a row never changed. PostgreSQL asks for "UPDATE
   privilege as well (for at least one column of each table so selected)"
   (*SELECT*), so the primary key alone is granted;
@@ -52,13 +55,15 @@ INSERT = frozenset({
 })
 
 UPDATE = frozenset({
-    "claims", "communication_messages", "communication_threads", "consent_grants",
-    "contact_points", "external_leads", "idempotency_records", "interests", "opportunities",
+    "claims", "communication_threads", "consent_grants", "contact_points",
+    "external_leads", "idempotency_records", "interests", "opportunities",
     "parties", "party_contact_points", "party_property_relations", "properties",
     "property_attributes", "property_identity_candidates", "property_offer_sources",
     "property_offers", "request_criteria", "requests", "resolved_values", "tasks",
     "user_accounts", "webhook_events",
 })
+
+UPDATE_COLUMN: Mapping[str, str] = {"communication_messages": "delivery_status"}
 
 LOCK_ONLY: Mapping[str, str] = {
     "ai_proposals": "proposal_id",
@@ -74,7 +79,7 @@ SEQUENCES = frozenset({"audit_log_audit_id_seq"})
 
 def decided() -> frozenset[str]:
     """Every relation this file takes a position on."""
-    return SELECT_ONLY | INSERT | UPDATE | DELETE | frozenset(LOCK_ONLY)
+    return SELECT_ONLY | INSERT | UPDATE | DELETE | frozenset(UPDATE_COLUMN) | frozenset(LOCK_ONLY)
 
 
 def matrix() -> set[tuple[str, str | None, str]]:
@@ -83,6 +88,7 @@ def matrix() -> set[tuple[str, str | None, str]]:
             | {(t, None, "INSERT") for t in INSERT}
             | {(t, None, "UPDATE") for t in UPDATE}
             | {(t, None, "DELETE") for t in DELETE}
+            | {(t, column, "UPDATE") for t, column in UPDATE_COLUMN.items()}
             | {(t, column, "UPDATE") for t, column in LOCK_ONLY.items()}
             | {(s, None, "USAGE") for s in SEQUENCES})
 

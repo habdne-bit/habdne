@@ -35,6 +35,9 @@ import sys
 from mutation_runner import ROOT, run
 
 MIG = "db/migrations/versions/0008_communication_records.py"
+#: Since `0014` the message guard in use is its text, `0008`'s with one more case: B4-B23
+#: weaken that one. It stands there twice, the second time for the downgrade.
+MIG14 = "db/migrations/versions/0014_content_erasure.py"
 TESTS = "tests/test_migration_0008_communication_records.py"
 DESELECT = ("test_the_migration_executes_the_approved_text",)
 
@@ -67,8 +70,8 @@ THREAD_OLD = """     (OLD.thread_id, OLD.channel, OLD.party_id, OLD.request_id, 
       OLD.created_by_account_id)"""
 
 
-def _frozen(prefix, first, tuple_text, columns, what):
-    return [(f"{prefix}{first + i} {what}: {c} compared NEW with NEW", MIG, tuple_text,
+def _frozen(prefix, first, tuple_text, columns, what, mig=MIG):
+    return [(f"{prefix}{first + i} {what}: {c} compared NEW with NEW", mig, tuple_text,
              tuple_text.replace(f"OLD.{c},", f"NEW.{c},").replace(f"OLD.{c})", f"NEW.{c})"))
             for i, c in enumerate(columns)]
 
@@ -131,27 +134,27 @@ MUTATIONS = [
  ("B3 the message guard on DELETE only: a message may be rewritten", MIG,
   "BEFORE UPDATE OR DELETE ON turab.communication_messages",
   "BEFORE DELETE ON turab.communication_messages"),
-] + _frozen("B", 4, MESSAGE_OLD, MESSAGE_COLUMNS, "a message column") + [
- ("B16 UNKNOWN -> FAILED accepted (G7-5's contradiction back)", MIG,
+] + _frozen("B", 4, MESSAGE_OLD, MESSAGE_COLUMNS, "a message column", MIG14) + [
+ ("B16 UNKNOWN -> FAILED accepted (G7-5's contradiction back)", MIG14,
   "(OLD.delivery_status = 'UNKNOWN' AND rank_new IS NOT NULL)",
   "(OLD.delivery_status = 'UNKNOWN')"),
- ("B17 UNKNOWN moves nowhere", MIG,
+ ("B17 UNKNOWN moves nowhere", MIG14,
   "(OLD.delivery_status = 'UNKNOWN' AND rank_new IS NOT NULL)", "(false)"),
- ("B18 backward moves accepted", MIG, "rank_new > rank_old", "rank_new <> rank_old"),
- ("B19 FAILED from DELIVERED accepted", MIG,
+ ("B18 backward moves accepted", MIG14, "rank_new > rank_old", "rank_new <> rank_old"),
+ ("B19 FAILED from DELIVERED accepted", MIG14,
   "OLD.delivery_status IN ('QUEUED', 'SENT')",
   "OLD.delivery_status IN ('QUEUED', 'SENT', 'DELIVERED')"),
- ("B20 FAILED from SENT refused", MIG,
+ ("B20 FAILED from SENT refused", MIG14,
   "OLD.delivery_status IN ('QUEUED', 'SENT')", "OLD.delivery_status IN ('QUEUED')"),
- ("B21 the forward order loses DELIVERED", MIG,
+ ("B21 the forward order loses DELIVERED", MIG14,
   """  rank_new := array_position(ARRAY['QUEUED','SENT','DELIVERED','READ']::text[],""",
   """  rank_new := array_position(ARRAY['QUEUED','SENT','READ']::text[],"""),
- ("B22 an update that changes nothing refused", MIG,
+ ("B22 an update that changes nothing refused", MIG14,
   """  IF NEW.delivery_status IS NOT DISTINCT FROM OLD.delivery_status THEN
     RETURN NEW;
   END IF;
 """, ""),
- ("B23 a refused transition returns instead of raising", MIG,
+ ("B23 a refused transition returns instead of raising", MIG14,
   """  RAISE EXCEPTION 'communication_messages: delivery_status % -> % refused',
     OLD.delivery_status, NEW.delivery_status;""", "  RETURN NEW;"),
  # --- C ---------------------------------------------------------------------------
@@ -228,9 +231,9 @@ def _check_anchors() -> None:
     """Each anchor must name ONE site: the runner replaces every occurrence,
     and a second site would weaken two guards under one name. Each mutation
     has its own label. Run before a run, never on import."""
-    source = (ROOT / MIG).read_text()
-    for name, _rel, old, _new in MUTATIONS:
-        assert source.count(old) == 1, (name, source.count(old))
+    for name, rel, old, _new in MUTATIONS:
+        count = (ROOT / rel).read_text().count(old)
+        assert count == (2 if rel == MIG14 else 1), (name, count)
     assert len({m[0].split()[0] for m in MUTATIONS}) == len(MUTATIONS)
 
 

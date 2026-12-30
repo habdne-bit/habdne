@@ -41,9 +41,9 @@ AUDIT_RESULTS = (
 VERSIONS = REPO_ROOT / "db" / "migrations" / "versions"
 
 sys.path.insert(0, str(REPO_ROOT / "db" / "gate"))
-from migration_deltas import DELTAS, for_revision, split_row  # noqa: E402
+from migration_deltas import DELTAS, for_revision, net, split_row  # noqa: E402
 BASELINE = "0001_frozen_baseline_v0_2_3"
-HEAD = "0013_willingness_statements"
+HEAD = "0014_content_erasure"
 
 PGHOST = os.environ.get("PGHOST", "127.0.0.1")
 PGUSER = os.environ.get("PGUSER", "turab")
@@ -553,7 +553,7 @@ def test_head_is_the_baseline_plus_exactly_the_declared_deltas(
     with migrated.connect() as m, reference.connect() as r:
         got, want = describe(m), describe(r)
 
-    declared = {(d.section, d.object_name): d for d in DELTAS}
+    declared = net()
     seen: set[tuple[str, str]] = set()
     problems: list[str] = []
 
@@ -1011,6 +1011,16 @@ def test_the_declared_deltas_for_0007_are_exactly_its_four_objects():
         ("functions", "prevent_cited_observation_change()"),
         ("triggers", "observations.trg_cited_observation_unchanged"),
     }
+
+
+def test_the_declared_delta_for_0014_is_the_message_guard_as_0008_left_it():
+    """Approved scope (J03 plan §6): one function's body, and nothing else."""
+    [d] = for_revision("0014_content_erasure")
+    [first] = [x for x in for_revision("0008_communication_records")
+               if x.object_name == d.object_name]
+    assert (d.section, d.object_name) == ("functions", "guard_communication_message()")
+    assert d.digest_before == first.digest_after != d.digest_after
+    assert net()[d.section, d.object_name].digest_before is None, "absent from the baseline"
 
 
 def test_the_declared_deltas_for_0008_are_exactly_its_nineteen_objects():

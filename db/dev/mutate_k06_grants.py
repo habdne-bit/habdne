@@ -27,6 +27,8 @@ ROLE = "src/turab/db/app_role.py"
 ANCHORS = {
     "UPDATE": ("U", "for t in UPDATE}\n", "for t in UPDATE - {{{t!r}}}}}\n"),
     "DELETE": ("D", "for t in DELETE}\n", "for t in DELETE - {{{t!r}}}}}\n"),
+    "UPDATE_COLUMN": ("C", "for t, column in UPDATE_COLUMN.items()}\n",
+                      "for t, column in UPDATE_COLUMN.items() if t != {t!r}}}\n"),
     "LOCK_ONLY": ("L", "for t, column in LOCK_ONLY.items()}\n",
                   "for t, column in LOCK_ONLY.items() if t != {t!r}}}\n"),
     "INSERT": ("I", "for t in INSERT}\n", "for t in INSERT - {{{t!r}}}}}\n"),
@@ -35,8 +37,6 @@ ANCHORS = {
 NOTICED = [
  ("UPDATE", "claims", "slice3_property_queue",
   "a_claim_verified_with_a_conflict_enters_the_queue"),
- ("UPDATE", "communication_messages", "slice7_step3",
-  "g7_5_a_webhook_message_takes_its_statuses"),
  ("UPDATE", "communication_threads", "slice7_step2",
   "g7_9_with_the_archive_consent_content_is_archived"),
  ("UPDATE", "consent_grants", "k06_privileges",
@@ -81,6 +81,8 @@ NOTICED = [
   "s42_a_replay_of_a_completed_event_is_200_and_writes_nothing"),
  ("DELETE", "idempotency_records", "k06_privileges",
   "an_expired_key_is_replaced"),
+ ("UPDATE_COLUMN", "communication_messages", "slice7_step3",
+  "g7_5_a_webhook_message_takes_its_statuses"),
  ("LOCK_ONLY", "ai_proposals", "slice9_step6",
   "a_person_decides_a_models_proposal_as_any_other"),
  ("LOCK_ONLY", "match_candidates", "slice5_step2",

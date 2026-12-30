@@ -153,6 +153,7 @@ MUTATIONS = [
  ("M12 the message's webhook_event_id not written", SVC,
   "    metadata: dict[str, Any] = {\"webhook_event_id\": str(event_id)} | archive_metadata(None)",
   "    metadata: dict[str, Any] = {} | archive_metadata(None)"),
+ # --- S: a status -------------------------------------------------------------------------
  ("S1 UNKNOWN to FAILED accepted", SVC,
   "        return new in _ORDER\n", "        return new in _ORDER or new == \"FAILED\"\n"),
  ("S2 DELIVERED to FAILED accepted", SVC,

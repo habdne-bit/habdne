@@ -179,6 +179,7 @@ def test_the_catalog_equals_the_matrix(app_engine, engine):
     assert of("DELETE") == {"idempotency_records"}
     assert of("USAGE") == {"audit_log_audit_id_seq"}
     assert {(t, col, p) for t, col, p in held if col} == {
+        ("communication_messages", "delivery_status", "UPDATE"),            # J03
         ("ai_proposals", "proposal_id", "UPDATE"), ("match_candidates", "match_id", "UPDATE"),
         ("observations", "observation_id", "UPDATE"),
         ("resource_consent_bindings", "consent_binding_id", "UPDATE")}
@@ -194,7 +195,8 @@ def test_every_table_is_decided(engine, app_engine):
             "AND relkind IN ('r', 'v', 'm', 'p', 'f')"))}
     assert there == m.decided()
     assert not m.SELECT_ONLY & (m.INSERT | m.UPDATE | m.DELETE | set(m.LOCK_ONLY))
-    assert not m.UPDATE & set(m.LOCK_ONLY)
+    assert not m.UPDATE & (set(m.LOCK_ONLY) | set(m.UPDATE_COLUMN))
+    assert m.UPDATE_COLUMN == {"communication_messages": "delivery_status"}, "J03"
     assert m.PROTECTED == SIX and not m.DELETE & (set(SIX) | {"audit_log"})
 
 
