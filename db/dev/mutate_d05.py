@@ -121,6 +121,14 @@ MUTATIONS = [
  ("E14 the wording speaks of an offer", WORDS,
   'PROPERTY_PERMISSION_WORDING if reason["subject"] == "PROPERTY"',
   'PROPERTY_PERMISSION_WORDING if False', E_TESTS),
+ ("E24 the offer reconfirmed before the request", GATES,
+  '    for subject, entity, kind in (("REQUEST", "REQUEST", "RECONFIRM_REQUEST"),\n'
+  '                                  ("PROPERTY", "PROPERTY", "RECONFIRM_PROPERTY"),\n'
+  '                                  ("OFFER", "PROPERTY_OFFER", "CONFIRM_PRICE"),\n',
+  '    for subject, entity, kind in (("OFFER", "PROPERTY_OFFER", "CONFIRM_PRICE"),\n'
+  '                                  ("REQUEST", "REQUEST", "RECONFIRM_REQUEST"),\n'
+  '                                  ("PROPERTY", "PROPERTY", "RECONFIRM_PROPERTY"),\n',
+  E_TESTS),
  # --- the price
  ("E15 the figure in the criterion's row", RULES, '{"expected_price_stated": ask is not None}',
   '{"expected_price_stated": ask}', E_TESTS),

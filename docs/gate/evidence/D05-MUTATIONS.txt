@@ -1,0 +1,725 @@
+Red-team D05: the deliberate faults (docs/gate/D05_PLAN.md §6, step 4)
+======================================================================
+RUN 1, at d4bf13e, 68 faults. Two were not refused:
+  O12  the relations locked after the property   only a share that comes first was tested. A test
+                                                 was added for the end of a relation coming first
+  E21  an old next action replayed by the new    for an offer the two versions agree, so nothing
+       version                                   showed which one ran. The replay is now tested with
+                                                 no version in use; E23, the same rule where the
+                                                 replay passes it on, was added
+Two of its three baselines and M1 also had one error: the three copies shared one helper database
+(turab_baseline_reference). Each copy had its own from then on.
+
+RUN 2, at d8df45d, 69 faults, in three parts. SURVIVING: none.
+
+RUN 3, on run 2's tree with two of these scripts changed: E24 (added), and the three older faults
+whose place D05 had moved: Q12 of Slice 10 step 3, D8 and A4 of Slice 4 step 7. In step 2 A4 had
+been moved, by mistake, to the new version of the function, which that script's tests do not
+read, and it survived here; it is back on the old one, and E24 is its like for the new.
+SURVIVING: A4 before that repair; none after it.
+
+Each part below is one script's output, as written.
+
+######## RUN 2, part a ########
+D05: mutation evidence
+============================================================
+Base commit       : d8df45d0a16814931e2c9af634d3ee4ef7caae3e
+Source fingerprint: 2c09e85237aa9291409a834df807088fe6835cbe0991a0e9ede0555bc9ca5ecc
+Working tree      : CLEAN
+Recorded          : 2026-12-30 00:52:09 UTC
+Test file         : 4 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   149 passed, 2 warnings in 82.01s (0:01:22)
+== M1 a statement about a RENT [db/migrations/versions/0013_willingness_statements.py, 1 site(s)]  restored: sha256 a5888c89a60b4010 identical
+   test: tests/test_migration_0013_willingness_statements.py
+   1 failed, 13 passed in 8.22s
+   FAILED test_a_statement_out_of_shape_is_refused[over0-ck_willingness_sale]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== M4 a refusal with a price [db/migrations/versions/0013_willingness_statements.py, 1 site(s)]  restored: sha256 a5888c89a60b4010 identical
+   test: tests/test_migration_0013_willingness_statements.py
+   1 failed, 13 passed in 8.96s
+   FAILED test_a_statement_out_of_shape_is_refused[over3-ck_willingness_refusal_without_terms]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== M7 not audited [db/migrations/versions/0013_willingness_statements.py, 1 site(s)]  restored: sha256 a5888c89a60b4010 identical
+   test: tests/test_migration_0013_willingness_statements.py
+   1 failed, 13 passed in 8.12s
+   FAILED test_a_statement_is_audited_whole_on_insert
+   cause: E   sqlalchemy.exc.NoResultFound: No row was found when one was required
+== M10 the downgrade drops statements [db/migrations/versions/0013_willingness_statements.py, 1 site(s)]  restored: sha256 a5888c89a60b4010 identical
+   test: tests/test_migration_0013_willingness_statements.py
+   1 failed, 13 passed in 7.33s
+   FAILED test_the_downgrade_is_refused_while_a_statement_is_held
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== S3 a relation that ended still counts [src/turab/services/willingness.py, 1 site(s)]  restored: sha256 32e8faf4d2ea75b1 identical
+   test: tests/test_d05_willingness.py
+   1 failed, 39 passed, 2 warnings in 24.82s
+   FAILED test_ending_the_relation_ends_the_effect_and_keeps_the_statement
+   cause: AssertionError: assert [('8728a4c1-8...cccc2', True)] == [('8728a4c1-8...ccc2', False)]
+   cause: E   AssertionError: assert [('8728a4c1-8...cccc2', True)] == [('8728a4c1-8...ccc2', False)]
+== S6 a property that is not potential accepted [src/turab/services/willingness.py, 1 site(s)]  restored: sha256 32e8faf4d2ea75b1 identical
+   test: tests/test_d05_willingness.py
+   2 failed, 38 passed, 2 warnings in 25.45s
+   FAILED test_a_property_that_is_not_potential_is_refused[PRIVATE]
+   FAILED test_a_property_that_is_not_potential_is_refused[PUBLIC]
+   cause: AssertionError: {"willingness_statement_id":"5f5d6900-6af4-4131-8ff3-a6781241542d","property_id":"b93dfa4d-6555-4836-8ed9-5eedbb0642e8","party_id":"a0c4c375-13dd-4c1a-8e2
+   cause: AssertionError: {"willingness_statement_id":"6525dbdf-a16e-4c65-b4d8-13417c35e3ca","property_id":"b59cdc3e-479b-4ee4-8f15-34be28ba49aa","party_id":"cfc4ecd6-60d8-45d4-947
+   cause: E   AssertionError: {"willingness_statement_id":"5f5d6900-6af4-4131-8ff3-a6781241542d","property_id":"b93dfa4d-6555-4836-8ed9-5eedbb0642e8","party_id":"a0c4c375-13dd-4c1a
+   cause: E   AssertionError: {"willingness_statement_id":"6525dbdf-a16e-4c65-b4d8-13417c35e3ca","property_id":"b59cdc3e-479b-4ee4-8f15-34be28ba49aa","party_id":"cfc4ecd6-60d8-45d4
+== S9 said in the future [src/turab/services/willingness.py, 1 site(s)]  restored: sha256 32e8faf4d2ea75b1 identical
+   test: tests/test_d05_willingness.py
+   1 failed, 39 passed, 2 warnings in 25.77s
+   FAILED test_a_body_out_of_shape_is_refused[over14]
+   cause: AssertionError: {"willingness_statement_id":"0dc34ea6-fcf4-47f6-92c4-4cd1326c04e1","property_id":"eb7b6b66-b2dd-4f87-9ad1-418c1368f288","party_id":"24a39317-6cf3-45d7-881
+   cause: E   AssertionError: {"willingness_statement_id":"0dc34ea6-fcf4-47f6-92c4-4cd1326c04e1","property_id":"eb7b6b66-b2dd-4f87-9ad1-418c1368f288","party_id":"24a39317-6cf3-45d7
+== S12 a customer reads them [src/turab/api/routes/willingness.py, 1 site(s)]  restored: sha256 d43af5f825a053d3 identical
+   test: tests/test_d05_willingness.py
+   1 failed, 39 passed, 2 warnings in 25.53s
+   FAILED test_only_staff_record_and_only_staff_read
+   cause: AssertionError: assert 200 == 403
+   cause: E   AssertionError: assert 200 == 403
+== E1 a RENT request uses a statement [src/turab/matching/candidates.py, 1 site(s)]  restored: sha256 08f0c5c98558b8a0 identical
+   test: tests/test_d05_evaluation.py
+   1 failed, 50 passed, 2 warnings in 29.11s
+   FAILED test_a_rent_request_never_uses_a_statement
+   cause: AssertionError: assert (Candidate(pr...g_parties=1),) == ()
+   cause: E   AssertionError: assert (Candidate(pr...g_parties=1),) == ()
+== E4 the first to speak evaluated [src/turab/matching/candidates.py, 1 site(s)]  restored: sha256 08f0c5c98558b8a0 identical
+   test: tests/test_d05_evaluation.py
+   1 failed, 50 passed, 2 warnings in 26.71s
+   FAILED test_of_several_willing_parties_the_last_to_speak_is_evaluated
+   cause: AssertionError: assert '8cf82605-847...-349adc076673' == 'baece0d1-c3c...-86fdbfa99982'
+   cause: E   AssertionError: assert '8cf82605-847...-349adc076673' == 'baece0d1-c3c...-86fdbfa99982'
+== E7 the window of a request [src/turab/matching/snapshots.py, 1 site(s)]  restored: sha256 1d7883b8fa564bb8 identical
+   test: tests/test_d05_evaluation.py
+   4 failed, 47 passed, 2 warnings in 25.35s
+   FAILED test_a_match_written_before_this_change_still_replays
+   FAILED test_an_old_statement_asks_for_the_owner_to_be_contacted
+   FAILED test_the_diagnostic_suggests_the_same_contact
+   FAILED test_willingness_is_fresh_for_the_window_of_an_offers_terms[age2-STALE-FAIL]
+   cause: AssertionError: assert ('ELIGIBLE', ...T_APPLICABLE') == ('NEEDS_CONFI...T_APPLICABLE')
+   cause: AssertionError: assert ('FRESH', 'NOT_APPLICABLE') == ('STALE', 'NOT_APPLICABLE')
+   cause: E   AssertionError: assert ('ELIGIBLE', ...T_APPLICABLE') == ('NEEDS_CONFI...T_APPLICABLE')
+   cause: E   AssertionError: assert ('FRESH', 'NOT_APPLICABLE') == ('STALE', 'NOT_APPLICABLE')
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: E   assert ["freshness.w...from derived'] == []
+== E10 a consent missing said to be an offer's [src/turab/matching/gates.py, 1 site(s)]  restored: sha256 7cf8003a40f8ae22 identical
+   test: tests/test_d05_evaluation.py
+   5 failed, 46 passed, 2 warnings in 24.10s
+   FAILED test_a_match_written_before_this_change_still_replays
+   FAILED test_offers_and_a_statement_are_evaluated_in_one_run
+   FAILED test_without_a_current_consent_it_is_not_eligible[NOT_STARTED-UNKNOWN-PERMISSION_MISSING-NOT_STARTED]
+   FAILED test_without_a_current_consent_it_is_not_eligible[None-UNKNOWN-PERMISSION_MISSING-NO_CURRENT_BINDING]
+   FAILED test_without_a_current_consent_it_is_not_eligible[REVOKED-FAIL-CONSENT_REVOKED-ONLY_REVOKED_BINDINGS]
+   cause: AssertionError: assert ('OFFER', 'CO...e is revoked') == ('PROPERTY', ...e is revoked')
+   cause: AssertionError: assert ('OFFER', 'PE... not started') == ('PROPERTY', ... not started')
+   cause: AssertionError: assert ['input_hash:...ded registry'] == []
+   cause: E   AssertionError: assert ('OFFER', 'CO...e is revoked') == ('PROPERTY', ...e is revoked')
+   cause: E   AssertionError: assert ('OFFER', 'PE... not started') == ('PROPERTY', ... not started')
+   cause: E   AssertionError: assert ['input_hash:...ded registry'] == []
+== E13 the diagnostic asks for a price [src/turab/matching/diagnostic_rules.py, 1 site(s)]  restored: sha256 626f4d33a05d3f60 identical
+   test: tests/test_d05_evaluation.py
+   2 failed, 49 passed, 2 warnings in 25.28s
+   FAILED test_a_match_written_before_this_change_still_replays
+   FAILED test_the_diagnostic_suggests_the_same_contact
+   cause: AssertionError: assert ('CONFIRM_PRI...458ee0e04d'}]) == ('CONTACT_PAR...r_id': None}])
+   cause: AssertionError: assert ['input_hash:...ded registry'] == []
+   cause: E   AssertionError: assert ('CONFIRM_PRI...458ee0e04d'}]) == ('CONTACT_PAR...r_id': None}])
+   cause: E   AssertionError: assert ['input_hash:...ded registry'] == []
+== E16 the distance in the criterion's row [src/turab/matching/rules.py, 1 site(s)]  restored: sha256 3a87a47c9d65a96a identical
+   test: tests/test_d05_evaluation.py
+   9 failed, 42 passed, 2 warnings in 25.15s
+   FAILED test_a_match_written_before_this_change_still_replays
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[0-NO-PASS-None]
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[30000000-NO-PASS-None]
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[30000001-NO-FAIL-BUDGET_EXCEEDED]
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[30000001-UNKNOWN-UNKNOWN-PRICE_NEGOTIATION_UNCONFIRMED]
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[30000001-YES-UNKNOWN-PRICE_NEGOTIATION_UNCONFIRMED]
+   FAILED test_the_figure_stands_in_the_snapshot_alone[27777777-NO-ELIGIBLE]
+   FAILED test_the_figure_stands_in_the_snapshot_alone[35777777-NO-REJECTED]
+   FAILED test_the_figure_stands_in_the_snapshot_alone[35777777-UNKNOWN-NEED_MORE_INFORMATION]
+   cause: AssertionError: 2222223
+   cause: AssertionError: 5777777
+   cause: AssertionError: assert ('FAIL', 'BUD...', {'dzd': 1}) == ('FAIL', 'BUD...CEEDED', None)
+   cause: AssertionError: assert ('PASS', None, {'dzd': 0}) == ('PASS', None, None)
+   cause: AssertionError: assert ('PASS', None...': -30000000}) == ('PASS', None, None)
+   cause: AssertionError: assert ('UNKNOWN', '...', {'dzd': 1}) == ('UNKNOWN', '...FIRMED', None)
+== E19 the task speaks of the offer's price [src/turab/services/matching_run.py, 1 site(s)]  restored: sha256 3eb9e92ebca28b44 identical
+   test: tests/test_d05_evaluation.py
+   1 failed, 50 passed, 2 warnings in 24.24s
+   FAILED test_a_price_not_stated_is_work_on_the_property
+   cause: E   assert ('CONFIRM_PRI...be0ebe7b4fe7') == ('CONFIRM_PRI...be0ebe7b4fe7')
+   cause: assert ('CONFIRM_PRI...be0ebe7b4fe7') == ('CONFIRM_PRI...be0ebe7b4fe7')
+== E23 the recorded next action not passed on [src/turab/matching/reconstruct.py, 1 site(s)]  restored: sha256 3dfc7a99b9bd316d identical
+   test: tests/test_d05_evaluation.py
+   1 failed, 50 passed, 2 warnings in 23.42s
+   FAILED test_a_match_written_before_this_change_still_replays
+   cause: E   turab.matching.registry.UnknownRuleVersion: action.next@0 is not implemented
+   cause: turab.matching.registry.UnknownRuleVersion: action.next@0 is not implemented
+== O2 no word in force only needs confirmation [src/turab/services/currency.py, 1 site(s)]  restored: sha256 ea2180faa25c1258 identical
+   test: tests/test_d05_opportunity.py
+   4 failed, 40 passed, 2 warnings in 34.36s
+   FAILED test_a_fact_changed_after_approval_refuses_the_share_and_is_recorded[_relation_ended-INVALID-reasons6]
+   FAILED test_the_table_has_these_two_facts_in_place_of_the_offers_two
+   FAILED test_the_worst_of_the_two_decides_and_each_failing_fact_is_named
+   FAILED test_what_would_stop_a_share_waits_for_the_share[relation]
+   cause: AssertionError: assert 'NEEDS_CONFIRMATION' == 'INVALID'
+   cause: AssertionError: assert {'WILLINGNESS...NVALID', ...}} == {'WILLINGNESS...ONFIRMATION'}}
+   cause: E   AssertionError: assert 'NEEDS_CONFIRMATION' == 'INVALID'
+   cause: E   AssertionError: assert {'WILLINGNESS...NVALID', ...}} == {'WILLINGNESS...ONFIRMATION'}}
+== O5 another party's word taken [src/turab/services/currency.py, 1 site(s)]  restored: sha256 ea2180faa25c1258 identical
+   test: tests/test_d05_opportunity.py
+   2 failed, 42 passed, 2 warnings in 34.14s
+   FAILED test_a_fact_changed_after_approval_refuses_the_share_and_is_recorded[_another_party-NEEDS_CONFIRMATION-reasons2]
+   FAILED test_a_fact_changed_since_the_run_refuses_the_approval[_another_party-NEEDS_CONFIRMATION-reasons2]
+   cause: AssertionError: {"opportunity_id":"7d4daed9-fe1d-49c8-b80a-d673afd82b2d","request_id":"53649320-ab93-41f5-91de-5a3ba81560d5","property_id":"7e30a03a-ed5c-470c-beb7-32dfd5
+   cause: E   AssertionError: {"opportunity_id":"7d4daed9-fe1d-49c8-b80a-d673afd82b2d","request_id":"53649320-ab93-41f5-91de-5a3ba81560d5","property_id":"7e30a03a-ed5c-470c-beb7-32
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== O8 another's refusal not looked for [src/turab/services/currency.py, 1 site(s)]  restored: sha256 ea2180faa25c1258 identical
+   test: tests/test_d05_opportunity.py
+   2 failed, 42 passed, 2 warnings in 31.78s
+   FAILED test_a_fact_changed_after_approval_refuses_the_share_and_is_recorded[_anothers_refusal-INVALID-reasons5]
+   FAILED test_a_fact_changed_since_the_run_refuses_the_approval[_anothers_refusal-INVALID-reasons5]
+   cause: AssertionError: {"opportunity_id":"e2fcc389-d5fe-4dd6-a376-4c17ea93c8b9","request_id":"74f5740f-d4a1-45f4-a782-6f965adf4a77","property_id":"d268e421-3f11-4ccd-a18c-8d0561
+   cause: E   AssertionError: {"opportunity_id":"e2fcc389-d5fe-4dd6-a376-4c17ea93c8b9","request_id":"74f5740f-d4a1-45f4-a782-6f965adf4a77","property_id":"d268e421-3f11-4ccd-a18c-8d
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== O11 the relations not locked [src/turab/services/currency.py, 1 site(s)]  restored: sha256 ea2180faa25c1258 identical
+   test: tests/test_d05_opportunity.py
+   2 failed, 42 passed, 2 warnings in 36.27s
+   FAILED test_a_share_waits_for_a_relation_being_ended_and_neither_deadlocks
+   FAILED test_an_approval_waits_for_a_relation_being_ended
+   cause: AssertionError: the share must wait for the end of the relation
+   cause: E   AssertionError: the share must wait for the end of the relation
+   cause: E   assert False
+   cause: assert False
+== O14 contact first asked for an offer only [src/turab/services/opportunity_commands.py, 1 site(s)]  restored: sha256 edde262c3d2bcc1c identical
+   test: tests/test_d05_opportunity.py
+   1 failed, 43 passed, 2 warnings in 34.90s
+   FAILED test_a_consent_asking_for_contact_first_refuses_the_share
+   cause: AssertionError: {"opportunity_id":"8e57244a-e477-4b26-bab5-680978a404e7","request_id":"d7755be0-c02f-4f1b-a4d3-48462b71a79d","property_id":"0466ccfb-8fda-42b3-ae14-f93021
+   cause: E   AssertionError: {"opportunity_id":"8e57244a-e477-4b26-bab5-680978a404e7","request_id":"d7755be0-c02f-4f1b-a4d3-48462b71a79d","property_id":"0466ccfb-8fda-42b3-ae14-f9
+== O17 a review's task speaks of the offer's price [src/turab/services/match_review.py, 1 site(s)]  restored: sha256 a5f40e17f229d96e identical
+   test: tests/test_d05_opportunity.py
+   1 failed, 43 passed, 2 warnings in 34.95s
+   FAILED test_more_information_raises_work_that_names_no_offer[PRICE_NOT_KNOWN-CONFIRM_PRICE-Confirm
+   cause: E   assert ('CONFIRM_PRI...b0112f17950')) == ('CONFIRM_PRI...b0112f17950'))
+   cause: assert ('CONFIRM_PRI...b0112f17950')) == ('CONFIRM_PRI...b0112f17950'))
+== O20 the sale read from the offer alone [src/turab/services/communication.py, 1 site(s)]  restored: sha256 856d2466c47d7a35 identical
+   test: tests/test_d05_opportunity.py
+   1 failed, 43 passed, 2 warnings in 40.08s
+   FAILED test_a_call_with_the_owner_or_the_buyer_is_recorded_on_it
+   cause: HTTP 422 field error: is not a SALE opportunity
+
+SURVIVING MUTATIONS: none
+
+######## RUN 2, part b ########
+D05: mutation evidence
+============================================================
+Base commit       : d8df45d0a16814931e2c9af634d3ee4ef7caae3e
+Source fingerprint: 2c09e85237aa9291409a834df807088fe6835cbe0991a0e9ede0555bc9ca5ecc
+Working tree      : CLEAN
+Recorded          : 2026-12-30 00:52:09 UTC
+Test file         : 4 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   149 passed, 2 warnings in 82.38s (0:01:22)
+== M2 any stance [db/migrations/versions/0013_willingness_statements.py, 1 site(s)]  restored: sha256 a5888c89a60b4010 identical
+   test: tests/test_migration_0013_willingness_statements.py
+   1 failed, 13 passed in 8.09s
+   FAILED test_a_statement_out_of_shape_is_refused[over1-ck_willingness_stance]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== M5 a statement rewritten [db/migrations/versions/0013_willingness_statements.py, 1 site(s)]  restored: sha256 a5888c89a60b4010 identical
+   test: tests/test_migration_0013_willingness_statements.py
+   4 failed, 10 passed in 8.11s
+   FAILED test_a_statement_cannot_be_rewritten[expected_price_dzd
+   FAILED test_a_statement_cannot_be_rewritten[permission_scope
+   FAILED test_a_statement_cannot_be_rewritten[stance
+   FAILED test_a_statement_cannot_be_rewritten[stated_at
+   cause: AssertionError: Regex pattern did not match.
+   cause: E   AssertionError: Regex pattern did not match.
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== M8 deleted with its property, party or recorder [db/migrations/versions/0013_willingness_statements.py, 3 site(s)]  restored: sha256 a5888c89a60b4010 identical
+   test: tests/test_migration_0013_willingness_statements.py
+   1 failed, 13 passed in 7.65s
+   FAILED test_the_property_the_party_and_the_recorder_are_kept
+   cause: AssertionError: assert {'parties': '...ccounts': 'c'} == {'properties'...ccounts': 'r'}
+   cause: E   AssertionError: assert {'parties': '...ccounts': 'c'} == {'properties'...ccounts': 'r'}
+== S1 the latest entered, not the latest said [src/turab/services/willingness.py, 1 site(s)]  restored: sha256 32e8faf4d2ea75b1 identical
+   test: tests/test_d05_willingness.py
+   2 failed, 38 passed, 2 warnings in 23.85s
+   FAILED test_the_latest_said_is_in_force_not_the_latest_entered
+   FAILED test_the_list_is_every_statement_the_latest_said_first
+   cause: AssertionError: assert ['a30e818a-4e...919a16de0977'] == ['87ff0f94-df...577333a27c37']
+   cause: E   AssertionError: assert ['a30e818a-4e...919a16de0977'] == ['87ff0f94-df...577333a27c37']
+   cause: E   assert (True is True and True is False)
+   cause: assert (True is True and True is False)
+== S4 the property not locked [src/turab/services/willingness.py, 1 site(s)]  restored: sha256 32e8faf4d2ea75b1 identical
+   test: tests/test_d05_willingness.py
+   1 failed, 39 passed, 2 warnings in 26.77s
+   FAILED test_a_statement_waits_for_whoever_holds_the_property
+   cause: E   assert not [<Response [201 Created]>]
+   cause: assert not [<Response [201 Created]>]
+== S7 beside an offer [src/turab/services/willingness.py, 1 site(s)]  restored: sha256 32e8faf4d2ea75b1 identical
+   test: tests/test_d05_willingness.py
+   2 failed, 38 passed, 2 warnings in 24.65s
+   FAILED test_a_property_with_an_offer_is_refused_whatever_its_state[DRAFT]
+   FAILED test_a_property_with_an_offer_is_refused_whatever_its_state[WITHDRAWN]
+   cause: AssertionError: {"willingness_statement_id":"4dca99a2-512d-4883-8073-a503c067e4b8","property_id":"152aebfb-8354-446b-b9cf-2760d0b1b88e","party_id":"3e9301f9-d73b-4ea3-a43
+   cause: AssertionError: {"willingness_statement_id":"9a6defc7-eeee-476d-b9e4-7595b928b52e","property_id":"4dba1787-6fc4-4c18-ad3c-c0ee144869fc","party_id":"02e14705-e5a9-4296-acf
+   cause: E   AssertionError: {"willingness_statement_id":"4dca99a2-512d-4883-8073-a503c067e4b8","property_id":"152aebfb-8354-446b-b9cf-2760d0b1b88e","party_id":"3e9301f9-d73b-4ea3
+   cause: E   AssertionError: {"willingness_statement_id":"9a6defc7-eeee-476d-b9e4-7595b928b52e","property_id":"4dba1787-6fc4-4c18-ad3c-c0ee144869fc","party_id":"02e14705-e5a9-4296
+== S10 the price in the provenance row [src/turab/services/willingness.py, 1 site(s)]  restored: sha256 32e8faf4d2ea75b1 identical
+   test: tests/test_d05_willingness.py
+   1 failed, 39 passed, 2 warnings in 26.49s
+   FAILED test_its_provenance_says_who_and_not_how_much
+   cause: AssertionError: assert {'value': {'s...ECLARED', ...} == {'value': {'w...ECLARED', ...}
+   cause: E   AssertionError: assert {'value': {'s...ECLARED', ...} == {'value': {'w...ECLARED', ...}
+== S13 a refusal that names a price [src/turab/api/routes/willingness.py, 1 site(s)]  restored: sha256 d43af5f825a053d3 identical
+   test: tests/test_d05_willingness.py
+   1 failed, 39 passed, 2 warnings in 24.45s
+   FAILED test_a_body_out_of_shape_is_refused[over3]
+   cause: E   psycopg.errors.CheckViolation: new row for relation "property_willingness_statements" violates check constraint "ck_willingness_refusal_without_terms"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "property_willingness_statements" violates check constraint "ck_willingness_refusa
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "property_willingness_statements" violates check constraint "ck_willingness_refusal_wi
+== E2 a refusal ignored [src/turab/matching/candidates.py, 1 site(s)]  restored: sha256 08f0c5c98558b8a0 identical
+   test: tests/test_d05_evaluation.py
+   2 failed, 49 passed, 2 warnings in 28.40s
+   FAILED test_a_refusal_in_force_stops_it_even_beside_a_willing_party
+   FAILED test_a_withdrawal_stops_it_and_a_new_word_restores_it
+   cause: AssertionError: assert [{'match_id':...': None, ...}] == []
+   cause: E   AssertionError: assert [{'match_id':...': None, ...}] == []
+== E5 the willing parties not counted [src/turab/matching/candidates.py, 1 site(s)]  restored: sha256 08f0c5c98558b8a0 identical
+   test: tests/test_d05_evaluation.py
+   1 failed, 50 passed, 2 warnings in 25.17s
+   FAILED test_of_several_willing_parties_the_last_to_speak_is_evaluated
+   cause: AssertionError: assert ('9362722b-1b...342f6e27b', 1) == ('9362722b-1b...342f6e27b', 2)
+   cause: E   AssertionError: assert ('9362722b-1b...342f6e27b', 1) == ('9362722b-1b...342f6e27b', 2)
+== E8 a stale statement passes [src/turab/matching/gates.py, 1 site(s)]  restored: sha256 7cf8003a40f8ae22 identical
+   test: tests/test_d05_evaluation.py
+   4 failed, 47 passed, 2 warnings in 24.86s
+   FAILED test_a_match_written_before_this_change_still_replays
+   FAILED test_an_old_statement_asks_for_the_owner_to_be_contacted
+   FAILED test_the_diagnostic_suggests_the_same_contact
+   FAILED test_willingness_is_fresh_for_the_window_of_an_offers_terms[age2-STALE-FAIL]
+   cause: AssertionError: assert 'PASS' == 'FAIL'
+   cause: AssertionError: assert ('ELIGIBLE', ...T_APPLICABLE') == ('NEEDS_CONFI...T_APPLICABLE')
+   cause: AssertionError: assert ['input_hash:...ded registry'] == []
+   cause: E   AssertionError: assert 'PASS' == 'FAIL'
+   cause: E   AssertionError: assert ('ELIGIBLE', ...T_APPLICABLE') == ('NEEDS_CONFI...T_APPLICABLE')
+   cause: E   AssertionError: assert ['input_hash:...ded registry'] == []
+== E11 no one asked to contact the owner [src/turab/matching/gates.py, 1 site(s)]  restored: sha256 7cf8003a40f8ae22 identical
+   test: tests/test_d05_evaluation.py
+   2 failed, 49 passed, 2 warnings in 24.66s
+   FAILED test_a_match_written_before_this_change_still_replays
+   FAILED test_an_old_statement_asks_for_the_owner_to_be_contacted
+   cause: AssertionError: assert None == {'type': 'CONTACT_PARTY', 'priority': 'NORMAL', 'subject': {'entity': 'PROPERTY', 'id': 'dd3a1e32-ad5d-44b2-a711-b91c4c7a6993', 'gate': 'FR
+   cause: AssertionError: assert ['input_hash:...ded registry'] == []
+   cause: E   AssertionError: assert None == {'type': 'CONTACT_PARTY', 'priority': 'NORMAL', 'subject': {'entity': 'PROPERTY', 'id': 'dd3a1e32-ad5d-44b2-a711-b91c4c7a6993', 'gate':
+   cause: E   AssertionError: assert ['input_hash:...ded registry'] == []
+== E14 the wording speaks of an offer [src/turab/matching/explain.py, 1 site(s)]  restored: sha256 d90c10066becc2be identical
+   test: tests/test_d05_evaluation.py
+   4 failed, 47 passed, 2 warnings in 24.82s
+   FAILED test_offers_and_a_statement_are_evaluated_in_one_run
+   FAILED test_without_a_current_consent_it_is_not_eligible[NOT_STARTED-UNKNOWN-PERMISSION_MISSING-NOT_STARTED]
+   FAILED test_without_a_current_consent_it_is_not_eligible[None-UNKNOWN-PERMISSION_MISSING-NO_CURRENT_BINDING]
+   FAILED test_without_a_current_consent_it_is_not_eligible[REVOKED-FAIL-CONSENT_REVOKED-ONLY_REVOKED_BINDINGS]
+   cause: E   assert ('PROPERTY', ... not started') == ('PROPERTY', ... not started')
+   cause: E   assert ('PROPERTY', ...e is revoked') == ('PROPERTY', ...e is revoked')
+   cause: E   assert ('PROPERTY', ...its property") == ('PROPERTY', ...his property')
+   cause: E   assert {'NO_CURRENT_...its property"} == {'NO_CURRENT_...his property'}
+   cause: assert ('PROPERTY', ... not started') == ('PROPERTY', ... not started')
+   cause: assert ('PROPERTY', ...e is revoked') == ('PROPERTY', ...e is revoked')
+== E17 the figure proposed as a relaxation [src/turab/matching/diagnostic_rules.py, 1 site(s)]  restored: sha256 626f4d33a05d3f60 identical
+   test: tests/test_d05_evaluation.py
+   4 failed, 47 passed, 2 warnings in 25.38s
+   FAILED test_a_match_written_before_this_change_still_replays
+   FAILED test_a_price_too_high_is_reported_with_no_figure_proposed
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[30000001-NO-FAIL-BUDGET_EXCEEDED]
+   FAILED test_the_figure_stands_in_the_snapshot_alone[35777777-NO-REJECTED]
+   cause: AssertionError: assert ['input_hash:...ded registry'] == []
+   cause: E   AssertionError: assert ['input_hash:...ded registry'] == []
+   cause: E   KeyError: 'asking_price_dzd'
+   cause: KeyError: 'asking_price_dzd'
+== E20 suggested without an offer [src/turab/services/discovery.py, 1 site(s)]  restored: sha256 a92947dbfdd7472f identical
+   test: tests/test_d05_evaluation.py
+   1 failed, 50 passed, 2 warnings in 23.71s
+   FAILED test_the_semantic_suggestions_keep_to_offers
+   cause: E   turab.matching.snapshots.SnapshotSubjectMissing: offer
+   cause: turab.matching.snapshots.SnapshotSubjectMissing: offer
+== E22 the statement's freshness not replayed [src/turab/matching/reconstruct.py, 1 site(s)]  restored: sha256 3dfc7a99b9bd316d identical
+   test: tests/test_d05_evaluation.py
+   2 failed, 49 passed, 2 warnings in 25.30s
+   FAILED test_a_match_on_a_statement_that_records_no_state_for_it_is_found
+   FAILED test_a_willingness_state_written_wrongly_is_found
+   cause: E   assert False
+   cause: assert False
+== O3 changed terms still valid [src/turab/services/currency.py, 1 site(s)]  restored: sha256 ea2180faa25c1258 identical
+   test: tests/test_d05_opportunity.py
+   8 failed, 36 passed, 2 warnings in 33.49s
+   FAILED test_a_fact_changed_after_approval_refuses_the_share_and_is_recorded[_another_party-NEEDS_CONFIRMATION-reasons2]
+   FAILED test_a_fact_changed_after_approval_refuses_the_share_and_is_recorded[_another_price-NEEDS_CONFIRMATION-reasons0]
+   FAILED test_a_fact_changed_after_approval_refuses_the_share_and_is_recorded[_now_negotiable-NEEDS_CONFIRMATION-reasons1]
+   FAILED test_a_fact_changed_since_the_run_refuses_the_approval[_another_party-NEEDS_CONFIRMATION-reasons2]
+   FAILED test_a_fact_changed_since_the_run_refuses_the_approval[_another_price-NEEDS_CONFIRMATION-reasons0]
+   FAILED test_a_fact_changed_since_the_run_refuses_the_approval[_now_negotiable-NEEDS_CONFIRMATION-reasons1]
+   FAILED test_the_table_has_these_two_facts_in_place_of_the_offers_two
+   FAILED test_the_worst_of_the_two_decides_and_each_failing_fact_is_named
+   cause: AssertionError: assert 'VALID' == 'NEEDS_CONFIRMATION'
+   cause: AssertionError: assert {'WILLINGNESS...NVALID', ...}} == {'WILLINGNESS...ONFIRMATION'}}
+   cause: AssertionError: {"opportunity_id":"1b50ea1b-8bb9-4f8e-8a07-c20bf0972f60","request_id":"adac321d-eac1-4990-9c44-b63e61631748","property_id":"e58fb42b-f111-40eb-a43a-f87d85
+   cause: AssertionError: {"opportunity_id":"32fa1feb-661e-4964-bf49-155565888d60","request_id":"aafece39-923e-4e69-8156-6ad8ec6c5fd5","property_id":"9ee042e3-407b-4efe-a0ca-9636d4
+   cause: AssertionError: {"opportunity_id":"6eab8f3b-b3a3-43b5-8d38-d5e33e27303b","request_id":"ad16abc8-3a75-4257-9be1-e7ef83e61585","property_id":"468af7a9-d1bb-408d-b317-34e5b3
+   cause: E   AssertionError: assert 'VALID' == 'NEEDS_CONFIRMATION'
+== O6 another price taken [src/turab/services/currency.py, 1 site(s)]  restored: sha256 ea2180faa25c1258 identical
+   test: tests/test_d05_opportunity.py
+   2 failed, 42 passed, 2 warnings in 32.58s
+   FAILED test_a_fact_changed_after_approval_refuses_the_share_and_is_recorded[_another_price-NEEDS_CONFIRMATION-reasons0]
+   FAILED test_a_fact_changed_since_the_run_refuses_the_approval[_another_price-NEEDS_CONFIRMATION-reasons0]
+   cause: AssertionError: {"opportunity_id":"2e769939-6d02-4fe6-9e64-ad0806c4a56b","request_id":"9c531727-66b3-4d73-8cef-bdb661f19e97","property_id":"d741a10d-b3c4-4117-a26a-af9503
+   cause: E   AssertionError: {"opportunity_id":"2e769939-6d02-4fe6-9e64-ad0806c4a56b","request_id":"9c531727-66b3-4d73-8cef-bdb661f19e97","property_id":"d741a10d-b3c4-4117-a26a-af
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== O9 the window of a request [src/turab/services/currency.py, 1 site(s)]  restored: sha256 ea2180faa25c1258 identical
+   test: tests/test_d05_opportunity.py
+   1 failed, 43 passed, 2 warnings in 33.01s
+   FAILED test_the_window_closes_to_the_second_after_approval[past2-NEEDS_CONFIRMATION]
+   cause: AssertionError: assert 'VALID' == 'NEEDS_CONFIRMATION'
+   cause: E   AssertionError: assert 'VALID' == 'NEEDS_CONFIRMATION'
+== O12 the relations locked after the property [src/turab/services/currency.py, 1 site(s)]  restored: sha256 ea2180faa25c1258 identical
+   test: tests/test_d05_opportunity.py
+   1 failed, 43 passed, 3 warnings in 37.27s
+   FAILED test_a_share_waits_for_a_relation_being_ended_and_neither_deadlocks
+   cause: E   KeyError: 'share'
+   cause: KeyError: 'share'
+== O15 a refusal speaks of an offer [src/turab/services/opportunity_commands.py, 1 site(s)]  restored: sha256 edde262c3d2bcc1c identical
+   test: tests/test_d05_opportunity.py
+   1 failed, 43 passed, 2 warnings in 34.93s
+   FAILED test_a_narrower_scope_said_since_refuses_the_share
+   cause: E   assert 'offer' not in "the offer's...AILS_ALLOWED"
+   cause: assert 'offer' not in "the offer's...AILS_ALLOWED"
+== O18 a review cannot ask for the owner [src/turab/services/match_review.py, 1 site(s)]  restored: sha256 a5f40e17f229d96e identical
+   test: tests/test_d05_opportunity.py
+   1 failed, 43 passed, 2 warnings in 35.49s
+   FAILED test_more_information_raises_work_that_names_no_offer[OWNER_WILLINGNESS_UNKNOWN-CONTACT_PARTY-Ask
+   cause: AssertionError: {"type":"about:blank","title":"Review reason not allowed","status":422,"code":"REVIEW_REASON_NOT_ALLOWED","trace_id":"0b66639a3a144e8e9aac51d0d7958a25","d
+   cause: E   AssertionError: {"type":"about:blank","title":"Review reason not allowed","status":422,"code":"REVIEW_REASON_NOT_ALLOWED","trace_id":"0b66639a3a144e8e9aac51d0d7958a25
+== O21 a stale statement not reported [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 ba13e6eeb268942b identical
+   test: tests/test_d05_opportunity.py
+   1 failed, 43 passed, 2 warnings in 40.71s
+   FAILED test_a_stale_statement_counts_where_an_offers_terms_would
+   cause: E   assert (0, 0, 4) == (2, 2, 4)
+   cause: assert (0, 0, 4) == (2, 2, 4)
+
+SURVIVING MUTATIONS: none
+
+######## RUN 2, part c ########
+D05: mutation evidence
+============================================================
+Base commit       : d8df45d0a16814931e2c9af634d3ee4ef7caae3e
+Source fingerprint: 2c09e85237aa9291409a834df807088fe6835cbe0991a0e9ede0555bc9ca5ecc
+Working tree      : CLEAN
+Recorded          : 2026-12-30 00:52:09 UTC
+Test file         : 4 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   149 passed, 2 warnings in 82.82s (0:01:22)
+== M3 a negative price [db/migrations/versions/0013_willingness_statements.py, 1 site(s)]  restored: sha256 a5888c89a60b4010 identical
+   test: tests/test_migration_0013_willingness_statements.py
+   1 failed, 13 passed in 8.45s
+   FAILED test_a_statement_out_of_shape_is_refused[over2-ck_willingness_price]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== M6 a statement deleted [db/migrations/versions/0013_willingness_statements.py, 1 site(s)]  restored: sha256 a5888c89a60b4010 identical
+   test: tests/test_migration_0013_willingness_statements.py
+   1 failed, 13 passed in 8.18s
+   FAILED test_a_statement_cannot_be_deleted
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== M9 the reason in another category [db/migrations/versions/0013_willingness_statements.py, 1 site(s)]  restored: sha256 a5888c89a60b4010 identical
+   test: tests/test_migration_0013_willingness_statements.py
+   1 failed, 13 passed in 8.33s
+   FAILED test_the_reason_code_is_the_specs
+   cause: E   assert ('MATCH', 'اس...mation", True) == ('FRESHNESS',...mation", True)
+   cause: assert ('MATCH', 'اس...mation", True) == ('FRESHNESS',...mation", True)
+== S2 of two at one moment, any [src/turab/services/willingness.py, 1 site(s)]  restored: sha256 32e8faf4d2ea75b1 identical
+   test: tests/test_d05_willingness.py
+   1 failed, 39 passed, 2 warnings in 24.45s
+   FAILED test_of_two_said_at_one_moment_the_later_recorded_is_in_force
+   cause: E   assert False is True
+   cause: assert False is True
+== S5 an alias accepted [src/turab/services/willingness.py, 1 site(s)]  restored: sha256 32e8faf4d2ea75b1 identical
+   test: tests/test_d05_willingness.py
+   1 failed, 39 passed, 2 warnings in 24.81s
+   FAILED test_an_alias_is_refused
+   cause: AssertionError: {"willingness_statement_id":"2076d578-0c78-49d7-9ba2-dbe5abacb9d3","property_id":"b87f7b06-eb7d-4f74-a0df-3448b622c632","party_id":"030baf63-6702-4a7a-bf9
+   cause: E   AssertionError: {"willingness_statement_id":"2076d578-0c78-49d7-9ba2-dbe5abacb9d3","property_id":"b87f7b06-eb7d-4f74-a0df-3448b622c632","party_id":"030baf63-6702-4a7a
+== S8 by a party with no relation in force [src/turab/services/willingness.py, 1 site(s)]  restored: sha256 32e8faf4d2ea75b1 identical
+   test: tests/test_d05_willingness.py
+   1 failed, 39 passed, 2 warnings in 25.61s
+   FAILED test_a_party_with_no_relation_in_force_is_refused
+   cause: AssertionError: {"willingness_statement_id":"22eb3e5f-0afa-4592-9107-5dd300e1081d","property_id":"6badc6a8-7929-4487-ae44-575a2db72dd1","party_id":"5988acf2-b60a-4687-b9c
+   cause: E   AssertionError: {"willingness_statement_id":"22eb3e5f-0afa-4592-9107-5dd300e1081d","property_id":"6badc6a8-7929-4487-ae44-575a2db72dd1","party_id":"5988acf2-b60a-4687
+== S11 a customer records one [src/turab/api/routes/willingness.py, 1 site(s)]  restored: sha256 d43af5f825a053d3 identical
+   test: tests/test_d05_willingness.py
+   1 failed, 39 passed, 2 warnings in 25.55s
+   FAILED test_only_staff_record_and_only_staff_read
+   cause: AssertionError: {"willingness_statement_id":"cc16cf19-902e-4f96-b836-c584b75c58c3","property_id":"2f9528c4-f032-4b64-8dcd-9c1f29542a63","party_id":"e4ed001d-0b4d-4eb9-913
+   cause: E   AssertionError: {"willingness_statement_id":"cc16cf19-902e-4f96-b836-c584b75c58c3","property_id":"2f9528c4-f032-4b64-8dcd-9c1f29542a63","party_id":"e4ed001d-0b4d-4eb9
+== S14 a time without an offset [src/turab/api/routes/willingness.py, 1 site(s)]  restored: sha256 d43af5f825a053d3 identical
+   test: tests/test_d05_willingness.py
+   1 failed, 39 passed, 2 warnings in 24.50s
+   FAILED test_a_body_out_of_shape_is_refused[over13]
+   cause: E   TypeError: can't compare offset-naive and offset-aware datetimes
+   cause: TypeError: can't compare offset-naive and offset-aware datetimes
+== E3 only the last to speak may refuse [src/turab/matching/candidates.py, 1 site(s)]  restored: sha256 08f0c5c98558b8a0 identical
+   test: tests/test_d05_evaluation.py
+   1 failed, 50 passed, 2 warnings in 28.66s
+   FAILED test_a_refusal_in_force_stops_it_even_beside_a_willing_party
+   cause: AssertionError: assert [{'match_id':...': None, ...}] == []
+   cause: E   AssertionError: assert [{'match_id':...': None, ...}] == []
+== E6 a property with an offer follows the statement [src/turab/matching/candidates.py, 1 site(s)]  restored: sha256 08f0c5c98558b8a0 identical
+   test: tests/test_d05_evaluation.py
+   1 failed, 50 passed, 2 warnings in 24.46s
+   FAILED test_a_property_with_an_offer_follows_its_offers_and_not_the_statement
+   cause: AssertionError: assert [{'match_id':...': None, ...}] == []
+   cause: E   AssertionError: assert [{'match_id':...': None, ...}] == []
+== E9 anyone's consent on the property counts [src/turab/matching/snapshots.py, 1 site(s)]  restored: sha256 1d7883b8fa564bb8 identical
+   test: tests/test_d05_evaluation.py
+   1 failed, 50 passed, 2 warnings in 24.13s
+   FAILED test_another_partys_consent_does_not_count
+   cause: AssertionError: assert 'PASS' == 'UNKNOWN'
+   cause: E   AssertionError: assert 'PASS' == 'UNKNOWN'
+== E12 an action on an offer that is not there [src/turab/matching/gates.py, 1 site(s)]  restored: sha256 7cf8003a40f8ae22 identical
+   test: tests/test_d05_evaluation.py
+   5 failed, 46 passed, 2 warnings in 24.12s
+   FAILED test_a_match_written_before_this_change_still_replays
+   FAILED test_a_price_not_stated_is_work_on_the_property
+   FAILED test_without_a_current_consent_it_is_not_eligible[NOT_STARTED-UNKNOWN-PERMISSION_MISSING-NOT_STARTED]
+   FAILED test_without_a_current_consent_it_is_not_eligible[None-UNKNOWN-PERMISSION_MISSING-NO_CURRENT_BINDING]
+   FAILED test_without_a_current_consent_it_is_not_eligible[REVOKED-FAIL-CONSENT_REVOKED-ONLY_REVOKED_BINDINGS]
+   cause: AssertionError: assert ('CONFIRM_PER..._OFFER', None) == ('CONFIRM_PER...216fe7d8e81d')
+   cause: AssertionError: assert ('CONFIRM_PER..._OFFER', None) == ('CONFIRM_PER...77a80c9f1440')
+   cause: AssertionError: assert ('CONFIRM_PER..._OFFER', None) == ('CONFIRM_PER...9fe544209e9b')
+   cause: AssertionError: assert ('NEED_MORE_I..._OFFER', None) == ('NEED_MORE_I...992ab77aa424')
+   cause: AssertionError: assert ['input_hash:...ded registry'] == []
+   cause: E   AssertionError: assert ('CONFIRM_PER..._OFFER', None) == ('CONFIRM_PER...216fe7d8e81d')
+== E15 the figure in the criterion's row [src/turab/matching/rules.py, 1 site(s)]  restored: sha256 3a87a47c9d65a96a identical
+   test: tests/test_d05_evaluation.py
+   10 failed, 41 passed, 2 warnings in 24.14s
+   FAILED test_a_match_written_before_this_change_still_replays
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[0-NO-PASS-None]
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[30000000-NO-PASS-None]
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[30000001-NO-FAIL-BUDGET_EXCEEDED]
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[30000001-UNKNOWN-UNKNOWN-PRICE_NEGOTIATION_UNCONFIRMED]
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[30000001-YES-UNKNOWN-PRICE_NEGOTIATION_UNCONFIRMED]
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[None-NO-UNKNOWN-PRICE_NOT_KNOWN]
+   FAILED test_the_figure_stands_in_the_snapshot_alone[27777777-NO-ELIGIBLE]
+   FAILED test_the_figure_stands_in_the_snapshot_alone[35777777-NO-REJECTED]
+   FAILED test_the_figure_stands_in_the_snapshot_alone[35777777-UNKNOWN-NEED_MORE_INFORMATION]
+   cause: AssertionError: 27777777
+   cause: AssertionError: 35777777
+   cause: AssertionError: assert ['input_hash:...ded registry'] == []
+   cause: AssertionError: assert {'price_negot...ce_stated': 0} == {'expected_pr...tiable': 'NO'}
+   cause: AssertionError: assert {'price_negot...ed': 30000000} == {'expected_pr...tiable': 'NO'}
+   cause: AssertionError: assert {'price_negot...ed': 30000001} == {'expected_pr...e': 'UNKNOWN'}
+== E18 the price not read [src/turab/matching/rules.py, 1 site(s)]  restored: sha256 3a87a47c9d65a96a identical
+   test: tests/test_d05_evaluation.py
+   16 failed, 35 passed, 2 warnings in 25.20s
+   FAILED test_a_match_written_before_this_change_still_replays
+   FAILED test_a_near_match_on_another_criterion_is_relaxed_as_ever
+   FAILED test_a_price_too_high_is_reported_with_no_figure_proposed
+   FAILED test_a_willing_owner_is_evaluated_with_no_offer_against_the_exact_statement
+   FAILED test_an_old_statement_asks_for_the_owner_to_be_contacted
+   FAILED test_the_diagnostic_suggests_the_same_contact
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[0-NO-PASS-None]
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[30000000-NO-PASS-None]
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[30000001-NO-FAIL-BUDGET_EXCEEDED]
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[30000001-UNKNOWN-UNKNOWN-PRICE_NEGOTIATION_UNCONFIRMED]
+   FAILED test_the_expected_price_is_judged_by_the_table_approved_for_sale[30000001-YES-UNKNOWN-PRICE_NEGOTIATION_UNCONFIRMED]
+   FAILED test_the_figure_stands_in_the_snapshot_alone[27777777-NO-ELIGIBLE]
+   FAILED test_the_figure_stands_in_the_snapshot_alone[35777777-NO-REJECTED]
+   FAILED test_without_a_current_consent_it_is_not_eligible[NOT_STARTED-UNKNOWN-PERMISSION_MISSING-NOT_STARTED]
+   FAILED test_without_a_current_consent_it_is_not_eligible[None-UNKNOWN-PERMISSION_MISSING-NO_CURRENT_BINDING]
+   FAILED test_without_a_current_consent_it_is_not_eligible[REVOKED-FAIL-CONSENT_REVOKED-ONLY_REVOKED_BINDINGS]
+   cause: AssertionError: assert 'NEED_MORE_INFORMATION' == 'ELIGIBLE'
+   cause: AssertionError: assert 'NEED_MORE_INFORMATION' == 'REJECTED'
+   cause: AssertionError: assert ('NEED_MORE_I...', None, None) == ('ELIGIBLE', None, None)
+   cause: AssertionError: assert ('NEED_MORE_I...N', 'UNKNOWN') == ('NEEDS_CONFI...N', 'UNKNOWN')
+   cause: AssertionError: assert ('NEED_MORE_I...TION', 'FAIL') == ('NEEDS_CONFIRMATION', 'FAIL')
+   cause: AssertionError: assert ('NEED_MORE_I...T_APPLICABLE') == ('NEEDS_CONFI...T_APPLICABLE')
+== E21 an old next action replayed by the new version [src/turab/matching/explain.py, 1 site(s)]  restored: sha256 d90c10066becc2be identical
+   test: tests/test_d05_evaluation.py
+   1 failed, 50 passed, 2 warnings in 23.43s
+   FAILED test_a_match_written_before_this_change_still_replays
+   cause: E   turab.matching.registry.UnknownRuleVersion: action.next@0 is not implemented
+   cause: turab.matching.registry.UnknownRuleVersion: action.next@0 is not implemented
+== O1 a refusal only needs confirmation [src/turab/services/currency.py, 1 site(s)]  restored: sha256 ea2180faa25c1258 identical
+   test: tests/test_d05_opportunity.py
+   5 failed, 39 passed, 2 warnings in 35.05s
+   FAILED test_a_fact_changed_after_approval_refuses_the_share_and_is_recorded[_a_refusal-INVALID-reasons4]
+   FAILED test_a_fact_changed_after_approval_refuses_the_share_and_is_recorded[_anothers_refusal-INVALID-reasons5]
+   FAILED test_the_table_has_these_two_facts_in_place_of_the_offers_two
+   FAILED test_the_worst_of_the_two_decides_and_each_failing_fact_is_named
+   FAILED test_what_would_stop_a_share_waits_for_the_share[refusal]
+   cause: AssertionError: assert 'NEEDS_CONFIRMATION' == 'INVALID'
+   cause: AssertionError: assert {'WILLINGNESS...ONFIRMATION'}} == {'WILLINGNESS...ONFIRMATION'}}
+   cause: E   AssertionError: assert 'NEEDS_CONFIRMATION' == 'INVALID'
+   cause: E   AssertionError: assert {'WILLINGNESS...ONFIRMATION'}} == {'WILLINGNESS...ONFIRMATION'}}
+== O4 an offer made since still valid [src/turab/services/currency.py, 1 site(s)]  restored: sha256 ea2180faa25c1258 identical
+   test: tests/test_d05_opportunity.py
+   5 failed, 39 passed, 2 warnings in 33.72s
+   FAILED test_a_fact_changed_after_approval_refuses_the_share_and_is_recorded[_an_offer-NEEDS_CONFIRMATION-reasons3]
+   FAILED test_a_fact_changed_since_the_run_refuses_the_approval[_an_offer-NEEDS_CONFIRMATION-reasons3]
+   FAILED test_the_table_has_these_two_facts_in_place_of_the_offers_two
+   FAILED test_the_worst_of_the_two_decides_and_each_failing_fact_is_named
+   FAILED test_what_would_stop_a_share_waits_for_the_share[offer]
+   cause: AssertionError: assert 'VALID' == 'NEEDS_CONFIRMATION'
+   cause: AssertionError: assert {'WILLINGNESS...NVALID', ...}} == {'WILLINGNESS...ONFIRMATION'}}
+   cause: AssertionError: {"opportunity_id":"954dd2b1-3f8e-444e-96ff-1c8c7c3ba56c","request_id":"fa6e0c6a-4bb5-4031-b30e-0b51c428acc9","property_id":"10d6ca7c-d39d-4727-9be6-7346da
+   cause: E   AssertionError: assert 'VALID' == 'NEEDS_CONFIRMATION'
+   cause: E   AssertionError: assert {'WILLINGNESS...NVALID', ...}} == {'WILLINGNESS...ONFIRMATION'}}
+   cause: E   AssertionError: {"opportunity_id":"954dd2b1-3f8e-444e-96ff-1c8c7c3ba56c","request_id":"fa6e0c6a-4bb5-4031-b30e-0b51c428acc9","property_id":"10d6ca7c-d39d-4727-9be6-73
+== O7 another negotiability taken [src/turab/services/currency.py, 1 site(s)]  restored: sha256 ea2180faa25c1258 identical
+   test: tests/test_d05_opportunity.py
+   2 failed, 42 passed, 2 warnings in 32.68s
+   FAILED test_a_fact_changed_after_approval_refuses_the_share_and_is_recorded[_now_negotiable-NEEDS_CONFIRMATION-reasons1]
+   FAILED test_a_fact_changed_since_the_run_refuses_the_approval[_now_negotiable-NEEDS_CONFIRMATION-reasons1]
+   cause: AssertionError: {"opportunity_id":"e59358df-dcdf-418f-ba9c-e7cc2003a45a","request_id":"86cb97f5-8edf-47ea-b222-a86c602aa0da","property_id":"93744dc0-a8db-4ecf-b8ae-36a376
+   cause: E   AssertionError: {"opportunity_id":"e59358df-dcdf-418f-ba9c-e7cc2003a45a","request_id":"86cb97f5-8edf-47ea-b222-a86c602aa0da","property_id":"93744dc0-a8db-4ecf-b8ae-36
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== O10 the permission read on the old statement [src/turab/services/currency.py, 1 site(s)]  restored: sha256 ea2180faa25c1258 identical
+   test: tests/test_d05_opportunity.py
+   3 failed, 41 passed, 2 warnings in 34.58s
+   FAILED test_a_narrower_scope_said_since_refuses_the_share
+   FAILED test_a_newer_statement_with_the_same_terms_counts[_another_scope]
+   FAILED test_a_newer_statement_with_the_same_terms_counts[_restated]
+   cause: AssertionError: assert '509d3111-35ac-4175-948a-9d5c6c04c207' != '509d3111-35ac-4175-948a-9d5c6c04c207'
+   cause: AssertionError: assert 'ccefb44e-775f-402b-b61e-95b6abf530e4' != 'ccefb44e-775f-402b-b61e-95b6abf530e4'
+   cause: AssertionError: {"opportunity_id":"44564ad2-4e41-403f-9a98-77446dc395bb","request_id":"24a092be-5d80-46f6-817d-25ac47f08da9","property_id":"55a21366-8cfd-4025-b3c8-f9c0d9
+   cause: E   AssertionError: assert '509d3111-35ac-4175-948a-9d5c6c04c207' != '509d3111-35ac-4175-948a-9d5c6c04c207'
+   cause: E   AssertionError: assert 'ccefb44e-775f-402b-b61e-95b6abf530e4' != 'ccefb44e-775f-402b-b61e-95b6abf530e4'
+   cause: E   AssertionError: {"opportunity_id":"44564ad2-4e41-403f-9a98-77446dc395bb","request_id":"24a092be-5d80-46f6-817d-25ac47f08da9","property_id":"55a21366-8cfd-4025-b3c8-f9
+== O13 a refusal in flight not waited for [src/turab/services/currency.py, 1 site(s)]  restored: sha256 ea2180faa25c1258 identical
+   test: tests/test_d05_opportunity.py
+   1 failed, 43 passed, 2 warnings in 36.36s
+   FAILED test_an_approval_waits_for_a_refusal_in_flight_and_reads_it
+   cause: AssertionError: the approval must wait for the refusal
+   cause: E   AssertionError: the approval must wait for the refusal
+== O16 a later match said to be of an offer [src/turab/services/match_review.py, 1 site(s)]  restored: sha256 a5f40e17f229d96e identical
+   test: tests/test_d05_opportunity.py
+   1 failed, 43 passed, 2 warnings in 34.72s
+   FAILED test_an_older_match_is_superseded_by_the_one_on_the_newer_statement
+   cause: AssertionError: assert 'offer' not in 'a later eva...w that match'
+   cause: E   AssertionError: assert 'offer' not in 'a later eva...w that match'
+== O19 a call with the owner refused [src/turab/services/communication.py, 1 site(s)]  restored: sha256 856d2466c47d7a35 identical
+   test: tests/test_d05_opportunity.py
+   1 failed, 43 passed, 2 warnings in 38.16s
+   FAILED test_a_call_with_the_owner_or_the_buyer_is_recorded_on_it
+   cause: HTTP 422 field error: is neither the opportunity's buyer nor its seller
+== O22 another's word refreshes it in the report [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 ba13e6eeb268942b identical
+   test: tests/test_d05_opportunity.py
+   1 failed, 43 passed, 2 warnings in 39.48s
+   FAILED test_a_stale_statement_counts_where_an_offers_terms_would
+   cause: E   assert (1, 1, 4) == (2, 2, 4)
+   cause: assert (1, 1, 4) == (2, 2, 4)
+
+SURVIVING MUTATIONS: none
+
+######## RUN 3, part 1 ########
+Slice 10 step 3 mutations: the pilot report
+============================================================
+Base commit       : d8df45d0a16814931e2c9af634d3ee4ef7caae3e
+Source fingerprint: 2c09e85237aa9291409a834df807088fe6835cbe0991a0e9ede0555bc9ca5ecc
+Working tree      : CLEAN
+Recorded          : 2026-12-30 01:10:23 UTC
+Test file         : tests/test_slice10_step3.py
+
+=== baseline (no mutation) ===
+   47 passed, 2 warnings in 22.41s
+== Q12 the offer's terms are not read [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 ba13e6eeb268942b identical
+   1 failed, 46 passed, 2 warnings in 22.65s
+   FAILED test_an_opportunity_valid_in_its_column_may_be_stale
+   cause: AssertionError: assert {'rate': {'nu...erty': 1, ...} == {'rate': {'nu...ffer': 1, ...}
+   cause: E   AssertionError: assert {'rate': {'nu...erty': 1, ...} == {'rate': {'nu...ffer': 1, ...}
+
+SURVIVING MUTATIONS: none
+
+######## RUN 3, part 2 ########
+TURAB — Slice 4 step 7: which run decision, refusal or record fails which test
+============================================================
+Base commit       : d8df45d0a16814931e2c9af634d3ee4ef7caae3e
+Source fingerprint: 2c09e85237aa9291409a834df807088fe6835cbe0991a0e9ede0555bc9ca5ecc
+Working tree      : CLEAN
+Recorded          : 2026-12-30 01:10:23 UTC
+Test file         : tests/test_slice4_step7.py
+
+=== baseline (no mutation) ===
+   90 passed, 2 warnings in 31.12s
+== D8 the summary carries no wording for the permission basis [src/turab/matching/explain.py, 1 site(s)]  restored: sha256 d90c10066becc2be identical
+   2 failed, 88 passed, 2 warnings in 30.01s
+   FAILED test_permission_missing_is_worded_from_its_basis
+   FAILED test_the_blocker_summary_counts_a_candidate_once_per_key
+   cause: E   KeyError: 'wording'
+   cause: KeyError: 'wording'
+== A4 the offer reconfirmed before the request [src/turab/matching/gates.py, 1 site(s)]  restored: sha256 7cf8003a40f8ae22 identical
+   90 passed, 2 warnings in 29.02s
+
+SURVIVING MUTATIONS: A4 the offer reconfirmed before the request
+
+######## RUN 3, part 3 ########
+D05: mutation evidence
+============================================================
+Base commit       : d8df45d0a16814931e2c9af634d3ee4ef7caae3e
+Source fingerprint: fe25074ad6b4dafc731d7739869adfcc40ff38976662dae2d64c065082b8a807
+Working tree      : DIRTY
+M db/dev/mutate_d05.py
+ M db/dev/mutate_slice4_step7.py
+Recorded          : 2026-12-30 01:12:27 UTC
+Test file         : 4 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   149 passed, 2 warnings in 70.31s (0:01:10)
+== E24 the offer reconfirmed before the request [src/turab/matching/gates.py, 1 site(s)]  restored: sha256 7cf8003a40f8ae22 identical
+   test: tests/test_d05_evaluation.py
+   2 failed, 49 passed, 2 warnings in 22.39s
+   FAILED test_a_match_written_before_this_change_still_replays
+   FAILED test_the_new_next_action_is_the_old_one_for_every_offer
+   cause: AssertionError: assert ['input_hash:...ded registry'] == []
+   cause: AssertionError: assert {'type': 'CON..._STALE', ...}} == {'type': 'REC..._STALE', ...}}
+   cause: E   AssertionError: assert ['input_hash:...ded registry'] == []
+   cause: E   AssertionError: assert {'type': 'CON..._STALE', ...}} == {'type': 'REC..._STALE', ...}}
+
+SURVIVING MUTATIONS: none
+
+######## RUN 3, part 4 ########
+TURAB — Slice 4 step 7: which run decision, refusal or record fails which test
+============================================================
+Base commit       : d8df45d0a16814931e2c9af634d3ee4ef7caae3e
+Source fingerprint: fe25074ad6b4dafc731d7739869adfcc40ff38976662dae2d64c065082b8a807
+Working tree      : DIRTY
+M db/dev/mutate_d05.py
+ M db/dev/mutate_slice4_step7.py
+Recorded          : 2026-12-30 01:12:27 UTC
+Test file         : tests/test_slice4_step7.py
+
+=== baseline (no mutation) ===
+   90 passed, 2 warnings in 31.24s
+== A4 the offer reconfirmed before the request [src/turab/matching/gates.py, 1 site(s)]  restored: sha256 7cf8003a40f8ae22 identical
+   2 failed, 88 passed, 2 warnings in 29.63s
+   FAILED test_reconfirmation_comes_before_permission_in_a_fixed_order[freshness0-RECONFIRM_REQUEST-REQUEST]
+   FAILED test_reconfirmation_comes_before_permission_in_a_fixed_order[freshness1-RECONFIRM_PROPERTY-PROPERTY]
+   cause: AssertionError: assert ('CONFIRM_PRI...Y_OFFER', 'o') == ('RECONFIRM_P...ROPERTY', 'p')
+   cause: AssertionError: assert ('CONFIRM_PRI...Y_OFFER', 'o') == ('RECONFIRM_R...REQUEST', 'r')
+   cause: E   AssertionError: assert ('CONFIRM_PRI...Y_OFFER', 'o') == ('RECONFIRM_P...ROPERTY', 'p')
+   cause: E   AssertionError: assert ('CONFIRM_PRI...Y_OFFER', 'o') == ('RECONFIRM_R...REQUEST', 'r')
+
+SURVIVING MUTATIONS: none
+
