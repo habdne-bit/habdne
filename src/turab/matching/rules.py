@@ -89,6 +89,33 @@ def transaction_intent_v1(criterion, request, prop, offer):
                             "evidence": "NO_CLAIM_LINK"}}
 
 
+@REGISTRY.register("criterion.transaction_intent", "2")
+def transaction_intent_v2(criterion, request, prop, offer):
+    """TRANSACTION_INTENT (C01). The candidate set already evaluates only
+    offers of the request's type, and the frozen trigger forbids the rest.
+    The result is recorded so that a reviewer reconstructs it.
+
+    Version 2 (D05): a property evaluated on its owner's statement
+    (`kind: "POTENTIAL"`) says so in its basis. For an offer it is version 1."""
+    operator = criterion["operator"]
+    wanted = criterion["value"] if operator in ("IN", "NOT_IN") else [criterion["value"]]
+    offer_type = None if offer is None else offer.get("transaction_type")
+    served = {"SALE": "BUY", "RENT": "RENT"}.get(offer_type)
+    base = {"property_value": offer_type, "delta": None, "evidence_level": None,
+            "evidence_claim_id": None}
+    if served is None:
+        return {**base, "compatibility": "UNKNOWN", "reason_code": None,
+                "explanation": {"basis": "NO_EVALUATED_OFFER", "evidence": "NO_CLAIM_LINK"}}
+    inside = served in wanted
+    if operator in ("NEQ", "NOT_IN"):
+        inside = not inside
+    return {**base, "compatibility": "PASS" if inside else "FAIL", "reason_code": None,
+            "explanation": {"basis": ("WILLINGNESS_TRANSACTION_TYPE" if offer.get("kind") == "POTENTIAL"
+                                      else "OFFER_TRANSACTION_TYPE"), "offer_serves": served,
+                            "evidence": "NO_CLAIM_LINK"}}
+
+
+
 @REGISTRY.register("criterion.property_type", "1")
 def property_type_v1(criterion, request, prop, offer):
     """PROPERTY_TYPE against `properties.property_type`, which is NOT NULL in
@@ -169,6 +196,59 @@ def budget_max_sale_v1(criterion, request, prop, offer):
     return {**base, "compatibility": "UNKNOWN", "reason_code": "PRICE_NEGOTIATION_UNCONFIRMED",
             "explanation": {"basis": "PRICE_ABOVE_MAX_NEGOTIATION_UNCONFIRMED",
                             "evidence": "NO_CLAIM_LINK"}}
+
+
+@REGISTRY.register("criterion.budget_max_sale", "2")
+def budget_max_sale_v2(criterion, request, prop, offer):
+    """BUDGET_MAX for a SALE offer: the table of G4-5, approved for SALE.
+
+    | case | result | reason |
+    |---|---|---|
+    | max is null | UNKNOWN | — |
+    | ask is null | UNKNOWN | PRICE_NOT_KNOWN |
+    | ask <= max | PASS | — |
+    | ask > max, exp <= max | PASS (internal; R9.3) | — |
+    | ask > max, negotiable YES | UNKNOWN | PRICE_NEGOTIATION_UNCONFIRMED |
+    | ask > max, negotiable NO | FAIL | BUDGET_EXCEEDED |
+    | ask > max, negotiable UNKNOWN | UNKNOWN | PRICE_NEGOTIATION_UNCONFIRMED |
+
+    RENT is G4-5R, OPEN: this rule refuses anything but SALE.
+
+    Version 2 (D05, plan §4): with no offer (`kind: "POTENTIAL"`), the price
+    the owner expects stands where the asking price would. It is private: the
+    row says whether one was stated, never the figure nor the distance from
+    the maximum. For an offer it is version 1.
+    """
+    if offer is None or offer.get("transaction_type") != "SALE":
+        raise RuntimeError("budget_max_sale evaluates SALE offers only; a RENT price has no "
+                           "approved rule (G4-5R is open)")
+    maximum = criterion["value"]
+    private = offer.get("kind") == "POTENTIAL"
+    ask = offer.get("expected_price_dzd" if private else "asking_price_dzd")
+    negotiable = offer.get("price_negotiable")
+    shown = {"expected_price_stated": ask is not None} if private else {"asking_price_dzd": ask}
+    base = {"property_value": {**shown, "price_negotiable": negotiable},
+            "delta": (None if private or maximum is None or ask is None
+                      else {"dzd": ask - maximum}),
+            "evidence_level": None, "evidence_claim_id": None}
+    if maximum is None:
+        return {**base, "compatibility": "UNKNOWN", "reason_code": None,
+                "explanation": {"basis": "BUDGET_MAX_NOT_STATED", "evidence": "NO_CLAIM_LINK"}}
+    if ask is None:
+        return {**base, "compatibility": "UNKNOWN", "reason_code": "PRICE_NOT_KNOWN",
+                "explanation": {"basis": "PRICE_NOT_KNOWN", "evidence": "NO_CLAIM_LINK"}}
+    expectation = offer.get("seller_expectation_dzd")
+    if ask <= maximum or (expectation is not None and expectation <= maximum):
+        return {**base, "compatibility": "PASS", "reason_code": None,
+                "explanation": {"basis": "PRICE_COMPATIBLE", "evidence": "NO_CLAIM_LINK"}}
+    if negotiable == "NO":
+        return {**base, "compatibility": "FAIL", "reason_code": "BUDGET_EXCEEDED",
+                "explanation": {"basis": "PRICE_ABOVE_MAX_NOT_NEGOTIABLE",
+                                "evidence": "NO_CLAIM_LINK"}}
+    return {**base, "compatibility": "UNKNOWN", "reason_code": "PRICE_NEGOTIATION_UNCONFIRMED",
+            "explanation": {"basis": "PRICE_ABOVE_MAX_NEGOTIATION_UNCONFIRMED",
+                            "evidence": "NO_CLAIM_LINK"}}
+
 
 
 @REGISTRY.register("criterion.area_min", "1")

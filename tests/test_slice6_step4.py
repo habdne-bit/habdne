@@ -115,8 +115,8 @@ def test_a_row_the_run_wrote_is_format_2_and_replays(client, engine, ids):
     summary = row["blocker_summary"]
     assert summary["format"] == "turab.blocker-summary/2"
     assert summary["versions"] == {"value": "diagnostic.value@1",
-                                   "actions": "diagnostic.actions@1",
-                                   "relaxation": "diagnostic.relaxation@1"}
+                                   "actions": "diagnostic.actions@2",
+                                   "relaxation": "diagnostic.relaxation@2"}
     assert [e["stored"] for e in summary["evaluated"]] == ["NEW", "NEW"]
     assert row["suggested_actions"] and row["relaxation_scenarios"]
     assert summary["excluded_counts"] and summary["requested_location_chains"]

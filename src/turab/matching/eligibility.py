@@ -51,7 +51,7 @@ A never-confirmed state has no seeded code. Its reason is null, and its
 basis is NEVER_CONFIRMED.
 
 **Pinned (review of a5ea6f5).** The gates and the precedence are the pinned
-functions of `gates.py` (`freshness.gate@1`, `permission.gate@1`,
+functions of `gates.py` (`freshness.gate@2`, `permission.gate@2`,
 `eligibility.precedence@1`). This module only wires them, and records
 their versions in `Eligibility.engine`.
 
@@ -67,15 +67,15 @@ from turab.matching.registry import REGISTRY
 
 #: The pinned functions this module runs (review of a5ea6f5), `id@version`.
 #: The logic lives in `gates.py`; this module wires their inputs together.
-ENGINE = {"freshness_gate": ("freshness.gate", "1"),
-          "permission_gate": ("permission.gate", "1"),
+ENGINE = {"freshness_gate": ("freshness.gate", "2"),
+          "permission_gate": ("permission.gate", "2"),
           "precedence": ("eligibility.precedence", "1")}
 
-#: The FRESHNESS codes `freshness.gate@1` emits, per subject; read by tests
+#: The FRESHNESS codes `freshness.gate@2` emits, per subject; read by tests
 #: that check them against the seed (`gates.freshness_gate_v1` holds its own
 #: copy, being self-contained).
 FRESHNESS_SUBJECTS = (("request", "REQUEST_STALE"), ("property", "PROPERTY_STALE"),
-                      ("offer", "OFFER_STALE"))
+                      ("offer", "OFFER_STALE"), ("willingness", "OWNER_WILLINGNESS_UNKNOWN"))
 
 
 @dataclass(frozen=True, slots=True)

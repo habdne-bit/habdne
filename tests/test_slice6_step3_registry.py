@@ -15,7 +15,9 @@ def test_the_three_functions_are_registered_pinned_and_recorded():
     keys = {r.key for r in REGISTRY.rules()}
     assert {"diagnostic.value@1", "diagnostic.actions@1", "diagnostic.relaxation@1"} <= keys
     assert REGISTRY.verify_pins(registry.load_pins()) == []
-    [entry] = [e for e in registry_history.HISTORY if e["digest"] == REGISTRY.digest()]
+    entry = registry_history.HISTORY[1]
     assert len(entry["pairs"]) == 23
     first = {p for p in registry_history.HISTORY[0]["pairs"]}
     assert first < set(entry["pairs"]), "the twenty earlier pairs are unchanged"
+    [now] = [e for e in registry_history.HISTORY if e["digest"] == REGISTRY.digest()]
+    assert set(entry["pairs"]) < set(now["pairs"]), "nor are the twenty-three (D05)"

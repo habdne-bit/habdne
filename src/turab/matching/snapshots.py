@@ -60,6 +60,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from turab.matching import canonical
+from turab.services import willingness
 
 REQUEST_FORMAT = "turab.request-snapshot/1"
 #: Revision 2 (step 4): adds `location_ancestry`, the chain that G4-6's
@@ -72,9 +73,23 @@ COMMERCIAL_FORMAT = "turab.commercial-context-snapshot/1"
 #: (`gates.py`), and each snapshot names the one it used in `derived_by`.
 FRESHNESS_FORMAT = "turab.freshness-snapshot/2"
 PERMISSION_FORMAT = "turab.permission-snapshot/2"
+#: Format 3 (D05) is written only for a property evaluated on its owner's
+#: statement: it has the fourth subject, or the stating party. An offer's
+#: snapshots stay format 2, unchanged.
+POTENTIAL_FRESHNESS_FORMAT = "turab.freshness-snapshot/3"
+POTENTIAL_PERMISSION_FORMAT = "turab.permission-snapshot/3"
 #: The pinned functions that derive the states (`id`, `version`).
 FRESHNESS_STATE = ("freshness.state", "1")
 BINDING_STATE = ("permission.binding_state", "1")
+
+
+#: The `kind` of a commercial snapshot with no offer (API_CONTRACTS v0.2 §6).
+POTENTIAL = "POTENTIAL"
+
+
+def is_potential(commercial: Mapping[str, Any] | None) -> bool:
+    """Whether the property was evaluated on its owner's statement (D05)."""
+    return commercial is not None and commercial.get("kind") == POTENTIAL
 
 
 class SnapshotSubjectMissing(LookupError):
@@ -228,6 +243,19 @@ def commercial_context_snapshot(session: Session, offer_id: uuid.UUID) -> dict:
     return {"format": COMMERCIAL_FORMAT, "kind": "OFFER", **dict(row)}
 
 
+def potential_context_snapshot(session: Session, statement_id: uuid.UUID,
+                               willing_parties: int) -> dict:
+    """The same, for a POTENTIAL property with no offer (D05, plan §4): the
+    statement it is evaluated on, by id and in full, what the party who made it
+    is to the property, and how many parties are willing. The price is
+    private: no rule repeats it."""
+    row = willingness.spoken(session, statement_id)
+    if row is None:
+        raise SnapshotSubjectMissing("willingness statement")
+    return {"format": COMMERCIAL_FORMAT, "kind": POTENTIAL, **row,
+            "willing_parties": willing_parties}
+
+
 # --- step 5: freshness (G4-11) and permission (G4-10) -----------------------------------
 
 #: The consent purposes that count for matching (G4-10, decided in the review
@@ -262,15 +290,19 @@ def freshness_snapshot(request: Mapping[str, Any], prop: Mapping[str, Any],
     - property: `availability_last_confirmed_at` against `["property"]`;
     - offer: `commercial_terms_last_confirmed_at` against `["offer_terms"]`
       (plan §3.4 of Slice 3, `evaluate_offer`). It is NOT_APPLICABLE only
-      when no offer is evaluated.
+      when no offer is evaluated;
+    - willingness, only for a property evaluated on its owner's statement
+      (D05, QD-6 (a)): `stated_at` against `["offer_terms"]`.
 
     `as_of` is not recorded (see the module docstring). `derived_by` names the
     pinned function that derived the states."""
     as_of = _aware(as_of)
     request, prop, offer = stored_form(request), stored_form(prop), stored_form(offer)
     days = {key: threshold_days[key] for key in ("request", "property", "offer_terms")}
-    return {
-        "format": FRESHNESS_FORMAT,
+    statement = offer if is_potential(offer) else None
+    offer = None if statement is not None else offer
+    snapshot = {
+        "format": FRESHNESS_FORMAT if statement is None else POTENTIAL_FRESHNESS_FORMAT,
         "derived_by": "@".join(FRESHNESS_STATE),
         "policy_version": policy_version,
         "threshold_days": days,
@@ -281,6 +313,9 @@ def freshness_snapshot(request: Mapping[str, Any], prop: Mapping[str, Any],
                   _state(offer["commercial_terms_last_confirmed_at"], days["offer_terms"],
                          as_of)),
     }
+    if statement is not None:
+        snapshot["willingness"] = _state(statement["stated_at"], days["offer_terms"], as_of)
+    return snapshot
 
 
 def binding_state(binding: Mapping[str, Any], offer_party_id: Any, as_of: datetime) -> str:
@@ -304,6 +339,39 @@ def permission_snapshot(session: Session, offer_id: uuid.UUID, *, as_of: datetim
           FROM turab.property_offers WHERE offer_id = :o"""), {"o": offer_id}).mappings().first()
     if offer is None:
         raise SnapshotSubjectMissing("offer")
+    return {"format": PERMISSION_FORMAT, "derived_by": "@".join(BINDING_STATE),
+            "offer_id": offer["offer_id"],
+            "offer_party_id": offer["party_id"],
+            "permission_scope": offer["permission_scope"],
+            "bindings": _bindings(session, offer_id, offer["property_id"], offer["party_id"],
+                                  as_of)}
+
+
+def potential_permission_snapshot(session: Session, statement_id: uuid.UUID, *,
+                                  as_of: datetime) -> dict:
+    """The same, for a property evaluated on its owner's statement (D05): the
+    stating party and the scope they allowed, and every matching binding on the
+    PROPERTY. There is no offer to bind."""
+    as_of = _aware(as_of)
+    said = willingness.spoken(session, statement_id)
+    if said is None:
+        raise SnapshotSubjectMissing("willingness statement")
+    return {"format": POTENTIAL_PERMISSION_FORMAT, "derived_by": "@".join(BINDING_STATE),
+            "property_id": said["property_id"], "willingness_statement_id": statement_id,
+            "stating_party_id": said["party_id"],
+            "permission_scope": said["permission_scope"],
+            "bindings": _bindings(session, None, said["property_id"], said["party_id"], as_of)}
+
+
+def counting_party(permission: Mapping[str, Any]) -> Any:
+    """The party whose consent counts: the offer's, or the one who stated the
+    willingness."""
+    return permission["stating_party_id" if permission.get("offer_id") is None
+                      else "offer_party_id"]
+
+
+def _bindings(session: Session, offer_id: uuid.UUID | None, property_id: uuid.UUID,
+              party_id: uuid.UUID, as_of: datetime) -> list[dict]:
     bindings = []
     for row in session.execute(text("""
             SELECT b.consent_binding_id,
@@ -317,12 +385,9 @@ def permission_snapshot(session: Session, offer_id: uuid.UUID, *, as_of: datetim
              WHERE (b.offer_id = :o OR b.property_id = :p)
                AND b.purpose::text = ANY(:purposes)
              ORDER BY b.consent_binding_id"""),
-            {"o": offer_id, "p": offer["property_id"],
+            {"o": offer_id, "p": property_id,
              "purposes": list(MATCHING_PURPOSES)}).mappings():
         binding = dict(row)
-        binding["state"] = binding_state(binding, offer["party_id"], as_of)
+        binding["state"] = binding_state(binding, party_id, as_of)
         bindings.append(binding)
-    return {"format": PERMISSION_FORMAT, "derived_by": "@".join(BINDING_STATE),
-            "offer_id": offer["offer_id"],
-            "offer_party_id": offer["party_id"],
-            "permission_scope": offer["permission_scope"], "bindings": bindings}
+    return bindings

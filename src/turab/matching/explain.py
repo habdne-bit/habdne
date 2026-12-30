@@ -28,7 +28,7 @@ Spec §13, §13.1.
   claimed value. The evidence of a criterion stays in its row
   (`evidence_level`, `evidence_claim_id`), as the contract's
   `CriterionResult` defines it.
-- **D5, `next_action`.** The pinned `action.next@1` (`gates.py`), whose
+- **D5, `next_action`.** The pinned `action.next@2` (`gates.py`), whose
   docstring states the order and the tie-break.
 
 **Pure.** Nothing here reads the database or writes.
@@ -45,7 +45,7 @@ from turab.matching.hard_gate import HardGate
 from turab.matching.registry import REGISTRY
 from turab.matching.soft import SoftScore
 
-NEXT_ACTION = ("action.next", "1")
+NEXT_ACTION = ("action.next", "2")
 #: Format 2 (G4-19, decided (a) in the review of c657bd9) adds
 #: `engine.registry_digest`, the digest that entered the match's input hash.
 EXPLANATION_FORMAT = "turab.match-explanation/2"
@@ -54,7 +54,7 @@ SUMMARY_FORMAT = "turab.blocker-summary/1"
 #: How a permission reason is worded, from its BASIS (review of a5ea6f5: the
 #: seeded label of PERMISSION_MISSING, "Permission scope insufficient", is
 #: not an exact reading of these facts). One entry per basis that
-#: `permission.gate@1` emits; a basis without one fails the run.
+#: `permission.gate@2` emits; a basis without one fails the run.
 PERMISSION_WORDING = {
     "NO_CURRENT_BINDING": "The offer's party has no consent binding for a matching purpose "
                           "on this offer or its property",
@@ -63,22 +63,40 @@ PERMISSION_WORDING = {
     "ONLY_REVOKED_BINDINGS": "Every consent binding of the offer's party for a matching "
                              "purpose is revoked",
 }
+#: The same, for a property evaluated on its owner's statement (D05): there is
+#: no offer to speak of.
+PROPERTY_PERMISSION_WORDING = {
+    "NO_CURRENT_BINDING": "The party who stated the willingness has no consent binding for a "
+                          "matching purpose on this property",
+    "NOT_STARTED": "No consent binding of the party who stated the willingness for a matching "
+                   "purpose is in force yet: none is current, and at least one has not started",
+    "ONLY_REVOKED_BINDINGS": "Every consent binding of the party who stated the willingness for "
+                             "a matching purpose is revoked",
+}
 
 
 def criterion_key(code: str, ordinal: int) -> str:
     return f"{code}#{ordinal}"
 
 
+def _wording(reason: Mapping[str, Any]) -> str:
+    words = (PROPERTY_PERMISSION_WORDING if reason["subject"] == "PROPERTY"
+             else PERMISSION_WORDING)
+    return words[reason["basis"]]
+
+
 def _worded(reason: Mapping[str, Any]) -> dict:
     out = dict(reason)
     if reason["gate"] == "PERMISSION":
-        out["wording"] = PERMISSION_WORDING[reason["basis"]]
+        out["wording"] = _wording(reason)
     return out
 
 
 def next_action(hard: HardGate, verdict: Eligibility,
-                subjects: Mapping[str, Any]) -> dict | None:
-    """D5, by the pinned `action.next@1`. `subjects` maps REQUEST, PROPERTY
+                subjects: Mapping[str, Any],
+                version: tuple[str, str] | None = None) -> dict | None:
+    """D5, by the pinned `action.next`, in the version in use
+    or, for a replay, the one the match recorded (`version`). `subjects` maps REQUEST, PROPERTY
     and PROPERTY_OFFER to their ids."""
     actionable = set(hard.actionable_unknowns)
     information = [{"criterion": r.criterion_code, "ordinal": r.ordinal,
@@ -87,7 +105,7 @@ def next_action(hard: HardGate, verdict: Eligibility,
                     "basis": r.explanation.get("basis")}
                    for r in hard.results if (r.criterion_code, r.ordinal) in actionable]
     reasons = list(verdict.reasons)
-    return REGISTRY.resolve(*NEXT_ACTION).evaluate(
+    return REGISTRY.resolve(*(version or NEXT_ACTION)).evaluate(
         verdict.eligibility, snapshots.stored_form(information),
         [r for r in reasons if r["gate"] == "FRESHNESS"],
         [r for r in reasons if r["gate"] == "PERMISSION"],
@@ -182,8 +200,9 @@ def blocker_summary(verdicts: Iterable[Eligibility],
                     seen.add((key, "criterion", criterion))
                     entry["criteria"][criterion] = entry["criteria"].get(criterion, 0) + 1
             if reason["gate"] == "PERMISSION":
-                entry.setdefault("wording", {})[reason["basis"]] = (
-                    PERMISSION_WORDING[reason["basis"]])
+                key_of_words = (f"{reason['basis']}:PROPERTY" if reason["subject"] == "PROPERTY"
+                                else reason["basis"])
+                entry.setdefault("wording", {})[key_of_words] = _wording(reason)
     exclusions = [{"property_id": e.property_id, "reason": e.reason.value,
                    "detail": dict(e.detail)} for e in excluded]
     excluded_counts: dict[str, int] = {}

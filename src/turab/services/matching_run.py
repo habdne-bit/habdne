@@ -59,7 +59,7 @@ No `ON CONFLICT`: under Repeatable Read it fails 40001 (measured D2, D4).
   evaluated offer named (condition 2);
 - every version used (condition 3): each criterion's `rule_id` and
   `rule_version`, and in `explanation.engine` the derivations, the gates,
-  the precedence, `score.soft@2` and `action.next@1`; and the registry
+  the precedence, `score.soft@2` and `action.next@2`; and the registry
   digest that entered the input hash, computed once per run (G4-19,
   explanation format 2);
 - `generated_by = 'RULE_ENGINE'`, `ai_trace_ref` null (condition 6);
@@ -127,6 +127,7 @@ DIAGNOSTIC_TASK_TITLES = {
 #: registry digest or input hash depends on it.
 DIAGNOSTIC_TASK_TITLES_BY_SUBJECT = {
     ("CONFIRM_PRICE", "REQUEST"): "Confirm the request's maximum budget",
+    ("CONFIRM_PRICE", "PROPERTY"): "Confirm the price the owner expects",  # D05
 }
 #: G6-4 (ii): the subject a task's payload names; G6-4 (iii)'s key.
 SUBJECT_KEYS = ("entity", "id", "gate", "criterion", "ordinal", "basis")
@@ -238,12 +239,18 @@ def evaluate(session: Session, prepared: Prepared,
     """One candidate, every step of plan §2, in the run's snapshot."""
     active, request = prepared.policy, prepared.request_snapshot
     prop = snapshots.property_snapshot(session, candidate.property_id)
-    offer = snapshots.commercial_context_snapshot(session, candidate.offer_id)
+    statement = candidate.willingness_statement_id
+    offer = (snapshots.commercial_context_snapshot(session, candidate.offer_id)
+             if statement is None else snapshots.potential_context_snapshot(
+                 session, statement, candidate.willing_parties))
     hard = hard_gate.evaluate(prepared.plan, request, prop, offer)
     freshness = snapshots.freshness_snapshot(
         request, prop, offer, policy_version=active.version,
         threshold_days=active.freshness_threshold_days, as_of=prepared.as_of)
-    permission = snapshots.permission_snapshot(session, candidate.offer_id, as_of=prepared.as_of)
+    permission = (
+        snapshots.permission_snapshot(session, candidate.offer_id, as_of=prepared.as_of)
+        if statement is None else snapshots.potential_permission_snapshot(
+            session, statement, as_of=prepared.as_of))
     verdict = eligibility.eligibility_of(hard, freshness, permission)
     score = soft.soft_score(prepared.plan, hard, offer)
     action = explain.next_action(hard, verdict, {
@@ -300,7 +307,7 @@ def _insert(session: Session, prepared: Prepared, ev: Evaluation) -> uuid.UUID:
         "policy_version": prepared.policy.version,
         "request_version": prepared.request_snapshot["version"],
         "property_version": ev.property_snapshot["version"],
-        "offer_version": ev.commercial_context_snapshot["version"],
+        "offer_version": ev.commercial_context_snapshot.get("version"),
         "as_of": prepared.as_of, "eligibility": v.eligibility,
         "hard": v.hard_gate_status, "information": v.information_gate_status,
         "request_freshness": v.request_freshness,

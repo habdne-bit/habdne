@@ -381,9 +381,9 @@ def test_every_version_used_is_stored_and_no_version_1_rule_is_cited(client, ids
         assert f"{c['rule_id']}@{c['rule_version']}" == expected[c["criterion_code"]]
     assert match["explanation"]["engine"] == {
         "freshness_state": "freshness.state@1", "permission_binding_state":
-        "permission.binding_state@1", "freshness_gate": "freshness.gate@1",
-        "permission_gate": "permission.gate@1", "precedence": "eligibility.precedence@1",
-        "soft_score": "score.soft@2", "next_action": "action.next@1",
+        "permission.binding_state@1", "freshness_gate": "freshness.gate@2",
+        "permission_gate": "permission.gate@2", "precedence": "eligibility.precedence@1",
+        "soft_score": "score.soft@2", "next_action": "action.next@2",
         "registry_digest": registry_digest()}
     assert _one(engine, """SELECT count(*) FROM turab.match_criterion_results
                             WHERE rule_version = '1' AND rule_id IN (

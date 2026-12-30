@@ -337,6 +337,7 @@ G5_4_TABLE = {
     "PROPERTY_STALE": "RECONFIRM_PROPERTY",
     "PERMISSION_MISSING": "CONFIRM_PERMISSION",
     "CONSENT_REVOKED": "CONFIRM_PERMISSION",
+    "OWNER_WILLINGNESS_UNKNOWN": "CONTACT_PARTY",  # D05, beside G5-4's nine
 }
 
 
@@ -485,12 +486,12 @@ def test_actionable_unknown_takes_a_specific_next_action(client, engine, ids):
 
 
 def _next_action_types() -> set[str]:
-    """The `type` values the pinned `action.next@1` can return, read from its
+    """The `type` values the pinned `action.next@2` can return, read from its
     code: the dictionary of criterion types plus its `.get` default, and every
     literal `"type"` it returns."""
     tree = ast.parse((ROOT / "src/turab/matching/gates.py").read_text())
     fn = next(n for n in tree.body
-              if isinstance(n, ast.FunctionDef) and n.name == "next_action_v1")
+              if isinstance(n, ast.FunctionDef) and n.name == "next_action_v2")
     found: set[str] = set()
     for node in ast.walk(fn):
         if isinstance(node, ast.Assign) and any(
@@ -511,13 +512,13 @@ def _next_action_types() -> set[str]:
     return found
 
 
-def test_the_next_action_vocabulary_is_the_six_types_and_five_are_specific():
+def test_the_next_action_vocabulary_is_the_seven_types_and_six_are_specific():
     """[R6-1], a guard without PostgreSQL. A later rule version that adds a
     type fails here, and so forces the mapping to be decided again."""
-    six = {"VERIFY_DOCUMENT", "CONFIRM_PRICE", "OTHER", "RECONFIRM_REQUEST",
-           "RECONFIRM_PROPERTY", "CONFIRM_PERMISSION"}
-    assert _next_action_types() == six
-    assert match_review.SPECIFIC_NEXT_ACTION_TYPES == six - {"OTHER"}
+    seven = {"VERIFY_DOCUMENT", "CONFIRM_PRICE", "OTHER", "RECONFIRM_REQUEST",
+             "RECONFIRM_PROPERTY", "CONFIRM_PERMISSION", "CONTACT_PARTY"}  # the last is D05's
+    assert _next_action_types() == seven
+    assert match_review.SPECIFIC_NEXT_ACTION_TYPES == seven - {"OTHER"}
     assert set(match_review.NMI_TASK_TYPES.values()) <= match_review.SPECIFIC_NEXT_ACTION_TYPES
     assert set(match_review.TASK_TITLES) == match_review.SPECIFIC_NEXT_ACTION_TYPES
 

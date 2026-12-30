@@ -148,7 +148,7 @@ def test_every_rule_is_self_contained():
     assert offenders == {}
     # The pinned gates and the soft score (review of a5ea6f5) are checked by
     # step 6's `test_every_registered_function_is_self_contained`.
-    assert len(criterion_rules) == 12
+    assert len(criterion_rules) == 14
 
 
 def test_the_detector_sees_a_module_constant():
@@ -1141,11 +1141,12 @@ def test_a_rule_output_naming_another_importance_is_refused():
 def test_version_2_is_used_and_version_1_stays_registered_beside_it():
     """G4-2: a changed rule is a new version, registered beside the old one."""
     for rule_id in ("criterion.location", "criterion.area_min", "criterion.count_min",
-                    "criterion.attribute_option"):
+                    "criterion.attribute_option", "criterion.transaction_intent",
+                    "criterion.budget_max_sale"):
         assert registry.REGISTRY.versions(rule_id) == ("1", "2")
     used = {(rule_id, version) for rule_id, version, _ in criteria.RULES.values()}
-    assert used == {("criterion.transaction_intent", "1"), ("criterion.property_type", "1"),
-                    ("criterion.location", "2"), ("criterion.budget_max_sale", "1"),
+    assert used == {("criterion.transaction_intent", "2"), ("criterion.property_type", "1"),
+                    ("criterion.location", "2"), ("criterion.budget_max_sale", "2"),
                     ("criterion.area_min", "2"), ("criterion.count_min", "2"),
                     ("criterion.attribute_option", "2")}
 

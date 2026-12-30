@@ -88,6 +88,41 @@ def freshness_gate_v1(freshness):
     return {"status": status, "reasons": reasons}
 
 
+@REGISTRY.register("freshness.gate", "2")
+def freshness_gate_v2(freshness):
+    """G4-11: PASS when request, property and offer are each FRESH or
+    NOT_APPLICABLE; FAIL when any is STALE; UNKNOWN otherwise. A reason is
+    returned for each subject that is not fresh:
+    - the seeded `*_STALE` code for STALE;
+    - no code, with basis NEVER_CONFIRMED, for UNKNOWN.
+
+    Version 2 (D05): when the property was evaluated on its owner's statement,
+    the snapshot has a fourth subject, `willingness`; stale, it is
+    OWNER_WILLINGNESS_UNKNOWN. For an offer it is version 1."""
+    subjects = (("request", "REQUEST_STALE"), ("property", "PROPERTY_STALE"),
+                ("offer", "OFFER_STALE"))
+    if "willingness" in freshness:
+        subjects += (("willingness", "OWNER_WILLINGNESS_UNKNOWN"),)
+    states = [freshness[subject]["state"] for subject, _ in subjects]
+    if "STALE" in states:
+        status = "FAIL"
+    elif all(state in ("FRESH", "NOT_APPLICABLE") for state in states):
+        status = "PASS"
+    else:
+        status = "UNKNOWN"
+    reasons = []
+    for subject, stale_code in subjects:
+        entry = freshness[subject]
+        if entry["state"] == "STALE":
+            reasons.append({"gate": "FRESHNESS", "subject": subject.upper(),
+                            "reason_code": stale_code, "basis": "STALE"})
+        elif entry["state"] == "UNKNOWN":
+            reasons.append({"gate": "FRESHNESS", "subject": subject.upper(),
+                            "reason_code": None, "basis": entry["basis"]})
+    return {"status": status, "reasons": reasons}
+
+
+
 @REGISTRY.register("permission.binding_state", "1")
 def binding_state_v1(binding, offer_party_id, as_of):
     """G4-10, one binding in stored form, in this precedence:
@@ -138,6 +173,38 @@ def permission_gate_v1(permission):
         {"gate": "PERMISSION", "subject": "OFFER", "reason_code": "PERMISSION_MISSING",
          "basis": "NO_CURRENT_BINDING" if not counted else "NOT_STARTED",
          "next_action": "CONFIRM_PERMISSION"}]}
+
+
+@REGISTRY.register("permission.gate", "2")
+def permission_gate_v2(permission):
+    """G4-10, over the bindings that count (OTHER_PARTY and SCOPE_MISMATCH
+    do not):
+    - PASS when one is CURRENT;
+    - FAIL (CONSENT_REVOKED) when there are some, and every one is REVOKED;
+    - UNKNOWN (PERMISSION_MISSING, next action CONFIRM_PERMISSION)
+      otherwise.
+
+    The basis says which case applies. The seeded label of
+    PERMISSION_MISSING ("Permission scope insufficient") is NOT an exact
+    reading of "no current binding": a displayed explanation is worded from
+    the basis (review of a5ea6f5).
+
+    Version 2 (D05): with no offer, the subject is the PROPERTY, whose
+    bindings are the ones read. For an offer it is version 1."""
+    subject = "OFFER" if permission.get("offer_id") is not None else "PROPERTY"
+    counted = [b for b in permission["bindings"]
+               if b["state"] not in ("OTHER_PARTY", "SCOPE_MISMATCH")]
+    if any(b["state"] == "CURRENT" for b in counted):
+        return {"status": "PASS", "reasons": []}
+    if counted and all(b["state"] == "REVOKED" for b in counted):
+        return {"status": "FAIL", "reasons": [
+            {"gate": "PERMISSION", "subject": subject, "reason_code": "CONSENT_REVOKED",
+             "basis": "ONLY_REVOKED_BINDINGS"}]}
+    return {"status": "UNKNOWN", "reasons": [
+        {"gate": "PERMISSION", "subject": subject, "reason_code": "PERMISSION_MISSING",
+         "basis": "NO_CURRENT_BINDING" if not counted else "NOT_STARTED",
+         "next_action": "CONFIRM_PERMISSION"}]}
+
 
 
 @REGISTRY.register("eligibility.precedence", "1")
@@ -370,6 +437,77 @@ def next_action_v1(eligibility, information, freshness_reasons, permission_reaso
     for reason in permission_reasons:
         return {"type": "CONFIRM_PERMISSION", "priority": "NORMAL",
                 "subject": {"entity": "PROPERTY_OFFER", "id": subjects["PROPERTY_OFFER"],
+                            "gate": "PERMISSION", "reason_code": reason["reason_code"],
+                            "basis": reason["basis"]}}
+    return None
+
+
+@REGISTRY.register("action.next", "2")
+def next_action_v2(eligibility, information, freshness_reasons, permission_reasons,
+                   subjects):
+    """G4-15 D5, as decided in the review of b3246b0: the ONE action of
+    highest priority, in §13.1's order, typed from `Task.task_type`. It is a
+    recommendation stored on the candidate; no task is created (D1).
+
+    **Null** for ELIGIBLE (the next step is a human review, Slice 5) and for
+    REJECTED (relaxation is Slice 6).
+
+    **Order (§13.1), and the tie-break, both fixed:**
+    1. information, for an ACTIONABLE blocking unknown only (`information`
+       lists them, in the order the criteria were evaluated). REQUIRED
+       before PREFERRED or FLEXIBLE; otherwise the evaluation order. Type:
+       DOCUMENT_TYPE or RIGHT_TYPE → VERIFY_DOCUMENT; BUDGET_MAX →
+       CONFIRM_PRICE; any other code → OTHER. Priority HIGH ("blocking
+       unknown → high-priority task", §13);
+    2. reconfirmation, in the order request, property, offer: a request →
+       RECONFIRM_REQUEST, a property → RECONFIRM_PROPERTY, an offer's terms
+       → CONFIRM_PRICE. Priority NORMAL;
+    3. permission → CONFIRM_PERMISSION, priority NORMAL.
+
+    **`subject`** names the entity the action is about, by its id in
+    `subjects` (REQUEST, PROPERTY, PROPERTY_OFFER), and, for a criterion,
+    the criterion (code, ordinal, request criterion id). The entity follows
+    the unknown's basis: the request when its own maximum is not stated, or
+    no rule reads the criterion; the offer when its price or negotiation is
+    unknown; the property otherwise.
+
+    Version 2 (D05): when no offer was evaluated, what would be the offer's
+    work is the property's; and stale willingness → CONTACT_PARTY, on the
+    property, last among the reconfirmations. For an offer it is version 1."""
+    terms = "PROPERTY_OFFER" if subjects["PROPERTY_OFFER"] is not None else "PROPERTY"
+    if eligibility in ("ELIGIBLE", "REJECTED"):
+        return None
+    if information:
+        ranked = sorted(information, key=lambda u: 0 if u["importance"] == "REQUIRED" else 1)
+        first = ranked[0]
+        basis = first["basis"]
+        if basis in ("BUDGET_MAX_NOT_STATED", "NO_DETERMINISTIC_RULE"):
+            entity = "REQUEST"
+        elif basis in ("PRICE_NOT_KNOWN", "PRICE_ABOVE_MAX_NEGOTIATION_UNCONFIRMED",
+                       "NO_EVALUATED_OFFER"):
+            entity = terms
+        else:
+            entity = "PROPERTY"
+        kind = {"DOCUMENT_TYPE": "VERIFY_DOCUMENT", "RIGHT_TYPE": "VERIFY_DOCUMENT",
+                "BUDGET_MAX": "CONFIRM_PRICE"}.get(first["criterion"], "OTHER")
+        return {"type": kind, "priority": "HIGH",
+                "subject": {"entity": entity, "id": subjects[entity], "gate": "INFORMATION",
+                            "criterion": first["criterion"], "ordinal": first["ordinal"],
+                            "request_criterion_id": first["request_criterion_id"],
+                            "reason_code": first["reason_code"], "basis": basis}}
+    for subject, entity, kind in (("REQUEST", "REQUEST", "RECONFIRM_REQUEST"),
+                                  ("PROPERTY", "PROPERTY", "RECONFIRM_PROPERTY"),
+                                  ("OFFER", "PROPERTY_OFFER", "CONFIRM_PRICE"),
+                                  ("WILLINGNESS", "PROPERTY", "CONTACT_PARTY")):
+        for reason in freshness_reasons:
+            if reason["subject"] == subject:
+                return {"type": kind, "priority": "NORMAL",
+                        "subject": {"entity": entity, "id": subjects[entity],
+                                    "gate": "FRESHNESS", "reason_code": reason["reason_code"],
+                                    "basis": reason["basis"]}}
+    for reason in permission_reasons:
+        return {"type": "CONFIRM_PERMISSION", "priority": "NORMAL",
+                "subject": {"entity": terms, "id": subjects[terms],
                             "gate": "PERMISSION", "reason_code": reason["reason_code"],
                             "basis": reason["basis"]}}
     return None

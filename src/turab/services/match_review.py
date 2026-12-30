@@ -95,14 +95,15 @@ NMI_TASK_TYPES: Mapping[str, str] = {
     "PROPERTY_STALE": "RECONFIRM_PROPERTY",
     "PERMISSION_MISSING": "CONFIRM_PERMISSION",
     "CONSENT_REVOKED": "CONFIRM_PERMISSION",
+    "OWNER_WILLINGNESS_UNKNOWN": "CONTACT_PARTY",  # D05
 }
 #: [R6-1]: the reason whose task type is the match's stored `next_action`.
 ACTIONABLE_UNKNOWN = "ACTIONABLE_UNKNOWN"
-#: The types of `action.next@1` that name specific work. Its sixth type,
+#: The types of `action.next@2` that name specific work. Its other type,
 #: `OTHER`, does not, and a null `next_action` names nothing ([R6-1]).
 SPECIFIC_NEXT_ACTION_TYPES = frozenset({
     "VERIFY_DOCUMENT", "CONFIRM_PRICE", "RECONFIRM_REQUEST", "RECONFIRM_PROPERTY",
-    "CONFIRM_PERMISSION"})
+    "CONFIRM_PERMISSION", "CONTACT_PARTY"})
 
 #: A fixed title per task type, never the reviewer's free text (G5-4).
 TASK_TITLES: Mapping[str, str] = {
@@ -111,7 +112,18 @@ TASK_TITLES: Mapping[str, str] = {
     "RECONFIRM_REQUEST": "Reconfirm the request",
     "RECONFIRM_PROPERTY": "Reconfirm the property",
     "CONFIRM_PERMISSION": "Confirm the permission to share",
+    "CONTACT_PARTY": "Ask the party whether they would still sell",
 }
+#: D05: with no offer evaluated, the title names none.
+TITLES_WITHOUT_OFFER: Mapping[str, str] = {
+    "CONFIRM_PRICE": "Confirm the price the owner expects",
+}
+
+
+def _title(task_type: str, match: Mapping[str, Any]) -> str:
+    if match["evaluated_offer_id"] is None and task_type in TITLES_WITHOUT_OFFER:
+        return TITLES_WITHOUT_OFFER[task_type]
+    return TASK_TITLES[task_type]
 
 #: The stamp statement of §3.1, verbatim. `:clock` is NULL in production.
 STAMP_SQL = """
@@ -532,7 +544,7 @@ def _raise_task(session: Session, prepared: Prepared,
     """G5-4 (a): one NEW task per NMI review, never reused. The link is
     `payload.match_review_id`, written once here (measurement J: no column
     names a review). Priority HIGH when the match has a blocking unknown
-    (Spec §13, as `action.next@1` applies it), NORMAL otherwise."""
+    (Spec §13, as `action.next@2` applies it), NORMAL otherwise."""
     match = prepared.match
     priority = "HIGH" if _blocking_unknown(session, match["match_id"]) else "NORMAL"
     payload = {"match_review_id": str(review_id), "next_action": match["next_action"]}
@@ -545,7 +557,7 @@ def _raise_task(session: Session, prepared: Prepared,
                   status::text AS status, title, reason_code, party_id, request_id,
                   property_id, match_id, due_at, payload::text AS payload"""),
         {"type": prepared.task_type, "prio": priority,
-         "title": TASK_TITLES[prepared.task_type], "r": prepared.reason_code,
+         "title": _title(prepared.task_type, match), "r": prepared.reason_code,
          "req": match["request_id"], "prop": match["property_id"], "m": match["match_id"],
          "p": exact_json.dumps(payload)}).mappings().one()
     audit_rows.write(session, "tasks", row["task_id"], "INSERT", None,

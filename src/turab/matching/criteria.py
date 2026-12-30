@@ -92,10 +92,10 @@ SET_OPERATORS = ("EQ", "NEQ", "IN", "NOT_IN")
 #: beside version 1 in the review of f789a59 (G4-2): reason codes by
 #: importance, and G4-18 (b) for counts.
 RULES: Mapping[str, tuple[str, str, tuple[str, ...]]] = {
-    "TRANSACTION_INTENT": ("criterion.transaction_intent", "1", SET_OPERATORS),
+    "TRANSACTION_INTENT": ("criterion.transaction_intent", "2", SET_OPERATORS),
     "PROPERTY_TYPE": ("criterion.property_type", "1", SET_OPERATORS),
     "LOCATION": ("criterion.location", "2", ("EQ", "IN")),
-    "BUDGET_MAX": ("criterion.budget_max_sale", "1", ("LTE",)),
+    "BUDGET_MAX": ("criterion.budget_max_sale", "2", ("LTE",)),
     "LAND_AREA_MIN": ("criterion.area_min", "2", ("GTE",)),
     "BUILT_AREA_MIN": ("criterion.area_min", "2", ("GTE",)),
     "ROOMS_MIN": ("criterion.count_min", "2", ("GTE",)),

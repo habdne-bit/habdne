@@ -62,7 +62,9 @@ def discover(session: Session, request_id: uuid.UUID) -> dict[str, Any]:
     """The contract's `Discovery`, for a request that exists. Refuses what the
     matching run refuses, with its codes."""
     try:
-        found = candidates.candidate_set(session, request_id).candidates
+        # A property its owner only spoke of (D05) is not suggested: plan §7.
+        found = [c for c in candidates.candidate_set(session, request_id).candidates
+                 if c.offer_id is not None]
     except candidates.RequestNotMatchable as exc:
         raise RunRefused("REQUEST_NOT_MATCHABLE", "G4-8", str(exc)) from None
     request = snapshots.request_snapshot(session, request_id)

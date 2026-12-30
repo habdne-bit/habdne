@@ -92,6 +92,8 @@ from typing import Iterable
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from turab.services import willingness
+
 #: The statuses a run accepts (G4-8).
 MATCHABLE_REQUEST_STATUSES = ("ACTIVE", "NEEDS_CONFIRMATION")
 
@@ -106,6 +108,7 @@ class Exclusion(enum.StrEnum):
     OFFER_ON_ALIAS = "OFFER_ON_ALIAS"
     PROPERTY_UNAVAILABLE = "PROPERTY_UNAVAILABLE"
     POTENTIAL_WITHOUT_OFFER = "POTENTIAL_WITHOUT_OFFER"
+    OWNER_NOT_WILLING = "OWNER_NOT_WILLING"
     NO_QUALIFYING_OFFER = "NO_QUALIFYING_OFFER"
 
 
@@ -126,8 +129,11 @@ class RequestNotMatchable(ValueError):
 class Candidate:
     property_id: uuid.UUID
     property_version: int
-    offer_id: uuid.UUID
-    offer_version: int
+    #: None when the property is evaluated on its owner's statement (D05).
+    offer_id: uuid.UUID | None
+    offer_version: int | None
+    willingness_statement_id: uuid.UUID | None = None
+    willing_parties: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -176,6 +182,10 @@ _FULL_SCAN = ("(q.offer_id IS NOT NULL OR (p.supply_mode = 'POTENTIAL' AND NOT E
 _LISTED = "p.property_id = ANY(:ids)"
 
 
+def _offerless_potential(row) -> bool:
+    return row["supply_mode"] == "POTENTIAL" and row["offers_on_property"] == 0
+
+
 def candidate_set(session: Session, request_id: uuid.UUID,
                   property_ids: Iterable[uuid.UUID] | None = None) -> CandidateSet:
     request = session.execute(text("""
@@ -198,6 +208,12 @@ def candidate_set(session: Session, request_id: uuid.UUID,
     for row in rows:
         by_property.setdefault(row["property_id"], []).append(row)
 
+    # D05: what the owners of the offerless POTENTIAL properties said. A
+    # statement is about a SALE, so a RENT request reads none.
+    said = willingness.in_force_by_property(session, [
+        p for p, group in by_property.items()
+        if _offerless_potential(group[0])]) if offer_type == "SALE" else {}
+
     candidates: list[Candidate] = []
     excluded: list[Excluded] = []
     for property_id in (listed if listed is not None else sorted(by_property)):
@@ -208,7 +224,8 @@ def candidate_set(session: Session, request_id: uuid.UUID,
         # Every property reaching this point is IN SCOPE (listed, or inside
         # the full scan's scope), so it ends as candidates or with exactly
         # one reason. Precedence: alias > unavailable > candidate >
-        # POTENTIAL without any offer > no qualifying offer.
+        # POTENTIAL without any offer (its owner's statements, D05) > no
+        # qualifying offer.
         head = group[0]
         offers = [r for r in group if r["offer_id"] is not None]
         if head["alias_of"] is not None:
@@ -225,9 +242,20 @@ def candidate_set(session: Session, request_id: uuid.UUID,
         if offers:
             candidates.extend(Candidate(property_id, r["property_version"], r["offer_id"],
                                         r["offer_version"]) for r in offers)
-        elif head["supply_mode"] == "POTENTIAL" and head["offers_on_property"] == 0:
-            excluded.append(Excluded(property_id, Exclusion.POTENTIAL_WITHOUT_OFFER, {
-                "because": "no structured willingness context exists (G4-9 (a))"}))
+        elif _offerless_potential(head):
+            statements = said.get(property_id, [])
+            refusals = [s["willingness_statement_id"] for s in statements
+                        if s["stance"] == willingness.NOT_WILLING]
+            if refusals:  # QD-5 (a): any refusal, whoever spoke last
+                excluded.append(Excluded(property_id, Exclusion.OWNER_NOT_WILLING,
+                                         {"willingness_statement_ids": sorted(refusals)}))
+            elif statements:
+                candidates.append(Candidate(
+                    property_id, head["property_version"], None, None,
+                    statements[0]["willingness_statement_id"], len(statements)))
+            else:
+                excluded.append(Excluded(property_id, Exclusion.POTENTIAL_WITHOUT_OFFER, {
+                    "because": "no structured willingness context exists (G4-9 (a))"}))
         else:
             # Offers exist, but none qualifies for THIS request (another
             # transaction type, or not ACTIVE). That is not "without offer".

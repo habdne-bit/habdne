@@ -35,8 +35,8 @@ from turab.matching.registry import REGISTRY
 
 SUMMARY_FORMAT = "turab.blocker-summary/2"
 VALUE = ("diagnostic.value", "1")
-ACTIONS = ("diagnostic.actions", "1")
-RELAXATION = ("diagnostic.relaxation", "1")
+ACTIONS = ("diagnostic.actions", "2")
+RELAXATION = ("diagnostic.relaxation", "2")
 #: The parts of a format-2 summary that `compute` derives. The others are
 #: what the run recorded (`evaluated`, `requested_location_chains`,
 #: `excluded`, `excluded_counts`), verified by (R) or taken as input.

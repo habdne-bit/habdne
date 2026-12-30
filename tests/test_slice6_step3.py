@@ -650,8 +650,8 @@ def test_g6_7_unknowns_are_split_and_the_versions_named():
         "ROOMS_MIN#1": {"blocking": 1, "non_blocking": 1, "actionable": 1, "high_value": 0}}
     assert summary["format"] == "turab.blocker-summary/2"
     assert summary["versions"] == {"value": "diagnostic.value@1",
-                                   "actions": "diagnostic.actions@1",
-                                   "relaxation": "diagnostic.relaxation@1"}
+                                   "actions": "diagnostic.actions@2",
+                                   "relaxation": "diagnostic.relaxation@2"}
     assert summary["candidates_evaluated"] == 4
 
 
@@ -727,29 +727,29 @@ def test_review_d_compares_the_excluded_counts(client, engine, ids):
 def test_review_an_old_row_replays_by_its_recorded_versions(client, engine, ids,
                                                             monkeypatch):
     """G6-11: a row is recomputed with the versions it RECORDS. A later slice
-    registers `diagnostic.actions@2`, whose behaviour differs (it suggests
+    registers `diagnostic.actions@3`, whose behaviour differs (it suggests
     nothing), and makes it the version a new computation uses. The old row,
-    recorded under @1, still replays; a new row records @2 and replays too."""
+    recorded under @2, still replays; a new row records @3 and replays too."""
     from turab.matching import registry as registry_module
 
     _, old = _replayable_world(client, engine, ids)
-    assert old["blocker_summary"]["versions"]["actions"] == "diagnostic.actions@1"
+    assert old["blocker_summary"]["versions"]["actions"] == "diagnostic.actions@2"
 
     grown = registry_module.RuleRegistry()
     for r in REGISTRY.rules():
         grown.register(r.rule_id, r.rule_version)(r.evaluate)
 
-    @grown.register("diagnostic.actions", "2")
-    def actions_v2(request_id, candidates, high_value):
+    @grown.register("diagnostic.actions", "3")
+    def actions_v3(request_id, candidates, high_value):
         return []
 
     monkeypatch.setattr(diagnostic, "REGISTRY", grown)
-    monkeypatch.setattr(diagnostic, "ACTIONS", ("diagnostic.actions", "2"))
+    monkeypatch.setattr(diagnostic, "ACTIONS", ("diagnostic.actions", "3"))
     with engine.connect() as conn:
         assert diagnostic_replay.replay(conn, old) == {"R": [], "D": []}
-    # Under @2 the world has no suggestion, by @2's design.
+    # Under @3 the world has no suggestion, by @3's design.
     _, new = _replayable_world(client, engine, ids, every_part=False)
-    assert new["blocker_summary"]["versions"]["actions"] == "diagnostic.actions@2"
+    assert new["blocker_summary"]["versions"]["actions"] == "diagnostic.actions@3"
     assert new["suggested_actions"] == []
     with engine.connect() as conn:
         assert diagnostic_replay.replay(conn, new) == {"R": [], "D": []}

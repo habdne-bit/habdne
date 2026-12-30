@@ -14,7 +14,8 @@ rows, nothing else, and re-derives every decision the run recorded:
   compatibility and the `blocking_if_unknown` the stored request snapshot
   holds;
 - the hard gate and the information gate (`hard_gate.classify`);
-- **the three freshness states**, re-derived from their raw fields: the
+- **the freshness states** (three, and the statement's when the property was
+  evaluated on one, D05), re-derived from their raw fields: the
   confirmation time each stored snapshot holds, the threshold the freshness
   snapshot holds, and the match's `evaluated_at`, by the version
   `freshness_snapshot.derived_by` names. State, basis and confirmation time
@@ -163,6 +164,16 @@ def _rederived_freshness(match: Mapping[str, Any], as_of: datetime):
                 problems.append(f"freshness.{subject}.{part}: stored "
                                 f"{stored[subject][part]!r}, derived {again[part]!r}")
         derived[subject] = again
+    if (match["commercial_context_snapshot"] or {}).get("kind") == "POTENTIAL":
+        # D05: the fourth subject, the statement the property was evaluated on.
+        again = snapshots.stored_form(state(match["commercial_context_snapshot"]["stated_at"],
+                                            int(stored["threshold_days"]["offer_terms"]), as_of))
+        recorded = stored.get("willingness") or {}
+        for part in ("state", "basis", "confirmed_at"):
+            if again[part] != recorded.get(part):
+                problems.append(f"freshness.willingness.{part}: stored "
+                                f"{recorded.get(part)!r}, derived {again[part]!r}")
+        derived["willingness"] = again
     return derived, problems
 
 
@@ -173,7 +184,7 @@ def _rederived_permission(match: Mapping[str, Any], as_of: datetime):
     state = REGISTRY.resolve(*stored["derived_by"].split("@")).evaluate
     bindings, problems = [], []
     for b in stored["bindings"]:
-        again = state(b, stored["offer_party_id"], as_of)
+        again = state(b, snapshots.counting_party(stored), as_of)
         if again != b["state"]:
             problems.append(f"permission.binding {b['consent_binding_id']}: stored "
                             f"{b['state']}, derived {again}")
@@ -240,13 +251,10 @@ def reconstruct(match: Mapping[str, Any],
         derived["freshness_gate_status"], derived["permission_gate_status"],
         derived["request_freshness"], derived["property_freshness"],
         derived["offer_freshness"], tuple(verdict["reasons"]), dict(engine))
-    action_id, action_version = engine["next_action"].split("@")
-    if (action_id, action_version) != explain.NEXT_ACTION:
-        problems.append(f"next_action: version {engine['next_action']} is not the one "
-                        "`explain.next_action` runs")
     action = explain.next_action(hard, verdict_view, {
         "REQUEST": match["request_id"], "PROPERTY": match["property_id"],
-        "PROPERTY_OFFER": match["evaluated_offer_id"]})
+        "PROPERTY_OFFER": match["evaluated_offer_id"]},
+        version=tuple(engine["next_action"].split("@")))
     if snapshots.stored_form(action) != match["next_action"]:
         problems.append("next_action: stored differs from derived")
     return problems

@@ -103,7 +103,7 @@ def test_each_result_names_the_versions_that_decided_it(session, ids):
     assert run["freshness"]["derived_by"] == "freshness.state@1"
     assert run["permission"]["derived_by"] == "permission.binding_state@1"
     assert dict(run["eligibility"].engine) == {
-        "freshness_gate": "freshness.gate@1", "permission_gate": "permission.gate@1",
+        "freshness_gate": "freshness.gate@2", "permission_gate": "permission.gate@2",
         "precedence": "eligibility.precedence@1"}
     assert run["soft"].engine == "score.soft@2"
     for key in ("freshness.state@1", "permission.binding_state@1",

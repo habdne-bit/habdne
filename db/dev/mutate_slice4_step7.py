@@ -158,8 +158,9 @@ MUTATIONS = [
   '        out["wording"] = "Permission scope insufficient"'),
  ("D8 the summary carries no wording for the permission basis", EXP,
   '            if reason["gate"] == "PERMISSION":\n'
-  '                entry.setdefault("wording", {})[reason["basis"]] = (\n'
-  '                    PERMISSION_WORDING[reason["basis"]])\n', ""),
+  '                key_of_words = (f"{reason[\'basis\']}:PROPERTY" if reason["subject"] == "PROPERTY"\n'
+  '                                else reason["basis"])\n'
+  '                entry.setdefault("wording", {})[key_of_words] = _wording(reason)\n', ""),
  # --- A: the next action --------------------------------------------------------------
  ("A1 a next action for REJECTED", G,
   '    if eligibility in ("ELIGIBLE", "REJECTED"):', '    if eligibility == "ELIGIBLE":'),
@@ -171,10 +172,10 @@ MUTATIONS = [
  ("A4 the offer reconfirmed before the request", G,
   '    for subject, entity, kind in (("REQUEST", "REQUEST", "RECONFIRM_REQUEST"),\n'
   '                                  ("PROPERTY", "PROPERTY", "RECONFIRM_PROPERTY"),\n'
-  '                                  ("OFFER", "PROPERTY_OFFER", "CONFIRM_PRICE")):',
+  '                                  ("OFFER", "PROPERTY_OFFER", "CONFIRM_PRICE"),\n',
   '    for subject, entity, kind in (("OFFER", "PROPERTY_OFFER", "CONFIRM_PRICE"),\n'
   '                                  ("REQUEST", "REQUEST", "RECONFIRM_REQUEST"),\n'
-  '                                  ("PROPERTY", "PROPERTY", "RECONFIRM_PROPERTY")):'),
+  '                                  ("PROPERTY", "PROPERTY", "RECONFIRM_PROPERTY"),\n'),
  ("A5 permission before reconfirmation", G,
   "        for reason in freshness_reasons:\n            if reason[\"subject\"] == subject:",
   "        for reason in []:\n            if reason[\"subject\"] == subject:"),
