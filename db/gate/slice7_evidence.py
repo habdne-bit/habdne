@@ -243,6 +243,9 @@ INTERACTION_CALLERS = {
     "write": [COMM, HOOK],
     "backfill": ["db/ops/backfill_message_interactions.py"],
 }
+#: The one operator script that writes one of the four itself: J03, approved by the user on
+#: 2026-12-30, after this slice was closed. The application's role may not do what it does.
+OPS_WRITERS = ["db/ops/erase_archived_content.py"]
 OPERATIONS = ("postCommunicationThreads", "postCommunicationThreadsThreadIdMessages",
               "postWebhooksWhatsapp", "getPartiesPartyIdTimeline")
 APPROVED = ("CORRECTION-006", "CORRECTION-007", "CORRECTION-008")
@@ -520,7 +523,7 @@ def render(results: dict[str, str], junit: pathlib.Path) -> tuple[str, list[str]
                    f"{', '.join(f'`{c}`' for c in found) or 'none'} |")
     ops_writes = sorted({f for table in WRITES for kind in _PATTERNS
                          for f in _writers(kind, table, ("db/ops",))})
-    if ops_writes:
+    if ops_writes != OPS_WRITERS:
         problems.append(f"an operator script writes one of the four tables itself: {ops_writes}")
     out += ["", "**The module that holds the INSERT, and who calls it** (`interactions`):", ""]
     for function, approved in INTERACTION_CALLERS.items():
@@ -532,8 +535,9 @@ def render(results: dict[str, str], junit: pathlib.Path) -> tuple[str, list[str]
                    f"`{INTER}`) is called by: "
                    + (", ".join(f"`{f}`" for f in found) or "nobody") + ".")
     out += [f"- `{OPP}` holds Slice 5's INSERT (share, close, revalidate with a note).",
-            "- The operator scripts under `db/ops/` hold no statement on the four tables: "
-            + ("none found." if not ops_writes else "**" + ", ".join(ops_writes) + "**."),
+            "- The operator scripts under `db/ops/` hold no statement on the four tables but "
+            f"the erasure of archived content (J03, `{OPS_WRITERS[0]}`), the owner's: found "
+            + (", ".join(f"`{f}`" for f in ops_writes) or "none") + ".",
             "", "## 6. The event store: " + "a sample measured right after the run "
             "(G7-19 (i))", ""]
     if bound:

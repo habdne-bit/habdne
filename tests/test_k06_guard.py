@@ -349,13 +349,15 @@ def test_the_application_built_from_the_environment_is_guarded(database_url, mon
 
 def test_no_engine_is_built_outside_the_guard():
     """`create_engine` is called in `src` once, inside `create_app_engine`; and
-    in `db/ops` by the provisioning command alone, which is the owner's. The
+    in `db/ops` by the two commands that are the owner's: the provisioning, and
+    the erasure of archived content (J03). The
     driver itself is called by one command, which counts rows in a read-only
     transaction and takes no address of the application's."""
     calls = {str(p.relative_to(REPO_ROOT)): p.read_text().count("create_engine(")
              for d in ("src", "db/ops") for p in (REPO_ROOT / d).rglob("*.py")}
     assert {f: n for f, n in calls.items() if n} == {
-        "src/turab/db/session.py": 1, "db/ops/provision_app_role.py": 1}
+        "src/turab/db/session.py": 1, "db/ops/provision_app_role.py": 1,
+        "db/ops/erase_archived_content.py": 1}
     assert [str(p.relative_to(REPO_ROOT)) for d in ("src", "db/ops")
             for p in (REPO_ROOT / d).rglob("*.py") if "psycopg.connect(" in p.read_text()
             ] == ["db/ops/count_webhook_events.py"]

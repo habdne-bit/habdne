@@ -23,6 +23,9 @@ VERSION = "retention-0.1.0"
 CONTENT_PERIOD = timedelta(days=365)
 #: After a revocation, the longest the hidden content may still be held.
 ERASE_WITHIN = timedelta(days=10)
+#: How often the command is run. What ends by itself (a period, a replay record) is late when
+#: the next daily run has not erased it.
+RUN_EVERY = timedelta(days=1)
 
 
 def _interval(period: timedelta) -> str:
@@ -44,3 +47,27 @@ PERIOD_ENDED = f"m.created_at <= clock_timestamp() - {_interval(CONTENT_PERIOD)}
 #: SQL over a message `m`: its content may be shown. Never NULL.
 READABLE = f"""(COALESCE((m.metadata->>'content_archived')::boolean, false)
         AND NOT {PERIOD_ENDED} AND {COVERED})"""
+
+#: The content that must go, read by the command alone: every message with content that is past
+#: its period or whose own consent was revoked, with the reason and the latest time to erase it.
+#: For content that names its consent it is what `READABLE` hides, and nothing else (tested).
+#: Content that names none, which no command writes, is hidden and goes when its period ends.
+DUE = f"""
+    SELECT m.message_id,
+           CASE WHEN c.ended_at IS NULL THEN 'PERIOD_ENDED' ELSE 'CONSENT_REVOKED' END AS reason,
+           LEAST(c.ended_at + {_interval(ERASE_WITHIN)},
+                 m.created_at + {_interval(CONTENT_PERIOD + RUN_EVERY)}) AS latest
+      FROM turab.communication_messages m
+      LEFT JOIN LATERAL (
+           SELECT COALESCE(LEAST(b.revoked_at, g.revoked_at), '-infinity') AS ended_at
+             FROM turab.resource_consent_bindings b
+             JOIN turab.consent_grants g ON g.consent_id = b.consent_id
+            WHERE b.consent_binding_id::text = m.metadata->>'consent_binding_id'
+              AND (b.revoked_at IS NOT NULL OR g.status <> 'GRANTED')) c ON true
+     WHERE (m.body_text IS NOT NULL OR m.media_ref IS NOT NULL)
+       AND (c.ended_at IS NOT NULL OR {PERIOD_ENDED})"""
+
+#: The records that recognize a repeated request, once they can no longer do it. Each holds an
+#: unkeyed digest of the whole request, a typed message included (the plan, M-5).
+EXPIRED_REPLAYS = "FROM turab.idempotency_records WHERE expires_at <= now()"
+EXPIRED_REPLAYS_LATE = f"{EXPIRED_REPLAYS} - {_interval(RUN_EVERY)}"
