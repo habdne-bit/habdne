@@ -1,0 +1,955 @@
+Red-team J03: the deliberate faults (docs/gate/J03_PLAN.md §6, step 4)
+======================================================================
+RUN 1, at a34cc47, 56 faults. Six were not refused:
+  E7        the messages not locked               the test of two runs at once let the second start
+                                                  after the first had ended. It now waits until both
+                                                  have found the same message due
+  G16-G20   an erasure changes the thread, the    no test tried to change these five columns with an
+            sender, the id, the provider's        erasure. Two tests were added
+            reference or the provider too
+RUN 2, at fb7c24b, the same 56, in two parts. SURVIVING: none.
+
+EARLIER FAULTS whose place J03 had moved, run again at a34cc47: migration 0008 B4 to B23, Slice 7
+step 2 M11 to M16 and M21, step 3 M4 and M12, step 4 L12 and T1, step 5 J1 and J2, Slice 9 step 6
+T1 to T3, K06's grants C1. SURVIVING: none.
+
+Each part below is one script's output, as written.
+
+######## RUN 2, j03-rg ########
+J03: mutation evidence
+============================================================
+Base commit       : fb7c24bf9289d55139e99779e78ffd97f8d04541
+Source fingerprint: 2b7ed59861cf5b94bf20db8fff80138a44df8bd3c0f0b16d69e71ca1ce118141
+Working tree      : CLEAN
+Recorded          : 2026-12-30 13:12:37 UTC
+Test file         : 3 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   74 passed, 2 warnings in 16.54s
+== R1 a period twice as long [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_reading.py
+   3 failed, 12 passed, 2 warnings in 6.79s
+   FAILED test_the_period_does_not_count_from_the_senders_time
+   FAILED test_the_period_ends_the_reading_in_both[interval
+   FAILED test_the_rule_is_the_one_approved
+   cause: AssertionError: assert 'body_text' not in {'message_id': '3724dcf2-b26c-4753-b4fd-6710339e7486', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNKN
+   cause: AssertionError: assert ('body_text' in {'message_id': '51a5f210-3226-4da3-8f2f-771883c4dcee', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNKNOWN
+   cause: AssertionError: assert ('retention-0.1.0', 730, 10) == ('retention-0.1.0', 365, 10)
+   cause: E   AssertionError: assert 'body_text' not in {'message_id': '3724dcf2-b26c-4753-b4fd-6710339e7486', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': '
+   cause: E   AssertionError: assert ('body_text' in {'message_id': '51a5f210-3226-4da3-8f2f-771883c4dcee', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+   cause: E   AssertionError: assert ('retention-0.1.0', 730, 10) == ('retention-0.1.0', 365, 10)
+== R2 the period never ends the reading [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_reading.py
+   2 failed, 13 passed, 2 warnings in 6.08s
+   FAILED test_the_period_does_not_count_from_the_senders_time
+   FAILED test_the_period_ends_the_reading_in_both[interval
+   cause: AssertionError: assert 'body_text' not in {'message_id': 'fa39d5f0-671e-4647-a2d0-9dfd3760f887', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNKN
+   cause: AssertionError: assert ('body_text' in {'message_id': '3b429d40-d996-41e6-8c72-4888a3f171cf', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNKNOWN
+   cause: E   AssertionError: assert 'body_text' not in {'message_id': 'fa39d5f0-671e-4647-a2d0-9dfd3760f887', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': '
+   cause: E   AssertionError: assert ('body_text' in {'message_id': '3b429d40-d996-41e6-8c72-4888a3f171cf', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+== R3 the period counted from the sender's time [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_reading.py
+   2 failed, 13 passed, 2 warnings in 6.56s
+   FAILED test_the_period_does_not_count_from_the_senders_time
+   FAILED test_the_period_ends_the_reading_in_both[interval
+   cause: AssertionError: assert 'body_text' not in {'message_id': 'b59fb3b3-e8a5-41c5-ab49-13041b3416f5', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNKN
+   cause: AssertionError: assert ('body_text' in {'message_id': 'd374e2a6-7b58-4f31-af1a-669450667e80', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNKNOWN
+   cause: E   AssertionError: assert 'body_text' not in {'message_id': 'b59fb3b3-e8a5-41c5-ab49-13041b3416f5', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': '
+   cause: E   AssertionError: assert ('body_text' in {'message_id': 'd374e2a6-7b58-4f31-af1a-669450667e80', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+== R4 the consent not asked [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_reading.py
+   7 failed, 8 passed, 2 warnings in 6.37s
+   FAILED test_a_consent_bound_to_another_thread_does_not_cover_it
+   FAILED test_a_new_consent_does_not_bring_back_what_a_revoked_one_covered
+   FAILED test_a_revocation_hides_the_content_from_both_readers_at_once
+   FAILED test_a_revoked_binding_hides_it_as_a_revoked_grant_does
+   FAILED test_content_that_names_no_standing_consent_is_not_read[010c1874-7d44-4c8e-ae56-795c60339bcb]
+   FAILED test_content_that_names_no_standing_consent_is_not_read[None]
+   FAILED test_content_that_names_no_standing_consent_is_not_read[not-a-uuid]
+   cause: AssertionError: assert 'READ' == 'NONE'
+   cause: AssertionError: assert 'body_text' not in {'message_id': '375c5b79-334f-4b58-82a4-25488597cae5', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNKN
+   cause: AssertionError: assert ('body_text' not in {'message_id': '3ef468a1-93a7-4cdd-b482-3518e340dd59', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+   cause: AssertionError: assert ('body_text' not in {'message_id': '6fbeb3fa-bb72-4f36-a669-2e360c7f7400', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+   cause: AssertionError: assert ('body_text' not in {'message_id': '95365036-accc-4178-972d-98b4b338ec46', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+   cause: AssertionError: assert ('body_text' not in {'message_id': 'a26b65be-b36d-4555-a29e-5605dc64856a', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+== R5 any consent of the thread will do [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_reading.py
+   5 failed, 10 passed, 2 warnings in 6.42s
+   FAILED test_a_consent_bound_to_another_thread_does_not_cover_it
+   FAILED test_a_new_consent_does_not_bring_back_what_a_revoked_one_covered
+   FAILED test_content_that_names_no_standing_consent_is_not_read[None]
+   FAILED test_content_that_names_no_standing_consent_is_not_read[c09c7cb7-ceb4-4d82-b627-30b01f9f3c04]
+   FAILED test_content_that_names_no_standing_consent_is_not_read[not-a-uuid]
+   cause: AssertionError: assert 'READ' == 'NONE'
+   cause: AssertionError: assert 'body_text' not in {'message_id': '6e71cd9b-7060-4278-83aa-a994c38cb9c4', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNKN
+   cause: AssertionError: assert ('body_text' not in {'message_id': '01b22660-b5dd-483b-8b00-a0e570ae251e', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+   cause: AssertionError: assert ('body_text' not in {'message_id': '6ce919b7-0bb5-4661-881e-e20fb948fa98', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+   cause: AssertionError: assert ('body_text' not in {'message_id': '7e1d81aa-b4b1-4730-a1ef-47351ec78fee', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+   cause: E   AssertionError: assert 'READ' == 'NONE'
+== R6 a consent of another thread will do [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_reading.py
+   1 failed, 14 passed, 2 warnings in 6.91s
+   FAILED test_a_consent_bound_to_another_thread_does_not_cover_it
+   cause: AssertionError: assert 'READ' == 'NONE'
+   cause: E   AssertionError: assert 'READ' == 'NONE'
+== R7 a revoked binding still reads [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_reading.py
+   1 failed, 14 passed, 2 warnings in 6.64s
+   FAILED test_a_revoked_binding_hides_it_as_a_revoked_grant_does
+   cause: AssertionError: assert ('body_text' not in {'message_id': '916b252c-673b-4aad-9689-271e01fa2e8d', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+   cause: E   AssertionError: assert ('body_text' not in {'message_id': '916b252c-673b-4aad-9689-271e01fa2e8d', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 
+== R8 a revoked grant still reads [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_reading.py
+   2 failed, 13 passed, 2 warnings in 5.93s
+   FAILED test_a_new_consent_does_not_bring_back_what_a_revoked_one_covered
+   FAILED test_a_revocation_hides_the_content_from_both_readers_at_once
+   cause: AssertionError: assert 'body_text' not in {'message_id': 'b34c7863-a53c-49e9-99b9-d636f457b0b0', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNKN
+   cause: AssertionError: every other field still shows
+   cause: E   AssertionError: assert 'body_text' not in {'message_id': 'b34c7863-a53c-49e9-99b9-d636f457b0b0', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': '
+   cause: E   AssertionError: every other field still shows
+== R9 the timeline by the old flag alone [src/turab/services/timeline.py, 1 site(s)]  restored: sha256 8da499999458116f identical
+   test: tests/test_j03_reading.py
+   8 failed, 7 passed, 2 warnings in 6.24s
+   FAILED test_a_new_consent_does_not_bring_back_what_a_revoked_one_covered
+   FAILED test_a_revocation_hides_the_content_from_both_readers_at_once
+   FAILED test_a_revoked_binding_hides_it_as_a_revoked_grant_does
+   FAILED test_content_that_names_no_standing_consent_is_not_read[None]
+   FAILED test_content_that_names_no_standing_consent_is_not_read[af73cf7b-beef-4849-976c-7205034bd16e]
+   FAILED test_content_that_names_no_standing_consent_is_not_read[not-a-uuid]
+   FAILED test_the_period_does_not_count_from_the_senders_time
+   FAILED test_the_period_ends_the_reading_in_both[interval
+   cause: AssertionError: assert 'body_text' not in {'message_id': 'b126eac6-5030-4187-ab1d-7fba256bcda2', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNKN
+   cause: AssertionError: assert 'body_text' not in {'message_id': 'bda46b2b-5d28-442d-be77-e339004cf94b', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNKN
+   cause: AssertionError: assert ('body_text' in {'message_id': '04ebfd4a-8714-4421-bce1-31cb0a581eec', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNKNOWN
+   cause: AssertionError: assert ('body_text' not in {'message_id': '37ca17e1-8e80-4821-ab7e-87eada40e49e', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+   cause: AssertionError: assert ('body_text' not in {'message_id': '8d46a96a-6716-4b29-ac6d-3d2a9dd38df0', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+   cause: AssertionError: assert ('body_text' not in {'message_id': 'c8b47d27-aa4b-49e4-bccb-cc7d9d9c0539', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+== R10 the summary by the old flag alone [src/turab/services/thread_summary.py, 1 site(s)]  restored: sha256 bee53cd8ebde97c5 identical
+   test: tests/test_j03_reading.py
+   8 failed, 7 passed, 2 warnings in 6.82s
+   FAILED test_a_consent_bound_to_another_thread_does_not_cover_it
+   FAILED test_a_new_consent_does_not_bring_back_what_a_revoked_one_covered
+   FAILED test_a_revocation_hides_the_content_from_both_readers_at_once
+   FAILED test_a_revoked_binding_hides_it_as_a_revoked_grant_does
+   FAILED test_content_that_names_no_standing_consent_is_not_read[None]
+   FAILED test_content_that_names_no_standing_consent_is_not_read[c276ac75-84e9-44ea-8b06-752e7ff9fb9f]
+   FAILED test_content_that_names_no_standing_consent_is_not_read[not-a-uuid]
+   FAILED test_the_period_ends_the_reading_in_both[interval
+   cause: AssertionError: assert 'READ' == 'NONE'
+   cause: AssertionError: assert ('NO_CONSENT'... [], ...}], 1) == ('NO_CONSENT', [], 1)
+   cause: AssertionError: assert ('READ', [{'k...s': [], ...}]) == ('NONE', [])
+   cause: AssertionError: assert ('body_text' not in {'message_id': '430b5ce7-22a5-4b2d-80dd-7e9658355180', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+   cause: AssertionError: assert ('body_text' not in {'message_id': '5d159564-52a6-4032-98c7-a05f00692eb6', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+   cause: AssertionError: assert ('body_text' not in {'message_id': 'ca51314e-9126-46e5-947c-30a3fab35597', 'direction': 'OUTBOUND', 'message_type': 'TEXT', 'delivery_status': 'UNK
+== R11 stored under the oldest of two consents [src/turab/services/communication.py, 1 site(s)]  restored: sha256 a8d8213882e2f0dd identical
+   test: tests/test_j03_reading.py
+   1 failed, 14 passed, 2 warnings in 6.40s
+   FAILED test_a_message_is_stored_under_the_newest_of_two_consents
+   cause: E   KeyError: 'body_text'
+   cause: KeyError: 'body_text'
+== R12 the staff's message names no consent [src/turab/services/communication.py, 1 site(s)]  restored: sha256 a8d8213882e2f0dd identical
+   test: tests/test_j03_reading.py
+   5 failed, 10 passed, 2 warnings in 6.68s
+   FAILED test_a_message_is_stored_under_the_newest_of_two_consents
+   FAILED test_a_new_consent_does_not_bring_back_what_a_revoked_one_covered
+   FAILED test_a_revocation_hides_the_content_from_both_readers_at_once
+   FAILED test_a_staff_message_records_the_consent_it_was_stored_under
+   FAILED test_a_webhook_message_records_it_too
+   cause: AssertionError: assert {'content_archived': True} == {'content_arc...1ad64f534b49'}
+   cause: E   AssertionError: assert {'content_archived': True} == {'content_arc...1ad64f534b49'}
+   cause: E   KeyError: 'body_text'
+   cause: E   KeyError: 'consent_binding_id'
+   cause: KeyError: 'body_text'
+   cause: KeyError: 'consent_binding_id'
+== R13 the webhook's message names no consent [src/turab/services/webhooks.py, 1 site(s)]  restored: sha256 78e57d3111e4e2f1 identical
+   test: tests/test_j03_reading.py
+   1 failed, 14 passed, 2 warnings in 6.40s
+   FAILED test_a_webhook_message_records_it_too
+   cause: E   KeyError: 'consent_binding_id'
+   cause: KeyError: 'consent_binding_id'
+== G1 a second erasure [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   2 failed, 35 passed in 5.53s
+   FAILED test_a_message_that_had_no_content_is_not_marked_erased
+   FAILED test_what_was_erased_is_not_erased_again_and_never_comes_back
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G2 a message with media alone not erased [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   2 failed, 35 passed in 5.80s
+   FAILED test_the_content_is_erased_with_its_reason_and_time[None-media://x-CONSENT_REVOKED]
+   FAILED test_the_content_is_erased_with_its_reason_and_time[None-media://x-PERIOD_ENDED]
+   cause: E   psycopg.errors.RaiseException: communication_messages: only delivery_status may change
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) communication_messages: only delivery_status may change
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) communication_messages: only delivery_status may change
+== G3 the media may stay [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 5.56s
+   FAILED test_anything_but_that_erasure_is_refused[wrong1]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G4 the text may be another [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 5.91s
+   FAILED test_anything_but_that_erasure_is_refused[wrong2]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G5 any reason [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   4 failed, 33 passed in 5.69s
+   FAILED test_only_the_two_reasons_are_accepted[None]
+   FAILED test_only_the_two_reasons_are_accepted[OTHER]
+   FAILED test_only_the_two_reasons_are_accepted[]
+   FAILED test_only_the_two_reasons_are_accepted[period_ended]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G6 any metadata with it [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   4 failed, 33 passed in 5.32s
+   FAILED test_anything_but_that_erasure_is_refused[wrong5]
+   FAILED test_anything_but_that_erasure_is_refused[wrong6]
+   FAILED test_anything_but_that_erasure_is_refused[wrong8]
+   FAILED test_anything_but_that_erasure_is_refused[wrong9]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G7 any time [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 5.56s
+   FAILED test_anything_but_that_erasure_is_refused[wrong9]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G8 still marked archived [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 5.29s
+   FAILED test_anything_but_that_erasure_is_refused[wrong8]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G9 the content comes back [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   3 failed, 34 passed in 4.44s
+   FAILED test_anything_but_that_erasure_is_refused[body_text
+   FAILED test_the_downgrade_restores_0008s_guard_and_is_refused_once_anything_was_erased
+   FAILED test_what_was_erased_is_not_erased_again_and_never_comes_back
+   cause: AssertionError: assert '\nDECLARE\n ...status;\nEND ' == '\nDECLARE\n ...status;\nEND '
+   cause: E   AssertionError: assert '\nDECLARE\n ...status;\nEND ' == '\nDECLARE\n ...status;\nEND '
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G10 the downgrade forgets what was erased [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 5.74s
+   FAILED test_the_downgrade_restores_0008s_guard_and_is_refused_once_anything_was_erased
+   cause: AssertionError: assert 0 != 0
+   cause: E   AssertionError: assert 0 != 0
+== G11 an erasure changes the direction too [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 5.79s
+   FAILED test_anything_but_that_erasure_is_refused[wrong13]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G12 an erasure changes the type too [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 5.89s
+   FAILED test_anything_but_that_erasure_is_refused[wrong11]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G13 an erasure changes the delivery status too [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 6.54s
+   FAILED test_anything_but_that_erasure_is_refused[wrong10]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G14 an erasure changes when it occurred too [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 6.40s
+   FAILED test_anything_but_that_erasure_is_refused[wrong14]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G15 an erasure changes when it was stored too [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 6.31s
+   FAILED test_anything_but_that_erasure_is_refused[wrong12]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G16 an erasure moves the message to another thread [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 5.69s
+   FAILED test_the_erasure_of_a_providers_message_changes_nothing_that_names_it[with_it4]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G17 an erasure changes the sender too [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 5.60s
+   FAILED test_the_erasure_of_a_providers_message_changes_nothing_that_names_it[sent_by_account_id
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G18 an erasure changes the id too [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 6.04s
+   FAILED test_the_erasure_of_a_providers_message_changes_nothing_that_names_it[message_id
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G19 an erasure changes the provider's reference too [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 5.84s
+   FAILED test_the_erasure_of_a_providers_message_changes_nothing_that_names_it[external_message_ref
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== G20 an erasure changes the provider too [db/migrations/versions/0014_content_erasure.py, 1 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 5.76s
+   FAILED test_a_message_without_a_provider_gains_none_by_its_erasure
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+
+SURVIVING MUTATIONS: none
+
+######## RUN 2, j03-e ########
+J03: mutation evidence
+============================================================
+Base commit       : fb7c24bf9289d55139e99779e78ffd97f8d04541
+Source fingerprint: 2b7ed59861cf5b94bf20db8fff80138a44df8bd3c0f0b16d69e71ca1ce118141
+Working tree      : CLEAN
+Recorded          : 2026-12-30 13:12:37 UTC
+Test file         : 3 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   74 passed, 2 warnings in 16.88s
+== P1 the application may change a whole message [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 7c53e4882c200582 identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 5.87s
+   FAILED test_the_applications_role_is_refused_the_erasure_by_privilege
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== P2 the application may change the text [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 7c53e4882c200582 identical
+   test: tests/test_migration_0014_content_erasure.py
+   1 failed, 36 passed in 5.13s
+   FAILED test_the_applications_role_is_refused_the_erasure_by_privilege
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== E1 the period not erased [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_erasure.py
+   3 failed, 19 passed, 2 warnings in 9.57s
+   FAILED test_it_erases_what_is_past_its_period_and_nothing_a_second_younger
+   FAILED test_the_check_fails_a_day_after_a_period_ended[interval
+   FAILED test_what_is_due_is_what_nobody_may_read
+   cause: AssertionError: assert (0, {'erased ... records': 0}) == (0, {'erased ... records': 0})
+   cause: AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 0})
+   cause: AssertionError: assert ({UUID('4f1f78...d40596ab1fc')} == {UUID('4f1f78...d40596ab1fc')}
+   cause: E   AssertionError: assert (0, {'erased ... records': 0}) == (0, {'erased ... records': 0})
+   cause: E   AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 0})
+   cause: E   AssertionError: assert ({UUID('4f1f78...d40596ab1fc')} == {UUID('4f1f78...d40596ab1fc')}
+== E2 the revoked not erased [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_erasure.py
+   12 failed, 10 passed, 2 warnings in 9.85s
+   FAILED test_a_delivery_status_arriving_meanwhile_is_waited_for_and_kept
+   FAILED test_a_revocation_not_yet_committed_is_left_for_the_next_run
+   FAILED test_a_revoked_binding_is_enough
+   FAILED test_a_second_run_does_nothing
+   FAILED test_each_erasure_is_audited_without_the_content
+   FAILED test_it_erases_what_a_revoked_consent_covered_and_not_what_another_covers
+   FAILED test_the_applications_role_cannot_run_it
+   FAILED test_the_check_fails_ten_days_after_a_revocation_and_passes_after_a_run[interval
+   FAILED test_the_content_and_its_digest_are_nowhere_afterwards
+   FAILED test_two_runs_at_once_erase_and_audit_once
+   FAILED test_what_is_due_is_what_nobody_may_read
+   cause: AssertionError: assert (0, 'rule ret... records 0\n') == (2, '')
+   cause: AssertionError: assert (0, {'erased ... records': 0}) == (0, {'erased ... records': 0})
+   cause: AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 0})
+   cause: AssertionError: assert ({UUID('963f3f...408b941ed3f')} == {UUID('7f6ca9...257d525b1a7')}
+   cause: AssertionError: assert 0 == 1
+   cause: AssertionError: it waits for the message
+== E3 everything erased [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_erasure.py
+   4 failed, 18 passed, 2 warnings in 10.32s
+   FAILED test_a_revocation_not_yet_committed_is_left_for_the_next_run
+   FAILED test_it_erases_what_a_revoked_consent_covered_and_not_what_another_covers
+   FAILED test_it_erases_what_is_past_its_period_and_nothing_a_second_younger
+   FAILED test_what_is_due_is_what_nobody_may_read
+   cause: AssertionError: assert (0, {'erased ... records': 0}) == (0, {'erased ... records': 0})
+   cause: AssertionError: assert ({UUID('4d4bc0...38b84884507')} == {UUID('4d4bc0...38b84884507')}
+   cause: E   AssertionError: assert (0, {'erased ... records': 0}) == (0, {'erased ... records': 0})
+   cause: E   AssertionError: assert ({UUID('4d4bc0...38b84884507')} == {UUID('4d4bc0...38b84884507')}
+== E4 a revoked binding not enough [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_erasure.py
+   1 failed, 21 passed, 2 warnings in 9.77s
+   FAILED test_a_revoked_binding_is_enough
+   cause: AssertionError: assert (0, {'erased ... records': 0}) == (0, {'erased ... records': 0})
+   cause: E   AssertionError: assert (0, {'erased ... records': 0}) == (0, {'erased ... records': 0})
+== E5 a revoked grant not enough [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_erasure.py
+   11 failed, 11 passed, 2 warnings in 9.18s
+   FAILED test_a_delivery_status_arriving_meanwhile_is_waited_for_and_kept
+   FAILED test_a_revocation_not_yet_committed_is_left_for_the_next_run
+   FAILED test_a_second_run_does_nothing
+   FAILED test_each_erasure_is_audited_without_the_content
+   FAILED test_it_erases_what_a_revoked_consent_covered_and_not_what_another_covers
+   FAILED test_the_applications_role_cannot_run_it
+   FAILED test_the_check_fails_ten_days_after_a_revocation_and_passes_after_a_run[interval
+   FAILED test_the_content_and_its_digest_are_nowhere_afterwards
+   FAILED test_two_runs_at_once_erase_and_audit_once
+   FAILED test_what_is_due_is_what_nobody_may_read
+   cause: AssertionError: assert (0, 'rule ret... records 0\n') == (2, '')
+   cause: AssertionError: assert (0, {'erased ... records': 0}) == (0, {'erased ... records': 0})
+   cause: AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 0})
+   cause: AssertionError: assert ({UUID('da57a8...8be1af2432e')} == {UUID('43a1a3...8be1af2432e')}
+   cause: AssertionError: assert 0 == 1
+   cause: AssertionError: it waits for the message
+== E6 the wrong reason [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_erasure.py
+   8 failed, 14 passed, 2 warnings in 10.06s
+   FAILED test_a_revocation_not_yet_committed_is_left_for_the_next_run
+   FAILED test_a_revoked_binding_is_enough
+   FAILED test_each_erasure_is_audited_without_the_content
+   FAILED test_it_erases_what_a_revoked_consent_covered_and_not_what_another_covers
+   FAILED test_it_erases_what_is_past_its_period_and_nothing_a_second_younger
+   FAILED test_the_check_fails_a_day_after_a_period_ended[interval
+   FAILED test_the_check_fails_ten_days_after_a_revocation_and_passes_after_a_run[interval
+   cause: AssertionError: assert 'PERIOD_ENDED' == 'CONSENT_REVOKED'
+   cause: AssertionError: assert (0, {'erased ... records': 0}) == (0, {'erased ... records': 0})
+   cause: AssertionError: assert (1, {'overdue... records': 0}) == (1, {'overdue... records': 0})
+   cause: E   AssertionError: assert 'PERIOD_ENDED' == 'CONSENT_REVOKED'
+   cause: E   AssertionError: assert (0, {'erased ... records': 0}) == (0, {'erased ... records': 0})
+   cause: E   AssertionError: assert (1, {'overdue... records': 0}) == (1, {'overdue... records': 0})
+== E7 the messages not locked [db/ops/erase_archived_content.py, 1 site(s)]  restored: sha256 cb3396c92578474b identical
+   test: tests/test_j03_erasure.py
+   1 failed, 21 passed, 2 warnings in 10.05s
+   FAILED test_two_runs_at_once_erase_and_audit_once
+   cause: AssertionError: assert ({'status': 0}, {'status': 2}) == ({'status': 0}, {'status': 0})
+   cause: E   AssertionError: assert ({'status': 0}, {'status': 2}) == ({'status': 0}, {'status': 0})
+== E8 not audited [db/ops/erase_archived_content.py, 1 site(s)]  restored: sha256 cb3396c92578474b identical
+   test: tests/test_j03_erasure.py
+   3 failed, 19 passed, 2 warnings in 9.93s
+   FAILED test_a_second_run_does_nothing
+   FAILED test_each_erasure_is_audited_without_the_content
+   FAILED test_two_runs_at_once_erase_and_audit_once
+   cause: AssertionError: assert 0 == 1
+   cause: E   AssertionError: assert 0 == 1
+   cause: E   ValueError: not enough values to unpack (expected 1, got 0)
+   cause: ValueError: not enough values to unpack (expected 1, got 0)
+== E9 the audit does not name the rule [db/ops/erase_archived_content.py, 1 site(s)]  restored: sha256 cb3396c92578474b identical
+   test: tests/test_j03_erasure.py
+   1 failed, 21 passed, 2 warnings in 10.51s
+   FAILED test_each_erasure_is_audited_without_the_content
+   cause: E   KeyError: 'retention_rule'
+   cause: KeyError: 'retention_rule'
+== E10 the content in the audit [src/turab/services/audit_rows.py, 1 site(s)]  restored: sha256 73f6989816177f43 identical
+   test: tests/test_j03_erasure.py
+   2 failed, 20 passed, 2 warnings in 10.43s
+   FAILED test_each_erasure_is_audited_without_the_content
+   FAILED test_the_content_and_its_digest_are_nowhere_afterwards
+   cause: AssertionError: assert (4 == 2)
+   cause: E   AssertionError: assert (4 == 2)
+   cause: E   assert 'SECRET-J03-...59605fba945f' not in '[{"metadata...ion-0.1.0"}]'
+   cause: assert 'SECRET-J03-...59605fba945f' not in '[{"metadata...ion-0.1.0"}]'
+== E11 the replay records kept [db/ops/erase_archived_content.py, 1 site(s)]  restored: sha256 cb3396c92578474b identical
+   test: tests/test_j03_erasure.py
+   3 failed, 19 passed, 2 warnings in 9.57s
+   FAILED test_expired_replay_records_go_and_live_ones_still_replay
+   FAILED test_it_runs_as_the_owner_from_the_command_line
+   FAILED test_the_content_and_its_digest_are_nowhere_afterwards
+   cause: AssertionError: assert (0, {'erased ... records': 0}) == (0, {'erased ... records': 1})
+   cause: AssertionError: assert (1, '') == (0, '')
+   cause: E   AssertionError: assert (0, {'erased ... records': 0}) == (0, {'erased ... records': 1})
+   cause: E   AssertionError: assert (1, '') == (0, '')
+   cause: E   assert ('SECRET-J03-...ea81f07e4034' not in '--\n-- Post...ZaME0Eit\n\n'
+   cause: assert ('SECRET-J03-...ea81f07e4034' not in '--\n-- Post...ZaME0Eit\n\n'
+== E12 the live replay records deleted too [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_erasure.py
+   3 failed, 19 passed, 2 warnings in 9.64s
+   FAILED test_expired_replay_records_go_and_live_ones_still_replay
+   FAILED test_it_erases_what_a_revoked_consent_covered_and_not_what_another_covers
+   FAILED test_the_check_fails_a_day_after_a_replay_record_expired
+   cause: AssertionError: assert (0, {'erased ... records': 1}) == (0, {'erased ... records': 0})
+   cause: AssertionError: assert (0, {'erased ... records': 2}) == (0, {'erased ... records': 1})
+   cause: AssertionError: assert (1, {'overdue... records': 1}) == (0, {'overdue... records': 0})
+   cause: E   AssertionError: assert (0, {'erased ... records': 1}) == (0, {'erased ... records': 0})
+   cause: E   AssertionError: assert (0, {'erased ... records': 2}) == (0, {'erased ... records': 1})
+   cause: E   AssertionError: assert (1, {'overdue... records': 1}) == (0, {'overdue... records': 0})
+== E13 no VACUUM [db/ops/erase_archived_content.py, 1 site(s)]  restored: sha256 cb3396c92578474b identical
+   test: tests/test_j03_erasure.py
+   1 failed, 21 passed, 2 warnings in 14.66s
+   FAILED test_the_dead_rows_are_vacuumed
+   cause: AssertionError: assert (2 == 2 and False)
+   cause: E   AssertionError: assert (2 == 2 and False)
+== E14 the check never fails [db/ops/erase_archived_content.py, 1 site(s)]  restored: sha256 cb3396c92578474b identical
+   test: tests/test_j03_erasure.py
+   3 failed, 19 passed, 2 warnings in 10.53s
+   FAILED test_the_check_fails_a_day_after_a_period_ended[interval
+   FAILED test_the_check_fails_a_day_after_a_replay_record_expired
+   FAILED test_the_check_fails_ten_days_after_a_revocation_and_passes_after_a_run[interval
+   cause: AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 0})
+   cause: AssertionError: assert (0, {'overdue... records': 1}) == (1, {'overdue... records': 1})
+   cause: E   AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 0})
+   cause: E   AssertionError: assert (0, {'overdue... records': 1}) == (1, {'overdue... records': 1})
+== E15 a revocation late at once [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_erasure.py
+   1 failed, 21 passed, 2 warnings in 11.03s
+   FAILED test_the_check_fails_ten_days_after_a_revocation_and_passes_after_a_run[interval
+   cause: AssertionError: assert (1, {'overdue... records': 0}) == (0, {'overdue... records': 0})
+   cause: E   AssertionError: assert (1, {'overdue... records': 0}) == (0, {'overdue... records': 0})
+== E16 a revocation late after eleven days [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_erasure.py
+   1 failed, 21 passed, 2 warnings in 10.31s
+   FAILED test_the_check_fails_ten_days_after_a_revocation_and_passes_after_a_run[interval
+   cause: AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 0})
+   cause: E   AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 0})
+== E17 what ends by itself late after two days [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_erasure.py
+   2 failed, 20 passed, 2 warnings in 10.09s
+   FAILED test_the_check_fails_a_day_after_a_period_ended[interval
+   FAILED test_the_check_fails_a_day_after_a_replay_record_expired
+   cause: AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 0})
+   cause: AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 1})
+   cause: E   AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 0})
+   cause: E   AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 1})
+== E18 a revocation gives an ended period more time [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   test: tests/test_j03_erasure.py
+   1 failed, 21 passed, 2 warnings in 9.67s
+   FAILED test_the_check_fails_a_day_after_a_period_ended[interval
+   cause: AssertionError: a revocation gives no more time
+   cause: E   AssertionError: a revocation gives no more time
+== E19 the check erases [db/ops/erase_archived_content.py, 1 site(s)]  restored: sha256 cb3396c92578474b identical
+   test: tests/test_j03_erasure.py
+   4 failed, 18 passed, 2 warnings in 9.17s
+   FAILED test_the_check_fails_a_day_after_a_period_ended[interval
+   FAILED test_the_check_fails_a_day_after_a_replay_record_expired
+   FAILED test_the_check_fails_ten_days_after_a_revocation_and_passes_after_a_run[interval
+   cause: AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 0})
+   cause: AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 1})
+   cause: AssertionError: the check changes nothing
+   cause: E   AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 0})
+   cause: E   AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 1})
+   cause: E   AssertionError: the check changes nothing
+== E20 a refusal shows the driver's words [db/ops/erase_archived_content.py, 1 site(s)]  restored: sha256 cb3396c92578474b identical
+   test: tests/test_j03_erasure.py
+   2 failed, 20 passed, 2 warnings in 9.02s
+   FAILED test_a_refusal_names_no_address[postgresql+psycopg://nobody:hidden@127.0.0.1:1/none-refused,
+   FAILED test_the_applications_role_cannot_run_it
+   cause: AssertionError: assert 'refused, not.../e/21/f405)\n' == 'refused, not...wered 42501\n'
+   cause: E   AssertionError: assert 'refused, not.../e/21/f405)\n' == 'refused, not...wered 42501\n'
+   cause: E   assert (2, '', 'refu...e/21/e3q8)\n') == (2, '', 'refu...connection\n')
+   cause: assert (2, '', 'refu...e/21/e3q8)\n') == (2, '', 'refu...connection\n')
+== E21 the late revoked not counted [db/ops/erase_archived_content.py, 1 site(s)]  restored: sha256 cb3396c92578474b identical
+   test: tests/test_j03_erasure.py
+   2 failed, 20 passed, 2 warnings in 8.94s
+   FAILED test_the_check_fails_a_day_after_a_period_ended[interval
+   FAILED test_the_check_fails_ten_days_after_a_revocation_and_passes_after_a_run[interval
+   cause: AssertionError: a revocation gives no more time
+   cause: AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 0})
+   cause: E   AssertionError: a revocation gives no more time
+   cause: E   AssertionError: assert (0, {'overdue... records': 0}) == (1, {'overdue... records': 0})
+
+SURVIVING MUTATIONS: none
+
+######## EARLIER FAULTS, old-0008 ########
+TURAB — Slice 7 step 1: which test refuses which weakened guard of migration 0008
+============================================================
+Base commit       : a34cc472ec2a558abe02461156a048d9c70a2752
+Source fingerprint: 67eac74a578009c917875e2dcded7aea617ad06946300484a29406b520639843
+Working tree      : CLEAN
+Recorded          : 2026-12-30 13:06:59 UTC
+Test file         : tests/test_migration_0008_communication_records.py
+Deselected        : test_the_migration_executes_the_approved_text
+
+=== baseline (no mutation) ===
+   123 passed, 1 deselected in 10.20s
+== B4 a message column: message_id compared NEW with NEW [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   1 failed, 122 passed, 1 deselected in 8.68s
+   FAILED test_b_no_other_column_of_a_message_changes[message_id
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B5 a message column: thread_id compared NEW with NEW [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   1 failed, 122 passed, 1 deselected in 9.06s
+   FAILED test_b_no_other_column_of_a_message_changes[thread_id
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B6 a message column: provider compared NEW with NEW [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   1 failed, 122 passed, 1 deselected in 9.45s
+   FAILED test_b_a_message_without_a_provider_never_gains_one
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B7 a message column: external_message_ref compared NEW with NEW [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   1 failed, 122 passed, 1 deselected in 9.29s
+   FAILED test_b_no_other_column_of_a_message_changes[external_message_ref
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B8 a message column: direction compared NEW with NEW [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   1 failed, 122 passed, 1 deselected in 9.32s
+   FAILED test_b_no_other_column_of_a_message_changes[direction
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B9 a message column: message_type compared NEW with NEW [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   1 failed, 122 passed, 1 deselected in 9.91s
+   FAILED test_b_no_other_column_of_a_message_changes[message_type
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B10 a message column: body_text compared NEW with NEW [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   1 failed, 122 passed, 1 deselected in 9.05s
+   FAILED test_b_no_other_column_of_a_message_changes[body_text
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B11 a message column: media_ref compared NEW with NEW [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   1 failed, 122 passed, 1 deselected in 8.70s
+   FAILED test_b_no_other_column_of_a_message_changes[media_ref
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B12 a message column: occurred_at compared NEW with NEW [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   1 failed, 122 passed, 1 deselected in 8.71s
+   FAILED test_b_no_other_column_of_a_message_changes[occurred_at
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B13 a message column: sent_by_account_id compared NEW with NEW [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   1 failed, 122 passed, 1 deselected in 8.68s
+   FAILED test_b_no_other_column_of_a_message_changes[sent_by_account_id
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B14 a message column: metadata compared NEW with NEW [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   1 failed, 122 passed, 1 deselected in 8.42s
+   FAILED test_b_no_other_column_of_a_message_changes[metadata
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B15 a message column: created_at compared NEW with NEW [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   1 failed, 122 passed, 1 deselected in 8.60s
+   FAILED test_b_no_other_column_of_a_message_changes[created_at
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B16 UNKNOWN -> FAILED accepted (G7-5's contradiction back) [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   1 failed, 122 passed, 1 deselected in 8.49s
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[UNKNOWN-FAILED]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B17 UNKNOWN moves nowhere [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   4 failed, 119 passed, 1 deselected in 8.75s
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[UNKNOWN-DELIVERED]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[UNKNOWN-QUEUED]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[UNKNOWN-READ]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[UNKNOWN-SENT]
+   cause: E   psycopg.errors.RaiseException: communication_messages: delivery_status UNKNOWN -> DELIVERED refused
+   cause: E   psycopg.errors.RaiseException: communication_messages: delivery_status UNKNOWN -> QUEUED refused
+   cause: E   psycopg.errors.RaiseException: communication_messages: delivery_status UNKNOWN -> READ refused
+   cause: E   psycopg.errors.RaiseException: communication_messages: delivery_status UNKNOWN -> SENT refused
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) communication_messages: delivery_status UNKNOWN -> DELIVERED refused
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) communication_messages: delivery_status UNKNOWN -> QUEUED refused
+== B18 backward moves accepted [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   6 failed, 117 passed, 1 deselected in 8.56s
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[DELIVERED-QUEUED]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[DELIVERED-SENT]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[READ-DELIVERED]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[READ-QUEUED]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[READ-SENT]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[SENT-QUEUED]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B19 FAILED from DELIVERED accepted [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   1 failed, 122 passed, 1 deselected in 8.76s
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[DELIVERED-FAILED]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== B20 FAILED from SENT refused [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   1 failed, 122 passed, 1 deselected in 8.60s
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[SENT-FAILED]
+   cause: E   psycopg.errors.RaiseException: communication_messages: delivery_status SENT -> FAILED refused
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) communication_messages: delivery_status SENT -> FAILED refused
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) communication_messages: delivery_status SENT -> FAILED refused
+== B21 the forward order loses DELIVERED [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   4 failed, 119 passed, 1 deselected in 8.47s
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[DELIVERED-READ]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[QUEUED-DELIVERED]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[SENT-DELIVERED]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[UNKNOWN-DELIVERED]
+   cause: E   psycopg.errors.RaiseException: communication_messages: delivery_status DELIVERED -> READ refused
+   cause: E   psycopg.errors.RaiseException: communication_messages: delivery_status QUEUED -> DELIVERED refused
+   cause: E   psycopg.errors.RaiseException: communication_messages: delivery_status SENT -> DELIVERED refused
+   cause: E   psycopg.errors.RaiseException: communication_messages: delivery_status UNKNOWN -> DELIVERED refused
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) communication_messages: delivery_status DELIVERED -> READ refused
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) communication_messages: delivery_status QUEUED -> DELIVERED refused
+== B22 an update that changes nothing refused [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   1 failed, 122 passed, 1 deselected in 8.61s
+   FAILED test_b_an_update_that_changes_nothing_is_accepted
+   cause: E   psycopg.errors.RaiseException: communication_messages: delivery_status SENT -> SENT refused
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) communication_messages: delivery_status SENT -> SENT refused
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.RaiseException) communication_messages: delivery_status SENT -> SENT refused
+== B23 a refused transition returns instead of raising [db/migrations/versions/0014_content_erasure.py, 2 site(s)]  restored: sha256 1d6ccf61acec0f7b identical
+   18 failed, 105 passed, 1 deselected in 8.79s
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[DELIVERED-FAILED]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[DELIVERED-QUEUED]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[DELIVERED-SENT]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[DELIVERED-UNKNOWN]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[FAILED-DELIVERED]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[FAILED-QUEUED]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[FAILED-READ]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[FAILED-SENT]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[FAILED-UNKNOWN]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[QUEUED-UNKNOWN]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[READ-DELIVERED]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[READ-FAILED]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[READ-QUEUED]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[READ-SENT]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[READ-UNKNOWN]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[SENT-QUEUED]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[SENT-UNKNOWN]
+   FAILED test_b_delivery_status_transitions_are_exactly_the_decided_ones[UNKNOWN-FAILED]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+
+SURVIVING MUTATIONS: none
+
+######## EARLIER FAULTS, old-s72 ########
+TURAB — Slice 7 step 2: the staff thread and the staff message
+============================================================
+Base commit       : a34cc472ec2a558abe02461156a048d9c70a2752
+Source fingerprint: 67eac74a578009c917875e2dcded7aea617ad06946300484a29406b520639843
+Working tree      : CLEAN
+Recorded          : 2026-12-30 13:10:15 UTC
+Test file         : tests/test_slice7_step2.py
+
+=== baseline (no mutation) ===
+   75 passed, 2 warnings in 23.48s
+== M11 content stored without the consent [src/turab/services/communication.py, 1 site(s)]  restored: sha256 a8d8213882e2f0dd identical
+   12 failed, 63 passed, 2 warnings in 22.11s
+   FAILED test_g7_9_a_consent_that_does_not_hold_archives_nothing[binding_revoked]
+   FAILED test_g7_9_a_consent_that_does_not_hold_archives_nothing[bound_for_another_purpose]
+   FAILED test_g7_9_a_consent_that_does_not_hold_archives_nothing[bound_to_another_thread]
+   FAILED test_g7_9_a_consent_that_does_not_hold_archives_nothing[revoked]
+   FAILED test_g7_9_a_revocation_in_flight_is_waited_for_then_seen[commit]
+   FAILED test_g7_9_an_internal_note_is_held_to_the_same_rule
+   FAILED test_g7_9_content_without_the_archive_consent_is_refused[content0]
+   FAILED test_g7_9_content_without_the_archive_consent_is_refused[content1]
+   FAILED test_g7_9_content_without_the_archive_consent_is_refused[content2]
+   FAILED test_no_refusal_carries_an_id_or_database_text
+   FAILED test_r_s7_2_01_a_binding_in_flight_makes_the_message_wait_then_is_seen[rollback]
+   FAILED test_r_s7_2_01_a_message_holding_the_thread_makes_a_new_binding_wait
+   cause: AssertionError: {"message_id":"1c18ed76-d00c-432c-a7cf-899dda296fab","delivery_status":"UNKNOWN"}
+   cause: AssertionError: {"message_id":"6fb95b71-99a0-4443-a5b0-0831a7847c60","delivery_status":"UNKNOWN"}
+   cause: AssertionError: {"message_id":"70a3985c-5a4a-4ede-b431-3e526fe11cfc","delivery_status":"UNKNOWN"}
+   cause: AssertionError: {"message_id":"735d35fa-a112-44ad-95f2-f4a49f34faec","delivery_status":"UNKNOWN"}
+   cause: AssertionError: {"message_id":"79287acc-d474-4649-bf9f-8347cadc203a","delivery_status":"UNKNOWN"}
+   cause: AssertionError: {"message_id":"7c08d439-228a-48b3-af45-f35c2ea5d46f","delivery_status":"UNKNOWN"}
+== M12 a consent bound to any thread counts [src/turab/services/communication.py, 1 site(s)]  restored: sha256 a8d8213882e2f0dd identical
+   1 failed, 74 passed, 2 warnings in 22.49s
+   FAILED test_g7_9_a_consent_that_does_not_hold_archives_nothing[bound_to_another_thread]
+   cause: AssertionError: {"message_id":"4d13bf98-9870-4258-9515-b82a40cd85f0","delivery_status":"UNKNOWN"}
+   cause: E   AssertionError: {"message_id":"4d13bf98-9870-4258-9515-b82a40cd85f0","delivery_status":"UNKNOWN"}
+== M13 a consent of any purpose counts [src/turab/services/communication.py, 1 site(s)]  restored: sha256 a8d8213882e2f0dd identical
+   1 failed, 74 passed, 2 warnings in 22.27s
+   FAILED test_g7_9_a_consent_that_does_not_hold_archives_nothing[bound_for_another_purpose]
+   cause: AssertionError: {"message_id":"f28e1be0-3f7f-4a2b-a5bf-aee6e8254fb8","delivery_status":"UNKNOWN"}
+   cause: E   AssertionError: {"message_id":"f28e1be0-3f7f-4a2b-a5bf-aee6e8254fb8","delivery_status":"UNKNOWN"}
+== M14 a revoked binding counts [src/turab/services/communication.py, 1 site(s)]  restored: sha256 a8d8213882e2f0dd identical
+   1 failed, 74 passed, 2 warnings in 22.85s
+   FAILED test_g7_9_a_consent_that_does_not_hold_archives_nothing[binding_revoked]
+   cause: AssertionError: {"message_id":"f455e760-7e39-4617-95f6-716847d94e7b","delivery_status":"UNKNOWN"}
+   cause: E   AssertionError: {"message_id":"f455e760-7e39-4617-95f6-716847d94e7b","delivery_status":"UNKNOWN"}
+== M15 a revoked grant counts [src/turab/services/communication.py, 1 site(s)]  restored: sha256 a8d8213882e2f0dd identical
+   2 failed, 73 passed, 2 warnings in 22.51s
+   FAILED test_g7_9_a_consent_that_does_not_hold_archives_nothing[revoked]
+   FAILED test_g7_9_a_revocation_in_flight_is_waited_for_then_seen[commit]
+   cause: AssertionError: {"message_id":"367c78c6-7136-4a22-bbc1-d5cccabb1d99","delivery_status":"UNKNOWN"}
+   cause: E   AssertionError: {"message_id":"367c78c6-7136-4a22-bbc1-d5cccabb1d99","delivery_status":"UNKNOWN"}
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== M16 the consent read without a lock [src/turab/services/communication.py, 1 site(s)]  restored: sha256 a8d8213882e2f0dd identical
+   2 failed, 73 passed, 2 warnings in 23.61s
+   FAILED test_g7_9_a_revocation_in_flight_is_waited_for_then_seen[commit]
+   FAILED test_g7_9_a_revocation_in_flight_is_waited_for_then_seen[rollback]
+   cause: E   assert (False, True) == (True, False)
+   cause: assert (False, True) == (True, False)
+== M21 content_archived always false [src/turab/services/communication.py, 1 site(s)]  restored: sha256 a8d8213882e2f0dd identical
+   2 failed, 73 passed, 2 warnings in 25.02s
+   FAILED test_g7_11_the_content_never_reaches_the_audit_log_or_a_log
+   FAILED test_g7_9_with_the_archive_consent_content_is_archived
+   cause: AssertionError: assert ('SECRET-BODY...02bd26d2e7e'}) == ('SECRET-BODY...02bd26d2e7e'})
+   cause: AssertionError: assert {'content_arc...a8ceb408a1a1'} == {'content_arc...a8ceb408a1a1'}
+   cause: E   AssertionError: assert ('SECRET-BODY...02bd26d2e7e'}) == ('SECRET-BODY...02bd26d2e7e'})
+   cause: E   AssertionError: assert {'content_arc...a8ceb408a1a1'} == {'content_arc...a8ceb408a1a1'}
+
+SURVIVING MUTATIONS: none
+
+TURAB — Slice 7 step 2: CORRECTION-006, the route's body and the loader's anyOf extension
+============================================================
+Base commit       : a34cc472ec2a558abe02461156a048d9c70a2752
+Source fingerprint: 67eac74a578009c917875e2dcded7aea617ad06946300484a29406b520639843
+Working tree      : CLEAN
+Recorded          : 2026-12-30 13:13:53 UTC
+Test file         : tests/test_correction_006.py
+
+=== baseline (no mutation) ===
+   29 passed, 2 warnings in 6.50s
+
+SURVIVING MUTATIONS: none
+
+######## EARLIER FAULTS, old-s73 ########
+TURAB — Slice 7 step 3: the WhatsApp webhook
+============================================================
+Base commit       : a34cc472ec2a558abe02461156a048d9c70a2752
+Source fingerprint: 67eac74a578009c917875e2dcded7aea617ad06946300484a29406b520639843
+Working tree      : CLEAN
+Recorded          : 2026-12-30 13:14:01 UTC
+Test file         : tests/test_slice7_step3.py
+Deselected        : test_mandatory_test_1_concurrent_deliveries_make_one_message
+
+=== baseline (no mutation) ===
+   144 passed, 1 deselected, 2 warnings in 30.62s
+== M4 the content archived without the consent [src/turab/services/webhooks.py, 1 site(s)]  restored: sha256 78e57d3111e4e2f1 identical
+   6 failed, 138 passed, 1 deselected, 2 warnings in 30.22s
+   FAILED test_archived_at_alone_refuses_nothing
+   FAILED test_g7_16_iv_a_webhook_holding_the_thread_makes_a_new_binding_wait
+   FAILED test_g7_9_a_message_without_the_archive_consent_is_stored_without_content
+   FAILED test_g7_9_a_webhook_content_under_a_consent_that_does_not_hold_is_withheld[binding_revoked]
+   FAILED test_g7_9_a_webhook_content_under_a_consent_that_does_not_hold_is_withheld[bound_to_another_thread]
+   FAILED test_g7_9_a_webhook_content_under_a_consent_that_does_not_hold_is_withheld[revoked]
+   cause: AssertionError: assert (UUID('91ac49...T-MEDIA-a91f') == (UUID('91ac49...', None, None)
+   cause: E   AssertionError: assert (UUID('91ac49...T-MEDIA-a91f') == (UUID('91ac49...', None, None)
+   cause: E   KeyError: 'content_withheld_reason'
+   cause: KeyError: 'content_withheld_reason'
+== M12 the message's webhook_event_id not written [src/turab/services/webhooks.py, 1 site(s)]  restored: sha256 78e57d3111e4e2f1 identical
+   4 failed, 140 passed, 1 deselected, 2 warnings in 29.44s
+   FAILED test_a_message_without_content_carries_no_withheld_reason
+   FAILED test_g7_9_a_message_without_the_archive_consent_is_stored_without_content
+   FAILED test_g7_9_with_the_archive_consent_the_content_is_archived
+   FAILED test_iv_1_a_failure_in_processing_is_failed_with_its_code_and_answers_500
+   cause: AssertionError: assert {'content_arc...HIVE_CONSENT'} == {'content_arc...47e87a1543a6'}
+   cause: AssertionError: assert {'content_arc...f299cf816eee'} == {'content_arc...bb4920bbf045'}
+   cause: AssertionError: assert {'content_archived'} == {'content_arc...ook_event_id'}
+   cause: E   AssertionError: assert {'content_arc...HIVE_CONSENT'} == {'content_arc...47e87a1543a6'}
+   cause: E   AssertionError: assert {'content_arc...f299cf816eee'} == {'content_arc...bb4920bbf045'}
+   cause: E   AssertionError: assert {'content_archived'} == {'content_arc...ook_event_id'}
+
+SURVIVING MUTATIONS: none
+
+TURAB — Slice 7 step 3: CORRECTION-007 and CORRECTION-008, the response_additions loader
+============================================================
+Base commit       : a34cc472ec2a558abe02461156a048d9c70a2752
+Source fingerprint: 67eac74a578009c917875e2dcded7aea617ad06946300484a29406b520639843
+Working tree      : CLEAN
+Recorded          : 2026-12-30 13:15:51 UTC
+Test file         : tests/test_correction_007_008.py
+
+=== baseline (no mutation) ===
+   29 passed, 1 warning in 1.75s
+
+SURVIVING MUTATIONS: none
+
+######## EARLIER FAULTS, old-s74 ########
+TURAB — Slice 7 step 4: interactions, the backfill, the timeline, the confirmation link
+============================================================
+Base commit       : a34cc472ec2a558abe02461156a048d9c70a2752
+Source fingerprint: 67eac74a578009c917875e2dcded7aea617ad06946300484a29406b520639843
+Working tree      : CLEAN
+Recorded          : 2026-12-30 13:15:53 UTC
+Test file         : tests/test_slice7_step4.py
+
+=== baseline (no mutation) ===
+   62 passed, 2 warnings in 18.86s
+== T1 unarchived content shown [src/turab/services/timeline.py, 1 site(s)]  restored: sha256 8da499999458116f identical
+   6 failed, 56 passed, 2 warnings in 18.37s
+   FAILED test_vi_an_unarchived_message_shows_no_content_to_any_role[ACC_ADMIN]
+   FAILED test_vi_an_unarchived_message_shows_no_content_to_any_role[ACC_OPERATOR]
+   FAILED test_vi_an_unarchived_message_shows_no_content_to_any_role[ACC_REVIEWER]
+   FAILED test_vi_webhook_content_withheld_at_write_is_absent_for_every_role[ACC_ADMIN]
+   FAILED test_vi_webhook_content_withheld_at_write_is_absent_for_every_role[ACC_OPERATOR]
+   FAILED test_vi_webhook_content_withheld_at_write_is_absent_for_every_role[ACC_REVIEWER]
+   cause: AssertionError: assert (1 == 1 and {'body_text',...sage_id', ...} == {'content_arc...'occurred_at'}
+   cause: AssertionError: assert {'body_text',...sage_id', ...} == {'content_arc...'occurred_at'}
+   cause: E   AssertionError: assert (1 == 1 and {'body_text',...sage_id', ...} == {'content_arc...'occurred_at'}
+   cause: E   AssertionError: assert {'body_text',...sage_id', ...} == {'content_arc...'occurred_at'}
+== L12 the link's ids not stored [src/turab/services/communication.py, 1 site(s)]  restored: sha256 a8d8213882e2f0dd identical
+   2 failed, 60 passed, 2 warnings in 16.73s
+   FAILED test_vii_mandatory_test_4_a_phone_decision_is_linked_to_a_later_written_confirmation
+   FAILED test_vii_the_link_is_valid_at_its_writing_only
+   cause: AssertionError: assert {'content_archived': False} == {'content_arc...3f6da6a1874b'}
+   cause: E   AssertionError: assert {'content_archived': False} == {'content_arc...3f6da6a1874b'}
+   cause: E   assert None == '5a5def24-32a7-4c53-88b6-c70487883bd9'
+   cause: assert None == '5a5def24-32a7-4c53-88b6-c70487883bd9'
+
+SURVIVING MUTATIONS: none
+
+######## EARLIER FAULTS, old-s75 ########
+TURAB — Slice 7 step 5: the mandatory and red-team tests end to end
+============================================================
+Base commit       : a34cc472ec2a558abe02461156a048d9c70a2752
+Source fingerprint: 67eac74a578009c917875e2dcded7aea617ad06946300484a29406b520639843
+Working tree      : CLEAN
+Recorded          : 2026-12-30 13:16:56 UTC
+Test file         : tests/test_slice7_step5.py
+
+=== baseline (no mutation) ===
+   12 passed, 2 warnings in 5.58s
+== J1 the content archived without the consent [src/turab/services/webhooks.py, 1 site(s)]  restored: sha256 78e57d3111e4e2f1 identical
+   1 failed, 11 passed, 2 warnings in 5.48s
+   FAILED test_j03_content_reaches_the_timeline_only_under_the_consent
+   cause: AssertionError: the message holds no content without the consent
+   cause: E   AssertionError: the message holds no content without the consent
+== J2 the content kept when the consent does not hold [src/turab/services/webhooks.py, 1 site(s)]  restored: sha256 78e57d3111e4e2f1 identical
+   1 failed, 11 passed, 2 warnings in 5.39s
+   FAILED test_j03_content_reaches_the_timeline_only_under_the_consent
+   cause: AssertionError: the message holds no content without the consent
+   cause: E   AssertionError: the message holds no content without the consent
+
+SURVIVING MUTATIONS: none
+
+TURAB — Slice 7 step 5: the closure evidence's refusals (review of 8dd7921)
+============================================================
+Base commit       : a34cc472ec2a558abe02461156a048d9c70a2752
+Source fingerprint: 67eac74a578009c917875e2dcded7aea617ad06946300484a29406b520639843
+Working tree      : CLEAN
+Recorded          : 2026-12-30 13:17:15 UTC
+Test file         : tests/test_slice7_evidence.py
+
+=== baseline (no mutation) ===
+   68 passed in 87.74s (0:01:27)
+
+SURVIVING MUTATIONS: none
+
+######## EARLIER FAULTS, old-s96 ########
+TURAB — Slice 9 step 6: which test refuses which weakening of discovery, a thread's summary and the provider layer
+============================================================
+Base commit       : a34cc472ec2a558abe02461156a048d9c70a2752
+Source fingerprint: 67eac74a578009c917875e2dcded7aea617ad06946300484a29406b520639843
+Working tree      : CLEAN
+Recorded          : 2026-12-30 13:18:43 UTC
+Test file         : tests/test_slice9_step6.py
+
+=== baseline (no mutation) ===
+   178 passed, 2 warnings in 9.78s
+== T1 a body read without a consent [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   1 failed, 177 passed, 2 warnings in 8.83s
+   FAILED test_no_body_is_read_without_a_consent_in_force_now
+   cause: AssertionError: assert ('NO_CONSENT'...3959fd628bc']) == ('NO_CONSENT'...3959fd628bc'])
+   cause: E   AssertionError: assert ('NO_CONSENT'...3959fd628bc']) == ('NO_CONSENT'...3959fd628bc'])
+== T2 a body not marked archived read [src/turab/services/retention.py, 1 site(s)]  restored: sha256 afd66fa2d9fe03db identical
+   1 failed, 177 passed, 2 warnings in 8.91s
+   FAILED test_a_body_not_marked_archived_is_not_read
+   cause: AssertionError: assert ('READ', [{'k...s': [], ...}]) == ('NONE', [])
+   cause: E   AssertionError: assert ('READ', [{'k...s': [], ...}]) == ('NONE', [])
+== T3 no consent answered as nothing said [src/turab/services/thread_summary.py, 1 site(s)]  restored: sha256 bee53cd8ebde97c5 identical
+   2 failed, 176 passed, 2 warnings in 8.68s
+   FAILED test_a_thread_is_counted_and_dated
+   FAILED test_no_body_is_read_without_a_consent_in_force_now
+   cause: AssertionError: assert ('NONE', [], ...1f11598c0fa']) == ('NO_CONSENT'...1f11598c0fa'])
+   cause: AssertionError: assert {'thread_id':...y': True, ...} == {'thread_id':...y': True, ...}
+   cause: E   AssertionError: assert ('NONE', [], ...1f11598c0fa']) == ('NO_CONSENT'...1f11598c0fa'])
+   cause: E   AssertionError: assert {'thread_id':...y': True, ...} == {'thread_id':...y': True, ...}
+
+SURVIVING MUTATIONS: none
+
+######## EARLIER FAULTS, old-k06 ########
+TURAB — K06 step 2: each privilege of the application taken away
+============================================================
+Base commit       : a34cc472ec2a558abe02461156a048d9c70a2752
+Source fingerprint: 67eac74a578009c917875e2dcded7aea617ad06946300484a29406b520639843
+Working tree      : CLEAN
+Recorded          : 2026-12-30 13:19:23 UTC
+Test file         : 46 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   46 passed, 2 warnings in 13.98s
+== C1 UPDATE_COLUMN on communication_messages taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 7c53e4882c200582 identical
+   test: tests/test_slice7_step3.py::test_g7_5_a_webhook_message_takes_its_statuses
+   1 failed, 2 warnings in 3.29s
+   FAILED test_g7_5_a_webhook_message_takes_its_statuses
+   cause: AssertionError: {"type":"about:blank","title":"Webhook event not processed","status":500,"code":"WEBHOOK_PROCESSING_FAILED","trace_id":"8bb9fbfda34e4783b050755a6c29bd8e",
+   cause: E   AssertionError: {"type":"about:blank","title":"Webhook event not processed","status":500,"code":"WEBHOOK_PROCESSING_FAILED","trace_id":"8bb9fbfda34e4783b050755a6c29bd
+
+SURVIVING MUTATIONS: none
+

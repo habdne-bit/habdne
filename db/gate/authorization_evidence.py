@@ -1284,7 +1284,8 @@ RULES: tuple[Rule, ...] = (
           "test_v_the_backfill_refuses_to_write_under_another_level")),
     Rule("S7-4 / G7-8 (a) / G7-18 (vi) / G7-9 / R9.5",
          "A message item carries one added key, message, with exact keys for ADMIN, "
-         "OPERATOR and REVIEWER; body_text and media_ref only when archived; every other "
+         "OPERATOR and REVIEWER; body_text and media_ref only when archived and still "
+         "readable (J03 below); every other "
          "item keeps Slice 1's exact keys; interactions.metadata stays withheld; the "
          "status is read live; a customer reads no timeline",
          ("test_vi_an_unarchived_message_shows_no_content_to_any_role",
@@ -1610,6 +1611,47 @@ RULES: tuple[Rule, ...] = (
           "test_a_narrower_scope_said_since_refuses_the_share",
           "test_an_approval_waits_for_a_refusal_in_flight_and_reads_it",
           "test_an_approval_waits_for_a_relation_being_ended")),
+    # --- J03: how long archived content is kept ----------------------------------------
+    Rule("J03 / QJ-1, QJ-2 / reading",
+         "Archived content is read only while the very consent it was stored under stands, and "
+         "for one year from its storage; the timeline and the summary obey one rule, at once",
+         ("test_the_rule_is_the_one_approved",
+          "test_a_revocation_hides_the_content_from_both_readers_at_once",
+          "test_a_revoked_binding_hides_it_as_a_revoked_grant_does",
+          "test_a_new_consent_does_not_bring_back_what_a_revoked_one_covered",
+          "test_the_period_ends_the_reading_in_both",
+          "test_the_period_does_not_count_from_the_senders_time",
+          "test_a_consent_bound_to_another_thread_does_not_cover_it")),
+    Rule("J03 / QJ-3 / what an erasure is",
+         "A message's content goes once, whole, with its reason and time, and nothing else of "
+         "the message changes with it; it never comes back",
+         ("test_the_content_is_erased_with_its_reason_and_time",
+          "test_anything_but_that_erasure_is_refused",
+          "test_the_erasure_of_a_providers_message_changes_nothing_that_names_it",
+          "test_what_was_erased_is_not_erased_again_and_never_comes_back",
+          "test_an_erased_message_is_still_not_deleted")),
+    Rule("J03 / QJ-4 / who erases",
+         "The application's role is refused the erasure by privilege (42501), and cannot run "
+         "the operator's command; a refusal names no address",
+         ("test_the_applications_role_is_refused_the_erasure_by_privilege",
+          "test_the_applications_role_cannot_run_it", "test_a_refusal_names_no_address")),
+    Rule("J03 / plan §6 / the command",
+         "It erases exactly what nobody may read any more, once, with one audit row without "
+         "content; no dump of the database shows the content or its digest afterwards",
+         ("test_what_is_due_is_what_nobody_may_read",
+          "test_it_erases_what_is_past_its_period_and_nothing_a_second_younger",
+          "test_it_erases_what_a_revoked_consent_covered_and_not_what_another_covers",
+          "test_each_erasure_is_audited_without_the_content",
+          "test_the_content_and_its_digest_are_nowhere_afterwards",
+          "test_expired_replay_records_go_and_live_ones_still_replay",
+          "test_two_runs_at_once_erase_and_audit_once",
+          "test_a_revocation_not_yet_committed_is_left_for_the_next_run")),
+    Rule("J03 / plan §6 / late",
+         "The check changes nothing and fails when an erasure is late: ten days after a "
+         "revocation, one day after what ends by itself",
+         ("test_the_check_fails_ten_days_after_a_revocation_and_passes_after_a_run",
+          "test_the_check_fails_a_day_after_a_period_ended",
+          "test_the_check_fails_a_day_after_a_replay_record_expired")),
     # --- K06: the application's own database role -------------------------------------
     Rule("K06 / G5-13 (b)",
          "Under the application's role, five ways to empty each of the six tables are refused "
