@@ -109,6 +109,10 @@ def test_every_answer_and_a_silence_are_kept(client, engine, ids, since):
     """What was not said is null, and never 0; said now, if no time is given."""
     body = _made(_post(client, ids.ACC_ADMIN, _request(engine, ids), {"searching_since": since}))
     assert (body["searching_since"], body["suitable_found_30_days"]) == (since, None)
+    assert _all(engine, """
+        SELECT searching_since AS since, suitable_found_30_days AS found
+          FROM turab.request_market_statements WHERE market_statement_id = :i""",
+                i=body["market_statement_id"]) == [{"since": since, "found": None}]
     age = datetime.now(UTC) - datetime.fromisoformat(body["stated_at"])
     assert timedelta(0) <= age < timedelta(minutes=1)
 
