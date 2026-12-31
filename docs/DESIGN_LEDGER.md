@@ -207,6 +207,16 @@ design outline is in the plan, §6.
 
 ---
 
+### DL-15 · The content of captured posts
+**Excluded before the author's consent, by the user on 2026-12-31** (OQ8-1 (b);
+`docs/contract/CORRECTION-013-lead-capture-fields.md`). A lead keeps its link,
+kind and date. What a person says is recorded after contact and consent.
+
+**Condition for taking it up:** a lawyer's opinion on keeping such content, a
+period, a way to erase it, and its exclusion from the audit log.
+
+---
+
 ## Superseded
 
 | Entry | Was | Now |

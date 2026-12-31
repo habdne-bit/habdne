@@ -213,7 +213,7 @@ number is ours, inside the approved design; it changes no period.
 
 | Data | Where the question stands |
 |---|---|
-| Captured posts and leads (`raw_text`, `raw_payload`) | OQ8-1 and OQ8-2, open. Not widened |
+| Captured posts and leads (`raw_text`, `raw_payload`) | OQ8-1 and OQ8-2, open at this plan's date. Since 2026-12-31 a lead keeps neither (CORRECTION-013) |
 | Names, phone numbers, free notes, call summaries | no rule; for the general data policy |
 | Willingness statements (D05) | part of the history of the market, like offers and claims; kept |
 | Audit log | kept; holds no message content |

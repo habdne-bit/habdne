@@ -1075,7 +1075,12 @@ Unchanged and independent: nothing in this slice receives an event or claims
 K06.
 
 ### Open questions (not decisions)
-- **OQ8-1 · Personal data in captured posts. Open; no rule is drawn from it.**
+- **OQ8-1 · Personal data in captured posts. DECIDED by the user on 2026-12-31, option (b):** of a
+  post, its link, kind and date alone are kept before its author's consent
+  (`docs/contract/CORRECTION-013-lead-capture-fields.md`). Two things the text below had not
+  named: the Foundation Baseline already forbids storing personal data without contact and consent,
+  and Law 18-07's article 32 asks that the person be informed before data collected elsewhere are
+  recorded. **Whether the link itself may be kept stays with the lawyer.** The question as it stood:
   - **The concern:** a captured Facebook or Ouedkniss post can hold a third
     party's name and phone number, copied into `sources.raw_text` before any
     consent.
@@ -1119,7 +1124,8 @@ K06.
     are ours, read by automated extraction; the reviewer could not fetch the
     files to verify them.
 - **OQ8-2 · Retention of a declined or closed lead's raw payload.** Not
-  claimed, as OQ7-1 in Slice 7.
+  claimed, as OQ7-1 in Slice 7. *2026-12-31:* no new lead has one (CORRECTION-013); how long its
+  link is kept is still not claimed.
 
 ## 5A. Revision 2's drafts — for review, NOT applied
 

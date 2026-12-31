@@ -125,7 +125,7 @@ records this closure.
 
 ## 7. Reserved for the user
 
-- **Q10-5:** when the hypothesis is proven: the targets, the pilot's start, and
+- **Q10-5** (*decided on 2026-12-31, in `PILOT_RULE.md`; the record below is as closed*): when the hypothesis is proven: the targets, the pilot's start, and
   what TURAB is compared with. Needed before a real pilot.
 - **R-1, K06's remedy and OQ8-1,** as before.
 

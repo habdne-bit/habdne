@@ -28,6 +28,10 @@ done** (§2.4).
 **Revision 7, 2026-12-31.** On the user's approval of `C01_PLAN.md`: rent is outside the first
 release. C01's rent half is **an exception by the user's decision, not a proof** (§2.5).
 
+**Revision 8, 2026-12-31.** On the user's decision of OQ8-1 and Q10-5: a captured post leaves its link,
+kind and date alone before its author's consent (`docs/contract/CORRECTION-013-lead-capture-fields.md`),
+and the pilot has a rule (`PILOT_RULE.md`). **No verdict changed.**
+
 **Result: the Core Release Gate is met for SALE in the test environment, with one recorded
 exception: C01's rent half, which is not built.** Of the 37 scenarios A–H, 36 are evidenced in full
 and 1 is excepted. All 6 K scenarios are evidenced, K06 in the test environment only. All 6 I and J
@@ -241,7 +245,7 @@ the same, and its §7 (line 210) gives the example: `valid_from` of `UNAVAILABLE
   the first real message.
 - **What it does not cover** (`J03_PLAN.md` §7): WhatsApp's own copy, backups, PostgreSQL's log of
   changes and the raw disk; a hold for a dispute; a person's request to erase everything about them;
-  captured posts (OQ8-1), names, numbers and notes.
+  names, numbers and notes. Of a captured post only the link is kept since revision 8 (OQ8-1).
 - The deliberate faults, 56 of them, each refused by a test: `evidence/J03-MUTATIONS.txt`, its first
   run's six survivors included.
 
@@ -329,5 +333,7 @@ that the red-team tests of the finished slices pass **in CI**.
 C01's rent half is not in this list: it is excepted, and only a new decision of the user reopens it.
 
 Beyond this gate and unchanged by it: R-1 is UNMET; K06 must be proved again on the deployed
-server; OQ8-1 and Q10-5 are open. No real event, deployment or secret is allowed by this
+server. OQ8-1 and Q10-5 were decided on 2026-12-31; whether a post's link may be kept waits for the
+lawyer, and how the answers to the comparison's two questions are kept waits for the user
+(`PILOT_RULE.md` §5). No real event, deployment or secret is allowed by this
 document.

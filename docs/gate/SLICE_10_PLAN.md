@@ -260,7 +260,8 @@ suite's own database build prove at each step.
 
 ## 10. Reserved for the user
 
-**Q10-1 to Q10-4: settled as recommended, 2026-12-26. Q10-5: open.**
+**Q10-1 to Q10-4: settled as recommended, 2026-12-26. Q10-5: decided by the user on 2026-12-31,
+in `PILOT_RULE.md`.**
 
 - **Q10-1. Which answers move an opportunity to `ENGAGED`?** The frozen text
   names the status and does not define it. *Recommended:* `INTERESTED` and
