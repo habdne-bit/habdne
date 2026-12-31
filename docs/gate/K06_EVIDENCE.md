@@ -6,8 +6,8 @@
 
 > **K06: PASS in the test environment.** **No deployment is covered. Not a release authorization. R-1 is UNMET. SALE only.** Its limits are §5.
 
-- The JUnit run is recorded at commit `bb2141585d9ba5f868223635a705afc8673b6fd8`, source fingerprint `1bab5f0d57fb79cf168a424c5d2f81c0d8ce6ff5e630e3302040fde5c0b55fa0`, report sha256 `c23f548366e5984c7c14a0cab7f7d99bf0e5e3823455ca6ce7a05ae9f639d312` (`docs/gate/evidence/TEST-RUN-PROVENANCE.txt`, which names the server too).
-- Counted in the report: 6367 test cases, 0 failures, 0 errors, 0 skipped.
+- The JUnit run is recorded at commit `41579a1b1bab2d6ae13ff9e4420e0bbfaeec0fe7`, source fingerprint `b10c8ec6559b2be4fef1fc59377be1b84ae27e8967d0fbbe268fd89a6eb0ee32`, report sha256 `24bd4233a6f1dacab1c5285be5bc3cc1cada4289962fa1a331e91a788a1f67fd` (`docs/gate/evidence/TEST-RUN-PROVENANCE.txt`, which names the server too).
+- Counted in the report: 6374 test cases, 0 failures, 0 errors, 0 skipped.
 - Binding (`db/gate/run_binding.py`): the report's digest and counts are the recorded ones, and the current tree's source fingerprint is the run's and the gate run's.
 - Tests are named `module::name`.
 

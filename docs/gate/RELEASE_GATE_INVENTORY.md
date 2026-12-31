@@ -25,14 +25,21 @@ messages is kept for one year, hidden at once when its consent is revoked, and e
 now evidenced in the test environment only; **the legal review that the scenario names has not been
 done** (§2.4).
 
-**Result: the Core Release Gate is not met.** Of the 37 scenarios A–H, 36 are evidenced in
-full and 1 has a part that is not built (C01). All 6 K scenarios are evidenced, K06 in
-the test environment only. All 6 I and J scenarios are evidenced, J03 in the test environment only
-and without its legal review. **C01 alone keeps the gate from being met.**
+**Revision 7, 2026-12-31.** On the user's approval of `C01_PLAN.md`: rent is outside the first
+release. C01's rent half is **an exception by the user's decision, not a proof** (§2.5).
+
+**Result: the Core Release Gate is met for SALE in the test environment, with one recorded
+exception: C01's rent half, which is not built.** Of the 37 scenarios A–H, 36 are evidenced in full
+and 1 is excepted. All 6 K scenarios are evidenced, K06 in the test environment only. All 6 I and J
+scenarios are evidenced, J03 in the test environment only and without its legal review. The sentence
+is never to be shortened to "the gate is met". It is **not a release authorization**: §5 lists what
+remains before one.
 
 **The gate's text** (`docs/handoff/07_QA_ACCEPTANCE/RED_TEAM_ACCEPTANCE_TESTS_v0.2.md`): "The
 implementation may pass Core Release Gate only when all A–H scenarios pass and all critical K
-scenarios pass. I/J may be deferred only until their slices are implemented". No frozen document
+scenarios pass. I/J may be deferred only until their slices are implemented". **It has no exception
+for A–H.** Judging the first release on SALE changes how it is applied, by the product owner's
+decision; the frozen file is not edited. No frozen document
 says which K scenarios are "critical"; **all six are treated as critical here**. Slices 6 and 7
 are implemented, so I and J are no longer deferrable and are counted too.
 
@@ -40,24 +47,25 @@ are implemented, so I and J are no longer deferrable and are counted too.
 
 ## 1. How it was made, and its limits
 
-- **What counts as evidence:** a test that passed in the bound run, at `bb21415`, 6367 passed
+- **What counts as evidence:** a test that passed in the bound run, at `41579a1`, 6374 passed
   (`evidence/junit-run.xml`, `evidence/TEST-RUN-PROVENANCE.txt`). Every test named below was
   looked up in that file by a script and is recorded there as passed. That a test asserts its
   clause was judged by reading.
 - **Verdicts.** *Evidenced*: a test asserts each clause. *Partial*: a clause is not built,
-  by a recorded deferral or an open question. *Not met*: the behaviour is missing; no scenario is
-  in this state since revision 3.
+  by a recorded deferral or an open question; no scenario is in this state since revision 7.
+  *Excepted*: a clause is not built, and the user has decided that the first release is judged
+  without it. *Not met*: the behaviour is missing; no scenario is in this state since revision 3.
 - **A probe is not evidence.** The probes named below ran once, on a development database.
   They are not in the repository, and nobody can repeat them from it.
 - The bound run is local, on one machine; GitHub ran the same suite (§3). K06 is
   proved in the test environment only.
 
-| Group | Scenarios | Evidenced | Partial | Not met |
-|---|---|---|---|---|
-| A–H | 37 | 36 | 1 | 0 |
-| I, J | 6 | 6 | 0 | 0 |
-| K | 6 | 6 | 0 | 0 |
-| **All** | **49** | **48** | **1** | **0** |
+| Group | Scenarios | Evidenced | Excepted | Partial | Not met |
+|---|---|---|---|---|---|
+| A–H | 37 | 36 | 1 | 0 | 0 |
+| I, J | 6 | 6 | 0 | 0 | 0 |
+| K | 6 | 6 | 0 | 0 | 0 |
+| **All** | **49** | **48** | **1** | **0** | **0** |
 
 The 59 deliberate faults of `db/dev/mutate_red_team_gate.py` (`evidence/RED-TEAM-GATE-MUTATIONS.txt`,
 at `fe15861`) are each refused by the test they name. So are the 31 of
@@ -90,7 +98,7 @@ A test is written `file::test`, under `tests/`, without `.py`.
 
 | # | Verdict | Evidence, and what is missing |
 |---|---|---|
-| C01 | **Partial** | BUY: `test_slice4_step8::test_a_buy_request_never_evaluates_a_rent_offer`, `test_slice4_step3::test_a_request_evaluates_only_offers_of_its_transaction_type`. **RENT:** its evaluation is refused, by scope (SALE only, G4-5R open) |
+| C01 | **Exception by the user's decision; the rent half not built** | BUY, evidenced: `test_slice4_step8::test_a_buy_request_never_evaluates_a_rent_offer`, `test_slice4_step3::test_a_request_evaluates_only_offers_of_its_transaction_type`. **RENT:** a run is refused, so no rent request evaluates anything: `test_slice4_step7::test_a_rent_request_is_refused`. The database refuses the mix both ways: `test_slice4_step3::test_the_schema_refuses_a_buy_match_on_a_rent_offer`, `test_slice4_step3::test_the_schema_refuses_a_rent_match_on_a_sale_offer`. See §2.5 |
 | C02 | Evidenced | An interest makes no request: `test_c02_interest_conversion::test_expressing_an_interest_still_makes_no_request`. Converted on request to a new one or to one the party has: `test_c02_interest_conversion::test_a_customer_converts_their_interest_to_a_new_request`, `test_c02_interest_conversion::test_a_customer_links_their_interest_to_a_request_they_have`, `test_c02_interest_conversion::test_only_the_explicit_operation_writes_a_conversion`. See §2.2 |
 | C03 | Evidenced | `test_slice4_step8::test_a_required_unknown_is_need_more_information_never_pass_or_fail` |
 | C04 | Evidenced | `test_slice4_step8::test_c04_changing_criteria_makes_a_new_match_and_keeps_the_old` |
@@ -237,6 +245,26 @@ the same, and its §7 (line 210) gives the example: `valid_from` of `UNAVAILABLE
 - The deliberate faults, 56 of them, each refused by a test: `evidence/J03-MUTATIONS.txt`, its first
   run's six survivors included.
 
+### 2.5 C01, excepted on 2026-12-31, and what that means
+
+- **The scenario:** "BUY request can evaluate SALE offers only. RENT request can evaluate RENT offers
+  only." The first sentence is evidenced. The second is not: a rent request evaluates nothing.
+- **The ground:** the Foundation Baseline v1.0, §6.1, the highest authority on what the product
+  covers, puts sale and purchase first and defers rent until a strong experimental reason appears.
+  Its decision log calls that a preliminary direction, so the user decided (`C01_PLAN.md`, §5).
+- **What changed in the code:** a rent offer is no longer published. Its price had been shown with
+  nothing saying per month or per year. A property offered only for rent is absent from the public
+  list, and an interest in it answers as for an absent one. Tests:
+  `test_slice3_public::test_a_rent_offer_is_not_published`,
+  `test_slice3_public::test_a_property_offered_only_for_rent_is_absent_from_the_public_list`,
+  `test_slice8_step4::test_an_ineligible_property_answers_exactly_as_an_absent_one`.
+- **What stays:** rent requests and offers are recorded, so D01 stands. **Whoever has a rent request
+  recorded must be told that rent is not served yet.** No screen says it; until one does, the staff
+  member who records it must.
+- **Reopening rent** is a new decision of the user. The figure to look at is how many rent requests
+  were recorded beside the purchase requests.
+- The deliberate faults, 47 of them, each refused by a test: `evidence/C01-MUTATIONS.txt`.
+
 ---
 
 ## 3. The suite on GitHub
@@ -263,6 +291,9 @@ that the red-team tests of the finished slices pass **in CI**.
   the commit that adds this line updates the matrix.
 - **Revision 6's code passed there too: 6367 of 6367** at `bb21415` (run 52762113870,
   2026-12-30), the same number as the bound run. Every step passed, the matrix's included.
+- **Revision 7's code passed there too: 6374 of 6374** at `41579a1` (run 52929573325,
+  2026-12-31), the same number as the bound run. Its last step failed, because the committed
+  matrix still held the previous counts; the commit that adds this line updates it.
 - The project fixes no package version, so a later run of the same commit can meet newer
   packages.
 
@@ -293,8 +324,9 @@ that the red-team tests of the finished slices pass **in CI**.
 
 | | Gap | What closes it | Whose decision |
 |---|---|---|---|
-| 1 | C01 (RENT) | Build it, or record it as outside the first release. **The gate's text has no exception for A–H**, so leaving it out changes the gate itself | **The user** |
-| 2 | J03's legal review | The four questions of `J03_PLAN.md` §5, answered before the first real message | **A lawyer**, asked by the user |
+| 1 | J03's legal review | The four questions of `J03_PLAN.md` §5, answered before the first real message | **A lawyer**, asked by the user |
+
+C01's rent half is not in this list: it is excepted, and only a new decision of the user reopens it.
 
 Beyond this gate and unchanged by it: R-1 is UNMET; K06 must be proved again on the deployed
 server; OQ8-1 and Q10-5 are open. No real event, deployment or secret is allowed by this

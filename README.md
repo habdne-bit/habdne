@@ -29,7 +29,7 @@ Standing: K06 **PASS in the test environment only**, as computed in
 same proof on the deployed server is a condition of any deployment; **closed**
 at `7f6a83d` on the user's word of 2026-12-27, not by a review, with its limits
 ([`docs/gate/K06_CLOSURE.md`](docs/gate/K06_CLOSURE.md),
-[plan](docs/gate/K06_PLAN.md) revision 6). Not a release authorization; R-1 UNMET. G4-5R open, SALE only. The current
+[plan](docs/gate/K06_PLAN.md) revision 6). Not a release authorization; R-1 UNMET. SALE only: rent is deferred (DL-14), and G4-5R with it. The current
 suite count and its binding to the tree are in
 [`docs/gate/evidence/TEST-RUN-PROVENANCE.txt`](docs/gate/evidence/TEST-RUN-PROVENANCE.txt);
 the rules evidenced, in the authorization matrix below. The effective
@@ -51,7 +51,7 @@ Handoff package: **v1.0.3** (official), vendored byte-for-byte.
 - Alembic evidence pack and stated limits: **[`docs/gate/ALEMBIC_EVIDENCE_PACK.md`](docs/gate/ALEMBIC_EVIDENCE_PACK.md)**
 - **Design Ledger** — adopted, deferred and blocked decisions: **[`docs/DESIGN_LEDGER.md`](docs/DESIGN_LEDGER.md)**
 - Contract corrections (never edit the frozen package): **[`docs/contract/`](docs/contract/)**
-- **Core Release Gate inventory** — the 49 red-team scenarios against their tests; **the gate is not met** (47 evidenced, 2 partial): **[`docs/gate/RELEASE_GATE_INVENTORY.md`](docs/gate/RELEASE_GATE_INVENTORY.md)**
+- **Core Release Gate inventory** — the 49 red-team scenarios against their tests; **met for SALE in the test environment, with one recorded exception: C01's rent half, which is not built** (48 evidenced, 1 excepted); not independently reviewed, not a release authorization: **[`docs/gate/RELEASE_GATE_INVENTORY.md`](docs/gate/RELEASE_GATE_INVENTORY.md)**
 - Environment notes: **[`docs/gate/ENVIRONMENT_NOTES.md`](docs/gate/ENVIRONMENT_NOTES.md)**
 - INV-1 / INV-2, approved text and where each half is enforced: **[`docs/gate/INV-1-and-INV-2.md`](docs/gate/INV-1-and-INV-2.md)**
 - Run evidence per commit: **[`docs/gate/evidence/`](docs/gate/evidence/)**

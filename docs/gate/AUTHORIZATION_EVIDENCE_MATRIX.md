@@ -3,9 +3,9 @@
 **Generated** by `db/gate/authorization_evidence.py` from `reports/junit.xml`.
 **Do not edit.** The status column is a real test result, not an assertion.
 
-- Rules and invariants covered: **264**
-- Distinct tests cited: **914**
-- Suite total: **6367/6367** test cases passing (2732 distinct test functions)
+- Rules and invariants covered: **265**
+- Distinct tests cited: **917**
+- Suite total: **6374/6374** test cases passing (2735 distinct test functions)
 
 A rule whose mapping matches no test is reported **UNPROVEN** and fails the
 check: an evidence matrix that can silently lose its evidence is worse than no
@@ -41,6 +41,7 @@ matrix, because it reads as assurance.
 | `R4.13 / Q9` | A property claim never opens another party's offer | `test_property_claim_does_not_open_another_partys_offer`<br>`test_s16e_the_same_owner_cannot_command_anothers_offer_on_that_property` | PASS |
 | `R10.4 / step 6` | The public list needs no credential and reads none | `test_no_credential_is_needed_or_read`<br>`test_public_reads_refuse_an_operation_that_is_not_public` | PASS |
 | `R6.3 / step 6` | The public list records no per-request access audit | `test_the_public_list_records_no_access_audit` | PASS |
+| `C01 / QC-2 (a)` | A RENT offer is not published: the list shows the property's SALE offers alone, a property offered only for rent is absent, and an interest in it answers as for an absent one, writing nothing | `test_a_rent_offer_is_not_published`<br>`test_a_property_offered_only_for_rent_is_absent_from_the_public_list`<br>`test_an_ineligible_property_answers_exactly_as_an_absent_one` | PASS |
 | `§2.1 / step 7` | Identity decisions: REVIEWER or ADMIN, never OPERATOR | `test_an_operator_cannot_review`<br>`test_an_operator_generates_and_a_reviewer_cannot` | PASS |
 | `INV-1 read` | Two distinct claimants grant authority to nobody | `test_two_distinct_claimants_grant_authority_to_nobody`<br>`test_duplicate_claim_rows_by_the_same_account_are_not_a_conflict`<br>`test_requests_conflict_the_same_way_as_properties` | PASS |
 | `INV-1 audit` | CLAIM_AUTHORITY_CONFLICT is audited and surfaced | `test_conflict_is_audited_and_surfaces_as_a_conflict` | PASS |

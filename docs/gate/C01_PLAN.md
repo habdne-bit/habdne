@@ -1,17 +1,19 @@
 # C01 — rent: build it, or take it out of the first release
-## Comparison and plan — **revision 1**
+## Comparison and plan — **revision 2**
 
-**Status: PROPOSED.** The user agreed on 2026-12-31 («موافق») that this comparison be written, with
-nothing of it carried out. No code, migration, contract, frozen file or inventory verdict changed with
-it. Written and reviewed by us (§9), **not independently reviewed**.
+**Status: APPROVED by the user on 2026-12-31, and carried out the same day (§11).** Asked whether they
+agreed to option C "with its three decisions" and to carrying out its steps (stop publishing rent
+offers, with the tests; the evidence round; the exception recorded in the inventory), the user answered
+«موافق». So QC-1 (a), QC-2 (a) and QC-3 (a) are decided. It approves no release, no deployment and no
+real message. Written and reviewed by us (§9), **not independently reviewed**. Sections 1 to 10 are as
+proposed in revision 1; what they call "today" is the state before this approval.
 
 **Goal:** let the user decide what happens to C01, the only scenario of sections A to H that is not
 evidenced in full.
 
 **Standing conditions, unchanged:** R-1 UNMET (no real event, deployment or secret); K06 PASS in the
 test environment only; J03's legal review not done; OQ8-1 open; SALE only; no pull request; **not a
-release authorization.** Until the user decides, C01 stays partial and **the Core Release Gate stays
-not met**.
+release authorization.**
 
 **Recommendation: option C (§4).** Rent leaves the first release by a recorded decision, rent offers
 stop being published, and rent requests and offers can still be recorded.
@@ -216,3 +218,22 @@ is described as closing it for free.
 - Algérie360, "Location en Algérie : bail, préavis et droits", 2026-10-29:
   `https://www.algerie360.com/location-logement-algerie-bail-droits/`
 - RESO Data Dictionary 2.1: `https://dd.reso.org/DD2.1/Property/LeaseAmountFrequency/`
+
+## 11. What was carried out, and its evidence
+
+| Step | Done | Evidence |
+|---|---|---|
+| 1 | one condition in `_LISTABLE_OFFERS`: SALE offers only. It serves the public list and the check made when an interest is registered | two tests in `test_slice3_public.py`; one case, "offered only for rent", in the two eligibility tests of `test_slice8_step4.py`; one test of the database's guard in `test_slice4_step3.py` |
+| 2 | 47 deliberate faults, none survived; the whole suite; the bound run; the gate, matrix and K06 checks | `evidence/C01-MUTATIONS.txt`, `evidence/TEST-RUN-PROVENANCE.txt` |
+| 3 | the inventory's revision 7; G4-5R marked deferred in `SLICE_4_PLAN.md`; the Design Ledger's DL-14; the README | those files |
+
+- **The tests of the new rule failed first** on the old code, for the expected reason. The test of the
+  database's guard passed at once, because the guard existed; removing the guard made it fail.
+- **A difference from §7:** the interest test is a new case of an existing test, which already compares
+  the answer with an absent property's, for a customer and for staff, and checks that nothing is
+  written. No separate test was written.
+- **The contract did not change.**
+- **The bound run** at `41579a1`: 6374 passed, none failed or skipped. All of it is ours: **not
+  independently reviewed**.
+- **What remains of rent:** requests and offers are recorded; a rent run is refused, naming G4-5R; no
+  rent price is public.
