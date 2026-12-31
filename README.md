@@ -33,7 +33,7 @@ at `7f6a83d` on the user's word of 2026-12-27, not by a review, with its limits
 suite count and its binding to the tree are in
 [`docs/gate/evidence/TEST-RUN-PROVENANCE.txt`](docs/gate/evidence/TEST-RUN-PROVENANCE.txt);
 the rules evidenced, in the authorization matrix below. The effective
-contract holds 84 operations, 81 of them served ([`docs/api/API_INVENTORY_GENERATED.md`](docs/api/API_INVENTORY_GENERATED.md)).
+contract holds 85 operations, 82 of them served ([`docs/api/API_INVENTORY_GENERATED.md`](docs/api/API_INVENTORY_GENERATED.md)).
 
 Handoff package: **v1.0.3** (official), vendored byte-for-byte.
 

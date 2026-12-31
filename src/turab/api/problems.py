@@ -69,6 +69,8 @@ class ProblemCode(StrEnum):
     PROPERTY_NOT_POTENTIAL = "PROPERTY_NOT_POTENTIAL"
     PROPERTY_HAS_OFFER = "PROPERTY_HAS_OFFER"
     PARTY_NOT_RELATED = "PARTY_NOT_RELATED"
+    #: Q10-5: the comparison with the market is asked of purchase requests. 409.
+    REQUEST_NOT_A_PURCHASE = "REQUEST_NOT_A_PURCHASE"
     #: G3-10 (decided): lead conversion is refused until a recorded contact
     #: path (Slice 8) and a declared conversion schema exist. 409, a status the
     #: operation declares: the body is valid; the preconditions are not.
@@ -256,6 +258,7 @@ _CATALOGUE: dict[ProblemCode, tuple[int, str]] = {
     ProblemCode.RELATION_OVERLAP: (409, "Overlapping relation"),
     ProblemCode.RELATION_ALREADY_ENDED: (409, "Relation already ended"),
     ProblemCode.PROPERTY_NOT_POTENTIAL: (409, "Property not potential"),
+    ProblemCode.REQUEST_NOT_A_PURCHASE: (409, "Request not a purchase"),
     ProblemCode.PROPERTY_HAS_OFFER: (409, "Property has an offer"),
     ProblemCode.PARTY_NOT_RELATED: (409, "Party not related to the property"),
     ProblemCode.EXTERNAL_LEAD_CONVERSION_NOT_AVAILABLE: (409, "Conversion not available"),

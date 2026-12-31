@@ -26,13 +26,17 @@ from .. import exact_json
 from . import freshness
 
 #: 0.2.0: `stale` counts an owner's statement where an offer's terms would
-#: stand (`CONTRACT_DELTA_D05_willingness.md` §4); all else as 0.1.0.
-DEFINITIONS_VERSION = "pilot-0.2.0"
+#: stand (`CONTRACT_DELTA_D05_willingness.md` §4). 0.3.0: `market` is added
+#: (`CONTRACT_DELTA_Q10-5_market_statement.md` §3); all else as 0.1.0.
+DEFINITIONS_VERSION = "pilot-0.3.0"
 
 #: Delta §3.4: the group of each source kind; any other kind is OTHER.
 _GROUP_OF = {"FACEBOOK_POST": "FACEBOOK", "WHATSAPP": "WHATSAPP", "BROKER": "BROKER",
              "USER_FORM": "SELF_SERVICE"}
 _GROUPS = (*dict.fromkeys(_GROUP_OF.values()), "OTHER")
+
+
+_SINCE = "LESS_THAN_1_MONTH 1_TO_3_MONTHS 3_TO_12_MONTHS MORE_THAN_12_MONTHS NOT_SAID"
 
 
 class WindowRefused(ValueError):
@@ -135,6 +139,10 @@ started AS (
       LEFT JOIN (SELECT request_id, min(created_at) AS reached_at FROM opp
                   GROUP BY request_id) g ON g.request_id = b.request_id
      WHERE f.started_at >= w.start AND f.started_at < w.stop),
+asked AS (
+    SELECT DISTINCT ON (request_id) m.searching_since AS since, m.suitable_found_30_days AS found
+      FROM started JOIN turab.request_market_statements m USING (request_id)
+     ORDER BY request_id, m.stated_at DESC, m.recorded_at DESC, m.market_statement_id DESC),
 shared AS (
     SELECT o.opportunity_id, r.response, r.reason_code
       FROM w, opp o LEFT JOIN LATERAL (
@@ -275,7 +283,10 @@ SELECT w.as_of, w.days,
  {_origin('of_requests', 'request')}::text AS source_requests,
  {_origin('of_properties', 'property')}::text AS source_properties,
  {_origin('opp_requests', 'request')}::text AS source_opp_requests,
- {_origin('opp_properties', 'property')}::text AS source_opp_properties
+ {_origin('opp_properties', 'property')}::text AS source_opp_properties,
+ (SELECT jsonb_build_object('asked', count(*), 'searching_since', {_counts('since', _SINCE)},
+         'found', count(*) FILTER (WHERE found > 0), 'numbers', count(found)) FROM asked
+ )::text AS market
   FROM w
 """
 
@@ -298,7 +309,7 @@ def shape(row: Mapping[str, Any]) -> dict[str, Any]:
     def part(name):
         return exact_json.loads(row[name])
 
-    responses, stale = part("responses"), part("stale")
+    responses, stale, market = part("responses"), part("stale"), part("market")
     stored, opened = stale.pop("stored_validity"), stale.pop("open")
     return {
         "definitions_version": DEFINITIONS_VERSION,
@@ -336,6 +347,8 @@ def shape(row: Mapping[str, Any]) -> dict[str, Any]:
             "opportunities": {"by_request": part("source_opp_requests"),
                               "by_property": part("source_opp_properties")},
         },
+        "market": {"asked": market["asked"], "searching_since": market["searching_since"],
+                   "found_suitable": _rate(market["found"], market["numbers"])},
     }
 
 

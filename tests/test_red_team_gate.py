@@ -431,6 +431,9 @@ CASES = {
     "/requests/{request_id}/state": lambda c, e, ids: (
         {"request_id": _request(c, ids)}, {"target_status": "CONTACTED"},
         {"target_status": "CONTACTED", "note": "other"}),
+    "/requests/{request_id}/market-statement": lambda c, e, ids: (
+        {"request_id": _request(c, ids)}, {"searching_since": "NOT_SAID"},
+        {"searching_since": "1_TO_3_MONTHS"}),
     "/requests/{request_id}/reconfirm": lambda c, e, ids: (
         {"request_id": _request(c, ids)}, {"notes": "k05"}, {"notes": "other"}),
     "/properties": lambda c, e, ids: (
@@ -488,7 +491,7 @@ def _keyed():
 
 def test_k05_no_keyed_operation_is_left_out():
     """A keyed operation added to the contract fails here until it is shown."""
-    assert len(_keyed()) == 43
+    assert len(_keyed()) == 44
     assert set(CASES) | set(SHOWN_ELSEWHERE) == _keyed()
     assert not set(CASES) & set(SHOWN_ELSEWHERE)
     for cited in SHOWN_ELSEWHERE.values():

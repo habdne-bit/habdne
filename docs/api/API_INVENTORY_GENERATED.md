@@ -3,8 +3,8 @@
 **Do not edit.** Regenerate with `db/gate/generate_api_inventory.py`.
 
 - Source: `docs/api/openapi_effective_v0.2.3.yaml`
-- Source SHA-256: `3ccf5a84b807c29daef855037d82f3ddc37d2164a8dbb4a8b59fd52856d66881`
-- Operations: 84 · role-annotated: 77 · unauthenticated: 6
+- Source SHA-256: `586af7284e48e0dafe3d0b3a7754b07b2ad079b659102a8be43514d1e9ad996f`
+- Operations: 85 · role-annotated: 78 · unauthenticated: 6
 
 ## Unauthenticated operations
 
@@ -110,6 +110,7 @@ Each needs an explicit policy decision before implementation.
 | `postRecordsClaim` | POST | `/records/claim` | `CUSTOMER`, `ADMIN`, `OPERATOR` | For customer, verified contact point and resource party relationship are mandatory. Command changes ASSISTED/UNCLAIMED to SHARED_MANAGEMENT/CLAIMED transactionally; no duplicate resource is created. |
 | `postRequests` | POST | `/requests` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
 | `postRequestsRequestIdCriteria` | POST | `/requests/{request_id}/criteria` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
+| `postRequestsRequestIdMarketStatement` | POST | `/requests/{request_id}/market-statement` | `ADMIN`, `OPERATOR` | Staff-only. The answers are indicative, and decide nothing. |
 | `postRequestsRequestIdMatchingRun` | POST | `/requests/{request_id}/matching/run` | `ADMIN`, `OPERATOR`, `REVIEWER` | — |
 | `postRequestsRequestIdReconfirm` | POST | `/requests/{request_id}/reconfirm` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |
 | `postRequestsRequestIdState` | POST | `/requests/{request_id}/state` | `ADMIN`, `OPERATOR`, `CUSTOMER` | Customer may act only on resources owned/managed by authenticated party; service MUST enforce object-level authorization in addition to role. |

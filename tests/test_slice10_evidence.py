@@ -228,10 +228,10 @@ def test_s10_an_addendum_no_longer_bound_is_a_problem(tree):
 def test_s10_a_version_the_text_does_not_define_is_a_problem(tree):
     path = tree / E10.REPORT[0]
     source = path.read_text()
-    assert source.count('"pilot-0.2.0"') == 1
-    path.write_text(source.replace('"pilot-0.2.0"', '"pilot-0.3.0"'))
+    assert source.count('"pilot-0.3.0"') == 1
+    path.write_text(source.replace('"pilot-0.3.0"', '"pilot-0.4.0"'))
     r = _regenerated_with(tree, _all_passing())
-    assert r.returncode == 1 and "the definitions' version is ['pilot-0.3.0']" in r.stderr
+    assert r.returncode == 1 and "the definitions' version is ['pilot-0.4.0']" in r.stderr
 
 
 def test_s10_an_operation_without_a_route_is_a_problem(tree):

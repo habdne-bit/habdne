@@ -1626,6 +1626,17 @@ RULES: tuple[Rule, ...] = (
           "test_a_narrower_scope_said_since_refuses_the_share",
           "test_an_approval_waits_for_a_refusal_in_flight_and_reads_it",
           "test_an_approval_waits_for_a_relation_being_ended")),
+    # --- Q10-5: the comparison's two answers (docs/gate/PILOT_RULE.md §5) --------------------
+    Rule("Q10-5 / QP-1, QP-2, QP-3",
+         "What a customer said of the market is recorded by staff alone, about a purchase "
+         "request, without free text, and kept as said; it changes nothing else, and no request "
+         "waits for it",
+         ("test_only_staff_record_a_market_statement", "test_a_rent_request_is_not_asked",
+          "test_no_free_text_is_taken", "test_a_market_statement_cannot_be_rewritten",
+          "test_a_market_statement_cannot_be_deleted",
+          "test_a_market_statement_is_recorded_whole_and_changes_nothing_else",
+          "test_a_request_becomes_active_without_one",
+          "test_the_market_moves_no_other_number")),
     # --- J03: how long archived content is kept ----------------------------------------
     Rule("J03 / QJ-1, QJ-2 / reading",
          "Archived content is read only while the very consent it was stored under stands, and "

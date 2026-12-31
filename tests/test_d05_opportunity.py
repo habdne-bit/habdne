@@ -528,7 +528,7 @@ def test_a_stale_statement_counts_where_an_offers_terms_would(lab):  # noqa: F81
     on_a_statement(15, other=1)  # another's word does not refresh it
     stale = lab.report()["quality"]["stale"]
     assert (stale["offer"], stale["rate"]["numerator"], stale["rate"]["denominator"]) == (2, 2, 4)
-    assert pilot_report.DEFINITIONS_VERSION == "pilot-0.2.0"
+    assert pilot_report.DEFINITIONS_VERSION == "pilot-0.3.0"  # since Q10-5; `stale` as 0.2.0
 
 
 def test_every_word_of_the_next_action_is_known_to_the_review():

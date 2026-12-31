@@ -3,6 +3,8 @@
 # The frozen openapi_v0.2.3.yaml is not modified, and no existing operation
 # changes here.
 #
+# `market` is defined by CONTRACT_DELTA_Q10-5_market_statement.md §3 (2026-12-31).
+#
 # Binding: `delta_sha256` is the sha256 of the Contract Delta, which is also
 # the definition of every number. src/turab/auth/contract.py refuses to start
 # if the Delta changes without this addendum being re-bound.
@@ -258,10 +260,27 @@ components:
                 NEED_MORE_INFORMATION: {$ref: '#/components/schemas/PilotCount'}
                 NEEDS_CONFIRMATION: {$ref: '#/components/schemas/PilotCount'}
             evaluations: {$ref: '#/components/schemas/PilotCount'}
+    PilotMarket:
+      type: object
+      additionalProperties: false
+      required: [asked, searching_since, found_suitable]
+      properties:
+        asked: {$ref: '#/components/schemas/PilotCount'}
+        searching_since:
+          type: object
+          additionalProperties: false
+          required: [LESS_THAN_1_MONTH, 1_TO_3_MONTHS, 3_TO_12_MONTHS, MORE_THAN_12_MONTHS, NOT_SAID]
+          properties:
+            LESS_THAN_1_MONTH: {$ref: '#/components/schemas/PilotCount'}
+            1_TO_3_MONTHS: {$ref: '#/components/schemas/PilotCount'}
+            3_TO_12_MONTHS: {$ref: '#/components/schemas/PilotCount'}
+            MORE_THAN_12_MONTHS: {$ref: '#/components/schemas/PilotCount'}
+            NOT_SAID: {$ref: '#/components/schemas/PilotCount'}
+        found_suitable: {$ref: '#/components/schemas/PilotRate'}
     PilotReport:
       type: object
       additionalProperties: false
-      required: [definitions_version, as_of, window, horizon_days, scope, quality, work, volume, sources]
+      required: [definitions_version, as_of, window, horizon_days, scope, quality, work, volume, sources, market]
       properties:
         definitions_version: {type: string}
         as_of: {type: string, format: date-time}
@@ -291,3 +310,4 @@ components:
               properties:
                 by_request: {$ref: '#/components/schemas/PilotOrigin'}
                 by_property: {$ref: '#/components/schemas/PilotOrigin'}
+        market: {$ref: '#/components/schemas/PilotMarket'}

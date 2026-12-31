@@ -1,0 +1,84 @@
+# Approved contract ADDITION — not a correction. Q10-5, the pilot's comparison.
+#
+# The frozen openapi_v0.2.3.yaml is not modified. The part it adds to the pilot
+# report's answer is in our own ADD-SLICE10, which declares that answer.
+#
+# Binding: `delta_sha256` is the sha256 of the Contract Delta. src/turab/auth/
+# contract.py refuses to start if the Delta changes without this addendum
+# being re-bound.
+addendum:
+  id: ADD-Q10-5
+  kind: ADDITION
+  decision: >-
+    docs/gate/PILOT_RULE.md §5, QP-1 (a), QP-2 (a) and QP-3 (a), approved by the
+    user on 2026-12-31. The Contract Delta was reviewed by us, not independently.
+  delta_document: docs/gate/drafts/CONTRACT_DELTA_Q10-5_market_statement.md
+  delta_sha256: ed772abbcc4ceb7eaed16bc609aac22d60e2effd91f321eebf8692fd44c4688c
+
+paths:
+  /requests/{request_id}/market-statement:
+    post:
+      operationId: postRequestsRequestIdMarketStatement
+      summary: Record how long a customer has been searching and what they found
+      tags: [Requests]
+      security: [{BearerAuth: []}]
+      x-roles: [ADMIN, OPERATOR]
+      x-authorization: >-
+        Staff-only. The answers are indicative, and decide nothing.
+      parameters:
+        - {name: request_id, in: path, required: true, schema: {type: string, format: uuid}}
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MarketStatementInput'}
+      responses:
+        '201':
+          description: Recorded
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MarketStatement'}
+        '400': {$ref: '#/components/responses/MarketStatementProblem'}
+        '401': {$ref: '#/components/responses/MarketStatementProblem'}
+        '403': {$ref: '#/components/responses/MarketStatementProblem'}
+        '404': {$ref: '#/components/responses/MarketStatementProblem'}
+        '409': {$ref: '#/components/responses/MarketStatementProblem'}
+        '422': {$ref: '#/components/responses/MarketStatementProblem'}
+
+components:
+  responses:
+    MarketStatementProblem:
+      description: Request rejected
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+  schemas:
+    MarketStatementInput:
+      type: object
+      additionalProperties: false
+      required: [searching_since]
+      properties:
+        searching_since:
+          type: string
+          enum: [LESS_THAN_1_MONTH, 1_TO_3_MONTHS, 3_TO_12_MONTHS, MORE_THAN_12_MONTHS, NOT_SAID]
+        suitable_found_30_days:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: Omitted when it was not said; never 0 for that
+        stated_at: {type: string, format: date-time}
+    MarketStatement:
+      type: object
+      additionalProperties: false
+      required: [market_statement_id, request_id, searching_since, suitable_found_30_days,
+                 stated_at, recorded_at]
+      properties:
+        market_statement_id: {type: string, format: uuid}
+        request_id: {type: string, format: uuid}
+        searching_since:
+          type: string
+          enum: [LESS_THAN_1_MONTH, 1_TO_3_MONTHS, 3_TO_12_MONTHS, MORE_THAN_12_MONTHS, NOT_SAID]
+        suitable_found_30_days: {type: [integer, 'null'], minimum: 0}
+        stated_at: {type: string, format: date-time}
+        recorded_at: {type: string, format: date-time}

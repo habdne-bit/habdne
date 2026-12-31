@@ -21,7 +21,7 @@ from .api.routes import (
     requests as request_routes, tasks as task_routes, communication as communication_routes,
     webhooks as webhook_routes, lead_workflow as lead_workflow_routes,
     ai_assistance as ai_routes,
-    pilot as pilot_routes, willingness as willingness_routes,
+    pilot as pilot_routes, willingness as willingness_routes, market as market_routes,
 )
 from .auth.audit import AccessAuditor
 from .auth.contract import build_policy_table, verify_policy_matches_contract
@@ -106,6 +106,7 @@ def create_app(
     app.include_router(offer_routes.router)
     app.include_router(relation_routes.router)
     app.include_router(willingness_routes.router)
+    app.include_router(market_routes.router)
     app.include_router(lead_routes.router)
     app.include_router(lead_workflow_routes.router)
     app.include_router(truth_routes.router)

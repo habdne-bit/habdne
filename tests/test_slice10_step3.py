@@ -2,7 +2,7 @@
 
 Ref: `docs/gate/SLICE_10_PLAN.md` §5.3, §7;
 `docs/gate/drafts/CONTRACT_DELTA_SLICE10_pilot_report.md`, which defines every
-number (`pilot-0.2.0`); the eleven metrics of IMPLEMENTATION_SLICES v0.2,
+number (`pilot-0.3.0`, whose `market` is `tests/test_q10_5_market.py`'s); the eleven metrics of IMPLEMENTATION_SLICES v0.2,
 Slice 10.
 
 - `lab`: an empty market inside a transaction that is rolled back, filled by
@@ -240,8 +240,8 @@ def test_an_empty_market_has_no_rate_and_no_median(lab):
 def test_quality_is_first_and_the_envelope_says_what_was_read(lab):
     out = lab.report(start=100, end=2)
     assert list(out) == ["definitions_version", "as_of", "window", "horizon_days", "scope",
-                         "quality", "work", "volume", "sources"]
-    assert (out["definitions_version"], out["scope"]) == ("pilot-0.2.0", "SALE")
+                         "quality", "work", "volume", "sources", "market"]
+    assert (out["definitions_version"], out["scope"]) == ("pilot-0.3.0", "SALE")
     assert out["horizon_days"] == lab.one(
         "SELECT (rules #>> '{freshness_threshold_days,request}')::int "
         "FROM turab.matching_policies WHERE active")
@@ -623,7 +623,7 @@ def test_the_addendum_is_bound_and_the_report_is_for_admin_only():
     assert meta["delta_sha256"] == hashlib.sha256(DELTA.read_bytes()).hexdigest()
     table = build_policy_table()
     assert [r.value for r in table.get(REPORT).roles] == ["ADMIN"]
-    assert not table.get(REPORT).requires_idempotency and len(table) == 84
+    assert not table.get(REPORT).requires_idempotency and len(table) == 85
 
 
 @pytest.mark.parametrize("who", ["ACC_OPERATOR", "ACC_REVIEWER", "ACC_BRAHIM"])
@@ -711,7 +711,7 @@ def test_the_answer_is_the_contracts_and_names_nobody(client, engine, ids):
                                                   FROM turab.property_identity_candidates""")}
     words = {x for x in leaves(out) if isinstance(x, str)}
     assert words <= codes | versions | {
-        "pilot-0.2.0", "SALE", "RULE_ENGINE", "INTERESTED", "NOT_SUITABLE",
+        "pilot-0.3.0", "SALE", "RULE_ENGINE", "INTERESTED", "NOT_SUITABLE",
         "NEED_MORE_INFORMATION", "CONFIRMED_SAME", "CONFIRMED_DISTINCT", "UNSURE"}, words
     prices = {r["p"] for r in _all(engine, """SELECT asking_price_dzd AS p FROM turab.property_offers
                                                WHERE asking_price_dzd IS NOT NULL""")}

@@ -159,6 +159,8 @@ NOTICED = [
   "the_rightful_claimant_converts_the_record_in_place"),
  ("INSERT", "request_criteria", "slice8_step8",
   "exact_a_number_inside_a_value"),
+ ("INSERT", "request_market_statements", "q10_5_market",
+  "a_market_statement_is_recorded_whole_and_changes_nothing_else"),
  ("INSERT", "requests", "slice2_http",
   "a_customer_creates_their_own_request"),
  ("INSERT", "resolved_values", "slice9_step2",

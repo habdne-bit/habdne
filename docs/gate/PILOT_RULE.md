@@ -1,7 +1,7 @@
 # The pilot's rule — when the hypothesis is judged, and how
 
-**Status: §1 to §4 are the user's decision of 2026-12-31 (Q10-5, option (b)).** §5 is a
-**proposal, not approved and not built.** Written by us, **not independently reviewed.**
+**Status: the user's decisions of 2026-12-31** (Q10-5, option (b); then §5). Written by us, **not
+independently reviewed.**
 **Not a release authorization:** R-1 is UNMET, and no pilot may start on this document.
 
 ## 1. The question
@@ -79,33 +79,39 @@ a new policy with another threshold would change the measure: **check it at ever
   29 and 30 are not different results.
 - Requests of one person, or helped by one broker, are not independent; the real uncertainty is larger.
 
-## 5. The comparison's two questions — PROPOSAL, for the user
+## 5. The comparison's two questions
 
-**What the user approved:** asking each customer at registration how long they have been searching, and
-how many suitable properties they found in the last 30 days. **What is not decided:** where the answers
-are kept. The system has no field for them.
+**Approved by the user on 2026-12-31,** QP-1 (a), QP-2 (a) and QP-3 (a) below, **and built** (migration
+`0015`; `drafts/CONTRACT_DELTA_Q10-5_market_statement.md`).
 
-**The proposed form.** One new operation, `POST /requests/{request_id}/market-statement`, and one table,
-`request_market_statements` (migration `0015`), append-only:
+When a purchase request is registered, staff ask how long the customer has been searching, and how many
+suitable properties they found in the last 30 days. `POST /requests/{request_id}/market-statement` keeps
+the answers in `request_market_statements`:
 
 | Field | Values |
 |---|---|
 | `searching_since` | `LESS_THAN_1_MONTH`, `1_TO_3_MONTHS`, `3_TO_12_MONTHS`, `MORE_THAN_12_MONTHS`, `NOT_SAID` |
 | `suitable_found_30_days` | a whole number from 0, or empty: not said |
-| `stated_at`, who recorded it | as the willingness statement of D05 |
+| `stated_at`, who recorded it | when it was said; the staff account |
 
-Ranges, because nobody remembers an exact date. No free text. The pilot report gains one part: how many
-were asked, how many answered, and the share who had found at least one.
+Ranges, because nobody remembers an exact date. No free text. A correction is a new statement: the one
+said last counts. The report's last part, `market`, says of the requests that started in the window how
+many were asked, how long they had been searching, and the share who had found at least one.
 
-| | Question | Options | Recommended |
+| | Question | Decided | Not taken |
 |---|---|---|---|
-| **QP-1** | Where are the answers kept? | (a) the operation above; (b) `POST /observations`, with a free payload: no code, but nothing checks the answer, it names a party and not a request, and the report cannot read it; (c) a sheet outside the system | **(a)** |
-| **QP-2** | Who records them? | (a) staff only, in the call that registers the request; (b) the customer too | **(a)** |
-| **QP-3** | May a request become `ACTIVE` without them? | (a) yes; (b) no | **(a)**: a research question must not block a customer |
+| **QP-1** | Where are the answers kept? | the operation above | the general observations, which check nothing and which the report cannot read; a sheet outside the system |
+| **QP-2** | Who records them? | staff only, in the call that registers the request | the customer too |
+| **QP-3** | May a request become `ACTIVE` without them? | yes: a research question must not block a customer | no |
+
+**Ours, while building:** a rent request is refused, since rent is outside the pilot and its answer would
+never be read.
+
+**For staff:** ask in the registration call. Asked weeks later, "the last 30 days" would include TURAB's
+own work. The customer may decline; that is `NOT_SAID`. The system checks neither.
 
 **What the comparison is worth.** Few people come to TURAB after finding what they wanted elsewhere, so
 the answers will make the market look worse than it is, **in TURAB's favour**. They are also from memory,
 and "suitable" is each person's own word. They are read beside the measure and decide nothing.
 
-**The steps, if approved:** the tests, the migration, the operation and the report's part; the deliberate
-faults; the evidence round.
+The deliberate faults: `evidence/Q10-5-MUTATIONS.txt`.

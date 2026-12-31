@@ -156,7 +156,8 @@ def mapped_names() -> set[str]:
 
 
 #: The later Deltas that replaced a definition, in order.
-LATER_DEFINITIONS = ("docs/gate/drafts/CONTRACT_DELTA_D05_willingness.md",)
+LATER_DEFINITIONS = ("docs/gate/drafts/CONTRACT_DELTA_D05_willingness.md",
+                     "docs/gate/drafts/CONTRACT_DELTA_Q10-5_market_statement.md")
 
 
 def _version_problem() -> str | None:

@@ -27,13 +27,14 @@
 #   addenda/ADD-C02_interest_conversion.yaml         eefecd710a6b54e7d2930d301e586ad6b1fd7d6f8757089cb20d03e964836020
 #   addenda/ADD-D05_willingness.yaml                 b43dc303555fe34a4076f9c39274d56a1a775697042d89a0e535fdc0d46883d3
 #   addenda/ADD-G3-6_party_property_relations.yaml   21ecc93aed0d1a5ad5b34e5e49faf1157f68566f6293bf15fd0c98ec4952d83a
-#   addenda/ADD-SLICE10_pilot_report.yaml            9fd572beb4f82647c3fcb544f716f365e8868780aaf68c2fb6e89951ef0d6e15
+#   addenda/ADD-Q10-5_market_statement.yaml          11e30572e305da44c6eede17937f7aea38663120b4e7784bbca51646329179d1
+#   addenda/ADD-SLICE10_pilot_report.yaml            22793b906ab0089e8172c3d6c3b6d140da6e118df5e7fa31970a6543b4cc0b8d
 #   addenda/ADD-SLICE8_external_lead_workflow.yaml   fe73c88136817f6a1f1bf879c40a9402466c654a5b3372706500d688270a0987
 #   addenda/ADD-SLICE9-B_deferred_rows.yaml          04e4cb1b8485ef7aa6565aef16c1e728ad06aa370c59b41c35c8691394ea399f
 #   addenda/ADD-SLICE9_ai_assistance.yaml            998527a35858efe8e74280c7ed454f7548036e499e4f251eef86772289f1a9d0
 #
 # Corrections applied: CORRECTION-001 (postParties), CORRECTION-013 (postExternalLeads), CORRECTION-009 (postExternalLeadsLeadIdConvert), CORRECTION-004 (postRequestsRequestIdMatchingRun), CORRECTION-005 (postTasksTaskIdComplete), CORRECTION-011 (postOpportunitiesOpportunityIdResponses), CORRECTION-006 (postCommunicationThreads), CORRECTION-010 (postIdentityCandidatesGenerate), CORRECTION-012 (postPropertiesPropertyIdReconfirm), CORRECTION-007 (postWebhooksWhatsapp 500), CORRECTION-008 (postWebhooksWhatsapp 503), CORRECTION-002 (postRequestsRequestIdState)
-# Additions merged: ADD-C02 (postInterestsInterestIdConvertToRequest), ADD-D05 (getPropertiesPropertyIdWillingnessStatements), ADD-D05 (postPropertiesPropertyIdWillingnessStatements), ADD-G3-6 (getPropertiesPropertyIdRelations), ADD-G3-6 (postPropertiesPropertyIdRelations), ADD-G3-6 (postPropertyRelationEnd), ADD-SLICE10 (getBackofficePilotReport), ADD-SLICE8 (postExternalLeadsLeadIdContactAttempts), ADD-SLICE8 (postExternalLeadsLeadIdStatus), ADD-SLICE8 (getExternalLeadsLeadIdCallBrief), ADD-SLICE8 (getBackofficeQueuesExternalLeadsPage), ADD-SLICE9-B (postPropertiesPropertyIdImages), ADD-SLICE9-B (getRequestsRequestIdDiscovery), ADD-SLICE9-B (getCommunicationThreadsThreadIdSummary), ADD-SLICE9 (getObservationsObservationIdAiProposals), ADD-SLICE9 (postObservationsObservationIdAiProposals), ADD-SLICE9 (postAiProposalsProposalIdDecision), ADD-SLICE9 (getMatchesMatchIdNarrative), ADD-SLICE9 (getPropertiesPropertyIdAssistanceFlags), ADD-SLICE9 (getRequestsRequestIdAssistanceFlags)
+# Additions merged: ADD-C02 (postInterestsInterestIdConvertToRequest), ADD-D05 (getPropertiesPropertyIdWillingnessStatements), ADD-D05 (postPropertiesPropertyIdWillingnessStatements), ADD-G3-6 (getPropertiesPropertyIdRelations), ADD-G3-6 (postPropertiesPropertyIdRelations), ADD-G3-6 (postPropertyRelationEnd), ADD-Q10-5 (postRequestsRequestIdMarketStatement), ADD-SLICE10 (getBackofficePilotReport), ADD-SLICE8 (postExternalLeadsLeadIdContactAttempts), ADD-SLICE8 (postExternalLeadsLeadIdStatus), ADD-SLICE8 (getExternalLeadsLeadIdCallBrief), ADD-SLICE8 (getBackofficeQueuesExternalLeadsPage), ADD-SLICE9-B (postPropertiesPropertyIdImages), ADD-SLICE9-B (getRequestsRequestIdDiscovery), ADD-SLICE9-B (getCommunicationThreadsThreadIdSummary), ADD-SLICE9 (getObservationsObservationIdAiProposals), ADD-SLICE9 (postObservationsObservationIdAiProposals), ADD-SLICE9 (postAiProposalsProposalIdDecision), ADD-SLICE9 (getMatchesMatchIdNarrative), ADD-SLICE9 (getPropertiesPropertyIdAssistanceFlags), ADD-SLICE9 (getRequestsRequestIdAssistanceFlags)
 # =============================================================================
 openapi: 3.1.0
 info:
@@ -3919,6 +3920,58 @@ paths:
           applied as revision 3a.
         delta_document: docs/gate/CONTRACT_DELTA_G3-6_party_property_relations.md
         delta_sha256: e2550c095d6cba9a152e89ec0e73b015fb61f8089c7b3ad5c6445cd720abdbf8
+  /requests/{request_id}/market-statement:
+    post:
+      operationId: postRequestsRequestIdMarketStatement
+      summary: Record how long a customer has been searching and what they found
+      tags:
+      - Requests
+      security:
+      - BearerAuth: []
+      x-roles:
+      - ADMIN
+      - OPERATOR
+      x-authorization: Staff-only. The answers are indicative, and decide nothing.
+      parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarketStatementInput'
+      responses:
+        '201':
+          description: Recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketStatement'
+        '400':
+          $ref: '#/components/responses/MarketStatementProblem'
+        '401':
+          $ref: '#/components/responses/MarketStatementProblem'
+        '403':
+          $ref: '#/components/responses/MarketStatementProblem'
+        '404':
+          $ref: '#/components/responses/MarketStatementProblem'
+        '409':
+          $ref: '#/components/responses/MarketStatementProblem'
+        '422':
+          $ref: '#/components/responses/MarketStatementProblem'
+      x-turab-addendum:
+        id: ADD-Q10-5
+        kind: ADDITION
+        decision: docs/gate/PILOT_RULE.md §5, QP-1 (a), QP-2 (a) and QP-3 (a), approved by the user on
+          2026-12-31. The Contract Delta was reviewed by us, not independently.
+        delta_document: docs/gate/drafts/CONTRACT_DELTA_Q10-5_market_statement.md
+        delta_sha256: ed772abbcc4ceb7eaed16bc609aac22d60e2effd91f321eebf8692fd44c4688c
   /backoffice/pilot-report:
     get:
       operationId: getBackofficePilotReport
@@ -6869,6 +6922,64 @@ components:
         total:
           type: integer
           minimum: 0
+    MarketStatementInput:
+      type: object
+      additionalProperties: false
+      required:
+      - searching_since
+      properties:
+        searching_since:
+          type: string
+          enum:
+          - LESS_THAN_1_MONTH
+          - 1_TO_3_MONTHS
+          - 3_TO_12_MONTHS
+          - MORE_THAN_12_MONTHS
+          - NOT_SAID
+        suitable_found_30_days:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: Omitted when it was not said; never 0 for that
+        stated_at:
+          type: string
+          format: date-time
+    MarketStatement:
+      type: object
+      additionalProperties: false
+      required:
+      - market_statement_id
+      - request_id
+      - searching_since
+      - suitable_found_30_days
+      - stated_at
+      - recorded_at
+      properties:
+        market_statement_id:
+          type: string
+          format: uuid
+        request_id:
+          type: string
+          format: uuid
+        searching_since:
+          type: string
+          enum:
+          - LESS_THAN_1_MONTH
+          - 1_TO_3_MONTHS
+          - 3_TO_12_MONTHS
+          - MORE_THAN_12_MONTHS
+          - NOT_SAID
+        suitable_found_30_days:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        stated_at:
+          type: string
+          format: date-time
+        recorded_at:
+          type: string
+          format: date-time
     PilotCount:
       type: integer
       minimum: 0
@@ -7246,6 +7357,38 @@ components:
                   $ref: '#/components/schemas/PilotCount'
             evaluations:
               $ref: '#/components/schemas/PilotCount'
+    PilotMarket:
+      type: object
+      additionalProperties: false
+      required:
+      - asked
+      - searching_since
+      - found_suitable
+      properties:
+        asked:
+          $ref: '#/components/schemas/PilotCount'
+        searching_since:
+          type: object
+          additionalProperties: false
+          required:
+          - LESS_THAN_1_MONTH
+          - 1_TO_3_MONTHS
+          - 3_TO_12_MONTHS
+          - MORE_THAN_12_MONTHS
+          - NOT_SAID
+          properties:
+            LESS_THAN_1_MONTH:
+              $ref: '#/components/schemas/PilotCount'
+            1_TO_3_MONTHS:
+              $ref: '#/components/schemas/PilotCount'
+            3_TO_12_MONTHS:
+              $ref: '#/components/schemas/PilotCount'
+            MORE_THAN_12_MONTHS:
+              $ref: '#/components/schemas/PilotCount'
+            NOT_SAID:
+              $ref: '#/components/schemas/PilotCount'
+        found_suitable:
+          $ref: '#/components/schemas/PilotRate'
     PilotReport:
       type: object
       additionalProperties: false
@@ -7259,6 +7402,7 @@ components:
       - work
       - volume
       - sources
+      - market
       properties:
         definitions_version:
           type: string
@@ -7314,6 +7458,8 @@ components:
                   $ref: '#/components/schemas/PilotOrigin'
                 by_property:
                   $ref: '#/components/schemas/PilotOrigin'
+        market:
+          $ref: '#/components/schemas/PilotMarket'
     LeadContactAttemptInput:
       type: object
       additionalProperties: false
@@ -8138,6 +8284,12 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     AddendumProblem:
+      description: Request rejected
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    MarketStatementProblem:
       description: Request rejected
       content:
         application/problem+json:
