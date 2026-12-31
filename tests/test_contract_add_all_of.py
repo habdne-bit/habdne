@@ -140,14 +140,15 @@ def test_the_generator_writes_that_body_and_changes_no_other_operation(tmp_path,
     assert set(narrowed["paths"]) == set(baseline["paths"])
 
 
-def test_only_corrections_009_and_011_use_add_all_of_and_009_is_the_effective_body():
+def test_only_corrections_009_011_and_013_use_add_all_of_and_009_is_the_effective_body():
     """The preparatory step activated nothing (review of 0a78e91); Slice 8
-    step 3 activated CORRECTION-009, and Slice 10 step 1 CORRECTION-011 (its
-    body: tests/test_slice10_step1.py). Only they use the key. The runtime's
+    step 3 activated CORRECTION-009, Slice 10 step 1 CORRECTION-011 (its body:
+    tests/test_slice10_step1.py), and OQ8-1 CORRECTION-013 (its body:
+    tests/test_correction_013.py). Only they use the key. The runtime's
     effective body is the loader's narrowed body of that entry."""
     doc = yaml.safe_load(C.CORRECTIONS_PATH.read_text(encoding="utf-8"))
     assert [e["id"] for e in doc.get("request_body_narrowings") or ()
-            if "add_all_of" in e] == ["CORRECTION-009", "CORRECTION-011"]
+            if "add_all_of" in e] == ["CORRECTION-009", "CORRECTION-011", "CORRECTION-013"]
     [entry] = [e for e in C.load_request_body_narrowings(C.CORRECTIONS_PATH,
                                                          C.load_contract())
                if e["id"] == "CORRECTION-009"]
@@ -472,7 +473,8 @@ def test_the_draft_correction_009_entry_is_accepted_by_the_loader(tmp_path):
     path = _corrections_with(tmp_path, entry)
     loaded = C.load_request_body_narrowings(path, C.load_contract())
     assert {e["id"] for e in loaded if "add_all_of" in e} == {"CORRECTION-009",
-                                                              "CORRECTION-011"}
+                                                              "CORRECTION-011",
+                                                              "CORRECTION-013"}
 
 
 # --- numbers and equality as JSON Schema states them (review of 44c3d65) --------------------

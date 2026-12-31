@@ -58,10 +58,7 @@ def _lead_body(**source_over):
     return {"lead_kind": "PROPERTY",
             "source": {"kind": "FACEBOOK_POST",
                        "external_url": "https://example.invalid/post/1",
-                       "raw_text": "villa for sale", "title": "post",
-                       "captured_at": "2026-09-01T10:00:00Z",
-                       "metadata": {"group": "adrar"}, **source_over},
-            "raw_payload": {"price": "2 million"}}
+                       "captured_at": "2026-09-01T10:00:00Z", **source_over}}
 
 
 def _capture(client, ids, **source_over):
@@ -104,9 +101,8 @@ def test_capture_writes_a_discovery_record_and_nothing_else(client, ids, engine)
     assert lead["status"] == "DISCOVERED"
     assert _db(engine, counts)[0] == before
     row = _db(engine, """SELECT l.lead_kind::text AS kind, l.party_id,
-                                l.raw_payload, l.created_by_account_id,
-                                s.kind::text AS source_kind, s.external_url,
-                                s.raw_text, s.metadata
+                                l.created_by_account_id,
+                                s.kind::text AS source_kind, s.external_url
                            FROM turab.external_leads l
                            JOIN turab.sources s USING (source_id)
                           WHERE l.external_lead_id = :l""",
@@ -115,8 +111,6 @@ def test_capture_writes_a_discovery_record_and_nothing_else(client, ids, engine)
     assert row["created_by_account_id"] == ids.ACC_OPERATOR
     assert row["source_kind"] == "FACEBOOK_POST"
     assert row["external_url"] == "https://example.invalid/post/1"
-    assert row["raw_payload"] == {"price": "2 million"}
-    assert row["metadata"] == {"group": "adrar"}
 
 
 def test_the_url_is_stored_verbatim(client, ids, engine):
@@ -136,7 +130,7 @@ def test_the_response_is_the_declared_three_fields(client, ids):
     ({"captured_at": "2026-09-01T10:00:00"}, "no offset"),
     ({"kind": "TELEGRAM"}, "unknown kind"),
     ({"surprise": 1}, "unknown key"),
-    ({"title": None}, "null for a non-nullable field"),
+    ({"external_url": None}, "null for a non-nullable field"),
 ])
 def test_a_malformed_source_is_refused_writes_nothing_and_keeps_the_key(
     client, ids, engine, override, label

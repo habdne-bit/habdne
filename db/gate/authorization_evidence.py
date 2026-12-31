@@ -141,6 +141,14 @@ RULES: tuple[Rule, ...] = (
          ("test_a_rent_offer_is_not_published",
           "test_a_property_offered_only_for_rent_is_absent_from_the_public_list",
           "test_an_ineligible_property_answers_exactly_as_an_absent_one")),
+    Rule("OQ8-1 (b) / CORRECTION-013",
+         "Before its author's consent, a captured post leaves its kind, web link and date alone: "
+         "its text, title, reference and open fields are refused, written nowhere, the audit log "
+         "included, and not repeated in the answer",
+         ("test_a_field_that_can_hold_the_post_is_refused",
+          "test_only_a_web_link_is_a_link",
+          "test_a_lead_keeps_the_kind_the_link_and_the_date_alone",
+          "test_the_service_writes_none_of_the_refused_fields")),
     Rule("§2.1 / step 7", "Identity decisions: REVIEWER or ADMIN, never OPERATOR",
          ("test_an_operator_cannot_review",
           "test_an_operator_generates_and_a_reviewer_cannot")),

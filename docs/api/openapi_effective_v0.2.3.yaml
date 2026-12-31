@@ -23,7 +23,7 @@
 #
 # Source digests at generation time:
 #   openapi_v0.2.3.yaml          b3b1eb864836d14e275d58e312f960e0e45c7e5b80d2170b54c0e8b39c1f7b72
-#   CONTRACT_CORRECTIONS.yaml    83a0d13a0c4869a8b9e51664c2a419e318d5049e7dfe28e9bb536232b87fbd2e
+#   CONTRACT_CORRECTIONS.yaml    113c13b6021406f10aaa56ae51b324d73c52f31835280cc4f057f6bcccaede42
 #   addenda/ADD-C02_interest_conversion.yaml         eefecd710a6b54e7d2930d301e586ad6b1fd7d6f8757089cb20d03e964836020
 #   addenda/ADD-D05_willingness.yaml                 b43dc303555fe34a4076f9c39274d56a1a775697042d89a0e535fdc0d46883d3
 #   addenda/ADD-G3-6_party_property_relations.yaml   21ecc93aed0d1a5ad5b34e5e49faf1157f68566f6293bf15fd0c98ec4952d83a
@@ -32,7 +32,7 @@
 #   addenda/ADD-SLICE9-B_deferred_rows.yaml          04e4cb1b8485ef7aa6565aef16c1e728ad06aa370c59b41c35c8691394ea399f
 #   addenda/ADD-SLICE9_ai_assistance.yaml            998527a35858efe8e74280c7ed454f7548036e499e4f251eef86772289f1a9d0
 #
-# Corrections applied: CORRECTION-001 (postParties), CORRECTION-009 (postExternalLeadsLeadIdConvert), CORRECTION-004 (postRequestsRequestIdMatchingRun), CORRECTION-005 (postTasksTaskIdComplete), CORRECTION-011 (postOpportunitiesOpportunityIdResponses), CORRECTION-006 (postCommunicationThreads), CORRECTION-010 (postIdentityCandidatesGenerate), CORRECTION-012 (postPropertiesPropertyIdReconfirm), CORRECTION-007 (postWebhooksWhatsapp 500), CORRECTION-008 (postWebhooksWhatsapp 503), CORRECTION-002 (postRequestsRequestIdState)
+# Corrections applied: CORRECTION-001 (postParties), CORRECTION-013 (postExternalLeads), CORRECTION-009 (postExternalLeadsLeadIdConvert), CORRECTION-004 (postRequestsRequestIdMatchingRun), CORRECTION-005 (postTasksTaskIdComplete), CORRECTION-011 (postOpportunitiesOpportunityIdResponses), CORRECTION-006 (postCommunicationThreads), CORRECTION-010 (postIdentityCandidatesGenerate), CORRECTION-012 (postPropertiesPropertyIdReconfirm), CORRECTION-007 (postWebhooksWhatsapp 500), CORRECTION-008 (postWebhooksWhatsapp 503), CORRECTION-002 (postRequestsRequestIdState)
 # Additions merged: ADD-C02 (postInterestsInterestIdConvertToRequest), ADD-D05 (getPropertiesPropertyIdWillingnessStatements), ADD-D05 (postPropertiesPropertyIdWillingnessStatements), ADD-G3-6 (getPropertiesPropertyIdRelations), ADD-G3-6 (postPropertiesPropertyIdRelations), ADD-G3-6 (postPropertyRelationEnd), ADD-SLICE10 (getBackofficePilotReport), ADD-SLICE8 (postExternalLeadsLeadIdContactAttempts), ADD-SLICE8 (postExternalLeadsLeadIdStatus), ADD-SLICE8 (getExternalLeadsLeadIdCallBrief), ADD-SLICE8 (getBackofficeQueuesExternalLeadsPage), ADD-SLICE9-B (postPropertiesPropertyIdImages), ADD-SLICE9-B (getRequestsRequestIdDiscovery), ADD-SLICE9-B (getCommunicationThreadsThreadIdSummary), ADD-SLICE9 (getObservationsObservationIdAiProposals), ADD-SLICE9 (postObservationsObservationIdAiProposals), ADD-SLICE9 (postAiProposalsProposalIdDecision), ADD-SLICE9 (getMatchesMatchIdNarrative), ADD-SLICE9 (getPropertiesPropertyIdAssistanceFlags), ADD-SLICE9 (getRequestsRequestIdAssistanceFlags)
 # =============================================================================
 openapi: 3.1.0
@@ -430,7 +430,70 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ExternalLeadCreate'
+              type: object
+              required:
+              - lead_kind
+              - source
+              properties:
+                lead_kind:
+                  type: string
+                  enum:
+                  - PROPERTY
+                  - REQUEST
+                source:
+                  type: object
+                  required:
+                  - kind
+                  properties:
+                    kind:
+                      type: string
+                      enum:
+                      - USER_FORM
+                      - EMPLOYEE_ENTRY
+                      - FACEBOOK_POST
+                      - OUEDKNISS_POST
+                      - OTHER_WEB_POST
+                      - WHATSAPP
+                      - PHONE_CALL
+                      - IN_PERSON
+                      - BROKER
+                      - DOCUMENT
+                      - IMPORT
+                      - OTHER
+                    external_url:
+                      type: string
+                      format: uri
+                    external_ref:
+                      type: string
+                    title:
+                      type: string
+                    raw_text:
+                      type: string
+                    captured_at:
+                      type: string
+                      format: date-time
+                    metadata:
+                      type: object
+                      additionalProperties: true
+                raw_payload:
+                  type: object
+                  additionalProperties: true
+              additionalProperties: false
+              allOf:
+              - additionalProperties: false
+                properties:
+                  lead_kind:
+                    type: string
+                  source:
+                    type: object
+                    additionalProperties: false
+                    properties:
+                      kind:
+                        type: string
+                      external_url:
+                        type: string
+                      captured_at:
+                        type: string
       responses:
         '201':
           description: Created
@@ -453,6 +516,37 @@ paths:
       - ADMIN
       - OPERATOR
       operationId: postExternalLeads
+      x-turab-correction:
+        id: CORRECTION-013
+        kind: REQUEST_BODY_NARROWING
+        decision: 'OQ8-1 (b), decided by the user on 2026-12-31: of a post, its link, kind and date alone
+          are kept before its author''s consent. The refusal of links other than http and https, and the
+          text of this entry, are ours, not independently reviewed.'
+        approved: '2026-12-31'
+        frozen-required:
+        - lead_kind
+        - source
+        frozen-defaults: {}
+        frozen-body-ref: '#/components/schemas/ExternalLeadCreate'
+        add-all-of:
+        - additionalProperties: false
+          properties:
+            lead_kind:
+              type: string
+            source:
+              type: object
+              additionalProperties: false
+              properties:
+                kind:
+                  type: string
+                external_url:
+                  type: string
+                captured_at:
+                  type: string
+        runtime-rule: external_ref, title, raw_text, metadata or raw_payload present, even empty, and
+          an external_url that is not an http or https link, are refused 422 VALIDATION_FAILED, writing
+          nothing and consuming no idempotency key. The answer does not repeat the value.
+        reference: docs/contract/CORRECTION-013-lead-capture-fields.md
   /external-leads/{lead_id}/convert:
     post:
       summary: Convert consented external lead into assisted draft

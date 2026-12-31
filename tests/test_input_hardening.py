@@ -292,6 +292,8 @@ def test_observation_payload_with_a_non_finite_nested_number_is_a_typed_422(
 @pytest.mark.parametrize("where", ["metadata", "raw_payload"])
 def test_lead_with_a_non_finite_nested_number_is_a_typed_422(client, ids, engine, bad,
                                                              where):
+    """Both fields are refused whatever they hold (CORRECTION-013); a value JSON
+    has not is still a typed 422, never a 500."""
     body = {"lead_kind": "PROPERTY", "source": {"kind": "OTHER"}}
     if where == "metadata":
         body["source"]["metadata"] = {"x": BAD}

@@ -347,6 +347,42 @@ request_body_narrowings:
       A NOT_SUITABLE without reason_code is refused 422 VALIDATION_FAILED, writing
       nothing and consuming no idempotency key. The other two answers may omit it.
     reference: docs/contract/CORRECTION-011-response-reason.md
+  - id: CORRECTION-013
+    decision: >-
+      OQ8-1 (b), decided by the user on 2026-12-31: of a post, its link, kind and
+      date alone are kept before its author's consent. The refusal of links other
+      than http and https, and the text of this entry, are ours, not
+      independently reviewed.
+    approved: "2026-12-31"
+    operation_id: postExternalLeads
+    require: []
+    add_all_of:
+    - additionalProperties: false
+      properties:
+        lead_kind:
+          type: string
+        source:
+          type: object
+          additionalProperties: false
+          properties:
+            kind:
+              type: string
+            external_url:
+              type: string
+            captured_at:
+              type: string
+    frozen_defaults: {}
+    rationale: >-
+      The Foundation Baseline stores no personal data without contact and clear
+      consent, and §22.1 asks for the author's consent before their data is
+      entered. The frozen body took a post's text, title, reference and two open
+      objects, which nothing reads and which the audit log copied.
+    runtime_rule: >-
+      external_ref, title, raw_text, metadata or raw_payload present, even empty,
+      and an external_url that is not an http or https link, are refused 422
+      VALIDATION_FAILED, writing nothing and consuming no idempotency key. The
+      answer does not repeat the value.
+    reference: docs/contract/CORRECTION-013-lead-capture-fields.md
 
 # ---------------------------------------------------------------------------
 # Response additions (G7-17 (vi)). Each adds ONE error response to an

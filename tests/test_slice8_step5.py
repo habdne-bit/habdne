@@ -91,12 +91,11 @@ def _ok(response, status):
 
 
 def _capture(client, ids, *, source_kind, lead_kind):
-    """`postExternalLeads`: a discovery, as staff capture it; no `raw_text`."""
+    """`postExternalLeads`: a discovery, as staff capture it."""
     return _ok(client.post("/external-leads", headers=_headers(ids.ACC_OPERATOR), json={
         "lead_kind": lead_kind,
         "source": {"kind": source_kind,
-                   "external_url": f"https://example.invalid/post/{uuid.uuid4().hex[:12]}",
-                   "title": "step 5"}}), 201)
+                   "external_url": f"https://example.invalid/post/{uuid.uuid4().hex[:12]}"}}), 201)
 
 
 def _attempt(client, ids, lead, outcome):

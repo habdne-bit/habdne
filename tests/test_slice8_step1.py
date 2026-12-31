@@ -45,8 +45,8 @@ ALL = ("DISCOVERED", "CONTACT_ATTEMPTED", "UNREACHABLE", "CONTACTED", "CONSENT_P
 def _source(session, ids) -> uuid.UUID:
     row = lead_service.capture(
         session, lead_kind="REQUEST",
-        source={"kind": "FACEBOOK_POST", "title": "post", "captured_at": "2026-12-01T10:00:00Z"},
-        raw_payload={}, created_by_account_id=ids.ACC_OPERATOR)
+        source={"kind": "FACEBOOK_POST", "captured_at": "2026-12-01T10:00:00Z"},
+        created_by_account_id=ids.ACC_OPERATOR)
     return row["source_id"]
 
 

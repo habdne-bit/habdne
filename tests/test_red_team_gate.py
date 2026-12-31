@@ -426,8 +426,8 @@ CASES = {
     "/consents/{consent_id}/revoke": lambda c, e, ids: (
         {"consent_id": _consent(c, ids, ids.BRAHIM)}, {"reason": "k05"}, {"reason": "other"}),
     "/external-leads": lambda c, e, ids: (
-        {}, {"lead_kind": "REQUEST", "source": {"kind": "OTHER", "title": "k05"}},
-        {"lead_kind": "PROPERTY", "source": {"kind": "OTHER", "title": "k05"}}),
+        {}, {"lead_kind": "REQUEST", "source": {"kind": "OTHER"}},
+        {"lead_kind": "PROPERTY", "source": {"kind": "OTHER"}}),
     "/requests/{request_id}/state": lambda c, e, ids: (
         {"request_id": _request(c, ids)}, {"target_status": "CONTACTED"},
         {"target_status": "CONTACTED", "note": "other"}),

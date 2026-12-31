@@ -8,8 +8,9 @@ and the Slice 8 plan §5A.6, §5A.7, Q-C2.
 
 Like every route module: no session, no repository, no SQLAlchemy. All three
 are staff-only by `x-roles`, and each command checks it again as the second
-lock. The payloads carry `raw_text`, `external_url` and `metadata`, which are
-on the R9.2 floor; nothing here renders to a customer.
+lock. A capture carries `external_url`, which is on the R9.2 floor; nothing here
+renders to a customer. It takes nothing else of the post before its author's
+consent (CORRECTION-013, OQ8-1).
 """
 from __future__ import annotations
 
@@ -40,11 +41,11 @@ from .requests import IMPORTANCE, PROPERTY_TYPE_PATTERN, RequestCriterionInput, 
 
 router = APIRouter(tags=["ExternalLeads"])
 
-#: RFC 3986 §3.1: a URI begins with a scheme. `format: uri` is an absolute URI
-#: (JSON Schema 2020-12 Validation §7.3.5), so a relative reference is refused.
-#: The value is stored VERBATIM: a URL type that normalises it would record a
-#: different string from the one the source actually showed.
-_URI_SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]*:\S+$")
+#: A web link: narrower than `format: uri`, whose other schemes (`tel:`,
+#: `mailto:`, `data:`) carry a number or a text (CORRECTION-013). The value is
+#: stored VERBATIM: a URL type that normalises it would record a different
+#: string from the one the source actually showed.
+_WEB_LINK = re.compile(r"https?://\S+", re.IGNORECASE)
 
 
 class _Body(BaseModel):
@@ -52,27 +53,22 @@ class _Body(BaseModel):
 
 
 class SourceInput(_Body):
-    """The inline `source` object of `ExternalLeadCreate`.
-
-    Open in the contract (no `additionalProperties: false`); unknown keys are
-    refused all the same, the choice already made for `RequestCriterion` and
-    the offer-source link. Every optional field is omissible and none is
-    nullable in the contract.
+    """The inline `source` object of `ExternalLeadCreate`, closed by
+    CORRECTION-013 on three fields: the frozen `external_ref`, `title`,
+    `raw_text` and `metadata` can hold a person's data, and nothing of a post
+    is kept before its author's consent (OQ8-1). Both optional fields are
+    omissible and neither is nullable in the contract.
     """
 
     kind: str = Field(pattern="^(" + "|".join(lead_service.SOURCE_KINDS) + ")$")
     external_url: str = None  # type: ignore[assignment]
-    external_ref: str = None  # type: ignore[assignment]
-    title: str = None  # type: ignore[assignment]
-    raw_text: str = None  # type: ignore[assignment]
     captured_at: datetime = None  # type: ignore[assignment]
-    metadata: FiniteJsonObject = None  # type: ignore[assignment]
 
     @field_validator("external_url")
     @classmethod
-    def _absolute_uri(cls, value: str):
-        if not _URI_SCHEME.match(value):
-            raise ValueError("must be an absolute URI with a scheme (RFC 3986 §3)")
+    def _web_link(cls, value: str):
+        if not _WEB_LINK.fullmatch(value):
+            raise ValueError("must be a web link: http or https")
         return value
 
     @field_validator("captured_at")
@@ -87,7 +83,6 @@ class SourceInput(_Body):
 class ExternalLeadCreate(_Body):
     lead_kind: str = Field(pattern="^(PROPERTY|REQUEST)$")
     source: SourceInput
-    raw_payload: FiniteJsonObject = None  # type: ignore[assignment]
 
 
 #: The conversion's operation id. Its decorator keeps the literal: Slice 3's
@@ -200,7 +195,6 @@ def capture_lead(request: Request, body: ExternalLeadCreate, command: Command):
     def handler(session):
         row = lead_service.capture(
             session, lead_kind=body.lead_kind, source=source,
-            raw_payload=body.raw_payload,
             created_by_account_id=command.subject.account_id,
         )
         return 201, {"external_lead_id": str(row["external_lead_id"]),

@@ -25,7 +25,6 @@ What that means for each operation:
 """
 from __future__ import annotations
 
-import json
 import uuid
 from typing import Any, Mapping
 
@@ -86,44 +85,40 @@ def capture(
     *,
     lead_kind: str,
     source: Mapping[str, Any],
-    raw_payload: Mapping[str, Any] | None,
     created_by_account_id: uuid.UUID,
 ) -> Mapping[str, Any]:
     """Write one `sources` row and one `external_leads` row, `DISCOVERED`.
 
     Nothing else: no party, no request, no property, no relation. A discovery
     is a record that something was seen, not a statement about who owns what.
+
+    Of `source`, the kind, the link and the date alone are read, whoever calls:
+    nothing else of a post is kept before its author's consent (CORRECTION-013).
+    Both rows are copied into the audit log, which cannot be erased.
     """
     source_id = session.execute(
         text(
             """INSERT INTO turab.sources
-                      (kind, external_url, external_ref, title, raw_text,
-                       captured_at, metadata, created_by_account_id)
-               VALUES (CAST(:kind AS turab.source_kind), :url, :ref, :title, :raw,
-                       :captured, CAST(:metadata AS jsonb), :account)
+                      (kind, external_url, captured_at, created_by_account_id)
+               VALUES (CAST(:kind AS turab.source_kind), :url, :captured, :account)
             RETURNING source_id"""
         ),
         {
             "kind": source["kind"],
             "url": source.get("external_url"),
-            "ref": source.get("external_ref"),
-            "title": source.get("title"),
-            "raw": source.get("raw_text"),
             "captured": source.get("captured_at"),
-            "metadata": json.dumps(source.get("metadata") or {}),
             "account": created_by_account_id,
         },
     ).scalar_one()
     lead_id = session.execute(
         text(
             """INSERT INTO turab.external_leads
-                      (lead_kind, source_id, raw_payload, created_by_account_id)
-               VALUES (CAST(:kind AS turab.external_lead_kind), :source,
-                       CAST(:payload AS jsonb), :account)
+                      (lead_kind, source_id, created_by_account_id)
+               VALUES (CAST(:kind AS turab.external_lead_kind), :source, :account)
             RETURNING external_lead_id"""
         ),
         {"kind": lead_kind, "source": source_id,
-         "payload": json.dumps(raw_payload or {}), "account": created_by_account_id},
+         "account": created_by_account_id},
     ).scalar_one()
 
     audit_rows.write(session, "sources", source_id, "INSERT", None,
