@@ -194,6 +194,17 @@ opportunity response also withholds `local_location_detail`, at every scope.
 That free text can carry a contact, and a missing `contact` key does not
 prove that no contact data is released.
 
+### DL-14 · Rent, in the first release
+**Deferred by the user on 2026-12-31** (`docs/gate/C01_PLAN.md`). The
+Foundation, §6.1, puts sale and purchase first and defers rent until a strong
+experimental reason appears; none is recorded. Rent requests and offers are
+still recorded. They are not evaluated, and rent offers are not published,
+because no field says whether a rent is per month or per year (G4-5R).
+
+**Condition for taking it up:** a new decision of the user, on the number of
+rent requests recorded beside the purchase requests. No threshold is set. The
+design outline is in the plan, §6.
+
 ---
 
 ## Superseded

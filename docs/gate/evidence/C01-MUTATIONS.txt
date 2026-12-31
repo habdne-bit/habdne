@@ -1,0 +1,566 @@
+Red-team C01: the deliberate faults (docs/gate/C01_PLAN.md §7, step 2)
+======================================================================
+At 41579a1, 47 faults: the 28 of the public list and the 19 of the Direct Interest, all run again,
+because three of their tests now use a SALE offer where they used a rent one. SURVIVING: none.
+New for C01:
+  P25       rent offers published again
+  P26       rent alone published
+  I19       interest registered in a property offered only for rent, the list being right
+
+One more was made by hand, in a copy, and is not in a script: the rent half of the database's own
+guard (`enforce_match_commercial_context`) was removed from the schema file, from which the test
+database is built. `test_the_schema_refuses_a_rent_match_on_a_sale_offer` then failed (DID NOT
+RAISE), and the BUY half's test still passed. That test passes on the unchanged schema from its
+first run: it proves behaviour that existed and had no test.
+
+Each part below is one script's output, as written.
+
+######## the public list, P1 to P13 ########
+TURAB — step 6: which clause refuses which case in the public list
+============================================================
+Base commit       : 41579a1b1bab2d6ae13ff9e4420e0bbfaeec0fe7
+Source fingerprint: b10c8ec6559b2be4fef1fc59377be1b84ae27e8967d0fbbe268fd89a6eb0ee32
+Working tree      : CLEAN
+Recorded          : 2026-12-31 08:21:58 UTC
+Test file         : tests/test_slice3_public.py
+
+=== baseline (no mutation) ===
+   72 passed, 2 warnings in 25.91s
+== P1 supply_mode = PUBLIC dropped [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   3 failed, 69 passed, 2 warnings in 21.69s
+   FAILED test_a_property_that_is_not_public_is_absent[POTENTIAL]
+   FAILED test_a_property_that_is_not_public_is_absent[PRIVATE]
+   FAILED test_every_item_conforms_to_the_contracts_public_property_summary
+   cause: AssertionError: assert ['$.supply_mo...eclared enum'] == []
+   cause: AssertionError: assert ['011e7c2b-ee...d129fdc918ad'] == []
+   cause: AssertionError: assert ['52790021-de...de9c31b69dde'] == []
+   cause: E   AssertionError: assert ['$.supply_mo...eclared enum'] == []
+   cause: E   AssertionError: assert ['011e7c2b-ee...d129fdc918ad'] == []
+   cause: E   AssertionError: assert ['52790021-de...de9c31b69dde'] == []
+== P2 offer status = ACTIVE dropped [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   7 failed, 65 passed, 2 warnings in 20.59s
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[CLOSED]
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[DRAFT]
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[PAUSED]
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[PENDING_INFO]
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[WITHDRAWN]
+   FAILED test_d04_a_public_property_whose_offers_are_all_withdrawn_is_absent
+   FAILED test_only_active_consented_offers_are_projected
+   cause: AssertionError: assert ['026db9d4-54...9856c6b95efd'] == []
+   cause: AssertionError: assert ['14b93d07-61...3efa2007c803'] == []
+   cause: AssertionError: assert ['1795d5f7-a9...5462f9231876'] == []
+   cause: AssertionError: assert ['24867b0e-87...e5064de0e902'] == []
+   cause: AssertionError: assert ['2bbecc24-6c...da7afdfaf4bc'] == ['2bbecc24-6c...c7f6dccfbf54']
+   cause: AssertionError: assert ['aab1d1da-71...9f9186b6eaf5'] == []
+== P3 binding not tied to THIS offer [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   11 failed, 61 passed, 2 warnings in 20.59s
+   FAILED test_a_binding_for_another_purpose_does_not_list
+   FAILED test_a_binding_that_starts_in_the_future_does_not_list_yet
+   FAILED test_a_binding_whose_purpose_is_not_public_listing_does_not_list
+   FAILED test_a_consent_bound_to_the_property_rather_than_the_offer_does_not_list
+   FAILED test_a_grant_that_starts_in_the_future_does_not_list_yet
+   FAILED test_a_grant_whose_scope_changed_after_binding_does_not_list
+   FAILED test_a_revocation_date_alone_delists_although_the_status_says_granted
+   FAILED test_a_revoked_binding_does_not_list
+   FAILED test_a_revoked_status_alone_delists_although_no_date_is_recorded
+   FAILED test_an_active_offer_with_no_binding_does_not_list_its_property
+   FAILED test_revoking_the_grant_delists_although_the_binding_row_survives
+   cause: AssertionError: assert ['0019f79c-ae...c3df58498590'] == []
+   cause: AssertionError: assert ['018b3411-7a...448fee71bc44'] == []
+   cause: AssertionError: assert ['1cffdbcb-10...7dba437a9303'] == []
+   cause: AssertionError: assert ['3c307da6-f0...c9953c5b0d49'] == []
+   cause: AssertionError: assert ['47ea6af8-89...07bad6e643d2'] == []
+   cause: AssertionError: assert ['84f175ec-5b...daf3a636c049'] == []
+== P4 binding purpose dropped [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   1 failed, 71 passed, 2 warnings in 22.10s
+   FAILED test_a_binding_whose_purpose_is_not_public_listing_does_not_list
+   cause: AssertionError: assert ['6a8aab11-18...19f6c1f04571'] == []
+   cause: E   AssertionError: assert ['6a8aab11-18...19f6c1f04571'] == []
+== P5 binding revocation ignored [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   1 failed, 71 passed, 2 warnings in 19.97s
+   FAILED test_a_revoked_binding_does_not_list
+   cause: AssertionError: assert ['fea5bc18-ff...52ea3326b6eb'] == []
+   cause: E   AssertionError: assert ['fea5bc18-ff...52ea3326b6eb'] == []
+== P6 binding start ignored [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   1 failed, 71 passed, 2 warnings in 21.09s
+   FAILED test_a_binding_that_starts_in_the_future_does_not_list_yet
+   cause: AssertionError: assert ['f4552ea5-c0...996d368dd21c'] == []
+   cause: E   AssertionError: assert ['f4552ea5-c0...996d368dd21c'] == []
+== P7 grant scope dropped [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   1 failed, 71 passed, 2 warnings in 21.37s
+   FAILED test_a_grant_whose_scope_changed_after_binding_does_not_list
+   cause: AssertionError: assert ['c4187612-fb...78b4c5d6f469'] == []
+   cause: E   AssertionError: assert ['c4187612-fb...78b4c5d6f469'] == []
+== P8 grant status dropped [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   1 failed, 71 passed, 2 warnings in 22.08s
+   FAILED test_a_revoked_status_alone_delists_although_no_date_is_recorded
+   cause: AssertionError: assert ['05e43d96-9d...98b87501865c'] == []
+   cause: E   AssertionError: assert ['05e43d96-9d...98b87501865c'] == []
+== P8b grant revocation date ignored (review of 3a53b0a) [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   1 failed, 71 passed, 2 warnings in 20.65s
+   FAILED test_a_revocation_date_alone_delists_although_the_status_says_granted
+   cause: AssertionError: assert ['9fa9ea1b-50...1ca23a47a37f'] == []
+   cause: E   AssertionError: assert ['9fa9ea1b-50...1ca23a47a37f'] == []
+== P9 grant start ignored [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   1 failed, 71 passed, 2 warnings in 20.54s
+   FAILED test_a_grant_that_starts_in_the_future_does_not_list_yet
+   cause: AssertionError: assert ['c64cf200-7b...067b53e2b57e'] == []
+   cause: E   AssertionError: assert ['c64cf200-7b...067b53e2b57e'] == []
+== P10 grant party not the offer's [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   1 failed, 71 passed, 2 warnings in 18.61s
+   FAILED test_a_consent_from_a_party_other_than_the_offers_does_not_list
+   cause: AssertionError: assert ['5c565b87-25...d7888d8fa2f6'] == []
+   cause: E   AssertionError: assert ['5c565b87-25...d7888d8fa2f6'] == []
+== P11 property listed by any listable offer [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   22 failed, 50 passed, 2 warnings in 20.62s
+   FAILED test_a_binding_for_another_purpose_does_not_list
+   FAILED test_a_binding_that_starts_in_the_future_does_not_list_yet
+   FAILED test_a_binding_whose_purpose_is_not_public_listing_does_not_list
+   FAILED test_a_consent_bound_to_the_property_rather_than_the_offer_does_not_list
+   FAILED test_a_consent_from_a_party_other_than_the_offers_does_not_list
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[CLOSED]
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[DRAFT]
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[PAUSED]
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[PENDING_INFO]
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[WITHDRAWN]
+   FAILED test_a_grant_that_starts_in_the_future_does_not_list_yet
+   FAILED test_a_grant_whose_scope_changed_after_binding_does_not_list
+   FAILED test_a_property_is_listed_by_its_own_offer_not_by_a_neighbours
+   FAILED test_a_property_offered_only_for_rent_is_absent_from_the_public_list
+   FAILED test_a_revocation_date_alone_delists_although_the_status_says_granted
+   FAILED test_a_revoked_binding_does_not_list
+   FAILED test_a_revoked_status_alone_delists_although_no_date_is_recorded
+   FAILED test_an_active_offer_with_no_binding_does_not_list_its_property
+   FAILED test_d04_a_public_property_whose_offers_are_all_withdrawn_is_absent
+   FAILED test_every_item_conforms_to_the_contracts_public_property_summary
+   FAILED test_revoking_the_grant_delists_although_the_binding_row_survives
+   FAILED test_the_list_is_read_in_one_statement
+   cause: E   TypeError: 'NoneType' object is not iterable
+   cause: TypeError: 'NoneType' object is not iterable
+== P12 availability outside the public enum allowed [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   2 failed, 70 passed, 2 warnings in 19.08s
+   FAILED test_rule_r6_p1_a_temporarily_or_wholly_unavailable_property_is_not_published[TEMPORARILY_UNAVAILABLE]
+   FAILED test_rule_r6_p1_a_temporarily_or_wholly_unavailable_property_is_not_published[UNAVAILABLE]
+   cause: AssertionError: assert ['0a9c2607-e7...2de4e2db8b0c'] == []
+   cause: AssertionError: assert ['4bff49f9-d9...fbe67eb123e0'] == []
+   cause: E   AssertionError: assert ['0a9c2607-e7...2de4e2db8b0c'] == []
+   cause: E   AssertionError: assert ['4bff49f9-d9...fbe67eb123e0'] == []
+== P13 aliases listed [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   1 failed, 71 passed, 2 warnings in 20.66s
+   FAILED test_an_alias_is_not_listed_and_its_offers_are_not_folded_in
+   cause: AssertionError: assert ['fb4dea63-e8...88cc92acb7b4'] == ['a3493c25-e6...88cc92acb7b4']
+   cause: E   AssertionError: assert ['fb4dea63-e8...88cc92acb7b4'] == ['a3493c25-e6...88cc92acb7b4']
+
+SURVIVING MUTATIONS: none
+
+######## the public list, P14 to P26 ########
+TURAB — step 6: which clause refuses which case in the public list
+============================================================
+Base commit       : 41579a1b1bab2d6ae13ff9e4420e0bbfaeec0fe7
+Source fingerprint: b10c8ec6559b2be4fef1fc59377be1b84ae27e8967d0fbbe268fd89a6eb0ee32
+Working tree      : CLEAN
+Recorded          : 2026-12-31 08:21:58 UTC
+Test file         : tests/test_slice3_public.py
+
+=== baseline (no mutation) ===
+   72 passed, 2 warnings in 25.80s
+== P14 location filter ignored [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   37 failed, 35 passed, 2 warnings in 21.69s
+   FAILED test_a_binding_for_another_purpose_does_not_list
+   FAILED test_a_binding_that_starts_in_the_future_does_not_list_yet
+   FAILED test_a_binding_whose_purpose_is_not_public_listing_does_not_list
+   FAILED test_a_consent_bound_to_the_property_rather_than_the_offer_does_not_list
+   FAILED test_a_consent_from_a_party_other_than_the_offers_does_not_list
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[CLOSED]
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[DRAFT]
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[PAUSED]
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[PENDING_INFO]
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[WITHDRAWN]
+   FAILED test_a_grant_that_starts_in_the_future_does_not_list_yet
+   FAILED test_a_grant_whose_scope_changed_after_binding_does_not_list
+   FAILED test_a_property_is_listed_by_its_own_offer_not_by_a_neighbours
+   FAILED test_a_property_offered_only_for_rent_is_absent_from_the_public_list
+   FAILED test_a_property_that_is_not_public_is_absent[POTENTIAL]
+   FAILED test_a_property_that_is_not_public_is_absent[PRIVATE]
+   FAILED test_a_public_property_with_an_active_consented_offer_is_listed
+   FAILED test_a_rent_offer_is_not_published
+   FAILED test_a_revocation_date_alone_delists_although_the_status_says_granted
+   FAILED test_a_revoked_binding_does_not_list
+   FAILED test_a_revoked_status_alone_delists_although_no_date_is_recorded
+   FAILED test_an_active_offer_with_no_binding_does_not_list_its_property
+   FAILED test_an_alias_is_not_listed_and_its_offers_are_not_folded_in
+   FAILED test_an_unknown_location_matches_nothing
+   FAILED test_d04_a_public_property_whose_offers_are_all_withdrawn_is_absent
+   FAILED test_no_credential_is_needed_or_read[Bearer
+   FAILED test_no_credential_is_needed_or_read[None]
+   FAILED test_pages_are_newest_first_disjoint_and_complete
+   FAILED test_revoking_the_grant_delists_although_the_binding_row_survives
+   FAILED test_rule_r6_p1_a_temporarily_or_wholly_unavailable_property_is_not_published[TEMPORARILY_UNAVAILABLE]
+   FAILED test_rule_r6_p1_a_temporarily_or_wholly_unavailable_property_is_not_published[UNAVAILABLE]
+   FAILED test_seller_expectation_never_appears_in_the_public_list
+   FAILED test_the_default_page_size_is_the_contracts_25
+   FAILED test_the_location_filter_ends_on_a_cycle_in_the_hierarchy
+   FAILED test_the_location_filter_matches_the_location_and_everything_beneath_it
+   FAILED test_the_property_type_filter
+   cause: AssertionError: assert (200 == 200 and 25 == 1)
+   cause: AssertionError: assert 25 == 1
+   cause: AssertionError: assert ['047724d8-45...0de4054', ...] == ['047724d8-45...de7f30113ec8']
+   cause: AssertionError: assert ['047724d8-45...0de4054', ...] == []
+   cause: AssertionError: assert ['047724d8-45...52df0af', ...] == ['50d1db78-1b...757cd25c69a3']
+   cause: AssertionError: assert ['0e3325eb-d8...a87236c', ...] == ['39d0f7a4-f9...02b4ee9c0aac']
+== P14b location filter exact only (G3-14) [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   2 failed, 70 passed, 2 warnings in 20.98s
+   FAILED test_the_location_filter_ends_on_a_cycle_in_the_hierarchy
+   FAILED test_the_location_filter_matches_the_location_and_everything_beneath_it
+   cause: AssertionError: assert ['41c4dfb3-78...f50ba624d056'] == ['01ce0f0e-3a...f50ba624d056']
+   cause: AssertionError: assert {'70a1fdac-73...6e380c8a25aa'} == {'2c5704cc-a8...bd3b874574a6'}
+   cause: E   AssertionError: assert ['41c4dfb3-78...f50ba624d056'] == ['01ce0f0e-3a...f50ba624d056']
+   cause: E   AssertionError: assert {'70a1fdac-73...6e380c8a25aa'} == {'2c5704cc-a8...bd3b874574a6'}
+== P15 property_type filter ignored [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   5 failed, 67 passed, 2 warnings in 21.00s
+   FAILED test_a_property_type_naming_no_type_matches_nothing[NOT_A_TYPE]
+   FAILED test_a_property_type_naming_no_type_matches_nothing[SELECT
+   FAILED test_a_property_type_naming_no_type_matches_nothing[otp]
+   FAILED test_a_property_type_naming_no_type_matches_nothing[turab.x]
+   FAILED test_the_property_type_filter
+   cause: AssertionError: assert (200 == 200 and [{'property_i...: 250.5, ...}] == []
+   cause: AssertionError: assert ['7c71746b-a4...c2de9058ac1f'] == ['7eb41665-37...c2de9058ac1f']
+   cause: E   AssertionError: assert (200 == 200 and [{'property_i...: 250.5, ...}] == []
+   cause: E   AssertionError: assert ['7c71746b-a4...c2de9058ac1f'] == ['7eb41665-37...c2de9058ac1f']
+== P16 page taken oldest first [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   1 failed, 71 passed, 2 warnings in 21.91s
+   FAILED test_pages_are_newest_first_disjoint_and_complete
+   cause: AssertionError: assert ['e53a9c42-ec...e275413e4c2f'] == ['516cbb42-ea...36b35b78269a']
+   cause: E   AssertionError: assert ['e53a9c42-ec...e275413e4c2f'] == ['516cbb42-ea...36b35b78269a']
+== P17 every offer of the property projected [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   3 failed, 69 passed, 2 warnings in 20.16s
+   FAILED test_a_rent_offer_is_not_published
+   FAILED test_only_active_consented_offers_are_projected
+   FAILED test_the_fixture_world_lists_the_villa_with_its_one_consented_offer
+   cause: AssertionError: assert ['63dac13b-be...ab6af9e26b1f'] == ['63dac13b-be...f9a78e5a3442']
+   cause: AssertionError: assert ['f6000000-00...000000000003'] == ['f6000000-00...000000000001']
+   cause: AssertionError: assert [('a7bbb010-a...dc2', 'RENT')] == [('a7bbb010-a...d23', 'SALE')]
+   cause: E   AssertionError: assert ['63dac13b-be...ab6af9e26b1f'] == ['63dac13b-be...f9a78e5a3442']
+   cause: E   AssertionError: assert ['f6000000-00...000000000003'] == ['f6000000-00...000000000001']
+   cause: E   AssertionError: assert [('a7bbb010-a...dc2', 'RENT')] == [('a7bbb010-a...d23', 'SALE')]
+== P18 offers newest first [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   1 failed, 71 passed, 2 warnings in 21.13s
+   FAILED test_projected_offers_are_in_creation_order
+   cause: AssertionError: assert ['767bb758-70...7387c02c605b'] == ['4d0fecc5-bb...0a272a15435d']
+   cause: E   AssertionError: assert ['767bb758-70...7387c02c605b'] == ['4d0fecc5-bb...0a272a15435d']
+== P19 local_location_detail rendered [src/turab/dto/boundaries.py, 1 site(s)]  restored: sha256 dde262f05215c501 identical
+   2 failed, 70 passed, 2 warnings in 22.00s
+   FAILED test_the_dto_renders_areas_as_numbers_and_withholds_the_local_detail
+   FAILED test_the_local_location_detail_is_withheld_by_decision_g3_12
+   cause: AssertionError: assert 'local_location_detail' not in {'property_id': '7a0d9ce9-62cb-4538-a204-889ed5ba637e', 'property_type': 'LAND', 'canonical_location_id': None, 'loc
+   cause: AssertionError: assert 'local_location_detail' not in {'property_id': '7f6f5065-e83b-4832-8263-b88c855668f4', 'property_type': 'LAND', 'canonical_location_id': '35cb99df-
+   cause: E   AssertionError: assert 'local_location_detail' not in {'property_id': '7a0d9ce9-62cb-4538-a204-889ed5ba637e', 'property_type': 'LAND', 'canonical_location_id': None, 
+   cause: E   AssertionError: assert 'local_location_detail' not in {'property_id': '7f6f5065-e83b-4832-8263-b88c855668f4', 'property_type': 'LAND', 'canonical_location_id': '35cb9
+== P20 availability outside the enum rendered [src/turab/dto/boundaries.py, 1 site(s)]  restored: sha256 dde262f05215c501 identical
+   2 failed, 70 passed, 2 warnings in 21.72s
+   FAILED test_the_dto_never_renders_an_availability_the_contract_does_not_declare[TEMPORARILY_UNAVAILABLE]
+   FAILED test_the_dto_never_renders_an_availability_the_contract_does_not_declare[UNAVAILABLE]
+   cause: AssertionError: assert 'availability' not in {'property_id': '3b06447c-1799-45c4-bdce-c733af5ef01c', 'property_type': 'LAND', 'canonical_location_id': None, 'land_area_m2
+   cause: AssertionError: assert 'availability' not in {'property_id': '7cacd3d4-bb8a-456d-8406-c31cbe8059d9', 'property_type': 'LAND', 'canonical_location_id': None, 'land_area_m2
+   cause: E   AssertionError: assert 'availability' not in {'property_id': '3b06447c-1799-45c4-bdce-c733af5ef01c', 'property_type': 'LAND', 'canonical_location_id': None, 'land_are
+   cause: E   AssertionError: assert 'availability' not in {'property_id': '7cacd3d4-bb8a-456d-8406-c31cbe8059d9', 'property_type': 'LAND', 'canonical_location_id': None, 'land_are
+== P21 area fields typed Decimal again [src/turab/dto/boundaries.py, 1 site(s)]  restored: sha256 dde262f05215c501 identical
+   3 failed, 69 passed, 2 warnings in 20.76s
+   FAILED test_areas_are_json_numbers_equal_to_the_column
+   FAILED test_every_item_conforms_to_the_contracts_public_property_summary
+   FAILED test_the_dto_renders_areas_as_numbers_and_withholds_the_local_detail
+   cause: AssertionError: assert ('220.00' == 220.0)
+   cause: AssertionError: assert ('9999999999.99' == 9999999999.99)
+   cause: E   AssertionError: assert ('220.00' == 220.0)
+   cause: E   AssertionError: assert ('9999999999.99' == 9999999999.99)
+   cause: E   assert ["$.land_area...'null']", ...] == []
+   cause: assert ["$.land_area...'null']", ...] == []
+== P22 price redaction removed [src/turab/dto/boundaries.py, 1 site(s)]  restored: sha256 dde262f05215c501 identical
+   2 failed, 70 passed, 2 warnings in 20.38s
+   FAILED test_the_price_is_redacted_unless_its_visibility_is_public[ON_REQUEST]
+   FAILED test_the_price_is_redacted_unless_its_visibility_is_public[PRIVATE]
+   cause: E   assert 3300000 is None
+   cause: assert 3300000 is None
+== P23 public gate no longer requires a public policy [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   1 failed, 71 passed, 2 warnings in 19.40s
+   FAILED test_public_reads_refuse_an_operation_that_is_not_public
+   cause: AssertionError: assert (not True)
+   cause: E   AssertionError: assert (not True)
+== P24 page bounds not validated [src/turab/api/routes/public.py, 1 site(s)]  restored: sha256 1bc6a2dc207e6592 identical
+   4 failed, 68 passed, 2 warnings in 20.26s
+   FAILED test_a_malformed_query_is_a_typed_422[query1]
+   FAILED test_a_malformed_query_is_a_typed_422[query2]
+   FAILED test_a_malformed_query_is_a_typed_422[query5]
+   FAILED test_a_malformed_query_is_a_typed_422[query6]
+   cause: AssertionError: []
+   cause: AssertionError: [{"property_id":"23f3dd70-fc2c-407f-a05d-370a94295c61","property_type":"LAND","canonical_location_id":"4a356bca-5284-49e2-ae92-7120ab88f868","land_area_m2
+   cause: E   AssertionError: []
+   cause: E   AssertionError: [{"property_id":"23f3dd70-fc2c-407f-a05d-370a94295c61","property_type":"LAND","canonical_location_id":"4a356bca-5284-49e2-ae92-7120ab88f868","land_are
+   cause: E   psycopg.errors.InvalidRowCountInResultOffsetClause: OFFSET must not be negative
+   cause: E   sqlalchemy.exc.DataError: (psycopg.errors.InvalidRowCountInResultOffsetClause) OFFSET must not be negative
+== P25 rent offers published again [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   2 failed, 70 passed, 2 warnings in 18.63s
+   FAILED test_a_property_offered_only_for_rent_is_absent_from_the_public_list
+   FAILED test_a_rent_offer_is_not_published
+   cause: AssertionError: assert ['f2f05c20-7f...58b38923fdd6'] == []
+   cause: AssertionError: assert [('568251b0-1...d43', 'RENT')] == [('568251b0-1...4bd', 'SALE')]
+   cause: E   AssertionError: assert ['f2f05c20-7f...58b38923fdd6'] == []
+   cause: E   AssertionError: assert [('568251b0-1...d43', 'RENT')] == [('568251b0-1...4bd', 'SALE')]
+== P26 rent alone published [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   42 failed, 30 passed, 2 warnings in 19.48s
+   FAILED test_a_binding_for_another_purpose_does_not_list
+   FAILED test_a_consent_from_a_party_other_than_the_offers_does_not_list
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[CLOSED]
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[DRAFT]
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[PAUSED]
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[PENDING_INFO]
+   FAILED test_a_consented_offer_that_is_not_active_does_not_list_its_property[WITHDRAWN]
+   FAILED test_a_grant_whose_scope_changed_after_binding_does_not_list
+   FAILED test_a_property_is_listed_by_its_own_offer_not_by_a_neighbours
+   FAILED test_a_property_offered_only_for_rent_is_absent_from_the_public_list
+   FAILED test_a_property_that_is_not_public_is_absent[POTENTIAL]
+   FAILED test_a_property_that_is_not_public_is_absent[PRIVATE]
+   FAILED test_a_public_property_with_an_active_consented_offer_is_listed
+   FAILED test_a_rent_offer_is_not_published
+   FAILED test_a_revocation_date_alone_delists_although_the_status_says_granted
+   FAILED test_a_revoked_binding_does_not_list
+   FAILED test_a_revoked_status_alone_delists_although_no_date_is_recorded
+   FAILED test_an_alias_is_not_listed_and_its_offers_are_not_folded_in
+   FAILED test_areas_are_json_numbers_equal_to_the_column
+   FAILED test_d04_a_public_property_whose_offers_are_all_withdrawn_is_absent
+   FAILED test_each_availability_the_public_schema_declares_is_listed_as_is[AVAILABLE]
+   FAILED test_each_availability_the_public_schema_declares_is_listed_as_is[NEEDS_CONFIRMATION]
+   FAILED test_each_availability_the_public_schema_declares_is_listed_as_is[POTENTIALLY_AVAILABLE]
+   FAILED test_each_availability_the_public_schema_declares_is_listed_as_is[UNDER_DISCUSSION]
+   FAILED test_each_availability_the_public_schema_declares_is_listed_as_is[UNKNOWN]
+   FAILED test_no_credential_is_needed_or_read[Bearer
+   FAILED test_no_credential_is_needed_or_read[None]
+   FAILED test_only_active_consented_offers_are_projected
+   FAILED test_pages_are_newest_first_disjoint_and_complete
+   FAILED test_projected_offers_are_in_creation_order
+   FAILED test_revoking_the_grant_delists_although_the_binding_row_survives
+   FAILED test_seller_expectation_never_appears_in_the_public_list
+   FAILED test_the_default_page_size_is_the_contracts_25
+   FAILED test_the_fixture_world_lists_the_villa_with_its_one_consented_offer
+   FAILED test_the_local_location_detail_is_withheld_by_decision_g3_12
+   FAILED test_the_location_filter_ends_on_a_cycle_in_the_hierarchy
+   FAILED test_the_location_filter_matches_the_location_and_everything_beneath_it
+   FAILED test_the_price_is_redacted_unless_its_visibility_is_public[ON_REQUEST]
+   FAILED test_the_price_is_redacted_unless_its_visibility_is_public[PRIVATE]
+   FAILED test_the_price_is_shown_when_its_visibility_is_public
+   FAILED test_the_property_type_filter
+   cause: AssertionError: assert 0 == 25
+   cause: AssertionError: assert [('58ab2ad1-4...6b9', 'RENT')] == [('9c3e8db2-8...604', 'SALE')]
+   cause: AssertionError: assert [] == ['17d5338f-5c...49660e6b7921']
+   cause: AssertionError: assert [] == ['21716a79-75...5d9782717179']
+   cause: AssertionError: assert [] == ['23be01ce-e9...77a4c601fd8c']
+   cause: AssertionError: assert [] == ['2d2bb2fe-df...2506a5feb4b8']
+
+SURVIVING MUTATIONS: none
+
+######## the Direct Interest, I1 to I19 ########
+TURAB — Slice 8 step 4: which test refuses which weakening of the Direct Interest
+============================================================
+Base commit       : 41579a1b1bab2d6ae13ff9e4420e0bbfaeec0fe7
+Source fingerprint: b10c8ec6559b2be4fef1fc59377be1b84ae27e8967d0fbbe268fd89a6eb0ee32
+Working tree      : CLEAN
+Recorded          : 2026-12-31 08:14:50 UTC
+Test file         : tests/test_slice8_step4.py
+
+=== baseline (no mutation) ===
+   51 passed, 2 warnings in 19.83s
+== I1 the role not checked [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 50 passed, 2 warnings in 18.29s
+   FAILED test_a_role_outside_x_roles_is_403_and_nothing_is_written
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: a refusal writes nothing, in any table
+== I2 the party scope not checked [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 50 passed, 2 warnings in 18.90s
+   FAILED test_a_customer_naming_another_party_is_concealed_as_absent
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: a refusal writes nothing, in any table
+== I3 another party answered 403, not concealed [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 50 passed, 2 warnings in 20.87s
+   FAILED test_a_customer_naming_another_party_is_concealed_as_absent
+   cause: E   assert 403 == 404
+   cause: assert 403 == 404
+== I4 the body open [src/turab/api/routes/interests.py, 1 site(s)]  restored: sha256 d116a9e86821eb41 identical
+   1 failed, 50 passed, 2 warnings in 19.59s
+   FAILED test_the_body_is_closed_and_both_ids_are_required[unknown
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== I5 the party not read [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   1 failed, 50 passed, 2 warnings in 19.23s
+   FAILED test_prepare_refuses_a_party_that_does_not_exist
+   cause: E   Failed: DID NOT RAISE Exception
+   cause: Failed: DID NOT RAISE Exception
+== I6 the eligibility not read [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   17 failed, 34 passed, 2 warnings in 17.25s
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_AMINA]
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_OPERATOR]
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[binding
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[grant
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[identity
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[no
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[not
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[offered
+   FAILED test_an_interest_written_while_eligible_stays_after_delisting
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: AssertionError: assert (409, 'INTERE...READY_ACTIVE') == (404, 'NOT_FOUND')
+   cause: E   AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: assert (409, 'INTERE...READY_ACTIVE') == (404, 'NOT_FOUND')
+== I7 the active-pair index not mapped [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   3 failed, 48 passed, 3 warnings in 20.05s
+   FAILED test_a_new_key_on_an_active_pair_is_409_and_writes_nothing
+   FAILED test_over_http_an_insert_racing_an_uncommitted_one_is_409
+   FAILED test_two_concurrent_inserts_make_one_row_and_one_already_active
+   cause: AssertionError: {'error': IntegrityError('(psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "ux_active_i...(party_id, property_id)=(f1000000
+   cause: E   AssertionError: {'error': IntegrityError('(psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "ux_active_i...(party_id, property_id)=(f100
+   cause: E   KeyError: 'response'
+   cause: E   psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "ux_active_interest_per_pair"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.UniqueViolation) duplicate key value violates unique constraint "ux_active_interest_per_pair"
+   cause: KeyError: 'response'
+== I8 the property's foreign key not mapped [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   1 failed, 50 passed, 2 warnings in 17.76s
+   FAILED test_record_maps_a_row_removed_after_prepare_to_the_absent_answer[property]
+   cause: AssertionError: assert 'IntegrityError' == 'PropertyNotListed'
+   cause: E   AssertionError: assert 'IntegrityError' == 'PropertyNotListed'
+== I9 the party's foreign key not mapped [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   1 failed, 50 passed, 2 warnings in 17.83s
+   FAILED test_record_maps_a_row_removed_after_prepare_to_the_absent_answer[party]
+   cause: AssertionError: assert 'IntegrityError' == 'PartyNotFound'
+   cause: E   AssertionError: assert 'IntegrityError' == 'PartyNotFound'
+== I10 no audit row [src/turab/services/interests.py, 1 site(s)]  restored: sha256 9145b437a3797590 identical
+   1 failed, 50 passed, 2 warnings in 17.31s
+   FAILED test_one_interest_row_its_audit_row_and_the_key_nothing_else
+   cause: AssertionError: assert {'idempotency..., 'interests'} == {'audit_log',..., 'interests'}
+   cause: E   AssertionError: assert {'idempotency..., 'interests'} == {'audit_log',..., 'interests'}
+== I11 interests not audited by the command layer [src/turab/services/audit_rows.py, 1 site(s)]  restored: sha256 73f6989816177f43 identical
+   29 failed, 22 passed, 2 warnings in 17.05s
+   FAILED test_a_closed_interest_does_not_block_a_new_one
+   FAILED test_a_customer_records_an_interest_for_their_own_party
+   FAILED test_a_new_key_on_an_active_pair_is_409_and_writes_nothing
+   FAILED test_a_party_that_does_not_exist_is_404_for_staff
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_AMINA]
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_OPERATOR]
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[binding
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[grant
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[identity
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[no
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[not
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[offered
+   FAILED test_an_interest_written_while_eligible_stays_after_delisting
+   FAILED test_an_offer_listed_by_another_offer_of_the_property_is_eligible
+   FAILED test_one_interest_row_its_audit_row_and_the_key_nothing_else
+   FAILED test_staff_record_an_interest_for_any_party[ACC_ADMIN]
+   FAILED test_staff_record_an_interest_for_any_party[ACC_OPERATOR]
+   FAILED test_the_interests_table_is_audited_by_the_command_layer
+   FAILED test_the_same_key_replays_the_first_result
+   FAILED test_the_same_key_with_another_body_is_a_conflict
+   FAILED test_two_concurrent_inserts_make_one_row_and_one_already_active
+   cause: AssertionError: assert None == 'interest_id'
+   cause: E   AssertionError: assert None == 'interest_id'
+   cause: E   KeyError: 'interests'
+   cause: KeyError: 'interests'
+== I12 not the named property [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   25 failed, 26 passed, 2 warnings in 17.08s
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_AMINA]
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_OPERATOR]
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[binding
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[grant
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[identity
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[no
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[not
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[offered
+   FAILED test_an_interest_written_while_eligible_stays_after_delisting
+   FAILED test_is_listed_agrees_with_the_public_list[R6-P1]
+   FAILED test_is_listed_agrees_with_the_public_list[binding
+   FAILED test_is_listed_agrees_with_the_public_list[grant
+   FAILED test_is_listed_agrees_with_the_public_list[identity
+   FAILED test_is_listed_agrees_with_the_public_list[no
+   FAILED test_is_listed_agrees_with_the_public_list[not
+   FAILED test_is_listed_agrees_with_the_public_list[offered
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: AssertionError: assert (409, 'INTERE...READY_ACTIVE') == (404, 'NOT_FOUND')
+   cause: E   AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: assert (409, 'INTERE...READY_ACTIVE') == (404, 'NOT_FOUND')
+   cause: E   assert (True, False) == (False, False)
+   cause: assert (True, False) == (False, False)
+== I13 supply_mode = PUBLIC dropped [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   3 failed, 48 passed, 2 warnings in 17.40s
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[not
+   FAILED test_is_listed_agrees_with_the_public_list[not
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: a refusal writes nothing, in any table
+   cause: E   assert (True, False) == (False, False)
+   cause: assert (True, False) == (False, False)
+== I14 no listable offer required [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   16 failed, 35 passed, 2 warnings in 17.04s
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[binding
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[grant
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[no
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[offered
+   FAILED test_an_interest_written_while_eligible_stays_after_delisting
+   FAILED test_is_listed_agrees_with_the_public_list[binding
+   FAILED test_is_listed_agrees_with_the_public_list[grant
+   FAILED test_is_listed_agrees_with_the_public_list[no
+   FAILED test_is_listed_agrees_with_the_public_list[offered
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: AssertionError: assert (409, 'INTERE...READY_ACTIVE') == (404, 'NOT_FOUND')
+   cause: E   AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: assert (409, 'INTERE...READY_ACTIVE') == (404, 'NOT_FOUND')
+   cause: E   assert (True, False) == (False, False)
+   cause: assert (True, False) == (False, False)
+== I15 any listable offer, of any property [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   16 failed, 35 passed, 2 warnings in 17.78s
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[binding
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[grant
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[no
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[offered
+   FAILED test_an_interest_written_while_eligible_stays_after_delisting
+   FAILED test_is_listed_agrees_with_the_public_list[binding
+   FAILED test_is_listed_agrees_with_the_public_list[grant
+   FAILED test_is_listed_agrees_with_the_public_list[no
+   FAILED test_is_listed_agrees_with_the_public_list[offered
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: AssertionError: assert (409, 'INTERE...READY_ACTIVE') == (404, 'NOT_FOUND')
+   cause: E   AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: assert (409, 'INTERE...READY_ACTIVE') == (404, 'NOT_FOUND')
+   cause: E   assert (True, False) == (False, False)
+   cause: assert (True, False) == (False, False)
+== I16 R6-P1 dropped [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   3 failed, 48 passed, 2 warnings in 20.62s
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_AMINA]
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[R6-P1-ACC_OPERATOR]
+   FAILED test_is_listed_agrees_with_the_public_list[R6-P1]
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: a refusal writes nothing, in any table
+   cause: E   assert (True, False) == (False, False)
+   cause: assert (True, False) == (False, False)
+== I17 aliases eligible [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   3 failed, 48 passed, 2 warnings in 18.03s
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[identity
+   FAILED test_is_listed_agrees_with_the_public_list[identity
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: a refusal writes nothing, in any table
+   cause: E   assert (True, False) == (False, False)
+   cause: assert (True, False) == (False, False)
+== I18 INTEREST_ALREADY_ACTIVE a 422 [src/turab/api/problems.py, 1 site(s)]  restored: sha256 8894f70cd7e28108 identical
+   3 failed, 48 passed, 2 warnings in 18.62s
+   FAILED test_a_new_key_on_an_active_pair_is_409_and_writes_nothing
+   FAILED test_interest_already_active_is_a_409_in_the_catalogue
+   FAILED test_over_http_an_insert_racing_an_uncommitted_one_is_409
+   cause: AssertionError: assert (422, 'INTERE...READY_ACTIVE') == (409, 'INTERE...READY_ACTIVE')
+   cause: AssertionError: assert (422, 'Intere...ready active') == (409, 'Intere...ready active')
+   cause: E   AssertionError: assert (422, 'INTERE...READY_ACTIVE') == (409, 'INTERE...READY_ACTIVE')
+   cause: E   AssertionError: assert (422, 'Intere...ready active') == (409, 'Intere...ready active')
+== I19 interest in a property offered only for rent [src/turab/services/public_listing.py, 1 site(s)]  restored: sha256 cbe91f67e68dd410 identical
+   3 failed, 48 passed, 2 warnings in 21.48s
+   FAILED test_an_ineligible_property_answers_exactly_as_an_absent_one[offered
+   FAILED test_is_listed_agrees_with_the_public_list[offered
+   cause: AssertionError: a refusal writes nothing, in any table
+   cause: E   AssertionError: a refusal writes nothing, in any table
+   cause: E   assert (True, False) == (False, False)
+   cause: assert (True, False) == (False, False)
+
+SURVIVING MUTATIONS: none

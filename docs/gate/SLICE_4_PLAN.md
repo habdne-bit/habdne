@@ -509,6 +509,10 @@ only (CHECK constraint).
 > run is refused, naming G4-5R, whether a budget is given or not. This is a
 > decision on interim behaviour only. The price period itself is still
 > undecided, so no RENT match is produced before it is.
+>
+> **DEFERRED by the user on 2026-12-31 (`C01_PLAN.md`, QC-1 (a)):** rent is
+> outside the first release. The refusal stays, and rent offers are no longer
+> published. The period stays undecided until the user reopens rent.
 
 ### G4-6 · Location
 - **Recommendation:** the property's location is inside the requested
