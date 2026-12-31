@@ -99,13 +99,13 @@ def test_a_property_with_only_the_other_type_is_reported_not_evaluated(session, 
     assert _reasons(result) == {prop: Exclusion.NO_QUALIFYING_OFFER}
 
 
-def test_the_schema_refuses_a_buy_match_on_a_rent_offer(session, ids):
+def _refused_by_the_schema(session, ids, intent, kind):
     """The backstop, labelled: the frozen trigger enforces C01 itself."""
     from sqlalchemy.exc import DBAPIError
 
-    req = _request(session, ids, intent="BUY")
+    req = _request(session, ids, intent=intent)
     prop = _property(session)
-    rent = _offer(session, ids, prop, kind="RENT")
+    offer = _offer(session, ids, prop, kind=kind)
     policy_id, version = session.execute(text(
         "SELECT matching_policy_id, version FROM turab.matching_policies WHERE active")).one()
     savepoint = session.begin_nested()
@@ -119,8 +119,17 @@ def test_the_schema_refuses_a_buy_match_on_a_rent_offer(session, ids):
                request_snapshot, property_snapshot, input_hash)
             VALUES (:r, :p, :o, :pol, :v, 1, 1, 1, 'REJECTED', 'FAIL', 'PASS', 'FRESH',
                     'FRESH', 'PASS', 'PASS', '{}', '{}', 'fixture')"""),
-            {"r": req, "p": prop, "o": rent, "pol": policy_id, "v": version})
+            {"r": req, "p": prop, "o": offer, "pol": policy_id, "v": version})
     savepoint.rollback()
+
+
+def test_the_schema_refuses_a_buy_match_on_a_rent_offer(session, ids):
+    _refused_by_the_schema(session, ids, "BUY", "RENT")
+
+
+def test_the_schema_refuses_a_rent_match_on_a_sale_offer(session, ids):
+    """The other direction. No run reaches it: a RENT run is refused (G4-5R)."""
+    _refused_by_the_schema(session, ids, "RENT", "SALE")
 
 
 # --- one candidate per qualifying offer (G4-8) -----------------------------------------

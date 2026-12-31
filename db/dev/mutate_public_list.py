@@ -79,6 +79,10 @@ MUTATIONS = [
  ("P24 page bounds not validated", ROUTE,
   "        page, page_size = timeline_service.validate_pagination(page, page_size)",
   "        pass"),
+ # rent is not published (C01_PLAN, QC-2 (a))
+ ("P25 rent offers published again", SVC, "       AND o.transaction_type = 'SALE'\n", ""),
+ ("P26 rent alone published", SVC, "AND o.transaction_type = 'SALE'",
+  "AND o.transaction_type = 'RENT'"),
 ]
 
 if __name__ == "__main__":

@@ -134,6 +134,13 @@ RULES: tuple[Rule, ...] = (
           "test_public_reads_refuse_an_operation_that_is_not_public")),
     Rule("R6.3 / step 6", "The public list records no per-request access audit",
          ("test_the_public_list_records_no_access_audit",)),
+    Rule("C01 / QC-2 (a)",
+         "A RENT offer is not published: the list shows the property's SALE offers alone, a "
+         "property offered only for rent is absent, and an interest in it answers as for an "
+         "absent one, writing nothing",
+         ("test_a_rent_offer_is_not_published",
+          "test_a_property_offered_only_for_rent_is_absent_from_the_public_list",
+          "test_an_ineligible_property_answers_exactly_as_an_absent_one")),
     Rule("§2.1 / step 7", "Identity decisions: REVIEWER or ADMIN, never OPERATOR",
          ("test_an_operator_cannot_review",
           "test_an_operator_generates_and_a_reviewer_cannot")),

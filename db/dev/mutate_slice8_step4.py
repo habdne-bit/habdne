@@ -9,7 +9,8 @@ in the file that carries it:
 - I5-I11: the service: the party read, the eligibility read, the three
   constraint mappings, the audit row, the audited table;
 - I12-I17: `public_listing.is_listed`, predicate by predicate;
-- I18: the code's status in the catalogue.
+- I18: the code's status in the catalogue;
+- I19: rent, which is not published (C01).
 
 Not mutated, each with its reason:
 - eligibility moved from `prepare` into the handler: the handler's refusal
@@ -83,6 +84,9 @@ MUTATIONS = [
  ("I18 INTEREST_ALREADY_ACTIVE a 422", PROBLEMS,
   '    ProblemCode.INTEREST_ALREADY_ACTIVE: (409, "Interest already active"),\n',
   '    ProblemCode.INTEREST_ALREADY_ACTIVE: (422, "Interest already active"),\n'),
+ # --- I19: C01, QC-2 (a). `mutate_public_list.py` weakens the shared query; here one use --------
+ ("I19 interest in a property offered only for rent", LIST, "    WITH listable AS ({_LISTABLE_OFFERS})",
+  "    WITH listable AS ({_LISTABLE_OFFERS.replace(\"= 'SALE'\", 'IS NOT NULL')})"),
 ]
 
 

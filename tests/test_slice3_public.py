@@ -190,7 +190,7 @@ def test_d04_a_public_property_whose_offers_are_all_withdrawn_is_absent(client, 
                                                                        ids):
     """Red-team D04: supply_mode=PUBLIC alone is insufficient."""
     loc, pid, first, *_ = _listed_world(engine, ids)
-    second, *_ = _consented_offer(engine, pid, ids.BRAHIM, tx="RENT", price=40_000)
+    second, *_ = _consented_offer(engine, pid, ids.BRAHIM, price=40_000)
     assert len(_get(client, location_id=loc)[0]["offers"]) == 2
     for offer, status in ((first, "WITHDRAWN"), (second, "CLOSED")):
         _run(engine, "UPDATE turab.property_offers SET status = CAST(:s AS "
@@ -368,9 +368,30 @@ def test_only_active_consented_offers_are_projected(client, engine, ids):
 
 def test_projected_offers_are_in_creation_order(client, engine, ids):
     loc, pid, first, *_ = _listed_world(engine, ids)
-    second, *_ = _consented_offer(engine, pid, ids.BRAHIM, tx="RENT", price=50_000)
+    second, *_ = _consented_offer(engine, pid, ids.BRAHIM, price=50_000)
     body = _get(client, location_id=loc)
     assert [o["offer_id"] for o in body[0]["offers"]] == [str(first), str(second)]
+
+
+# --- rent is not published (C01_PLAN, QC-2 (a)) --------------------------------
+
+def test_a_rent_offer_is_not_published(client, engine, ids):
+    """C01: rent is outside the first release, and nothing says whether a rent is
+    per month or per year. The SALE offer of the same property stays listed."""
+    loc, pid, sale, *_ = _listed_world(engine, ids)
+    _consented_offer(engine, pid, ids.BRAHIM, tx="RENT", price=40_000)
+    [item] = _get(client, location_id=loc)
+    assert [(o["offer_id"], o["transaction_type"]) for o in item["offers"]] == [
+        (str(sale), "SALE")]
+
+
+def test_a_property_offered_only_for_rent_is_absent_from_the_public_list(client, engine, ids):
+    """One fact changes, the offer's type, and the property is no longer listed."""
+    loc, pid, offer, *_ = _listed_world(engine, ids)
+    assert _ids(client, loc) == [str(pid)]
+    _run(engine, "UPDATE turab.property_offers SET transaction_type = 'RENT' "
+                 "WHERE offer_id = :o", o=offer)
+    assert _ids(client, loc) == []
 
 
 # --- publication rule R6-P1, and the alias exclusion ---------------------------
@@ -401,7 +422,7 @@ def test_an_alias_is_not_listed_and_its_offers_are_not_folded_in(client, engine,
     canonical = _property(engine, loc)
     alias = _property(engine, loc)
     own, *_ = _consented_offer(engine, canonical, ids.BRAHIM)
-    _consented_offer(engine, alias, ids.BRAHIM, tx="RENT")
+    _consented_offer(engine, alias, ids.BRAHIM)
     assert sorted(_ids(client, loc)) == sorted([str(canonical), str(alias)])
     candidate = _one(engine, """INSERT INTO turab.property_identity_candidates
                                        (property_a_id, property_b_id, review_status)

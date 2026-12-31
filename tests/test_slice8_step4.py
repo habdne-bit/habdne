@@ -228,6 +228,12 @@ def _no_active_offer(engine, ids, world):
          o=world["offer"])
 
 
+def _offered_only_for_rent(engine, ids, world):
+    """Rent is not published: `docs/gate/C01_PLAN.md`, QC-2 (a)."""
+    _run(engine, "UPDATE turab.property_offers SET transaction_type = 'RENT' "
+                 "WHERE offer_id = :o", o=world["offer"])
+
+
 def _binding_revoked(engine, ids, world):
     _run(engine, "UPDATE turab.resource_consent_bindings SET revoked_at = now() "
                  "WHERE consent_binding_id = :b", b=world["binding"])
@@ -264,6 +270,7 @@ def _alias(engine, ids, world):
 INELIGIBLE = {
     "not PUBLIC": _not_public,
     "no ACTIVE offer": _no_active_offer,
+    "offered only for rent": _offered_only_for_rent,
     "binding revoked": _binding_revoked,
     "grant revoked": _grant_revoked,
     "grant re-scoped": _grant_rescoped,

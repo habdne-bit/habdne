@@ -34,8 +34,9 @@ An offer that fails 2 or 3 is not projected, even when its property is listed
 through another offer: a party that did not consent to public listing is not
 listed.
 
-**Two exclusions, stated for review** (the step-6 note, §3). Neither is
-required by the contract; both are OUR publication rules:
+**Three exclusions.** None is required by the contract; all are OUR
+publication rules. The first two were stated for review (the step-6 note, §3);
+the third is the user's decision of 2026-12-31:
 - **precautionary rule R6-P1:** a property whose `current_availability` is
   `TEMPORARILY_UNAVAILABLE` or `UNAVAILABLE` is not published. The response
   schema does not force this: `availability` is optional in
@@ -43,7 +44,11 @@ required by the contract; both are OUR publication rules:
   field. The rule is chosen, not derived. Accepted for now in the review of
   3a53b0a;
 - a property recorded as an identity alias of another. Its offers are not
-  folded into the canonical record (G3-13).
+  folded into the canonical record (G3-13);
+- a RENT offer (`docs/gate/C01_PLAN.md`, QC-2 (a)). Rent is outside the first
+  release, and no field says whether a rent is per month or per year, so a
+  published figure could be read twelve times too high or too low. The offer
+  stays recorded. A property offered only for rent is not listed.
 
 This module reads only. It writes nothing, and it is not audited per request
 (`NON_AUDITED_READ_OPERATIONS`, R6.3).
@@ -67,7 +72,7 @@ from ..auth.policy import ALLOW, Decision, DenyReason, PolicyTable, deny
 LISTABLE_AVAILABILITY = ("AVAILABLE", "POTENTIALLY_AVAILABLE", "UNDER_DISCUSSION",
                          "NEEDS_CONFIRMATION", "UNKNOWN")
 
-#: Conditions 2 and 3: one offer, both facts. The consent predicate is
+#: Conditions 2 and 3: one offer, both facts, and SALE only (C01). The consent predicate is
 #: re-evaluated at read time; see the module docstring.
 _LISTABLE_OFFERS = """
     SELECT o.offer_id, o.property_id, o.transaction_type::text AS transaction_type,
@@ -75,6 +80,7 @@ _LISTABLE_OFFERS = """
            o.price_negotiable::text AS price_negotiable, o.created_at
       FROM turab.property_offers o
      WHERE o.status = 'ACTIVE'
+       AND o.transaction_type = 'SALE'
        AND EXISTS (
              SELECT 1
                FROM turab.resource_consent_bindings b
