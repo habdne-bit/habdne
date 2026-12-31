@@ -56,7 +56,13 @@ source: a lead exists before consent, whatever it came from.
 - **The columns stay** in the frozen schema, unused by this operation. Rows
   written earlier are synthetic (R-1: no real event), and none is changed.
 
-## 5. Going back
+## 5. The evidence
+
+The rule's tests failed first on the old code, which answered 201. 19 deliberate faults, each
+refused by a test (`docs/gate/evidence/CORRECTION-013-MUTATIONS.txt`). The bound run at `389bb38`:
+6402 passed, none failed or skipped. All of it is ours, **not independently reviewed**.
+
+## 6. Going back
 
 Remove the entry, and put the fields back in `SourceInput`, `ExternalLeadCreate`
 and `external_leads.capture`. No migration was made.

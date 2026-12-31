@@ -1,0 +1,168 @@
+TURAB — CORRECTION-013: which test sees which weakened refusal of a post's content
+============================================================
+Base commit       : 389bb38767902a5d8f1281ecbbe1161a04591676
+Source fingerprint: 9d962be26c3f56c8da604508cbb83ad2d5f75a0e0b41a7ab09fb0a2f8a88b71a
+Working tree      : CLEAN
+Recorded          : 2026-12-31 17:46:11 UTC
+Test file         : tests/test_correction_013.py
+
+=== baseline (no mutation) ===
+   26 passed, 2 warnings in 19.03s
+== B1 raw_text taken [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 8ab3057e02a8e60b identical
+   3 failed, 23 passed, 2 warnings in 17.70s
+   FAILED test_a_field_that_can_hold_the_post_is_refused[an
+   FAILED test_a_field_that_can_hold_the_post_is_refused[raw_text]
+   FAILED test_the_body_model_takes_the_fields_the_effective_contract_admits
+   cause: AssertionError: assert {'captured_at...', 'raw_text'} == {'captured_at..._url', 'kind'}
+   cause: E   AssertionError: assert {'captured_at...', 'raw_text'} == {'captured_at..._url', 'kind'}
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== B2 title taken [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 8ab3057e02a8e60b identical
+   2 failed, 24 passed, 2 warnings in 17.20s
+   FAILED test_a_field_that_can_hold_the_post_is_refused[title]
+   FAILED test_the_body_model_takes_the_fields_the_effective_contract_admits
+   cause: AssertionError: assert {'captured_at...ind', 'title'} == {'captured_at..._url', 'kind'}
+   cause: E   AssertionError: assert {'captured_at...ind', 'title'} == {'captured_at..._url', 'kind'}
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== B3 external_ref taken [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 8ab3057e02a8e60b identical
+   2 failed, 24 passed, 2 warnings in 17.29s
+   FAILED test_a_field_that_can_hold_the_post_is_refused[external_ref]
+   FAILED test_the_body_model_takes_the_fields_the_effective_contract_admits
+   cause: AssertionError: assert {'captured_at..._url', 'kind'} == {'captured_at..._url', 'kind'}
+   cause: E   AssertionError: assert {'captured_at..._url', 'kind'} == {'captured_at..._url', 'kind'}
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== B4 metadata taken [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 8ab3057e02a8e60b identical
+   3 failed, 23 passed, 2 warnings in 16.38s
+   FAILED test_a_field_that_can_hold_the_post_is_refused[empty
+   FAILED test_a_field_that_can_hold_the_post_is_refused[metadata]
+   FAILED test_the_body_model_takes_the_fields_the_effective_contract_admits
+   cause: AssertionError: assert {'captured_at...', 'metadata'} == {'captured_at..._url', 'kind'}
+   cause: E   AssertionError: assert {'captured_at...', 'metadata'} == {'captured_at..._url', 'kind'}
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== B5 raw_payload taken [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 8ab3057e02a8e60b identical
+   3 failed, 23 passed, 2 warnings in 17.00s
+   FAILED test_a_field_that_can_hold_the_post_is_refused[an
+   FAILED test_a_field_that_can_hold_the_post_is_refused[raw_payload]
+   FAILED test_the_body_model_takes_the_fields_the_effective_contract_admits
+   cause: AssertionError: assert {'lead_kind',...ad', 'source'} == {'lead_kind', 'source'}
+   cause: E   AssertionError: assert {'lead_kind',...ad', 'source'} == {'lead_kind', 'source'}
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== U1 any scheme [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 8ab3057e02a8e60b identical
+   6 failed, 20 passed, 2 warnings in 16.64s
+   FAILED test_only_a_web_link_is_a_link[data:text/plain,synthetic-name-0555000013]
+   FAILED test_only_a_web_link_is_a_link[https://]
+   FAILED test_only_a_web_link_is_a_link[mailto:synthetic-name-0555000013@example.invalid]
+   FAILED test_only_a_web_link_is_a_link[sms:synthetic-name-0555000013]
+   FAILED test_only_a_web_link_is_a_link[tel:+213synthetic-name-0555000013]
+   FAILED test_only_a_web_link_is_a_link[whatsapp:synthetic-name-0555000013]
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== U2 https alone [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 8ab3057e02a8e60b identical
+   1 failed, 25 passed, 2 warnings in 16.12s
+   FAILED test_a_lead_keeps_the_kind_the_link_and_the_date_alone[http://example.invalid/1]
+   cause: HTTP 422 field error: Value error, must be a web link: http or https
+
+SURVIVING MUTATIONS: none
+
+TURAB — CORRECTION-013: which test sees which weakened refusal of a post's content
+============================================================
+Base commit       : 389bb38767902a5d8f1281ecbbe1161a04591676
+Source fingerprint: 9d962be26c3f56c8da604508cbb83ad2d5f75a0e0b41a7ab09fb0a2f8a88b71a
+Working tree      : CLEAN
+Recorded          : 2026-12-31 17:46:11 UTC
+Test file         : tests/test_correction_013.py
+
+=== baseline (no mutation) ===
+   26 passed, 2 warnings in 19.50s
+== U3 the scheme in lower case only [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 8ab3057e02a8e60b identical
+   1 failed, 25 passed, 2 warnings in 18.24s
+   FAILED test_a_lead_keeps_the_kind_the_link_and_the_date_alone[HTTPS://Example.invalid]
+   cause: HTTP 422 field error: Value error, must be a web link: http or https
+== U4 a trailing newline or text [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 8ab3057e02a8e60b identical
+   2 failed, 24 passed, 2 warnings in 17.86s
+   FAILED test_only_a_web_link_is_a_link[https://example.invalid/post/13
+   FAILED test_only_a_web_link_is_a_link[https://example.invalid/post/13\n]
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== U5 a scheme and no host [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 8ab3057e02a8e60b identical
+   1 failed, 25 passed, 2 warnings in 17.24s
+   FAILED test_only_a_web_link_is_a_link[https://]
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== U6 unchecked [src/turab/api/routes/external_leads.py, 1 site(s)]  restored: sha256 8ab3057e02a8e60b identical
+   10 failed, 16 passed, 2 warnings in 17.05s
+   FAILED test_only_a_web_link_is_a_link[]
+   FAILED test_only_a_web_link_is_a_link[data:text/plain,synthetic-name-0555000013]
+   FAILED test_only_a_web_link_is_a_link[example.invalid/synthetic-name-0555000013]
+   FAILED test_only_a_web_link_is_a_link[https://]
+   FAILED test_only_a_web_link_is_a_link[https://example.invalid/post/13
+   FAILED test_only_a_web_link_is_a_link[https://example.invalid/post/13\n]
+   FAILED test_only_a_web_link_is_a_link[mailto:synthetic-name-0555000013@example.invalid]
+   FAILED test_only_a_web_link_is_a_link[sms:synthetic-name-0555000013]
+   FAILED test_only_a_web_link_is_a_link[tel:+213synthetic-name-0555000013]
+   FAILED test_only_a_web_link_is_a_link[whatsapp:synthetic-name-0555000013]
+   cause: E   KeyError: 'code'
+   cause: KeyError: 'code'
+== S1 the text written [src/turab/services/external_leads.py, 1 site(s)]  restored: sha256 2e69c1e25233c848 identical
+   1 failed, 25 passed, 2 warnings in 17.77s
+   FAILED test_the_service_writes_none_of_the_refused_fields
+   cause: E   assert ('"38287a7c-6b7c-4b12-b225-040bb5f90a77"' in '{"kind": "OTHER", "title": null, "metadata": {}, "raw_text": "synthetic-name-0555000013", "source_id": "2f2db6c1-
+   cause: assert ('"38287a7c-6b7c-4b12-b225-040bb5f90a77"' in '{"kind": "OTHER", "title": null, "metadata": {}, "raw_text": "synthetic-name-0555000013", "source_id": "2f2db6c1-a597
+== S2 the title written [src/turab/services/external_leads.py, 1 site(s)]  restored: sha256 2e69c1e25233c848 identical
+   1 failed, 25 passed, 2 warnings in 17.16s
+   FAILED test_the_service_writes_none_of_the_refused_fields
+   cause: E   assert ('"3e571fdc-3d8a-4d2e-a14e-684f658f1fc6"' in '{"kind": "OTHER", "title": "synthetic-name-0555000013", "metadata": {}, "raw_text": null, "source_id": "e09d94c7-
+   cause: assert ('"3e571fdc-3d8a-4d2e-a14e-684f658f1fc6"' in '{"kind": "OTHER", "title": "synthetic-name-0555000013", "metadata": {}, "raw_text": null, "source_id": "e09d94c7-21ea
+
+SURVIVING MUTATIONS: none
+
+TURAB — CORRECTION-013: which test sees which weakened refusal of a post's content
+============================================================
+Base commit       : 389bb38767902a5d8f1281ecbbe1161a04591676
+Source fingerprint: 9d962be26c3f56c8da604508cbb83ad2d5f75a0e0b41a7ab09fb0a2f8a88b71a
+Working tree      : CLEAN
+Recorded          : 2026-12-31 17:46:11 UTC
+Test file         : tests/test_correction_013.py
+
+=== baseline (no mutation) ===
+   26 passed, 2 warnings in 19.50s
+== S3 the reference written [src/turab/services/external_leads.py, 1 site(s)]  restored: sha256 2e69c1e25233c848 identical
+   1 failed, 25 passed, 2 warnings in 18.71s
+   FAILED test_the_service_writes_none_of_the_refused_fields
+   cause: E   assert ('"7e6bdb15-b55c-471f-9ec2-ad575adcdc87"' in '{"kind": "OTHER", "title": null, "metadata": {}, "raw_text": null, "source_id": "a4448c95-64f5-4e13-a176-0528752b
+   cause: assert ('"7e6bdb15-b55c-471f-9ec2-ad575adcdc87"' in '{"kind": "OTHER", "title": null, "metadata": {}, "raw_text": null, "source_id": "a4448c95-64f5-4e13-a176-0528752b1c68
+== S4 the metadata written [src/turab/services/external_leads.py, 1 site(s)]  restored: sha256 2e69c1e25233c848 identical
+   1 failed, 25 passed, 2 warnings in 18.25s
+   FAILED test_the_service_writes_none_of_the_refused_fields
+   cause: E   assert ('"0c78f093-10c1-459a-b08b-408a32c55deb"' in '{"kind": "OTHER", "title": null, "metadata": {"x": "synthetic-name-0555000013"}, "raw_text": null, "source_id": "
+   cause: assert ('"0c78f093-10c1-459a-b08b-408a32c55deb"' in '{"kind": "OTHER", "title": null, "metadata": {"x": "synthetic-name-0555000013"}, "raw_text": null, "source_id": "d459
+== S5 the link dropped [src/turab/services/external_leads.py, 1 site(s)]  restored: sha256 2e69c1e25233c848 identical
+   3 failed, 23 passed, 2 warnings in 17.96s
+   FAILED test_a_lead_keeps_the_kind_the_link_and_the_date_alone[HTTPS://Example.invalid]
+   FAILED test_a_lead_keeps_the_kind_the_link_and_the_date_alone[http://example.invalid/1]
+   FAILED test_a_lead_keeps_the_kind_the_link_and_the_date_alone[https://example.invalid/post/13]
+   cause: E   KeyError: 'external_url'
+   cause: KeyError: 'external_url'
+== S6 the date dropped [src/turab/services/external_leads.py, 1 site(s)]  restored: sha256 2e69c1e25233c848 identical
+   3 failed, 23 passed, 2 warnings in 16.70s
+   FAILED test_a_lead_keeps_the_kind_the_link_and_the_date_alone[HTTPS://Example.invalid]
+   FAILED test_a_lead_keeps_the_kind_the_link_and_the_date_alone[http://example.invalid/1]
+   FAILED test_a_lead_keeps_the_kind_the_link_and_the_date_alone[https://example.invalid/post/13]
+   cause: E   KeyError: 'captured_at'
+   cause: KeyError: 'captured_at'
+== C1 the entry admits the text [docs/contract/CONTRACT_CORRECTIONS.yaml, 1 site(s)]  restored: sha256 113c13b6021406f1 identical
+   1 failed, 25 passed, 2 warnings in 16.98s
+   FAILED test_the_effective_body_is_the_frozen_one_closed_on_the_three_fields
+   cause: AssertionError: assert [{'additional...'string'}}}}}] == [{'additional...'string'}}}}}]
+   cause: E   AssertionError: assert [{'additional...'string'}}}}}] == [{'additional...'string'}}}}}]
+== C2 the entry leaves the source open [docs/contract/CONTRACT_CORRECTIONS.yaml, 1 site(s)]  restored: sha256 113c13b6021406f1 identical
+   1 failed, 25 passed, 2 warnings in 16.38s
+   FAILED test_the_effective_body_is_the_frozen_one_closed_on_the_three_fields
+   cause: AssertionError: assert [{'additional...'string'}}}}}] == [{'additional...'string'}}}}}]
+   cause: E   AssertionError: assert [{'additional...'string'}}}}}] == [{'additional...'string'}}}}}]
+
+SURVIVING MUTATIONS: none
