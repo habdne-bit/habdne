@@ -32,6 +32,10 @@ release. C01's rent half is **an exception by the user's decision, not a proof**
 kind and date alone before its author's consent (`docs/contract/CORRECTION-013-lead-capture-fields.md`),
 and the pilot has a rule (`PILOT_RULE.md`). **No verdict changed.**
 
+**Revision 9, 2026-12-31.** On the user's «موافق» ("agreed"): the answers to the comparison's two
+questions are kept beside the purchase request and counted in the pilot report (`PILOT_RULE.md` §5).
+**No verdict changed.**
+
 **Result: the Core Release Gate is met for SALE in the test environment, with one recorded
 exception: C01's rent half, which is not built.** Of the 37 scenarios A–H, 36 are evidenced in full
 and 1 is excepted. All 6 K scenarios are evidenced, K06 in the test environment only. All 6 I and J
@@ -337,6 +341,5 @@ C01's rent half is not in this list: it is excepted, and only a new decision of 
 
 Beyond this gate and unchanged by it: R-1 is UNMET; K06 must be proved again on the deployed
 server. OQ8-1 and Q10-5 were decided on 2026-12-31; whether a post's link may be kept waits for the
-lawyer, and how the answers to the comparison's two questions are kept waits for the user
-(`PILOT_RULE.md` §5). No real event, deployment or secret is allowed by this
+lawyer. No real event, deployment or secret is allowed by this
 document.
