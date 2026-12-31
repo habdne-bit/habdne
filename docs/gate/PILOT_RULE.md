@@ -114,4 +114,6 @@ own work. The customer may decline; that is `NOT_SAID`. The system checks neithe
 the answers will make the market look worse than it is, **in TURAB's favour**. They are also from memory,
 and "suitable" is each person's own word. They are read beside the measure and decide nothing.
 
-The deliberate faults: `evidence/Q10-5-MUTATIONS.txt`.
+**The evidence:** the bound run at `b04a935`, 6454 passed, none failed or skipped. 28 deliberate faults,
+each refused by a test (`evidence/Q10-5-MUTATIONS.txt`); in the first run one was seen by no test, a
+silence stored as a 0, and the test now reads the stored row.

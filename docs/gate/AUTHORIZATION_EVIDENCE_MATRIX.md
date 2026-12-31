@@ -3,9 +3,9 @@
 **Generated** by `db/gate/authorization_evidence.py` from `reports/junit.xml`.
 **Do not edit.** The status column is a real test result, not an assertion.
 
-- Rules and invariants covered: **266**
-- Distinct tests cited: **921**
-- Suite total: **6402/6402** test cases passing (2743 distinct test functions)
+- Rules and invariants covered: **267**
+- Distinct tests cited: **929**
+- Suite total: **6454/6454** test cases passing (2767 distinct test functions)
 
 A rule whose mapping matches no test is reported **UNPROVEN** and fails the
 check: an evidence matrix that can silently lose its evidence is worse than no
@@ -271,6 +271,7 @@ matrix, because it reads as assurance.
 | `D05 / plan §4 / the price` | The expected price is judged by the table approved for sale; the figure stands in the staff's snapshot alone, not in the customer's view | `test_the_expected_price_is_judged_by_the_table_approved_for_sale`<br>`test_the_figure_stands_in_the_snapshot_alone`<br>`test_the_customers_view_holds_no_price_party_or_statement` | PASS |
 | `D05 / G03 / replay` | The match names the statement it stood on, and matches written before the change still replay | `test_a_willing_owner_is_evaluated_with_no_offer_against_the_exact_statement`<br>`test_a_match_written_before_this_change_still_replays`<br>`test_an_offers_snapshots_are_as_they_were` | PASS |
 | `D05 / plan §4 / approval and sharing` | Approval and sharing read the owner's word again: a refusal, a changed term, a new offer, an old statement or a narrower scope refuses, also while in flight | `test_a_fact_changed_since_the_run_refuses_the_approval`<br>`test_a_fact_changed_after_approval_refuses_the_share_and_is_recorded`<br>`test_a_narrower_scope_said_since_refuses_the_share`<br>`test_an_approval_waits_for_a_refusal_in_flight_and_reads_it`<br>`test_an_approval_waits_for_a_relation_being_ended` | PASS |
+| `Q10-5 / QP-1, QP-2, QP-3` | What a customer said of the market is recorded by staff alone, about a purchase request, without free text, and kept as said; it changes nothing else, and no request waits for it | `test_only_staff_record_a_market_statement`<br>`test_a_rent_request_is_not_asked`<br>`test_no_free_text_is_taken`<br>`test_a_market_statement_cannot_be_rewritten`<br>`test_a_market_statement_cannot_be_deleted`<br>`test_a_market_statement_is_recorded_whole_and_changes_nothing_else`<br>`test_a_request_becomes_active_without_one`<br>`test_the_market_moves_no_other_number` | PASS |
 | `J03 / QJ-1, QJ-2 / reading` | Archived content is read only while the very consent it was stored under stands, and for one year from its storage; the timeline and the summary obey one rule, at once | `test_the_rule_is_the_one_approved`<br>`test_a_revocation_hides_the_content_from_both_readers_at_once`<br>`test_a_revoked_binding_hides_it_as_a_revoked_grant_does`<br>`test_a_new_consent_does_not_bring_back_what_a_revoked_one_covered`<br>`test_the_period_ends_the_reading_in_both`<br>`test_the_period_does_not_count_from_the_senders_time`<br>`test_a_consent_bound_to_another_thread_does_not_cover_it` | PASS |
 | `J03 / QJ-3 / what an erasure is` | A message's content goes once, whole, with its reason and time, and nothing else of the message changes with it; it never comes back | `test_the_content_is_erased_with_its_reason_and_time`<br>`test_anything_but_that_erasure_is_refused`<br>`test_the_erasure_of_a_providers_message_changes_nothing_that_names_it`<br>`test_what_was_erased_is_not_erased_again_and_never_comes_back`<br>`test_an_erased_message_is_still_not_deleted` | PASS |
 | `J03 / QJ-4 / who erases` | The application's role is refused the erasure by privilege (42501), and cannot run the operator's command; a refusal names no address | `test_the_applications_role_is_refused_the_erasure_by_privilege`<br>`test_the_applications_role_cannot_run_it`<br>`test_a_refusal_names_no_address` | PASS |

@@ -1,0 +1,341 @@
+Q10-5: which test sees which weakening of the comparison's two answers
+============================================================
+Base commit       : b04a935605b8b8fd63a262dd3fab10c0b56bce33
+Source fingerprint: fb512fe8d779a1d8e93b91ea53379637608bb41c230b9736235d09e435ce2e16
+Working tree      : CLEAN
+Recorded          : 2026-12-31 19:16:28 UTC
+Test file         : 2 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   47 passed, 2 warnings in 18.02s
+== M1 any duration [db/migrations/versions/0015_market_statements.py, 1 site(s)]  restored: sha256 e460eaf72fce7942 identical
+   test: tests/test_migration_0015_market_statements.py
+   1 failed, 8 passed in 5.91s
+   FAILED test_a_market_statement_out_of_shape_is_refused[over0-ck_market_searching_since]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== M2 a negative number [db/migrations/versions/0015_market_statements.py, 1 site(s)]  restored: sha256 e460eaf72fce7942 identical
+   test: tests/test_migration_0015_market_statements.py
+   1 failed, 8 passed in 6.14s
+   FAILED test_a_market_statement_out_of_shape_is_refused[over1-ck_market_suitable_found]
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== M3 a statement rewritten [db/migrations/versions/0015_market_statements.py, 1 site(s)]  restored: sha256 e460eaf72fce7942 identical
+   test: tests/test_migration_0015_market_statements.py
+   3 failed, 6 passed in 6.02s
+   FAILED test_a_market_statement_cannot_be_rewritten[searching_since
+   FAILED test_a_market_statement_cannot_be_rewritten[stated_at
+   FAILED test_a_market_statement_cannot_be_rewritten[suitable_found_30_days
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== M4 a statement deleted [db/migrations/versions/0015_market_statements.py, 1 site(s)]  restored: sha256 e460eaf72fce7942 identical
+   test: tests/test_migration_0015_market_statements.py
+   1 failed, 8 passed in 6.11s
+   FAILED test_a_market_statement_cannot_be_deleted
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+== M5 not audited [db/migrations/versions/0015_market_statements.py, 1 site(s)]  restored: sha256 e460eaf72fce7942 identical
+   test: tests/test_migration_0015_market_statements.py
+   1 failed, 8 passed in 6.07s
+   FAILED test_a_market_statement_is_audited_whole_on_insert
+   cause: E   sqlalchemy.exc.NoResultFound: No row was found when one was required
+== M6 deleted with its request or recorder [db/migrations/versions/0015_market_statements.py, 2 site(s)]  restored: sha256 e460eaf72fce7942 identical
+   test: tests/test_migration_0015_market_statements.py
+   1 failed, 8 passed in 5.76s
+   FAILED test_the_request_and_the_recorder_of_a_market_statement_are_kept
+   cause: AssertionError: assert {'user_accoun...equests': 'c'} == {'requests': ...ccounts': 'r'}
+   cause: E   AssertionError: assert {'user_accoun...equests': 'c'} == {'requests': ...ccounts': 'r'}
+== M7 the downgrade drops statements [db/migrations/versions/0015_market_statements.py, 1 site(s)]  restored: sha256 e460eaf72fce7942 identical
+   test: tests/test_migration_0015_market_statements.py
+   1 failed, 8 passed in 5.19s
+   FAILED test_the_downgrade_is_refused_while_a_market_statement_is_held
+   cause: E   Failed: DID NOT RAISE DBAPIError
+   cause: Failed: DID NOT RAISE DBAPIError
+
+SURVIVING MUTATIONS: none
+
+Q10-5: which test sees which weakening of the comparison's two answers
+============================================================
+Base commit       : b04a935605b8b8fd63a262dd3fab10c0b56bce33
+Source fingerprint: fb512fe8d779a1d8e93b91ea53379637608bb41c230b9736235d09e435ce2e16
+Working tree      : CLEAN
+Recorded          : 2026-12-31 19:16:28 UTC
+Test file         : 2 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   47 passed, 2 warnings in 18.30s
+== S1 a reviewer records [docs/contract/addenda/ADD-Q10-5_market_statement.yaml, 1 site(s)]  restored: sha256 11e30572e305da44 identical
+   test: tests/test_q10_5_market.py
+   2 failed, 36 passed, 2 warnings in 13.86s
+   FAILED test_only_staff_record_a_market_statement[ACC_REVIEWER-403-ROLE_NOT_PERMITTED]
+   FAILED test_the_addendum_is_bound_and_the_operation_is_for_staff
+   cause: AssertionError: assert ({'ADMIN', 'OP...', 'REVIEWER'} == {'ADMIN', 'OPERATOR'}
+   cause: AssertionError: {"market_statement_id":"4c039124-177d-4f64-ac8c-79cfacb55d3f","request_id":"4b53942e-e7cd-44bc-bba0-de7cb7321974","searching_since":"NOT_SAID","suitable_f
+   cause: E   AssertionError: assert ({'ADMIN', 'OP...', 'REVIEWER'} == {'ADMIN', 'OPERATOR'}
+   cause: E   AssertionError: {"market_statement_id":"4c039124-177d-4f64-ac8c-79cfacb55d3f","request_id":"4b53942e-e7cd-44bc-bba0-de7cb7321974","searching_since":"NOT_SAID","suitab
+== S2 the customer records [docs/contract/addenda/ADD-Q10-5_market_statement.yaml, 1 site(s)]  restored: sha256 11e30572e305da44 identical
+   test: tests/test_q10_5_market.py
+   2 failed, 36 passed, 2 warnings in 14.54s
+   FAILED test_only_staff_record_a_market_statement[ACC_BRAHIM-403-ROLE_NOT_PERMITTED]
+   FAILED test_the_addendum_is_bound_and_the_operation_is_for_staff
+   cause: AssertionError: assert ({'ADMIN', 'CU...', 'OPERATOR'} == {'ADMIN', 'OPERATOR'}
+   cause: AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"8f435401114e40a2aa74eefee8a305e5","detail":"recordin
+   cause: E   AssertionError: assert ({'ADMIN', 'CU...', 'OPERATOR'} == {'ADMIN', 'OPERATOR'}
+   cause: E   AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"8f435401114e40a2aa74eefee8a305e5","detail":"reco
+== S3 a rent request asked [src/turab/services/market.py, 1 site(s)]  restored: sha256 f38cc2ed238d47ec identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 13.12s
+   FAILED test_a_rent_request_is_not_asked
+   cause: AssertionError: {"market_statement_id":"62bb60a8-f41a-4947-9455-d42f662f1875","request_id":"91d9990f-e80c-4802-8308-314ad63a5a57","searching_since":"NOT_SAID","suitable_f
+   cause: E   AssertionError: {"market_statement_id":"62bb60a8-f41a-4947-9455-d42f662f1875","request_id":"91d9990f-e80c-4802-8308-314ad63a5a57","searching_since":"NOT_SAID","suitab
+== S4 an absent request not named [src/turab/services/market.py, 1 site(s)]  restored: sha256 f38cc2ed238d47ec identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 13.63s
+   FAILED test_a_request_that_does_not_exist_is_404
+   cause: AssertionError: {"type":"about:blank","title":"Request not a purchase","status":409,"code":"REQUEST_NOT_A_PURCHASE","trace_id":"62ed778c7a5346a2be71e774ea995ea5","detail"
+   cause: E   AssertionError: {"type":"about:blank","title":"Request not a purchase","status":409,"code":"REQUEST_NOT_A_PURCHASE","trace_id":"62ed778c7a5346a2be71e774ea995ea5","det
+== S5 said in the future [src/turab/services/market.py, 1 site(s)]  restored: sha256 f38cc2ed238d47ec identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 13.19s
+   FAILED test_a_market_statement_out_of_shape_is_422[body12]
+   cause: AssertionError: {"market_statement_id":"4948701c-cd5d-4ff9-89b8-d47c14e01769","request_id":"c2c2a53f-49f2-472e-acd2-5cf295306b59","searching_since":"NOT_SAID","suitable_f
+   cause: E   AssertionError: {"market_statement_id":"4948701c-cd5d-4ff9-89b8-d47c14e01769","request_id":"c2c2a53f-49f2-472e-acd2-5cf295306b59","searching_since":"NOT_SAID","suitab
+== S6 what was not said is a 0 [src/turab/services/market.py, 1 site(s)]  restored: sha256 f38cc2ed238d47ec identical
+   test: tests/test_q10_5_market.py
+   5 failed, 33 passed, 2 warnings in 13.66s
+   FAILED test_every_answer_and_a_silence_are_kept[1_TO_3_MONTHS]
+   FAILED test_every_answer_and_a_silence_are_kept[3_TO_12_MONTHS]
+   FAILED test_every_answer_and_a_silence_are_kept[LESS_THAN_1_MONTH]
+   FAILED test_every_answer_and_a_silence_are_kept[MORE_THAN_12_MONTHS]
+   FAILED test_every_answer_and_a_silence_are_kept[NOT_SAID]
+   cause: AssertionError: assert [{'since': '1..., 'found': 0}] == [{'since': '1...found': None}]
+   cause: AssertionError: assert [{'since': '3..., 'found': 0}] == [{'since': '3...found': None}]
+   cause: AssertionError: assert [{'since': 'L..., 'found': 0}] == [{'since': 'L...found': None}]
+   cause: AssertionError: assert [{'since': 'M..., 'found': 0}] == [{'since': 'M...found': None}]
+   cause: AssertionError: assert [{'since': 'N..., 'found': 0}] == [{'since': 'N...found': None}]
+   cause: E   AssertionError: assert [{'since': '1..., 'found': 0}] == [{'since': '1...found': None}]
+== S7 a silence answered as a 0 [src/turab/services/market.py, 1 site(s)]  restored: sha256 f38cc2ed238d47ec identical
+   test: tests/test_q10_5_market.py
+   5 failed, 33 passed, 2 warnings in 13.88s
+   FAILED test_every_answer_and_a_silence_are_kept[1_TO_3_MONTHS]
+   FAILED test_every_answer_and_a_silence_are_kept[3_TO_12_MONTHS]
+   FAILED test_every_answer_and_a_silence_are_kept[LESS_THAN_1_MONTH]
+   FAILED test_every_answer_and_a_silence_are_kept[MORE_THAN_12_MONTHS]
+   FAILED test_every_answer_and_a_silence_are_kept[NOT_SAID]
+   cause: AssertionError: assert ('1_TO_3_MONTHS', 0) == ('1_TO_3_MONTHS', None)
+   cause: AssertionError: assert ('3_TO_12_MONTHS', 0) == ('3_TO_12_MONTHS', None)
+   cause: AssertionError: assert ('LESS_THAN_1_MONTH', 0) == ('LESS_THAN_1_MONTH', None)
+   cause: AssertionError: assert ('MORE_THAN_12_MONTHS', 0) == ('MORE_THAN_12_MONTHS', None)
+   cause: AssertionError: assert ('NOT_SAID', 0) == ('NOT_SAID', None)
+   cause: E   AssertionError: assert ('1_TO_3_MONTHS', 0) == ('1_TO_3_MONTHS', None)
+== S8 the time given is dropped [src/turab/services/market.py, 1 site(s)]  restored: sha256 f38cc2ed238d47ec identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 12.99s
+   FAILED test_a_market_statement_is_recorded_whole_and_changes_nothing_else
+   cause: AssertionError: assert {'id': '31b25...c/UTC')), ...} == {'id': '31b25...one.utc), ...}
+   cause: E   AssertionError: assert {'id': '31b25...c/UTC')), ...} == {'id': '31b25...one.utc), ...}
+== S9 free text taken [src/turab/api/routes/market.py, 1 site(s)]  restored: sha256 c02287c6a3fb563d identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 13.97s
+   FAILED test_no_free_text_is_taken
+   cause: AssertionError: {"market_statement_id":"c722216d-3485-4282-8479-63f5852fc411","request_id":"763a2234-2ec7-4019-88bf-e72b71bf4c0f","searching_since":"NOT_SAID","suitable_f
+   cause: E   AssertionError: {"market_statement_id":"c722216d-3485-4282-8479-63f5852fc411","request_id":"763a2234-2ec7-4019-88bf-e72b71bf4c0f","searching_since":"NOT_SAID","suitab
+== S10 a negative number taken [src/turab/api/routes/market.py, 1 site(s)]  restored: sha256 c02287c6a3fb563d identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 14.47s
+   FAILED test_a_market_statement_out_of_shape_is_422[body5]
+   cause: E   psycopg.errors.CheckViolation: new row for relation "request_market_statements" violates check constraint "ck_market_suitable_found"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "request_market_statements" violates check constraint "ck_market_suitable_found"
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "request_market_statements" violates check constraint "ck_market_suitable_found"
+
+SURVIVING MUTATIONS: none
+
+Q10-5: which test sees which weakening of the comparison's two answers
+============================================================
+Base commit       : b04a935605b8b8fd63a262dd3fab10c0b56bce33
+Source fingerprint: fb512fe8d779a1d8e93b91ea53379637608bb41c230b9736235d09e435ce2e16
+Working tree      : CLEAN
+Recorded          : 2026-12-31 19:16:28 UTC
+Test file         : 2 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   47 passed, 2 warnings in 18.13s
+== S11 a number past the column [src/turab/api/routes/market.py, 1 site(s)]  restored: sha256 c02287c6a3fb563d identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 14.02s
+   FAILED test_a_market_statement_out_of_shape_is_422[body9]
+   cause: E   psycopg.errors.NumericValueOutOfRange: integer out of range
+   cause: E   sqlalchemy.exc.DataError: (psycopg.errors.NumericValueOutOfRange) integer out of range
+   cause: sqlalchemy.exc.DataError: (psycopg.errors.NumericValueOutOfRange) integer out of range
+== S12 a time with no offset [src/turab/api/routes/market.py, 1 site(s)]  restored: sha256 c02287c6a3fb563d identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 14.31s
+   FAILED test_a_market_statement_out_of_shape_is_422[body11]
+   cause: E   TypeError: can't compare offset-naive and offset-aware datetimes
+   cause: TypeError: can't compare offset-naive and offset-aware datetimes
+== S13 the duration optional [src/turab/api/routes/market.py, 1 site(s)]  restored: sha256 c02287c6a3fb563d identical
+   test: tests/test_q10_5_market.py
+   3 failed, 35 passed, 2 warnings in 13.13s
+   FAILED test_a_market_statement_out_of_shape_is_422[body0]
+   FAILED test_a_market_statement_out_of_shape_is_422[body1]
+   FAILED test_the_addendum_is_bound_and_the_operation_is_for_staff
+   cause: AssertionError: assert set() == {'searching_since'}
+   cause: AssertionError: {"market_statement_id":"139b8d08-ee36-4dd6-89f0-875dae0a82bf","request_id":"1b03a052-787a-47af-81e1-83a37ef267f4","searching_since":"NOT_SAID","suitable_f
+   cause: AssertionError: {"market_statement_id":"77832ae3-3903-4503-9848-487cbc24f1a6","request_id":"19732e0d-57bf-4c12-b7f4-0f8aae170d97","searching_since":"NOT_SAID","suitable_f
+   cause: E   AssertionError: assert set() == {'searching_since'}
+   cause: E   AssertionError: {"market_statement_id":"139b8d08-ee36-4dd6-89f0-875dae0a82bf","request_id":"1b03a052-787a-47af-81e1-83a37ef267f4","searching_since":"NOT_SAID","suitab
+   cause: E   AssertionError: {"market_statement_id":"77832ae3-3903-4503-9848-487cbc24f1a6","request_id":"19732e0d-57bf-4c12-b7f4-0f8aae170d97","searching_since":"NOT_SAID","suitab
+== P1 every request, not those that started [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 64cce0bfa2034a15 identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 13.48s
+   FAILED test_the_market_is_counted_over_the_requests_that_started_in_the_window
+   cause: AssertionError: assert {'asked': 9, ...al('0.7143')}} == {'asked': 6, ...cimal('0.5')}}
+   cause: E   AssertionError: assert {'asked': 9, ...al('0.7143')}} == {'asked': 6, ...cimal('0.5')}}
+== P2 the latest entered, not the latest said [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 64cce0bfa2034a15 identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 13.17s
+   FAILED test_the_latest_said_counts_and_the_request_counts_once
+   cause: AssertionError: assert {'asked': 1, ...al('1.0000')}} == {'asked': 1, ...Decimal('0')}}
+   cause: E   AssertionError: assert {'asked': 1, ...al('1.0000')}} == {'asked': 1, ...Decimal('0')}}
+== P3 of two at one moment, the first [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 64cce0bfa2034a15 identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 13.64s
+   FAILED test_the_latest_said_counts_and_the_request_counts_once
+   cause: AssertionError: assert {'asked': 1, ...al('0.0000')}} == {'asked': 1, ...Decimal('1')}}
+   cause: E   AssertionError: assert {'asked': 1, ...al('0.0000')}} == {'asked': 1, ...Decimal('1')}}
+== P4 every statement counts [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 64cce0bfa2034a15 identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 13.63s
+   FAILED test_the_latest_said_counts_and_the_request_counts_once
+   cause: AssertionError: assert {'asked': 2, ...al('0.5000')}} == {'asked': 1, ...Decimal('0')}}
+   cause: E   AssertionError: assert {'asked': 2, ...al('0.5000')}} == {'asked': 1, ...Decimal('0')}}
+== P5 none found counts as found [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 64cce0bfa2034a15 identical
+   test: tests/test_q10_5_market.py
+   2 failed, 36 passed, 2 warnings in 12.79s
+   FAILED test_the_latest_said_counts_and_the_request_counts_once
+   FAILED test_the_market_is_counted_over_the_requests_that_started_in_the_window
+   cause: AssertionError: assert {'asked': 1, ...al('1.0000')}} == {'asked': 1, ...Decimal('0')}}
+   cause: AssertionError: assert {'asked': 6, ...al('1.0000')}} == {'asked': 6, ...cimal('0.5')}}
+   cause: E   AssertionError: assert {'asked': 1, ...al('1.0000')}} == {'asked': 1, ...Decimal('0')}}
+   cause: E   AssertionError: assert {'asked': 6, ...al('1.0000')}} == {'asked': 6, ...cimal('0.5')}}
+== P6 a silence counts as none found [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 64cce0bfa2034a15 identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 13.95s
+   FAILED test_the_market_is_counted_over_the_requests_that_started_in_the_window
+   cause: AssertionError: assert {'asked': 6, ...al('0.3333')}} == {'asked': 6, ...cimal('0.5')}}
+   cause: E   AssertionError: assert {'asked': 6, ...al('0.3333')}} == {'asked': 6, ...cimal('0.5')}}
+== P7 only those who gave a number were asked [src/turab/services/pilot_report.py, 1 site(s)]  restored: sha256 64cce0bfa2034a15 identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 14.86s
+   FAILED test_the_market_is_counted_over_the_requests_that_started_in_the_window
+   cause: AssertionError: assert {'asked': 4, ...al('0.5000')}} == {'asked': 6, ...cimal('0.5')}}
+   cause: E   AssertionError: assert {'asked': 4, ...al('0.5000')}} == {'asked': 6, ...cimal('0.5')}}
+
+SURVIVING MUTATIONS: none
+
+TURAB — K06 step 2: each privilege of the application taken away
+============================================================
+Base commit       : b04a935605b8b8fd63a262dd3fab10c0b56bce33
+Source fingerprint: fb512fe8d779a1d8e93b91ea53379637608bb41c230b9736235d09e435ce2e16
+Working tree      : CLEAN
+Recorded          : 2026-12-31 19:17:33 UTC
+Test file         : 47 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   47 passed, 2 warnings in 17.41s
+== I35 INSERT on request_market_statements taken away [src/turab/db/app_role.py, 1 site(s)]  restored: sha256 0ee1d7f1fdf1b6a5 identical
+   test: tests/test_q10_5_market.py::test_a_market_statement_is_recorded_whole_and_changes_nothing_else
+   1 failed, 2 warnings in 4.53s
+   FAILED test_a_market_statement_is_recorded_whole_and_changes_nothing_else
+   cause: E   psycopg.errors.InsufficientPrivilege: permission denied for table request_market_statements
+   cause: E   sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table request_market_statements
+   cause: sqlalchemy.exc.ProgrammingError: (psycopg.errors.InsufficientPrivilege) permission denied for table request_market_statements
+
+SURVIVING MUTATIONS: none
+
+The first run, before the test it asked for (S6 survived):
+
+Q10-5: which test sees which weakening of the comparison's two answers
+============================================================
+Base commit       : bee78fe8a9186e13eef02847a323f08990e2608c
+Source fingerprint: e3abbf6d8df11682d94174e482510d0e5f66d503a5e536abfd32d6b9af342e75
+Working tree      : CLEAN
+Recorded          : 2026-12-31 19:12:31 UTC
+Test file         : 2 tests, each mutation's own named with it
+
+=== baseline (no mutation) ===
+   47 passed, 2 warnings in 19.12s
+== S1 a reviewer records [docs/contract/addenda/ADD-Q10-5_market_statement.yaml, 1 site(s)]  restored: sha256 11e30572e305da44 identical
+   test: tests/test_q10_5_market.py
+   2 failed, 36 passed, 2 warnings in 13.64s
+   FAILED test_only_staff_record_a_market_statement[ACC_REVIEWER-403-ROLE_NOT_PERMITTED]
+   FAILED test_the_addendum_is_bound_and_the_operation_is_for_staff
+   cause: AssertionError: assert ({'ADMIN', 'OP...', 'REVIEWER'} == {'ADMIN', 'OPERATOR'}
+   cause: AssertionError: {"market_statement_id":"b363fb56-ee99-4052-853b-2ffa7ef849d7","request_id":"4f735e78-0078-4456-b0fb-e9aed2b36faf","searching_since":"NOT_SAID","suitable_f
+   cause: E   AssertionError: assert ({'ADMIN', 'OP...', 'REVIEWER'} == {'ADMIN', 'OPERATOR'}
+   cause: E   AssertionError: {"market_statement_id":"b363fb56-ee99-4052-853b-2ffa7ef849d7","request_id":"4f735e78-0078-4456-b0fb-e9aed2b36faf","searching_since":"NOT_SAID","suitab
+== S2 the customer records [docs/contract/addenda/ADD-Q10-5_market_statement.yaml, 1 site(s)]  restored: sha256 11e30572e305da44 identical
+   test: tests/test_q10_5_market.py
+   2 failed, 36 passed, 2 warnings in 14.09s
+   FAILED test_only_staff_record_a_market_statement[ACC_BRAHIM-403-ROLE_NOT_PERMITTED]
+   FAILED test_the_addendum_is_bound_and_the_operation_is_for_staff
+   cause: AssertionError: assert ({'ADMIN', 'CU...', 'OPERATOR'} == {'ADMIN', 'OPERATOR'}
+   cause: AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"1cf1f7a466bd43a9b5c9a8ed6dbc8748","detail":"recordin
+   cause: E   AssertionError: assert ({'ADMIN', 'CU...', 'OPERATOR'} == {'ADMIN', 'OPERATOR'}
+   cause: E   AssertionError: {"type":"about:blank","title":"Not permitted","status":403,"code":"OBJECT_NOT_AUTHORIZED","trace_id":"1cf1f7a466bd43a9b5c9a8ed6dbc8748","detail":"reco
+== S3 a rent request asked [src/turab/services/market.py, 1 site(s)]  restored: sha256 f38cc2ed238d47ec identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 14.06s
+   FAILED test_a_rent_request_is_not_asked
+   cause: AssertionError: {"market_statement_id":"d6a24093-bd2d-4a51-ae5a-0050c812ec4c","request_id":"063dc2ad-82da-44d5-9efb-9b15d77ebdc6","searching_since":"NOT_SAID","suitable_f
+   cause: E   AssertionError: {"market_statement_id":"d6a24093-bd2d-4a51-ae5a-0050c812ec4c","request_id":"063dc2ad-82da-44d5-9efb-9b15d77ebdc6","searching_since":"NOT_SAID","suitab
+== S4 an absent request not named [src/turab/services/market.py, 1 site(s)]  restored: sha256 f38cc2ed238d47ec identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 13.72s
+   FAILED test_a_request_that_does_not_exist_is_404
+   cause: AssertionError: {"type":"about:blank","title":"Request not a purchase","status":409,"code":"REQUEST_NOT_A_PURCHASE","trace_id":"fe376ed964184043a7eb309df9b1a4c5","detail"
+   cause: E   AssertionError: {"type":"about:blank","title":"Request not a purchase","status":409,"code":"REQUEST_NOT_A_PURCHASE","trace_id":"fe376ed964184043a7eb309df9b1a4c5","det
+== S5 said in the future [src/turab/services/market.py, 1 site(s)]  restored: sha256 f38cc2ed238d47ec identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 14.38s
+   FAILED test_a_market_statement_out_of_shape_is_422[body12]
+   cause: AssertionError: {"market_statement_id":"bf3487be-b42e-4d4e-8793-d9322939fce7","request_id":"2296ea81-0017-4c09-93f4-44e98f2aa4d5","searching_since":"NOT_SAID","suitable_f
+   cause: E   AssertionError: {"market_statement_id":"bf3487be-b42e-4d4e-8793-d9322939fce7","request_id":"2296ea81-0017-4c09-93f4-44e98f2aa4d5","searching_since":"NOT_SAID","suitab
+== S6 what was not said is a 0 [src/turab/services/market.py, 1 site(s)]  restored: sha256 f38cc2ed238d47ec identical
+   test: tests/test_q10_5_market.py
+   38 passed, 2 warnings in 13.24s
+== S7 a silence answered as a 0 [src/turab/services/market.py, 1 site(s)]  restored: sha256 f38cc2ed238d47ec identical
+   test: tests/test_q10_5_market.py
+   5 failed, 33 passed, 2 warnings in 13.30s
+   FAILED test_every_answer_and_a_silence_are_kept[1_TO_3_MONTHS]
+   FAILED test_every_answer_and_a_silence_are_kept[3_TO_12_MONTHS]
+   FAILED test_every_answer_and_a_silence_are_kept[LESS_THAN_1_MONTH]
+   FAILED test_every_answer_and_a_silence_are_kept[MORE_THAN_12_MONTHS]
+   FAILED test_every_answer_and_a_silence_are_kept[NOT_SAID]
+   cause: AssertionError: assert ('1_TO_3_MONTHS', 0) == ('1_TO_3_MONTHS', None)
+   cause: AssertionError: assert ('3_TO_12_MONTHS', 0) == ('3_TO_12_MONTHS', None)
+   cause: AssertionError: assert ('LESS_THAN_1_MONTH', 0) == ('LESS_THAN_1_MONTH', None)
+   cause: AssertionError: assert ('MORE_THAN_12_MONTHS', 0) == ('MORE_THAN_12_MONTHS', None)
+   cause: AssertionError: assert ('NOT_SAID', 0) == ('NOT_SAID', None)
+   cause: E   AssertionError: assert ('1_TO_3_MONTHS', 0) == ('1_TO_3_MONTHS', None)
+== S8 the time given is dropped [src/turab/services/market.py, 1 site(s)]  restored: sha256 f38cc2ed238d47ec identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 12.92s
+   FAILED test_a_market_statement_is_recorded_whole_and_changes_nothing_else
+   cause: AssertionError: assert {'id': '17de2...c/UTC')), ...} == {'id': '17de2...one.utc), ...}
+   cause: E   AssertionError: assert {'id': '17de2...c/UTC')), ...} == {'id': '17de2...one.utc), ...}
+== S9 free text taken [src/turab/api/routes/market.py, 1 site(s)]  restored: sha256 c02287c6a3fb563d identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 12.96s
+   FAILED test_no_free_text_is_taken
+   cause: AssertionError: {"market_statement_id":"18cd889b-57e7-4bb6-b023-8a96355e0cc4","request_id":"b4050788-de25-4dbb-a454-7297ca135bf2","searching_since":"NOT_SAID","suitable_f
+   cause: E   AssertionError: {"market_statement_id":"18cd889b-57e7-4bb6-b023-8a96355e0cc4","request_id":"b4050788-de25-4dbb-a454-7297ca135bf2","searching_since":"NOT_SAID","suitab
+== S10 a negative number taken [src/turab/api/routes/market.py, 1 site(s)]  restored: sha256 c02287c6a3fb563d identical
+   test: tests/test_q10_5_market.py
+   1 failed, 37 passed, 2 warnings in 12.87s
+   FAILED test_a_market_statement_out_of_shape_is_422[body5]
+   cause: E   psycopg.errors.CheckViolation: new row for relation "request_market_statements" violates check constraint "ck_market_suitable_found"
+   cause: E   sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "request_market_statements" violates check constraint "ck_market_suitable_found"
+   cause: sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "request_market_statements" violates check constraint "ck_market_suitable_found"
+
+SURVIVING MUTATIONS: S6 what was not said is a 0

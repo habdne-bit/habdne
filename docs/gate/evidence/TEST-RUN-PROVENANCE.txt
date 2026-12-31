@@ -5,21 +5,21 @@ db/gate/run_binding.py, through `db/gate/stop_gate_c_evidence.py --check`.
 A saved JUnit report says when IT was produced, not which tree produced it.
 This record binds the report to that tree, and to its own digest and counts.
 
-Recorded    : 2026-12-31 17:46:10 UTC
-Commit      : 389bb38767902a5d8f1281ecbbe1161a04591676
+Recorded    : 2026-12-31 19:16:27 UTC
+Commit      : b04a935605b8b8fd63a262dd3fab10c0b56bce33
 Working tree: clean when the suite started; unchanged when it ended
 Test database: turab_authz_test on host 127.0.0.1
 Test destination: host=127.0.0.1 hostaddr=- port=5432 dbname=turab_authz_test
 Test server : system_identifier=7710960827700648775 address=127.0.0.1 port=5432 database=turab_authz_test
 Source fingerprint (db/dev/source_fingerprint.py):
-              9d962be26c3f56c8da604508cbb83ad2d5f75a0e0b41a7ab09fb0a2f8a88b71a
+              fb512fe8d779a1d8e93b91ea53379637608bb41c230b9736235d09e435ce2e16
 Report      : docs/gate/evidence/junit-run.xml
 Report sha256:
-              4a2ba31348332596249f22fc43765980e8ff3583cd5f88d6189a8aa1b1414481
+              61b53ebbb5b7799150242f33f1a7d65952349b1f4e436599efab4d655ceb0038
 Cases counted in the report, one per <testcase>:
-              tests=6402 failures=0 errors=0 skipped=0
+              tests=6454 failures=0 errors=0 skipped=0
 JUnit timestamp / time:
-              timestamp=2026-12-31T17:46:11.124218+00:00 time=2056.741s
+              timestamp=2026-12-31T19:16:28.273395+00:00 time=1895.880s
 
 WHAT THIS DOES AND DOES NOT SAY
   * It says: these tests were run, at this time, against a tree whose source

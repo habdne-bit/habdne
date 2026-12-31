@@ -55,7 +55,7 @@ are implemented, so I and J are no longer deferrable and are counted too.
 
 ## 1. How it was made, and its limits
 
-- **What counts as evidence:** a test that passed in the bound run, at `389bb38`, 6402 passed
+- **What counts as evidence:** a test that passed in the bound run, at `b04a935`, 6454 passed
   (`evidence/junit-run.xml`, `evidence/TEST-RUN-PROVENANCE.txt`). Every test named below was
   looked up in that file by a script and is recorded there as passed. That a test asserts its
   clause was judged by reading.
@@ -303,6 +303,9 @@ that the red-team tests of the finished slices pass **in CI**.
   2026-12-31), the same number as the bound run. Its last step failed, because the committed
   matrix still held the previous counts; the commit that adds this line updates it.
 - **Revision 8's code passed there too: 6402 of 6402** at `389bb38` (run 53010943696,
+  2026-12-31), the same number as the bound run. Its last step failed for the same reason, and
+  the commit that adds this line updates the matrix.
+- **Revision 9's code passed there too: 6454 of 6454** at `b04a935` (run 53023798728,
   2026-12-31), the same number as the bound run. Its last step failed for the same reason, and
   the commit that adds this line updates the matrix.
 - The project fixes no package version, so a later run of the same commit can meet newer

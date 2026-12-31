@@ -1,10 +1,10 @@
 TURAB — PostgreSQL execution gate, recorded AT RUN TIME
 =======================================================
-Recorded    : 2026-12-31 17:58:29 UTC
-Commit      : 389bb38767902a5d8f1281ecbbe1161a04591676
+Recorded    : 2026-12-31 19:19:22 UTC
+Commit      : b04a935605b8b8fd63a262dd3fab10c0b56bce33
 Working tree: clean when this run started
 Source fingerprint (db/dev/source_fingerprint.py):
-              9d962be26c3f56c8da604508cbb83ad2d5f75a0e0b41a7ab09fb0a2f8a88b71a
+              fb512fe8d779a1d8e93b91ea53379637608bb41c230b9736235d09e435ce2e16
 Server      : 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 
 The gate output below is deterministic, but not of the frozen package
@@ -549,9 +549,9 @@ psql:/tmp/claude-0/s/546874383627/scratchpad/recg/db/gate/postgres_execution_gat
 }
 
 [1m==> 7/8  Effective contract (frozen package + approved corrections + approved additions)[0m
-PASS: docs/api/openapi_effective_v0.2.3.yaml is current (32 correction(s), adoption(s) and addition(s))
+PASS: docs/api/openapi_effective_v0.2.3.yaml is current (33 correction(s), adoption(s) and addition(s))
 PASS: docs/api/API_INVENTORY_GENERATED.md matches /tmp/claude-0/s/546874383627/scratchpad/recg/docs/api/openapi_effective_v0.2.3.yaml
-PASS: effective contract, inventory and policy table hold the same 84 operations; the effective contract's roles equal the policy table's
+PASS: effective contract, inventory and policy table hold the same 85 operations; the effective contract's roles equal the policy table's
 
 [1m==> 8/8  Baseline version consistency[0m
     schema filename                      0.2.3
